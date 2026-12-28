@@ -1,6 +1,7 @@
 // Combat au tour par tour. Le décor est peint sur le canvas, menus et jauges sont en HTML.
 const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:ms));
 let B=null;
+const ARRIVE={herbe:'sort des bruyères',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const pick=a=>a[Math.random()*a.length|0];
 function mult(m,foe){return EFF[m.t]?.[dex(foe.id).t]??1}
 function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).t===m.t?1.2:1)*mult(m,b.c)*(crit?1.5:1)*(.88+Math.random()*.12)))}
@@ -15,7 +16,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
  mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],lan:null,wipe:1,opt};
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');cards();beep(330,.08);
- await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n} sort des bruyères !`);
+ await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n} ${ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
  let end=null;
  while(!end){
   await say(`Que fait ${dex(B.me.c.id).n} ?`,0);

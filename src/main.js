@@ -61,11 +61,11 @@ async function offer(n){const id=n.gift,k='don'+id,c=dex(id).n;
 let toast=0;
 function travel(e){held=null;mv=null;pad.dataset.d='';loadZone(e.z);Object.assign(S,{z:e.z,x:e.x,y:e.y,d:e.d,fx:e.x,fy:e.y});calm=3;toast=performance.now();beep(500,.06);save()}
 async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
- const c=rollWild('water');if(await fight([c])==='lose')await lost()}
+ const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
 async function lost(){S.team.forEach(heal);const h=S.heal;travel(h||{z:'port',x:16,y:9,d:1});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
 async function step(){save();const c=map[S.y][S.x];if(!MEET.includes(c)||calm-->0||Math.random()>(c==='c'?.08:.13))return;
- const w=rollWild('land');if(!w)return;calm=4;if(await fight([w])==='lose')await lost()}
+ const w=rollWild('land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau'}[c]||'herbe'})==='lose')await lost()}
 
 function tick(t){const dt=Math.min(50,t-last);last=t;
  if(mode==='world'){if(mv){mv.t+=dt/(run?125:215);if(mv.t>=1){mv=null;step()}}
