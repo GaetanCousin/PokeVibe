@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Télécharger les planches de tuiles
+      - name: Télécharger les planches de tuiles avec Referer
         run: |
           python3 - << 'EOF'
           import os, urllib.request
@@ -20,15 +20,20 @@ jobs:
           os.makedirs("assets/tiles", exist_ok=True)
           HOST = "https://" + "www." + "spriters-resource.com"
 
-          # 3715 = Décors extérieurs (herbe, arbres, bâtiments, routes, eau)
-          # 3719 = Intérieurs (centres de soin, boutiques, arènes, maisons)
+          # Simulation d'un navigateur complet avec Referer
+          headers = {
+              "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
+              "Referer": HOST + "/game_boy_advance/pokemonfireredleafgreen/sheet/3715/",
+              "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
+          }
+
           files = {
               "overworld.png": "/download/3715/",
               "interiors.png": "/download/3719/"
           }
 
           for name, path in files.items():
-              req = urllib.request.Request(HOST + path, headers={"User-Agent": "Mozilla/5.0"})
+              req = urllib.request.Request(HOST + path, headers=headers)
               with urllib.request.urlopen(req) as r, open(f"assets/tiles/{name}", "wb") as f:
                   f.write(r.read())
               print(f"OK : {name}")
