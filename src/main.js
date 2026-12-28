@@ -22,11 +22,12 @@ function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{ac??=new Audi
 function dialog(lines){held=null;return new Promise(r=>{let i=0;mode='talk';const show=()=>{if(i>=lines.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{$('msg').textContent=lines[i++];$('msg').hidden=false;$('msg').classList.add('more');beep(420,.03)}};talk=show;show()})}
 async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b;
- const n=NPC.find(n=>n.x===x&&n.y===y),o=THING.find(n=>n.x===x&&n.y===y),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
+ const n=NPC.find(n=>n.x===x&&n.y===y),o=THING.find(n=>n.x===x&&n.y===y&&!taken(n)),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
  if(n){n.d=[1,0,3,2][S.d];return speak(n)}
  if(o?.k==='sign')return dialog([o.t]);
- if(o){if(S.f[o.id])return dialog(['Le coffre est vide.']);S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${o.it}s !`])}
+ if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${o.it}s !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
+ if(h?.k==='shop'){S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);beep(660,.2);save();return dialog(['La boutique. Le vendeur complète tes lanternes et tes baumes.'])}
  if(h?.to)return travel(exitAt(x,y));
  if(h)return dialog([h.soin?'La maison des soins. Parle à la soigneuse, juste devant.':h.k==='lab'?'L’atelier du phare. Solveig travaille dehors aujourd’hui.':pick(['Ça sent la soupe de poisson. Personne ne répond.','Une lanterne brille à la fenêtre.'])]);
  if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
@@ -36,9 +37,9 @@ async function speak(n){
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
  if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','J’ai complété tes lanternes et tes baumes. Reviens quand tu veux.'])}
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
-  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tes lanternes sont pleines.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, la gardienne de ce phare.','Cette Voltuette ne te quitte plus d’une plume. Prends-en soin.','Au nord, des créatures vivent dans les bruyères violettes. Affaiblis-les, puis tends une lanterne.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
+  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tes lanternes sont pleines.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, la gardienne de ce phare.','Cette Voltuette ne te quitte plus d’une plume. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis tends une lanterne.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
  if(n.k==='pecheur')return dialog(['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
- if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois coffres le long de la Route 1. Je n’en ai trouvé aucun.']);
+ if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Timéa : Traverse la forêt au nord : la première arène est à Pierrebrune.']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ta lumière a dans le ventre !']);
  const r=await fight([make(74,6),make(37,7)],{name:'Timéa'});
@@ -81,14 +82,19 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);cx.drawImage(bg,0,0);
  const x0=Math.floor(X/T),x1=(X+W)/T|0,y0=Math.floor(Y/T),y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
  for(let j=y0;j<=y1+2;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
-  if(c==='w'||c==='d'){if(!tile(cx,'water',i*T,j*T+T,T,1,t))cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);const fo=1+(f%2);cx.fillStyle='#e6f7ee';if(map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1]))cx.fillRect(i*T,j*T,3,T)}
-  if(c==='d'){cx.fillStyle='#5d4334';cx.fillRect(i*T,j*T,T,T);for(let n=0;n<4;n++){cx.fillStyle=n%2?'#a57f5c':'#b98f68';cx.fillRect(i*T,j*T+n*8,T,7)}}
-  if(c==='t')E.push([j*T+T,()=>tile(cx,'tree',i*T,j*T+T)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
+  if(c==='w'||c==='d'){if(!tile(cx,'water',i*T,j*T+T,T,1,t))cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);if(c==='w'&&seaRock(i,j))tile(cx,'seaRock',i*T,j*T+T,T,1,t+i*400);const fo=1+(f%2);cx.fillStyle='#e6f7ee';const sh=tileOK('shore');if(!sh&&map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(!sh&&map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1])&&!inBuild(i-1,j))cx.fillRect(i*T,j*T,3,T)}
+  if(c==='s')shoreTile(cx,i,j,t);
+  if(c==='e'&&tile(cx,'water',i*T,j*T+T,T,1,t)){cx.fillStyle='rgba(214,240,255,.38)';cx.fillRect(i*T,j*T,T,T)} // haut-fond
+  if(c==='f')tile(cx,'flowers',i*T,j*T+T,T,1,t);
+  if(c==='k'&&tileOK(rockTile()))E.push([j*T+T,()=>tile(cx,rockTile(),i*T,j*T+T)]);
+  if(c==='y')E.push([j*T+T,()=>hedge(cx,i,j)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
+  if(c==='d'&&!tile(cx,dockTile(i,j),i*T,j*T+T)){cx.fillStyle='#5d4334';cx.fillRect(i*T,j*T,T,T);for(let n=0;n<4;n++){cx.fillStyle=n%2?'#a57f5c':'#b98f68';cx.fillRect(i*T,j*T+n*8,T,7)}}
   if(c==='h'&&tile(cx,'tallGrass',i*T,j*T+T))E.push([j*T+T+.5,()=>tile(cx,'tallGrass',i*T,j*T+T,T,.4)]); // le bas repasse devant les pieds
   else if(c==='h'){const h=HEATH[(i+j)%3],w=Math.sin(t/700+i)>.6?1:0;cx.drawImage(h,i*T+w,j*T-2);E.push([j*T+T+.5,()=>cx.drawImage(h,0,20,T,16,i*T+w,j*T+18,T,16)])}}
+ for(const[i,j,w,k]of TREES)if(i+w>=x0&&i<=x1+1&&j>=y0&&j<=y1+2)E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T,w*T)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
- for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,b.x*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],b.x*T,(b.y+b.h)*T-128)]);
- for(const o of THING)E.push([o.y*T+T,()=>cx.drawImage(o.k==='sign'?SIGN:CHEST[S.f[o.id]?1:0],o.x*T,o.y*T)]);
+ for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,b.x*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
+ for(const o of THING)if(!taken(o))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.k==='sign'?o.pic||'sign':'ball',o.x*T,o.y*T+T)||cx.drawImage(o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
  for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);cx.drawImage(person(n.k,LOOK[n.k],n.d,0),n.x*T,n.y*T-10)}]);
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
   E.push([py+T+.2,()=>{sh(px,py);cx.drawImage(person('hero',LOOK.hero,S.d,fr),px|0,(py|0)-10)}]);
@@ -106,7 +112,7 @@ function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><img alt="" src
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au phare</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
  if(tab==='bag')s.innerHTML=`<p><b>Lanternes : ${S.bag.lanterne}</b><br>À utiliser en combat, sur une créature sauvage affaiblie.</p><p><b>Baumes : ${S.bag.baume}</b><br>Rend 20 PV. Choisis qui soigner :</p><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${dex(c.id).n}</b><small>${c.hp}/${maxHp(c)} PV</small></span><button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp>=maxHp(c)?'disabled':''}>Soigner</button></li>`).join('')}</ul>`;
- if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>S.seen[c.id]===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>S.seen[c.id]?`<li><img alt="" src="${iconURL(c.id)}"><span><b>${c.n}</b><small>${TYPES[c.t][0]}${S.seen[c.id]===2?' · '+c.d:' · aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les bruyères</small></span></li>`).join('')}</ul>`;
+ if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>S.seen[c.id]===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>S.seen[c.id]?`<li><img alt="" src="${iconURL(c.id)}"><span><b>${c.n}</b><small>${TYPES[c.t][0]}${S.seen[c.id]===2?' · '+c.d:' · aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;

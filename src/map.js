@@ -27,20 +27,48 @@ for(const k in TILE_SHEETS){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET
  im.onload=()=>{try{SHEET[k]=cleanSheet(im,c)}catch{return fail('Planche bloquée par le navigateur, lance le jeu par un serveur local : '+c.src)}if(ZONE)repaint()};im.src=c.src}
 const inSheet=m=>{const im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.width&&m.sy+m.sh<=im.height},tileOK=k=>inSheet(TILE_MAP[k]);
 // Découpe d'une tuile, sans sa couleur de fond si l'entrée a un champ clear
-const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear)clearColor(x,m.clear)});
-function tile(x,k,X,Y,w=T,part=1,t=0){if(!tileOK(k))return false;let m=TILE_MAP[k];
- if(m.frames&&t){const a={...m,sx:m.sx+Math.floor(t/(m.ms||260))%m.frames*m.step};if(inSheet(a))m=a}
- const im=cut(m),h=Math.round(m.sh*part);x.imageSmoothingEnabled=false;
- if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=m.sw*PX)x.drawImage(im,X+a,Y-T+b,m.sw*PX,m.sh*PX);return true}
- x.drawImage(im,0,m.sh-h,m.sw,h,Math.round(X+(w-m.sw*PX)/2+(m.dx||0)*PX),Math.round(Y-h*PX+(m.dy||0)*PX),m.sw*PX,h*PX);return true}
-// Bordures de chemin : chaque quart de case choisit sa tuile selon ses trois voisins. Pas de bordure contre le sable, l'eau, un bâtiment ou la sortie de carte.
-function pathTile(x,i,j){const p=TILE_MAP.path,e=p?.edges,q=e&&{...p,sx:e.sx,sy:e.sy,sw:4*e.step+p.sw,sh:2*e.step+p.sh};if(!e||!inSheet(q)||p.sw*2*PX!==T||p.sh*2*PX!==T)return tile(x,'path',i*T,j*T+T);
- const grassy=(a,b)=>'gfhkt'.includes(map[b]?.[a]??'p')&&!BUILD.some(o=>a>=o.x&&a<o.x+o.w&&b>=o.y&&b<o.y+o.h),H=T/2;
- for(const dy of[-1,1])for(const dx of[-1,1]){const v=grassy(i,j+dy),h=grassy(i+dx,j),d=grassy(i+dx,j+dy);
-  const c=h?(dx<0?0:4):v?2:(dx<0?1:3),r=v||!h?(dy<0?0:2):1,X=i*T+(dx>0?H:0),Y=j*T+(dy>0?H:0);
-  x.imageSmoothingEnabled=false;x.drawImage(cut(v||h||d?{...p,sx:e.sx+c*e.step,sy:e.sy+r*e.step}:p),X,Y,H,H)}
+const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear)clearColor(x,m.clear);if(m.erase)x.clearRect(...m.erase)});
+const hash=(i,j)=>((Math.imul(i+7,374761393)^Math.imul(j+3,668265263))>>>5)%997/997; // tirage fixe par case
+const frameOf=(m,t)=>{const f=m.frames;if(!f||!t)return m;const n=Math.floor(t/(m.ms||260)),a={...m,sx:Array.isArray(f)?f[n%f.length]:m.sx+n%f*m.step};return inSheet(a)?a:m};
+function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(!tileOK(k))return false;let m=frameOf(TILE_MAP[k],t);
+ if(m.variants)m={...m,sx:m.variants[Math.floor(hash(X/T,Y/T)*m.variants.length)]};
+ const im=cut(m),h=Math.round(m.sh*part),W=m.sw*PX;x.imageSmoothingEnabled=false;
+ if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=W)x.drawImage(im,X+a,Y-T+b,W,m.sh*PX);return true}
+ const l=Math.round(X+(w-W)/2+(m.dx||0)*PX),y=Math.round(Y-h*PX+(m.dy||0)*PX);
+ if(flip){x.save();x.translate(2*l+W,0);x.scale(-1,1)}
+ x.drawImage(im,0,m.sh-h,m.sw,h,l,y,W,h*PX);if(flip)x.restore();return true}
+const H=T/2,around=[[-1,-1],[1,-1],[-1,1],[1,1]],inBuild=(a,b)=>BUILD.some(o=>a>=o.x&&a<o.x+o.w&&b>=o.y&&b<o.y+o.h);
+// Sol bordé d'herbe : chaque quart de case choisit sa tuile selon ses trois voisins. Pas de bordure contre un bâtiment ou la sortie de carte.
+function groundTile(x,k,i,j){const p=TILE_MAP[k],e=p?.edges,q=e&&{...p,sx:e.sx,sy:e.sy,sw:4*e.step+p.sw,sh:2*e.step+p.sh};
+ if(!tileOK(k)||!e||!inSheet(q)||p.sw*PX!==H||p.sh*PX!==H)return tile(x,k,i*T,j*T+T);
+ const grassy=(a,b)=>'gfhkty'.includes(map[b]?.[a]??'p')&&!inBuild(a,b);x.imageSmoothingEnabled=false;
+ for(const[dx,dy]of around){const v=grassy(i,j+dy),h=grassy(i+dx,j),d=grassy(i+dx,j+dy),c=h?(dx<0?0:4):v?2:(dx<0?1:3),r=v||!h?(dy<0?0:2):1;
+  x.drawImage(cut(v||h||d?{...p,sx:e.sx+c*e.step,sy:e.sy+r*e.step}:p),i*T+(dx>0?H:0),j*T+(dy>0?H:0),H,H)}
  return true}
-const buildingTile=b=>b.soin?'center':b.k;
+// Rivage animé, par-dessus une case de sable : même principe, avec trois tuiles retournées selon le côté
+const wet=(a,b)=>'we'.includes(map[b]?.[a]??'s');
+function shoreTile(x,i,j,t){if(!tileOK('shore'))return;const m=frameOf(TILE_MAP.shore,t);x.imageSmoothingEnabled=false;
+ for(const[dx,dy]of around){const v=wet(i,j+dy),h=wet(i+dx,j),d=wet(i+dx,j+dy);if(!v&&!h&&!d)continue;
+  x.save();x.translate(i*T+H,j*T+H);x.scale(dx,dy);if(v&&!h)x.transform(0,1,1,0,0,0); // bord horizontal = bord vertical basculé
+  x.drawImage(cut({...m,sy:m.sy+(v&&h?18:v||h?9:0)}),0,0,H,H);x.restore()}}
+// Massif rocheux : bords arrondis à l'extérieur, plateau clair au centre, pied sombre en bas
+function cliffTile(x,c,i,j){const m=TILE_MAP.cliff;if(!tileOK('cliff')||!m.step)return false;const same=(a,b)=>(map[b]?.[a]??c)===c,u=same(i,j-1),d=same(i,j+1),l=same(i-1,j),r=same(i+1,j);x.imageSmoothingEnabled=false;
+ const rows=!u&&!d?[0,5]:!u?[0,1]:!d?[4,5]:[2,3];
+ for(const h of[0,1])rows.forEach((row,n)=>{const col=h?(r?(l?1:0):2):(l?(r?1:2):0),q={...m,sx:m.sx+col*m.step[0]+h*8,sy:m.sy+row*m.step[1],sw:8};if(inSheet(q))x.drawImage(cut(q),i*T+h*H,j*T+n*H,H,H)});return true}
+// Arbres : grands arbres sur les blocs de 2 x 2, puis arbres simples, et petits modèles pour les isolés
+let TREES=[];
+function plantTrees(){TREES=[];const used=new Set(),is=(i,j)=>map[j]?.[i]==='t'&&!used.has(i+','+j);
+ for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){if(!is(i,j))continue;
+  if(tileOK('bigTree')&&is(i+1,j)&&is(i,j+1)&&is(i+1,j+1)){for(const k of[[i,j],[i+1,j],[i,j+1],[i+1,j+1]])used.add(k+'');TREES.push([i,j+1,2,'bigTree']);continue}
+  used.add(i+','+j);const alone=!around.concat([[0,-1],[0,1],[-1,0],[1,0]]).some(([a,b])=>map[j+b]?.[i+a]==='t');
+  TREES.push([i,j,1,alone?['smallTree','bush','cutTree','tree'][Math.floor(hash(i,j)*4)]:'tree'])}}
+function hedge(x,i,j){const y=(a,b)=>map[b]?.[a]==='y',u=y(i,j-1),d=y(i,j+1),l=y(i-1,j),r=y(i+1,j);
+ const k=l&&r?'hedgeH':r&&d?'hedgeTL':l&&d?'hedgeTR':u&&r?'hedgeBL':u&&l?'hedgeBR':u&&d?'hedgeV':l||r?'hedgeEndR':u?'hedgeEndB':'hedgeEndT';return tile(x,k,i*T,j*T+T,T,1,0,r&&!l&&k==='hedgeEndR')}
+const seaRock=(i,j)=>hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
+const rockTile=()=>ZONE.kind==='cave'?'rockCave':ZONE.kind==='gym'?'statue':ZONE.rock?'rockCliff':'rock';
+const pathTile=()=>ZONE.kind==='town'?'pathTown':ZONE.rock||ZONE.pal===CLAY?'pathEarth':'path';
+const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
+const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 
 /* Rencontres : [numéro, niveau min, niveau max, poids] */
 const WILD={
@@ -80,9 +108,9 @@ const sign=(x,y,t)=>({k:'sign',x,y,t}),chest=(id,x,y,it,q)=>({k:'chest',id,x,y,i
 /* links : zone voisine dans chaque direction (n, s, e, w). ex : colonne ou ligne du passage si elle n'est pas centrale. */
 const ZONES={
  port:{name:'Port-Lanterne',kind:'port',links:{n:'r1'},ex:{n:11},
-  build:[{k:'lab',x:15,y:3,w:4,h:4,door:[17,6]},{k:'house',x:4,y:3,w:5,h:3,c:0,door:[6,5]},{k:'house',x:4,y:12,w:5,h:3,c:1,door:[6,14]},{k:'house',x:15,y:12,w:5,h:3,c:2,door:[17,14]}],
+  build:[{k:'lab',x:15,y:3,w:4,h:4,door:[17,6]},{k:'house',v:'rouge',x:4,y:3,w:5,h:3,c:0,door:[6,5]},{k:'house',v:'sombre',x:4,y:12,w:5,h:3,c:1,door:[6,14]},{k:'house',v:'verte',x:15,y:12,w:5,h:3,c:2,door:[17,14]}],
   npc:[{k:'solveig',x:16,y:8,d:0,n:'Solveig'},{k:'pecheur',x:12,y:18,d:3,n:'Goulven'},{k:'petite',x:9,y:8,d:3,n:'Naïg'}],
-  thing:[sign(10,3,'PORT-LANTERNE. Au nord, la Route 1.')]},
+  thing:[{...sign(10,3,'PORT-LANTERNE. Au nord, la Route 1.'),pic:'signTown'}]},
  r1:{name:'Route 1 · Sentier des Bruyères',kind:'r1',links:{s:'port',n:'foret'},ex:{s:11,n:8},
   npc:[{k:'timea',x:10,y:4,d:0,n:'Timéa'}],
   thing:[sign(14,9,'ROUTE 1. Au nord, la Forêt des Aiguilles.'),chest('c1',18,21,'baume',2),chest('c2',3,12,'lanterne',4),chest('c3',19,3,'baume',3)]},
@@ -107,12 +135,13 @@ const ZONES={
  v8:{name:'Terre-Haute',kind:'town',pal:CLAY,links:{w:'r5'},talk:'Huit badges ? Peu de gens peuvent en dire autant.'}
 };
 const OPP={n:'s',s:'n',e:'w',w:'e'},FOLK=['petite','pecheur','timea'],SIDE={n:'au nord',s:'au sud',e:'à l’est',w:'à l’ouest'};
-GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:4,y:7,w:5,h:3,c:1,door:[6,9],soin:1},{k:'house',x:4,y:17,w:5,h:3,c:0,door:[6,19]}];
- if(!v.pond)houses.push({k:'house',x:15,y:17,w:5,h:3,c:2,door:[17,19]});
+const MODEL=['grise','house','sarcelle','beige','mauve','violette','grange','brique']; // maison de chaque ville
+GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:4,y:7,w:5,h:3,c:1,door:[6,9],soin:1},v.pond?{k:'house',v:MODEL[i],x:4,y:17,w:5,h:3,c:0,door:[6,19]}:{k:'shop',x:4,y:17,w:4,h:3,c:0,door:[6,19]}];
+ if(!v.pond)houses.push({k:'house',v:MODEL[i],x:15,y:17,w:5,h:3,c:2,door:[17,19]});
  v.build=[{k:'gym',x:14,y:5,w:7,h:5,door:[17,9],to:a,col:g.c},...houses];
  v.npc=[{k:'soin',x:8,y:10,d:0,n:'Soigneuse'},{k:FOLK[i%3],x:9,y:16,d:3,n:'Habitant',t:v.talk}];
  if(v.gift)v.npc.push({k:'don',x:14,y:15,d:0,n:'Éleveur',gift:v.gift});
- v.thing=[sign(13,10,`${v.name.toUpperCase()}. Arène ${i+1}, type ${g.type}. ${Object.entries(v.links).map(([d,z])=>`${SIDE[d][0].toUpperCase()+SIDE[d].slice(1)} : ${ZONES[z].name}`).join('. ')}.`)];
+ v.thing=[{pic:'signGym',...sign(13,10,`${v.name.toUpperCase()}. Arène ${i+1}, type ${g.type}. ${Object.entries(v.links).map(([d,z])=>`${SIDE[d][0].toUpperCase()+SIDE[d].slice(1)} : ${ZONES[z].name}`).join('. ')}.`)}];
  ZONES[a]={name:`Arène ${i+1} · ${g.type}`,kind:'gym',col:g.c,links:{s:{z:g.town,x:17,y:10}},npc:[{k:'champ'+i,x:5,y:3,d:0,n:g.n,gym:i}]}});
 
 const walk=c=>'gfhpsdcei'.includes(c),MEET='hce';
@@ -129,7 +158,7 @@ const KIND={
   rect(10,16,16,5,'w');rect(8,15,13,1,'s');rect(8,16,2,5,'s');rect(0,0,2,MH,'t');rect(2,0,18,1,'t','g');rect(2,19,6,2,'t');
   road([[11,0],[11,13]]);rect(5,10,14,2,'p');scatter(30,()=>rnd()<.7?'f':'k');rect(12,16,2,4,'d')},
  r1(){for(let y=0;y<MH;y++){const s=22+Math.round(Math.sin(y*.45)*1.2);rect(s-1,y,1,1,'s');rect(s,y,MW-s,1,'w')}
-  rect(0,0,2,MH,'t');rect(0,0,22,2,'t','gs');rect(2,MH-1,18,1,'t','g');rect(2,15,10,1,'t','g');rect(10,16,1,6,'t','g');rect(13,6,8,1,'t','g');
+  rect(0,0,2,MH,'t');rect(0,0,22,2,'t','gs');rect(2,MH-1,18,1,'t','g');rect(2,15,10,1,'y','g');rect(10,16,1,6,'y','g');rect(13,6,8,1,'y','g');
   road([[11,MH-2],[11,24],[6,24],[6,18],[15,18],[15,10],[8,10],[8,0]]);
   rect(4,20,6,3,'h','gp');rect(12,11,8,5,'h','gp');rect(3,7,8,2,'h','gp');rect(13,20,6,5,'h','g');rect(3,11,5,3,'h','g');rect(14,2,6,3,'h','g');
   scatter(45,()=>rnd()<.7?'f':'k')},
@@ -155,11 +184,13 @@ function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=DIMS[ZONE.kind]||[24,26]
  KIND[ZONE.kind]();
  if(ZONE.kind==='gym')rect(5,MH-1,2,1,'i');
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i'})[ZONE.kind]||'g';
- for(const b of BUILD){rect(b.x,b.y,b.w,b.h,'g');const[x,y]=b.door;map[y+1][x]=floor(map[y+1][x])}
+ for(const b of BUILD){const m=TILE_MAP[buildingTile(b)];if(m?.door!==undefined){b.x=b.door[0]-m.door;b.w=Math.ceil(m.sw*PX/T)} // l'emprise suit le modèle
+  rect(b.x,b.y,b.w,b.h,'g');const[x,y]=b.door;map[y+1][x]=floor(map[y+1][x])}
  for(const o of[...NPC,...THING]){map[o.y][o.x]=o.k==='pecheur'?map[o.y][o.x]:floor(map[o.y][o.x]);if(!NPC.includes(o)||o.k!=='pecheur')if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('')}
- paintSeed=seed;bg=paint()}
-function repaint(){seed=paintSeed;bg=paint()} // même tirage, avec les textures arrivées entre-temps
-function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||THING.some(n=>n.x===x&&n.y===y)}
+ paintSeed=seed;plantTrees();bg=paint()}
+const taken=o=>o.k==='chest'&&!!S?.f[o.id]; // objet déjà ramassé
+function repaint(){seed=paintSeed;plantTrees();bg=paint()} // même tirage, avec les textures arrivées entre-temps
+function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||THING.some(n=>n.x===x&&n.y===y&&!taken(n))}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
 function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b)return{z:b.to,x:5,y:10,d:1};
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
@@ -170,14 +201,15 @@ function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;le
 const paint=()=>layer(MW*T,MH*T,x=>{
  const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',gym=ZONE.kind==='gym',col=ZONE.col;
  const get=(i,j)=>map[j]?.[i]??'t';
- const inside=cave||gym,floored=inside&&tileOK('floor'),tint=cave?'#75697a':ZONE.pal?.[0];
+ const inside=cave||gym,base=cave?'floor':gym?'gymFloor':'grass',floored=inside&&tileOK(base),tint=cave?'#75697a':ZONE.pal?.[0];
  // 1. sol de base sous toutes les cases, légèrement teinté pour garder l'ambiance de chaque zone
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T;
-  if(tile(x,inside?'floor':'grass',X,Y+T)){if(tint){x.globalAlpha=.35;R(tint,X,Y,T,T);x.globalAlpha=1}}
+  if(tile(x,base,X,Y+T)){if(tint){x.globalAlpha=.35;R(tint,X,Y,T,T);x.globalAlpha=1}}
   else{R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
  // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T,c=map[j][i];
-  const name={f:'flowers',p:'path',r:'cliff',x:'wall'}[c];if(name&&tileOK(name)&&(c==='p'?pathTile(x,i,j):tile(x,name,X,Y+T)))continue;
+  if(c==='p'&&groundTile(x,pathTile(),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&cliffTile(x,c,i,j)||gym&&c==='x'&&tile(x,'wall',X,Y+T))continue;
+  if(c==='f'&&tileOK('flowers')||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile())&&!gym&&(!cave||floored))continue; // dessinés dans main.js
   if(c==='f'){for(let n=0;n<4;n++){const a=X+4+rnd()*22,b=Y+4+rnd()*20,q=['#fff3c4','#f7a6b4','#ffffff'][n%3];R('#5f9458',a+1,b+4,2,5);R(q,a-1,b,6,4);R(q,a+1,b-2,2,8);R('#e6a62e',a+1,b+1,2,2)}}
   if('swde'.includes(c)){R('#ecd9a6',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#dcc48b':'#f8ebc4',X+rnd()*30,Y+rnd()*30,2,2)}
   if(c==='e'){R('rgba(84,178,200,.72)',X,Y,T,T);for(let n=0;n<4;n++)R('#bfe8e6',X+rnd()*22,Y+3+n*8,8,2)}
@@ -188,7 +220,7 @@ const paint=()=>layer(MW*T,MH*T,x=>{
   if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
   if(c==='x'){const open=get(i,j+1)!=='x'&&j+1<MH;R(gym?'#4a4456':'#3b3344',X,Y,T,T);if(!gym)for(let n=0;n<6;n++)R('#473e52',X+rnd()*26,Y+rnd()*28,5,3);if(open){R(gym?col:'#574c62',X,Y+8,T,24);R('rgba(255,255,255,.2)',X,Y+8,T,3);R('rgba(0,0,0,.25)',X,Y+28,T,4)}}
   if(c==='r'){R('#8d8172',X,Y,T,T);R('#a89b89',X,Y,T,10);for(let n=0;n<5;n++)R(n%2?'#786c5f':'#9d907f',X+rnd()*24,Y+10+rnd()*18,7,3);R('#6a5f54',X,Y+29,T,3)}
-  if(c==='k'){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(ZONE.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
+  if(c==='k'&&!tileOK(rockTile())){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(ZONE.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
  }});
 const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  R('#3a3650',4,70,152,118);R('#efe8da',7,73,146,112);R('#cfc6b5',7,170,146,15);
