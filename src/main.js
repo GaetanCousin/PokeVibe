@@ -81,7 +81,7 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);cx.drawImage(bg,0,0);
  const x0=Math.floor(X/T),x1=(X+W)/T|0,y0=Math.floor(Y/T),y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
  for(let j=y0;j<=y1+2;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
-  if(c==='w'||c==='d'){if(!tile(cx,'water',i*T,j*T+T))cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);const fo=1+(f%2);cx.fillStyle='#e6f7ee';if(map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1]))cx.fillRect(i*T,j*T,3,T)}
+  if(c==='w'||c==='d'){if(!tile(cx,'water',i*T,j*T+T,T,1,t))cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);const fo=1+(f%2);cx.fillStyle='#e6f7ee';if(map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1]))cx.fillRect(i*T,j*T,3,T)}
   if(c==='d'){cx.fillStyle='#5d4334';cx.fillRect(i*T,j*T,T,T);for(let n=0;n<4;n++){cx.fillStyle=n%2?'#a57f5c':'#b98f68';cx.fillRect(i*T,j*T+n*8,T,7)}}
   if(c==='t')E.push([j*T+T,()=>tile(cx,'tree',i*T,j*T+T)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
   if(c==='h'&&tile(cx,'tallGrass',i*T,j*T+T))E.push([j*T+T+.5,()=>tile(cx,'tallGrass',i*T,j*T+T,T,.4)]); // le bas repasse devant les pieds

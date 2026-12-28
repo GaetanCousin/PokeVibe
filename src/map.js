@@ -25,12 +25,21 @@ const SHEET_ERR={};
 for(const k in TILE_SHEETS){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
  im.onerror=()=>fail('Planche introuvable : '+c.src);
  im.onload=()=>{try{SHEET[k]=cleanSheet(im,c)}catch{return fail('Planche bloquée par le navigateur, lance le jeu par un serveur local : '+c.src)}if(ZONE)repaint()};im.src=c.src}
-const tileOK=k=>{const m=TILE_MAP[k],im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.width&&m.sy+m.sh<=im.height};
+const inSheet=m=>{const im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.width&&m.sy+m.sh<=im.height},tileOK=k=>inSheet(TILE_MAP[k]);
 // Découpe d'une tuile, sans sa couleur de fond si l'entrée a un champ clear
 const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear)clearColor(x,m.clear)});
-function tile(x,k,X,Y,w=T,part=1){if(!tileOK(k))return false;const m=TILE_MAP[k],im=cut(m),h=Math.round(m.sh*part);x.imageSmoothingEnabled=false;
+function tile(x,k,X,Y,w=T,part=1,t=0){if(!tileOK(k))return false;let m=TILE_MAP[k];
+ if(m.frames&&t){const a={...m,sx:m.sx+Math.floor(t/(m.ms||260))%m.frames*m.step};if(inSheet(a))m=a}
+ const im=cut(m),h=Math.round(m.sh*part);x.imageSmoothingEnabled=false;
  if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=m.sw*PX)x.drawImage(im,X+a,Y-T+b,m.sw*PX,m.sh*PX);return true}
  x.drawImage(im,0,m.sh-h,m.sw,h,Math.round(X+(w-m.sw*PX)/2+(m.dx||0)*PX),Math.round(Y-h*PX+(m.dy||0)*PX),m.sw*PX,h*PX);return true}
+// Bordures de chemin : chaque quart de case choisit sa tuile selon ses trois voisins. Pas de bordure contre le sable, l'eau, un bâtiment ou la sortie de carte.
+function pathTile(x,i,j){const p=TILE_MAP.path,e=p?.edges,q=e&&{...p,sx:e.sx,sy:e.sy,sw:4*e.step+p.sw,sh:2*e.step+p.sh};if(!e||!inSheet(q)||p.sw*2*PX!==T||p.sh*2*PX!==T)return tile(x,'path',i*T,j*T+T);
+ const grassy=(a,b)=>'gfhkt'.includes(map[b]?.[a]??'p')&&!BUILD.some(o=>a>=o.x&&a<o.x+o.w&&b>=o.y&&b<o.y+o.h),H=T/2;
+ for(const dy of[-1,1])for(const dx of[-1,1]){const v=grassy(i,j+dy),h=grassy(i+dx,j),d=grassy(i+dx,j+dy);
+  const c=h?(dx<0?0:4):v?2:(dx<0?1:3),r=v||!h?(dy<0?0:2):1,X=i*T+(dx>0?H:0),Y=j*T+(dy>0?H:0);
+  x.imageSmoothingEnabled=false;x.drawImage(cut(v||h||d?{...p,sx:e.sx+c*e.step,sy:e.sy+r*e.step}:p),X,Y,H,H)}
+ return true}
 const buildingTile=b=>b.soin?'center':b.k;
 
 /* Rencontres : [numéro, niveau min, niveau max, poids] */
@@ -168,7 +177,7 @@ const paint=()=>layer(MW*T,MH*T,x=>{
   else{R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
  // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T,c=map[j][i];
-  const name={f:'flowers',p:'path',r:'cliff',x:'wall'}[c];if(name&&tile(x,name,X,Y+T))continue;
+  const name={f:'flowers',p:'path',r:'cliff',x:'wall'}[c];if(name&&tileOK(name)&&(c==='p'?pathTile(x,i,j):tile(x,name,X,Y+T)))continue;
   if(c==='f'){for(let n=0;n<4;n++){const a=X+4+rnd()*22,b=Y+4+rnd()*20,q=['#fff3c4','#f7a6b4','#ffffff'][n%3];R('#5f9458',a+1,b+4,2,5);R(q,a-1,b,6,4);R(q,a+1,b-2,2,8);R('#e6a62e',a+1,b+1,2,2)}}
   if('swde'.includes(c)){R('#ecd9a6',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#dcc48b':'#f8ebc4',X+rnd()*30,Y+rnd()*30,2,2)}
   if(c==='e'){R('rgba(84,178,200,.72)',X,Y,T,T);for(let n=0;n<4;n++)R('#bfe8e6',X+rnd()*22,Y+3+n*8,8,2)}
