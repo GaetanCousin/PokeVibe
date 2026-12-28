@@ -1,6 +1,6 @@
 const spriteCache = {};
 
-const HOST = "https://" + "githubusercontent.com";
+const HOST = "https://" + "raw." + "githubusercontent.com";
 const PATH = "/PokeAPI/sprites/master/sprites/pokemon";
 
 function getNum(id) {
