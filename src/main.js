@@ -1,0 +1,101 @@
+// Boucle principale : exploration, dialogues, menu, sauvegarde, commandes.
+const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
+const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
+let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
+const fresh=()=>({x:11,y:36,d:0,fx:11,fy:35,team:[make('voltuette',5)],box:[],bag:{lanterne:6,baume:3},seen:{voltuette:2},f:{},snd:true});
+const valid=d=>d&&Array.isArray(d.team)&&d.team.length&&d.team.every(c=>dex(c.id));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}}
+function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
+
+function dialog(lines){held=null;return new Promise(r=>{let i=0;mode='talk';const show=()=>{if(i>=lines.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{$('msg').textContent=lines[i++];$('msg').hidden=false;$('msg').classList.add('more');beep(420,.03)}};talk=show;show()})}
+async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
+ const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b;
+ const n=NPC.find(n=>n.x===x&&n.y===y),o=THING.find(n=>n.x===x&&n.y===y),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
+ if(n){n.d=[1,0,3,2][S.d];return speak(n)}
+ if(o?.k==='sign')return dialog([o.t]);
+ if(o){if(S.f[o.id])return dialog(['Le coffre est vide.']);S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${o.it}s !`])}
+ if(h)return dialog([h.k==='lab'?'L’atelier du phare. Solveig travaille dehors aujourd’hui.':pick(['Ça sent la soupe de poisson. Personne ne répond.','Une lanterne brille à la fenêtre.'])]);
+ if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
+async function speak(n){
+ if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;save();beep(660,.2);
+  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tes lanternes sont pleines.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, la gardienne de ce phare.','Cette Voltuette ne te quitte plus d’une plume. Prends-en soin.','Au nord, des créatures vivent dans les bruyères violettes. Affaiblis-les, puis tends une lanterne.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
+ if(n.k==='pecheur')return dialog(['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
+ if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois coffres le long du sentier. Je n’en ai trouvé aucun.']);
+ if(S.f.win)return dialog(['Timéa : La cale t’est ouverte. Les îles du large seront bientôt à portée de voile.']);
+ await dialog(['Timéa : Halte ! Nul ne rejoint la cale sans passer mon épreuve.','Montre-moi ce que ta lumière a dans le ventre !']);
+ const r=await battle([make('crabaroc',6),make('phalumine',7)],{name:'Timéa'});
+ if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 lanternes.','Fin de ce premier chapitre. Tu peux continuer à explorer et compléter ton carnet.'])}else if(r==='lose')await lost()}
+async function lost(){S.team.forEach(heal);Object.assign(S,{x:16,y:36,d:1,fx:16,fy:37});save();await dialog(['Tout s’assombrit…','Solveig : Doucement. Ton équipe est soignée, repose-toi un peu.'])}
+const WILD=[['aigrelou',24],['crabaroc',18],['limelune',16],['tatousse',14],['cendrynx',14],['loutrail',14],['phalumine',10]];
+let calm=0;
+async function step(){save();if(map[S.y][S.x]!=='h')return;if(calm-->0||Math.random()>.13)return;calm=4;
+ let r=Math.random()*110,id=WILD.find(w=>(r-=w[1])<0)?.[0]||'aigrelou';S.seen[id]??=1;const l=Math.min(5,2+(Math.random()*2|0)+(S.y<16?1:0)+(S.y<9?1:0));
+ if(await battle([make(id,l)])==='lose')await lost()}
+
+function tick(t){const dt=Math.min(50,t-last);last=t;
+ if(mode==='world'){if(mv){mv.t+=dt/(run?125:215);if(mv.t>=1){mv=null;step()}}
+  if(!mv&&held!==null&&mode==='world'){S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;if(!blocked(x,y)){mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y}}}
+ draw(t);requestAnimationFrame(tick)}
+function size(){const r=$('screen').getBoundingClientRect();if(!r.width)return;const w=r.width>460?384:320;cv.width=w;cv.height=Math.max(160,Math.round(w*r.height/r.width))}
+function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
+ if(B&&(document.body.classList.contains('fight'))){drawBattle(cx,W,H,t);return}
+ const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=L(mv?mv.x:S.x,S.x)*T,py=L(mv?mv.y:S.y,S.y)*T;
+ const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;let X=px+16-W/2,Y=py+16-H/2;
+ if(mode==='title'){X=11*T+Math.sin(t/5000)*20;Y=25.2*T}
+ X=Math.round(Math.max(0,Math.min(MW*T-W,X)));Y=Math.round(Math.max(0,Math.min(MH*T-H,Y)));
+ cx.setTransform(1,0,0,1,-X,-Y);cx.drawImage(bg,X,Y,W,H,X,Y,W,H);
+ const x0=X/T|0,x1=(X+W)/T|0,y0=Y/T|0,y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
+ for(let j=y0;j<=y1+1;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
+  if(c==='w'||c==='d'){cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);const fo=1+(f%2);cx.fillStyle='#e6f7ee';if(map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1]))cx.fillRect(i*T,j*T,3,T)}
+  if(c==='d'){cx.fillStyle='#5d4334';cx.fillRect(i*T,j*T,T,T);for(let n=0;n<4;n++){cx.fillStyle=n%2?'#a57f5c':'#b98f68';cx.fillRect(i*T,j*T+n*8,T,7)}}
+  if(c==='t')E.push([j*T+T,()=>cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
+  if(c==='h'){const h=HEATH[(i+j)%3],w=Math.sin(t/700+i)>.6?1:0;cx.drawImage(h,i*T+w,j*T-2);E.push([j*T+T+.5,()=>cx.drawImage(h,0,20,T,16,i*T+w,j*T+18,T,16)])}}
+ const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
+ for(const b of BUILD)E.push([(b.y+b.h)*T,()=>b.k==='lab'?cx.drawImage(LAB,b.x*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],b.x*T,(b.y+b.h)*T-128)]);
+ for(const o of THING)E.push([o.y*T+T,()=>cx.drawImage(o.k==='sign'?SIGN:CHEST[S.f[o.id]?1:0],o.x*T,o.y*T)]);
+ for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);cx.drawImage(person(n.k,LOOK[n.k],n.d,0),n.x*T,n.y*T-10)}]);
+ if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
+  E.push([py+T+.2,()=>{sh(px,py);cx.drawImage(person('hero',LOOK.hero,S.d,fr),px|0,(py|0)-10)}]);
+  E.push([fy+T+.1,()=>{sh(fx,fy);const up=S.y<S.fy&&S.d===1,hop=Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=creature(ld.id,up,34);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);cx.drawImage(s,-17,0);cx.restore()}])}
+ E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());cx.setTransform(1,0,0,1,0,0);
+ if(B&&B.wipe<1){cx.fillStyle='#241f3a';for(let i=0;i<9;i++){const w=W*(1-B.wipe);cx.fillRect(i%2?W-w:0,i*H/9,w,H/9+1)}}}
+
+// Menu
+function menu(tab='team'){if(mode!=='world'||mv)return;mode='menu';held=null;$('sheet').hidden=false;sheet(tab)}
+function closeMenu(){$('sheet').hidden=true;mode='world';save()}
+function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${dex(c.id).n}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV · ${TYPES[dex(c.id).t][0]}</small></span><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+ if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au phare</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
+ if(tab==='bag')s.innerHTML=`<p><b>Lanternes : ${S.bag.lanterne}</b><br>À utiliser en combat, sur une créature sauvage affaiblie.</p><p><b>Baumes : ${S.bag.baume}</b><br>Rend 20 PV. Choisis qui soigner :</p><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${dex(c.id).n}</b><small>${c.hp}/${maxHp(c)} PV</small></span><button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp>=maxHp(c)?'disabled':''}>Soigner</button></li>`).join('')}</ul>`;
+ if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>S.seen[c.id]===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>S.seen[c.id]?`<li><img alt="" src="${iconURL(c.id)}"><span><b>${c.n}</b><small>${TYPES[c.t][0]}${S.seen[c.id]===2?' · '+c.d:' · aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les bruyères</small></span></li>`).join('')}</ul>`;
+ if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button>`}
+$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
+ if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
+ if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
+ if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
+ if(k==='snd'){S.snd=!S.snd;sheet('opt')}
+ if(k==='new'){if(i){S=fresh();closeMenu()}else sheet('opt','sure')}save()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sheet(b.dataset.t));$('close').onclick=closeMenu;$('menu').onclick=()=>menu();
+
+// Commandes tactiles : le pouce peut glisser d'une direction à l'autre
+const pad=$('pad'),aim=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;held=Math.hypot(x,y)<r.width*.09?null:Math.abs(x)>Math.abs(y)?(x<0?2:3):(y<0?1:0);pad.dataset.d=held??''};
+pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch{}KB=false;aim(e);if(mode!=='world')held=null};pad.onpointermove=e=>{if(e.buttons&&mode==='world')aim(e)};
+const off=()=>{held=null;pad.dataset.d=''};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=off;
+$('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.();
+$('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
+document.oncontextmenu=e=>e.preventDefault();
+const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
+addEventListener('keydown',e=>{KB=true;const d=KM[e.code];
+ if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
+ if(e.shiftKey)run=true;if(e.repeat)return;
+ if(e.code==='Escape'||e.code==='Backspace'){if(mode==='menu')closeMenu();else if(B?.back)B.back();else menu()}
+ if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
+addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
+
+function start(d){const s=valid(d?.S)?d.S:load();S=s||fresh();if(blocked(S.x,S.y))Object.assign(S,{x:11,y:36,fx:11,fy:35});
+ $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=()=>{mode='world';$('title').hidden=true;document.activeElement.blur();beep(520,.1);if(!s)dialog(['Port-Lanterne, à marée basse.','Solveig t’attend devant le phare. Approche-toi d’elle et appuie sur A.'])};
+ if(d?.on)$('go').click();
+ size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}
+window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
