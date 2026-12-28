@@ -17,6 +17,10 @@ jobs:
           python3 - << 'EOF'
           import json, urllib.request
 
+          HOST = "https://" + "pokeapi.co"
+          API_POKEMON = HOST + "/api/v2/pokemon/"
+          API_SPECIES = HOST + "/api/v2/pokemon-species/"
+
           TYPE_MAP = {
               "grass": "seve", "bug": "seve",
               "fire": "braise", "dragon": "braise",
@@ -39,8 +43,8 @@ jobs:
 
           pokedex = []
           for i in range(1, 152):
-              req_p = urllib.request.Request(f"https://pokeapi.co{i}", headers={"User-Agent": "Mozilla/5.0"})
-              req_s = urllib.request.Request(f"https://pokeapi.co{i}", headers={"User-Agent": "Mozilla/5.0"})
+              req_p = urllib.request.Request(API_POKEMON + str(i), headers={"User-Agent": "Mozilla/5.0"})
+              req_s = urllib.request.Request(API_SPECIES + str(i), headers={"User-Agent": "Mozilla/5.0"})
               p_data = json.loads(urllib.request.urlopen(req_p).read())
               s_data = json.loads(urllib.request.urlopen(req_s).read())
               
