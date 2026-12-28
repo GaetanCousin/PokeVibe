@@ -5,7 +5,8 @@
    gap   : lignes vides de 1 px à retirer (une toutes les `every`, la première en x et en y), pour recoller les tuiles entre elles. */
 const TILE_SHEETS={
  terrain:  {src:'assets/tiles/terrain.png',clear:'#9933cc'},
- buildings:{src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6}} // fond déjà transparent
+ buildings:{src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6}}, // fond déjà transparent
+ caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}}       // idem, grille 16x16 parfaite une fois nettoyée
 };
 
 /* sx, sy : coin haut gauche dans la planche NETTOYÉE, celle que montre l'inspecteur. sw, sh : taille. En pixels source, affichés x2.
@@ -13,14 +14,18 @@ const TILE_SHEETS={
    Entrée à null ou hors de la planche : le dessin par code est utilisé pour ce type.
    Facultatif :
    dx, dy   : décalage de l'affichage.
-   clear    : couleur effacée dans la tuile (l'herbe autour d'un arbre, par exemple).
+   clear    : couleur, ou liste de couleurs, effacée dans la tuile (l'herbe autour d'un arbre, par exemple).
    erase    : zone [x, y, largeur, hauteur] effacée dans la tuile, quand un voisin de planche dépasse dessus.
    repeat   : répète une petite tuile pour remplir la case.
    variants : autres sx possibles, choisis selon la case.
    frames   : animation, liste des sx de chaque image, ou nombre d'images espacées de `step`. ms : durée d'une image.
    edges    : bordures avec l'herbe, bloc de 5 x 3 tuiles de même taille espacées de `step` (coins, bords, angles rentrants).
    door     : colonne de la porte d'une maison, en partant de 0. */
-const HERBE='#70c8a0';
+const HERBE='#70c8a0',HERBE2=['#70c8a0','#85c7a3']; // herbe de terrain.png et de caves.png (deux teintes : avec et sans le profil de couleur du fichier)
+// Raccourcis pour caves.png : colonne et ligne de la grille 16x16
+const G=(c,r,o)=>({img:'caves',sx:c*16,sy:r*16,sw:16,sh:16,...o});
+/* Parois : une tuile par position. inner = plein, top/face/left/right = bords, tl/tr/bl/br = coins, se/sw = angles rentrants */
+const ROCHE=(c,parts,o)=>({...G(...c,o),parts:{inner:c,...parts}});
 const TILE_MAP={
  // Sols
  grass:     {img:'terrain',sx:57, sy:64, sw:16,sh:16,variants:[57,57,57,40,23,6]},
@@ -30,7 +35,32 @@ const TILE_MAP={
  sand:      {img:'terrain',sx:242,sy:112,sw:8, sh:8,repeat:true,clear:HERBE,edges:{sx:215,sy:103,step:9}},
  floor:     {img:'terrain',sx:224,sy:85, sw:8, sh:8,repeat:true}, // grottes
  gymFloor:  {img:'terrain',sx:229,sy:166,sw:16,sh:16},            // arènes
- wall:      null,                                                // murs d'arène : à la couleur du badge, dessinés par code
+ pathMount: G(0,24,{clear:HERBE2,block:1}), // sentier de gravier, bordures lues dans le bloc de 5 x 3 tuiles à partir d'ici
+
+ // Grottes et montagne
+ wallMount: ROCHE([19,19],{top:[19,18],face:[20,18],left:[21,18],right:[22,18],tl:[19,15],tr:[22,15],bl:[19,17],br:[22,17],se:[20,20],sw:[19,20]},{clear:HERBE2}),
+ wallRed:   ROCHE([19,30],{top:[20,31],face:[21,31],left:[22,30],right:[23,30],tl:[22,31],tr:[23,31],bl:[20,32],br:[21,32],se:[20,33],sw:[21,33]}),
+ wallGrey:  ROCHE([0,42], {top:[1,43], face:[2,43], left:[3,42], right:[4,42], tl:[3,43], tr:[4,43], bl:[1,44], br:[2,44], se:[1,45], sw:[2,45]}),
+ wallGreen: ROCHE([7,33], {top:[8,34], face:[9,34], left:[10,33],right:[11,33],tl:[10,34],tr:[11,34],bl:[8,35], br:[9,35], se:[8,36], sw:[9,36]}), // libre
+ floorRed:  G(21,30), floorGrey: G(2,42), floorGreen:G(9,33),
+ rockRed:   G(19,34), rockGrey:  G(0,46), rockGreen: G(9,37),
+ stairsMountL:G(20,17),stairsMountR:G(21,17),
+ stairsRedL:G(20,35), stairsRedR:G(21,35),
+ stairsGreyL:G(8,38), stairsGreyR:G(21,17),
+
+ // Intérieurs : sols, murs (tranches de façades répétées), fenêtres et mobilier
+ floorCenter:G(0,15), floorShop:G(14,27), floorHouse:G(7,30), floorLab:G(0,30),
+ wallCenter:{img:'buildings',sx:80, sy:197,sw:8, sh:32},
+ wallHouse: {img:'buildings',sx:552,sy:165,sw:24,sh:32},
+ wallShop:  {img:'buildings',sx:409,sy:71, sw:16,sh:29},
+ wallLab:   {img:'buildings',sx:80, sy:423,sw:8, sh:29},
+ wallGym:   {img:'buildings',sx:409,sy:71, sw:16,sh:29},
+ window:    {img:'buildings',sx:56, sy:198,sw:24,sh:12},
+ porthole:  {img:'buildings',sx:90, sy:423,sw:12,sh:12,dy:5},
+ counterL:  G(19,6), counterM:G(20,6), counterR:G(21,6),
+ crate:     G(19,3), drawers:{img:'caves',sx:320,sy:40,sw:16,sh:24},
+ bouquet:   G(21,3), vase:G(19,4), screenMap:G(20,4), screenPC:G(21,4),
+ machine:   {img:'caves',sx:352,sy:0,sw:32,sh:48},
 
  // Eau. shore : 3 rangées (angle, bord, coin) espacées de 9 px, retournées selon le côté
  water:     {img:'terrain',sx:4,  sy:3,  sw:16,sh:16,frames:8,step:17,ms:260},
@@ -75,7 +105,7 @@ const TILE_MAP={
  center:    {img:'buildings',sx:96, sy:16, sw:80, sh:70}, // maison des soins
  shop:      {img:'buildings',sx:16, sy:24, sw:64, sh:62,door:2},
  gym:       {img:'terrain',  sx:89, sy:231,sw:112,sh:79},
- lab:       null, // garde le phare dessiné par code
+ lab:       {img:'buildings',sx:16, sy:382,sw:112,sh:72,door:3},
 
  // Maisons : le champ v d'un bâtiment dans map.js choisit le modèle (house par défaut)
  house:     {img:'buildings',sx:544,sy:126,sw:80,sh:72,door:2},

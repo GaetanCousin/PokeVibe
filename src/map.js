@@ -15,8 +15,8 @@ const pix=(w,h,_,fn)=>layer(w,h,x=>fn({
    X = bord gauche, Y = bord bas, w = largeur de l'emprise, part = portion basse à dessiner (1 = tout). */
 const SHEET={},PX=T/16;
 // Rend une couleur transparente dans un canvas (petite tolérance)
-const clearColor=(x,hex)=>{const[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),d=x.getImageData(0,0,x.canvas.width,x.canvas.height),p=d.data;
- for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=3)p[i+3]=0;x.putImageData(d,0,0)};
+const clearColor=(x,hex)=>{if(Array.isArray(hex))return hex.forEach(h=>clearColor(x,h));const[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),d=x.getImageData(0,0,x.canvas.width,x.canvas.height),p=d.data;
+ for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=8)p[i+3]=0;x.putImageData(d,0,0)};
 // Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
 function cleanSheet(im,{gap,clear}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
   xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
@@ -38,10 +38,32 @@ function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(!tileOK(k))return false;let 
  if(flip){x.save();x.translate(2*l+W,0);x.scale(-1,1)}
  x.drawImage(im,0,m.sh-h,m.sw,h,l,y,W,h*PX);if(flip)x.restore();return true}
 const H=T/2,around=[[-1,-1],[1,-1],[-1,1],[1,1]],inBuild=(a,b)=>BUILD.some(o=>a>=o.x&&a<o.x+o.w&&b>=o.y&&b<o.y+o.h);
+const grassy=(a,b)=>'gfhkty'.includes(map[b]?.[a]??'p')&&!inBuild(a,b);
+// Même chose pour les sols de caves.png : bloc de 5 x 3 tuiles de 16 px, dont on prend le bon quart
+function blockTile(x,p,i,j){x.imageSmoothingEnabled=false;
+ for(const[dx,dy]of around){const v=grassy(i,j+dy),h=grassy(i+dx,j),d=grassy(i+dx,j+dy),R=dx>0,B=dy>0;
+  const[c,r]=v&&h?(B?[R?2:1,1]:[R?4:3,1]):v?[B?4:3,0]:h?[R?2:1,0]:d?(B?[R?1:2,2]:[R?3:4,2]):[0,0];
+  x.drawImage(cut({...p,sx:p.sx+c*16+(R?8:0),sy:p.sy+r*16+(B?8:0),sw:8,sh:8}),i*T+(R?H:0),j*T+(B?H:0),H,H)}
+ return true}
+// Paroi rocheuse : la tuile dépend des côtés ouverts, moitié gauche et moitié droite séparément pour les murs d'une case
+function rockWall(x,k,c,i,j){const m=TILE_MAP[k];if(!tileOK(k)||!m.parts)return false;const same=(a,b)=>(map[b]?.[a]??c)===c,u=same(i,j-1),d=same(i,j+1),l=same(i-1,j),r=same(i+1,j),se=!same(i+1,j+1),sw=!same(i-1,j+1);x.imageSmoothingEnabled=false;
+ for(const h of[0,1]){const s=!l&&(!h||r)?0:!r&&(h||l)?2:1;
+  const n=!d?['bl','face','br'][s]:!u?['tl','top','tr'][s]:s!==1?['left','','right'][s]:se&&sw?(h?'se':'sw'):se?'se':sw?'sw':'inner',[a,b]=m.parts[n];
+  x.drawImage(cut({...m,parts:0,sx:a*16+h*8,sy:b*16,sw:8}),i*T+h*H,j*T,H,T)}
+ return true}
+const wallSet=()=>ZONE.kind==='cave'?'wall'+ZONE.set:'wallMount';
+const floorTile=()=>{const k=ZONE.kind==='cave'?'floor'+ZONE.set:ZONE.floor;return k&&tileOK(k)?k:ZONE.kind==='cave'?'floor':ZONE.kind==='gym'||ZONE.kind==='room'?'gymFloor':'grass'};
+// Escaliers aux passages : en travers de la falaise en montagne, au bord de la carte dans les grottes
+function stairs(x){const s=ZONE.kind==='cave'?ZONE.set:ZONE.rock?'Mount':'';if(!s)return;
+ for(const j of ZONE.kind==='cave'?[ZONE.links.n&&0,ZONE.links.s&&MH-1]:[1])if(map[j])for(let i=0;i<MW;i++)if('pc'.includes(map[j][i]))tile(x,'stairs'+s+('pc'.includes(map[j][i-1])?'R':'L'),i*T,j*T+T)}
+// Mur du fond d'une pièce : tranche de façade répétée sur les deux rangées du haut
+function backWall(x){const k=ZONE.wall||'wallGym';if(!tileOK(k))return false;const m=TILE_MAP[k],im=cut(m),W=m.sw*PX,h=m.sh*PX;x.imageSmoothingEnabled=false;x.save();x.beginPath();x.rect(T,0,(MW-2)*T,2*T);x.clip();
+ for(let a=T;a<(MW-1)*T;a+=W)x.drawImage(im,a,2*T-h,W,h);x.restore();for(const[w,i]of ZONE.win||[])tile(x,w,i*T,24,2*T);return true}
 // Sol bordé d'herbe : chaque quart de case choisit sa tuile selon ses trois voisins. Pas de bordure contre un bâtiment ou la sortie de carte.
 function groundTile(x,k,i,j){const p=TILE_MAP[k],e=p?.edges,q=e&&{...p,sx:e.sx,sy:e.sy,sw:4*e.step+p.sw,sh:2*e.step+p.sh};
+ if(p?.block&&tileOK(k))return blockTile(x,p,i,j);
  if(!tileOK(k)||!e||!inSheet(q)||p.sw*PX!==H||p.sh*PX!==H)return tile(x,k,i*T,j*T+T);
- const grassy=(a,b)=>'gfhkty'.includes(map[b]?.[a]??'p')&&!inBuild(a,b);x.imageSmoothingEnabled=false;
+ x.imageSmoothingEnabled=false;
  for(const[dx,dy]of around){const v=grassy(i,j+dy),h=grassy(i+dx,j),d=grassy(i+dx,j+dy),c=h?(dx<0?0:4):v?2:(dx<0?1:3),r=v||!h?(dy<0?0:2):1;
   x.drawImage(cut(v||h||d?{...p,sx:e.sx+c*e.step,sy:e.sy+r*e.step}:p),i*T+(dx>0?H:0),j*T+(dy>0?H:0),H,H)}
  return true}
@@ -65,8 +87,8 @@ function plantTrees(){TREES=[];const used=new Set(),is=(i,j)=>map[j]?.[i]==='t'&
 function hedge(x,i,j){const y=(a,b)=>map[b]?.[a]==='y',u=y(i,j-1),d=y(i,j+1),l=y(i-1,j),r=y(i+1,j);
  const k=l&&r?'hedgeH':r&&d?'hedgeTL':l&&d?'hedgeTR':u&&r?'hedgeBL':u&&l?'hedgeBR':u&&d?'hedgeV':l||r?'hedgeEndR':u?'hedgeEndB':'hedgeEndT';return tile(x,k,i*T,j*T+T,T,1,0,r&&!l&&k==='hedgeEndR')}
 const seaRock=(i,j)=>hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
-const rockTile=()=>ZONE.kind==='cave'?'rockCave':ZONE.kind==='gym'?'statue':ZONE.rock?'rockCliff':'rock';
-const pathTile=()=>ZONE.kind==='town'?'pathTown':ZONE.rock||ZONE.pal===CLAY?'pathEarth':'path';
+const rockTile=()=>ZONE.kind==='cave'?tileOK('rock'+ZONE.set)&&tileOK('floor'+ZONE.set)?'rock'+ZONE.set:'rockCave':ZONE.kind==='gym'?'statue':ZONE.rock?'rockCliff':'rock';
+const pathTile=()=>ZONE.kind==='town'?'pathTown':ZONE.rock&&tileOK('pathMount')?'pathMount':ZONE.rock||ZONE.pal===CLAY?'pathEarth':'path';
 const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
 const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 
@@ -116,8 +138,8 @@ const ZONES={
   thing:[sign(14,9,'ROUTE 1. Au nord, la Forêt des Aiguilles.'),chest('c1',18,21,'baume',2),chest('c2',3,12,'lanterne',4),chest('c3',19,3,'baume',3)]},
  foret:{name:'Forêt des Aiguilles',kind:'route',pal:DEEP,trees:.13,bend:[6,12],links:{s:'r1',n:'v1'},thing:[sign(13,22,'FORÊT DES AIGUILLES. Pierrebrune est au nord.'),chest('f1',20,3,'lanterne',4)]},
  r2:{name:'Route 2 · Plaine des Genêts',kind:'route',bend:[11,7],links:{w:'v1',e:'v2',s:'grotte'},thing:[sign(13,10,'ROUTE 2. À l’est, Rive-Claire. Au sud, la Grotte des Échos.'),chest('r2',3,3,'baume',3)]},
- grotte:{name:'Grotte des Échos',kind:'cave',links:{n:'r2',s:'abime'},thing:[chest('g1',4,20,'lanterne',5)]},
- abime:{name:'Grotte des Échos · Profondeurs',kind:'cave',links:{n:'grotte'},thing:[chest('g2',19,20,'baume',6),chest('g3',4,20,'lanterne',8)]},
+ grotte:{name:'Grotte des Échos',kind:'cave',set:'Red',links:{n:'r2',s:'abime'},thing:[chest('g1',4,20,'lanterne',5)]},
+ abime:{name:'Grotte des Échos · Profondeurs',kind:'cave',set:'Grey',links:{n:'grotte'},thing:[chest('g2',19,20,'baume',6),chest('g3',4,20,'lanterne',8)]},
  r3:{name:'Route 3 · Plaine du Vent',kind:'route',pal:GOLD,bend:[11,17],links:{w:'v2',e:'v3'},thing:[sign(3,10,'ROUTE 3. À l’est, Voltane.'),chest('r3',20,21,'lanterne',5)]},
  mont:{name:'Montagne du Guet',kind:'route',pal:ROCKY,rock:1,trees:.05,bend:[16,12],links:{n:'v3',s:'v4'},thing:[sign(13,3,'MONTAGNE DU GUET. Au sud, Vertefeuille.'),chest('m1',3,12,'baume',5)]},
  r4:{name:'Route 4 · Grandes Plaines',kind:'route',bend:[11,6],links:{e:'v4',w:'v5'},thing:[sign(20,10,'ROUTE 4. À l’ouest, Brumeval.'),chest('r4',3,21,'lanterne',5)]},
@@ -139,10 +161,30 @@ const MODEL=['grise','house','sarcelle','beige','mauve','violette','grange','bri
 GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:4,y:7,w:5,h:3,c:1,door:[6,9],soin:1},v.pond?{k:'house',v:MODEL[i],x:4,y:17,w:5,h:3,c:0,door:[6,19]}:{k:'shop',x:4,y:17,w:4,h:3,c:0,door:[6,19]}];
  if(!v.pond)houses.push({k:'house',v:MODEL[i],x:15,y:17,w:5,h:3,c:2,door:[17,19]});
  v.build=[{k:'gym',x:14,y:5,w:7,h:5,door:[17,9],to:a,col:g.c},...houses];
- v.npc=[{k:'soin',x:8,y:10,d:0,n:'Soigneuse'},{k:FOLK[i%3],x:9,y:16,d:3,n:'Habitant',t:v.talk}];
+ v.npc=[{k:FOLK[i%3],x:9,y:16,d:3,n:'Habitant',t:v.talk}];
  if(v.gift)v.npc.push({k:'don',x:14,y:15,d:0,n:'Éleveur',gift:v.gift});
  v.thing=[{pic:'signGym',...sign(13,10,`${v.name.toUpperCase()}. Arène ${i+1}, type ${g.type}. ${Object.entries(v.links).map(([d,z])=>`${SIDE[d][0].toUpperCase()+SIDE[d].slice(1)} : ${ZONES[z].name}`).join('. ')}.`)}];
  ZONES[a]={name:`Arène ${i+1} · ${g.type}`,kind:'gym',col:g.c,links:{s:{z:g.town,x:17,y:10}},npc:[{k:'champ'+i,x:5,y:3,d:0,n:g.n,gym:i}]}});
+
+// Intérieurs : une pièce par bâtiment, reliée à sa porte. deco = meuble (pic : tuile, t : texte, w : largeur, over : on parle par-dessus)
+const deco=(pic,x,y,t,o)=>({k:'deco',pic,x,y,t,...o}),counter=(x,y,t,o)=>['L','M','R'].map((s,i)=>deco('counter'+s,x+i,y,t,o));
+const HOME=[
+ ['Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['Voisin','Appuie sur A devant l’eau : ça mord souvent.'],['Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
+ ['Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['Marin','Nérée ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['Électricien','Contre Ampère, évite surtout les créatures aquatiques.'],
+ ['Jardinière','Fougère passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['Ermite','Le Parc au nord cache des espèces rares. Marche doucement.'],['Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['Ancien','La Terre-Haute est la dernière arène. Après, il ne reste que la vue.']];
+const ROOM={
+ center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
+  thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
+ shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',x:5,y:5,d:3,n:'Client',t:'Tout est offert ici. Je ne sais pas comment il tient.'}],
+  thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de baumes.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de lanternes.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
+ lab:()=>({title:'Laboratoire',floor:'floorLab',wall:'wallLab',win:[['porthole',3],['porthole',4],['porthole',5],['porthole',6]],npc:[{k:'assistant',x:3,y:5,d:0,n:'Assistant',t:'Solveig travaille dehors aujourd’hui. Elle dit que les créatures s’étudient mieux au grand air.'}],
+  thing:[deco('drawers',1,2,'Des carnets d’observation.'),deco('drawers',2,2,'Des carnets d’observation.'),deco('screenMap',4,2,'La carte signale huit arènes.'),deco('screenPC',5,2,'« Lanternes : résultats d’essai n° 151 »'),deco('machine',8,2,'Une machine à analyser les lanternes.',{w:2}),...counter(7,5,'Des notes, des tasses vides, encore des notes.'),deco('vase',1,7),deco('bouquet',9,7)]}),
+ house:n=>{const f=n%2,m=(x,w=1)=>f?11-x-w:x,[who,t]=HOME[n%HOME.length];return{title:'Maison',floor:'floorHouse',wall:'wallHouse',npc:[{k:['mamie','petite','pecheur','timea'][n%4],x:m(7),y:4,d:0,n:who,t}],
+  thing:[deco('drawers',m(1),2,'Un meuble bien rangé.'),deco('crate',m(2),2,'Une caisse de vieux souvenirs.'),deco(n%3?'screenPC':'screenMap',m(4),2,n%3?'La télévision passe un combat d’arène.':'Une carte de la région, un peu jaunie.'),deco('vase',m(9),2,'Un vase ancien. Mieux vaut ne pas y toucher.'),...counter(m(2,3),5,'La table est mise.'),deco('bouquet',m(9),7)]}}
+};
+let homes=0;
+for(const[id,z]of Object.entries(ZONES))(z.build||[]).forEach((b,i)=>{if(b.to)return;const type=b.soin?'center':b.k,r=ROOM[type](type==='house'?homes++:0);b.to=id+'_'+type+i;
+ ZONES[b.to]={...r,name:r.title+' · '+z.name,kind:'room',links:{s:{z:id,x:b.door[0],y:b.door[1]+1}}}});
 
 const walk=c=>'gfhpsdcei'.includes(c),MEET='hce';
 let MW,MH,map,BUILD,NPC,THING,bg,ZONE,paintSeed;
@@ -175,40 +217,43 @@ const KIND={
   roads([11,12],'p');rect(4,11,16,4,'p');rect(17,10,1,1,'p');rect(6,10,1,1,'p');rect(6,20,6,1,'p');rect(11,14,2,7,'p');
   if(ZONE.pond){rect(15,17,7,6,'s');rect(16,18,5,4,'w')}else rect(12,20,6,1,'p');
   scatter(50,()=>'f')},
+ room(){rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
  gym(){rect(1,2,MW-2,MH-2,'i');for(const y of[4,6,8])for(const x of[2,3,8,9])map[y][x]='k'}
 };
-const DIMS={port:[26,21],r1:[26,27],gym:[12,12]},BASE={cave:'x',sea:'w',gym:'x'};
+const DIMS={port:[26,21],r1:[26,27],gym:[12,12],room:[11,9]},BASE={cave:'x',sea:'w',gym:'x',room:'x'};
 function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=DIMS[ZONE.kind]||[24,26];map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=ZONE.npc||[];THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
  KIND[ZONE.kind]();
  if(ZONE.kind==='gym')rect(5,MH-1,2,1,'i');
- const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i'})[ZONE.kind]||'g';
+ const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i',room:'i'})[ZONE.kind]||'g';
  for(const b of BUILD){const m=TILE_MAP[buildingTile(b)];if(m?.door!==undefined){b.x=b.door[0]-m.door;b.w=Math.ceil(m.sw*PX/T)} // l'emprise suit le modèle
   rect(b.x,b.y,b.w,b.h,'g');const[x,y]=b.door;map[y+1][x]=floor(map[y+1][x])}
- for(const o of[...NPC,...THING]){map[o.y][o.x]=o.k==='pecheur'?map[o.y][o.x]:floor(map[o.y][o.x]);if(!NPC.includes(o)||o.k!=='pecheur')if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('')}
+ for(const o of[...NPC,...THING]){map[o.y][o.x]=o.k==='pecheur'?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
  paintSeed=seed;plantTrees();bg=paint()}
+const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 const taken=o=>o.k==='chest'&&!!S?.f[o.id]; // objet déjà ramassé
 function repaint(){seed=paintSeed;plantTrees();bg=paint()} // même tirage, avec les textures arrivées entre-temps
-function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||THING.some(n=>n.x===x&&n.y===y&&!taken(n))}
+function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
-function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b)return{z:b.to,x:5,y:10,d:1};
+function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b)return{z:b.to,x:5,y:DIMS[ZONES[b.to].kind][1]-(ZONES[b.to].kind==='room'?1:2),d:1};
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
  const t=ZONES[l],o=OPP[d],[w,h]=DIMS[t.kind]||[24,26],v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
  return{z:l,x:v?p:d==='e'?0:w-1,y:v?(d==='n'?h-1:0):p,d:{s:0,n:1,w:2,e:3}[d]}}
 function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*l.reduce((a,w)=>a+w[3],0);const w=l.find(w=>(r-=w[3])<0)||l[0];return make(w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)))}
 
 const paint=()=>layer(MW*T,MH*T,x=>{
- const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',gym=ZONE.kind==='gym',col=ZONE.col;
+ const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',room=ZONE.kind==='room',gym=ZONE.kind==='gym'||room,col=ZONE.col||'#7390ab';
  const get=(i,j)=>map[j]?.[i]??'t';
- const inside=cave||gym,base=cave?'floor':gym?'gymFloor':'grass',floored=inside&&tileOK(base),tint=cave?'#75697a':ZONE.pal?.[0];
+ const inside=cave||gym,base=floorTile(),floored=inside&&tileOK(base),tint=cave?base==='floor'&&'#75697a':ZONE.pal?.[0],walled=gym&&tileOK(ZONE.wall||'wallGym');
  // 1. sol de base sous toutes les cases, légèrement teinté pour garder l'ambiance de chaque zone
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T;
   if(tile(x,base,X,Y+T)){if(tint){x.globalAlpha=.35;R(tint,X,Y,T,T);x.globalAlpha=1}}
   else{R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
  // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T,c=map[j][i];
-  if(c==='p'&&groundTile(x,pathTile(),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&cliffTile(x,c,i,j)||gym&&c==='x'&&tile(x,'wall',X,Y+T))continue;
+  if(c==='p'&&groundTile(x,pathTile(),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&(rockWall(x,wallSet(),c,i,j)||cliffTile(x,c,i,j)))continue;
+  if(walled&&c==='x'){R('#17141f',X,Y,T,T);continue}
   if(c==='f'&&tileOK('flowers')||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile())&&!gym&&(!cave||floored))continue; // dessinés dans main.js
   if(c==='f'){for(let n=0;n<4;n++){const a=X+4+rnd()*22,b=Y+4+rnd()*20,q=['#fff3c4','#f7a6b4','#ffffff'][n%3];R('#5f9458',a+1,b+4,2,5);R(q,a-1,b,6,4);R(q,a+1,b-2,2,8);R('#e6a62e',a+1,b+1,2,2)}}
   if('swde'.includes(c)){R('#ecd9a6',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#dcc48b':'#f8ebc4',X+rnd()*30,Y+rnd()*30,2,2)}
@@ -217,11 +262,12 @@ const paint=()=>layer(MW*T,MH*T,x=>{
    for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if('gfkt'.includes(get(i+a,j+b))&&map[j+b]?.[i+a])for(let n=0;n<8;n++){const d=2+rnd()*4|0;a?R(G,a<0?X:X+T-d,Y+n*4,d,4):R(G,X+n*4,b<0?Y:Y+T-d,4,d)}}
   if(c==='h'&&!tileOK('tallGrass'))R(ZONE.pal?G1:'#6f9a68',X,Y,T,T);
   if(!floored&&(c==='c'||cave&&c==='k')){R('#75697a',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#685d6e':'#85798a',X+rnd()*28,Y+rnd()*29,n%3?2:5,2)}
-  if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
+  if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(room?j===MH-1:i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
   if(c==='x'){const open=get(i,j+1)!=='x'&&j+1<MH;R(gym?'#4a4456':'#3b3344',X,Y,T,T);if(!gym)for(let n=0;n<6;n++)R('#473e52',X+rnd()*26,Y+rnd()*28,5,3);if(open){R(gym?col:'#574c62',X,Y+8,T,24);R('rgba(255,255,255,.2)',X,Y+8,T,3);R('rgba(0,0,0,.25)',X,Y+28,T,4)}}
   if(c==='r'){R('#8d8172',X,Y,T,T);R('#a89b89',X,Y,T,10);for(let n=0;n<5;n++)R(n%2?'#786c5f':'#9d907f',X+rnd()*24,Y+10+rnd()*18,7,3);R('#6a5f54',X,Y+29,T,3)}
   if(c==='k'&&!tileOK(rockTile())){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(ZONE.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
- }});
+ }
+ stairs(x);if(walled){backWall(x);if(!room){R(col,T,2*T-8,(MW-2)*T,8);R('rgba(255,255,255,.3)',T,2*T-8,(MW-2)*T,2)}R('rgba(20,16,30,.22)',T,2*T,(MW-2)*T,6)}});
 const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  R('#3a3650',4,70,152,118);R('#efe8da',7,73,146,112);R('#cfc6b5',7,170,146,15);
  for(let i=0;i<12;i++){const w=160-i*7;R('#3a3650',80-w/2,72-i*5,w,6);R(col,82-w/2,72-i*5,w-4,5);R('rgba(255,255,255,.22)',82-w/2,72-i*5,w-4,2)}
@@ -231,6 +277,7 @@ const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRe
 
 // Personnages : silhouettes originales, dessinées par code et mises en cache
 const LOOK={hero:{h:'#5b3b2e',t:'#ee6b62',b:'#33456b',c:'#ffdc6a'},solveig:{h:'#d9d4de',t:'#35948a',b:'#24504e'},pecheur:{h:'#8d6549',t:'#e0a21d',b:'#3d4f6b',c:'#546b8a'},petite:{h:'#c9791c',t:'#a9dcc4',b:'#7c4f9c'},timea:{h:'#241f3a',t:'#7c4f9c',b:'#3a3650'},
+ vendeur:{h:'#33456b',t:'#2f86b8',b:'#3a3650',c:'#5cb0c8'},assistant:{h:'#5d4334',t:'#f3ecdd',b:'#6d6876'},mamie:{h:'#cfc6d8',t:'#c793cf',b:'#7c4f9c'},
  soin:{h:'#8c3f3b',t:'#fff3d9',b:'#d5cbb8',c:'#ee6b62'},don:{h:'#4a4456',t:'#4f9a4a',b:'#86634a',c:'#d8b48c'}};
 GYMS.forEach((g,i)=>LOOK['champ'+i]={h:['#2a2c40','#7390ab','#f0c94c','#3d6b64','#5b4a78','#c793cf','#8c3f3b','#5d4334'][i],t:g.c,b:'#2f2b45',cape:'#fff3d9'});
 const crowd={};

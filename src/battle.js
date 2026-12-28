@@ -63,7 +63,7 @@ async function lantern(){const c=B.foe.c;await say('Tu tends une lanterne…',50
  for(let i=0;i<n;i++){B.lan.g=1;beep(360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){B.foe.s=B.foe.o=1;B.lan=null;await say(`La flamme vacille : ${dex(c.id).n} s’échappe !`);return false}
  B.lan.g=1;beep(780,.2);await say(`${dex(c.id).n} rejoint ta lumière !`,1500);S.seen[c.id]=2;
- if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend au phare.')}return true}
+ if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend au laboratoire.')}return true}
 
 function drawBattle(x,W,H,t){const hz=H*.46|0;
  const sky=['#f6c9a0','#f3b79c','#dfa3a6','#b994b4'];sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,hz-(i+1)*hz/4,W,hz/4+1)});
