@@ -39,8 +39,10 @@ jobs:
 
           pokedex = []
           for i in range(1, 152):
-              p_data = json.loads(urllib.request.urlopen(f"https://pokeapi.co{i}").read())
-              s_data = json.loads(urllib.request.urlopen(f"https://pokeapi.co{i}").read())
+              req_p = urllib.request.Request(f"https://pokeapi.co{i}", headers={"User-Agent": "Mozilla/5.0"})
+              req_s = urllib.request.Request(f"https://pokeapi.co{i}", headers={"User-Agent": "Mozilla/5.0"})
+              p_data = json.loads(urllib.request.urlopen(req_p).read())
+              s_data = json.loads(urllib.request.urlopen(req_s).read())
               
               fr_name = next((n["name"] for n in s_data["names"] if n["language"]["name"] == "fr"), p_data["name"].capitalize())
               fr_desc = next((f["flavor_text"].replace("\n", " ").replace("\f", " ") for f in s_data["flavor_text_entries"] if f["language"]["name"] == "fr"), "")
