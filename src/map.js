@@ -1,4 +1,4 @@
-// Région : zones reliées entre elles, 8 villes à arène, rencontres et habitants. Tuiles 32x32 générées par code.
+// Région : zones reliées entre elles, 8 villes à arène, rencontres et habitants. Tuiles 32x32 : planches de textures (tilesetConfig.js), sinon dessin par code.
 const T=32;
 let seed=71;
 const rnd=()=>(seed=Math.imul(seed^seed>>>15,2246822519)+0x9e3779b9|0,((seed^seed>>>13)>>>0)/4294967296);
@@ -10,6 +10,15 @@ const pix=(w,h,_,fn)=>layer(w,h,x=>fn({
   pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];if((p[1]<=y)!==(q[1]<=y))xs.push(p[0]+(y-p[1])*(q[0]-p[0])/(q[1]-p[1]))});
   if(xs.length<2)continue;const l=Math.min(...xs)|0,n=Math.max(2,Math.max(...xs)-l|0);
   x.fillStyle=pal[1];x.fillRect(l,y,n,2);x.fillStyle=pal[2];x.fillRect(l,y,Math.ceil(n*.3),2);x.fillStyle=pal[0];x.fillRect(l+Math.ceil(n*.7),y,Math.floor(n*.3),2)}}}));
+
+/* Planches de textures. tile() renvoie false tant que la texture n'est pas utilisable : l'appelant dessine alors l'ancien décor.
+   X = bord gauche, Y = bord bas, w = largeur de l'emprise, part = portion basse à dessiner (1 = tout). */
+const SHEET={},PX=T/16;
+for(const k in TILE_SHEETS){const im=SHEET[k]=new Image();im.onload=()=>{if(ZONE)repaint()};im.onerror=()=>console.warn('Planche introuvable, décor dessiné par code :',TILE_SHEETS[k]);im.src=TILE_SHEETS[k]}
+const tileOK=k=>{const m=TILE_MAP[k],im=SHEET[m?.img];return!!im&&im.complete&&im.naturalWidth>0&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.naturalWidth&&m.sy+m.sh<=im.naturalHeight};
+function tile(x,k,X,Y,w=T,part=1){if(!tileOK(k))return false;const m=TILE_MAP[k],h=Math.round(m.sh*part);x.imageSmoothingEnabled=false;
+ x.drawImage(SHEET[m.img],m.sx,m.sy+m.sh-h,m.sw,h,Math.round(X+(w-m.sw*PX)/2+(m.dx||0)*PX),Math.round(Y-h*PX+(m.dy||0)*PX),m.sw*PX,h*PX);return true}
+const buildingTile=b=>b.soin?'center':b.k;
 
 /* Rencontres : [numéro, niveau min, niveau max, poids] */
 const WILD={
@@ -85,7 +94,7 @@ GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:
  ZONES[a]={name:`Arène ${i+1} · ${g.type}`,kind:'gym',col:g.c,links:{s:{z:g.town,x:17,y:10}},npc:[{k:'champ'+i,x:5,y:3,d:0,n:g.n,gym:i}]}});
 
 const walk=c=>'gfhpsdcei'.includes(c),MEET='hce';
-let MW,MH,map,BUILD,NPC,THING,bg,ZONE;
+let MW,MH,map,BUILD,NPC,THING,bg,ZONE,paintSeed;
 const rect=(x,y,w,h,c,only)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(map[j]?.[i]&&(!only||only.includes(map[j][i])))map[j][i]=c};
 const road=(pts,c='p',s=2)=>{for(let i=1;i<pts.length;i++){let[x,y]=pts[i-1];const[a,b]=pts[i];for(;;){rect(x,y,s,s,c);if(x===a&&y===b)break;if(x!==a)x+=Math.sign(a-x);else y+=Math.sign(b-y)}}};
 const gate=d=>ZONE.ex?.[d]??((d==='n'||d==='s'?MW:MH)>>1)-1; // première des deux cases du passage
@@ -126,7 +135,8 @@ function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=DIMS[ZONE.kind]||[24,26]
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i'})[ZONE.kind]||'g';
  for(const b of BUILD){rect(b.x,b.y,b.w,b.h,'g');const[x,y]=b.door;map[y+1][x]=floor(map[y+1][x])}
  for(const o of[...NPC,...THING]){map[o.y][o.x]=o.k==='pecheur'?map[o.y][o.x]:floor(map[o.y][o.x]);if(!NPC.includes(o)||o.k!=='pecheur')if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('')}
- bg=paint()}
+ paintSeed=seed;bg=paint()}
+function repaint(){seed=paintSeed;bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||THING.some(n=>n.x===x&&n.y===y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
 function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b)return{z:b.to,x:5,y:10,d:1};
@@ -138,16 +148,22 @@ function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;le
 const paint=()=>layer(MW*T,MH*T,x=>{
  const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',gym=ZONE.kind==='gym',col=ZONE.col;
  const get=(i,j)=>map[j]?.[i]??'t';
+ const inside=cave||gym,floored=inside&&tileOK('floor'),tint=cave?'#75697a':ZONE.pal?.[0];
+ // 1. sol de base sous toutes les cases, légèrement teinté pour garder l'ambiance de chaque zone
+ for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T;
+  if(tile(x,inside?'floor':'grass',X,Y+T)){if(tint){x.globalAlpha=.35;R(tint,X,Y,T,T);x.globalAlpha=1}}
+  else{R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
+ // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T,c=map[j][i];
-  R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4);
+  const name={f:'flowers',p:'path',r:'cliff',x:'wall'}[c];if(name&&tile(x,name,X,Y+T))continue;
   if(c==='f'){for(let n=0;n<4;n++){const a=X+4+rnd()*22,b=Y+4+rnd()*20,q=['#fff3c4','#f7a6b4','#ffffff'][n%3];R('#5f9458',a+1,b+4,2,5);R(q,a-1,b,6,4);R(q,a+1,b-2,2,8);R('#e6a62e',a+1,b+1,2,2)}}
   if('swde'.includes(c)){R('#ecd9a6',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#dcc48b':'#f8ebc4',X+rnd()*30,Y+rnd()*30,2,2)}
   if(c==='e'){R('rgba(84,178,200,.72)',X,Y,T,T);for(let n=0;n<4;n++)R('#bfe8e6',X+rnd()*22,Y+3+n*8,8,2)}
   if(c==='p'){R('#d9b98b',X,Y,T,T);for(let n=0;n<12;n++)R(n%2?'#c7a374':'#e9cfa4',X+rnd()*28,Y+rnd()*29,n%3?2:4,2);
    for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if('gfkt'.includes(get(i+a,j+b))&&map[j+b]?.[i+a])for(let n=0;n<8;n++){const d=2+rnd()*4|0;a?R(G,a<0?X:X+T-d,Y+n*4,d,4):R(G,X+n*4,b<0?Y:Y+T-d,4,d)}}
-  if(c==='h')R(ZONE.pal?G1:'#6f9a68',X,Y,T,T);
-  if(c==='c'||cave&&c==='k'){R('#75697a',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#685d6e':'#85798a',X+rnd()*28,Y+rnd()*29,n%3?2:5,2)}
-  if(c==='i'||gym&&c==='k'){R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
+  if(c==='h'&&!tileOK('tallGrass'))R(ZONE.pal?G1:'#6f9a68',X,Y,T,T);
+  if(!floored&&(c==='c'||cave&&c==='k')){R('#75697a',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#685d6e':'#85798a',X+rnd()*28,Y+rnd()*29,n%3?2:5,2)}
+  if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
   if(c==='x'){const open=get(i,j+1)!=='x'&&j+1<MH;R(gym?'#4a4456':'#3b3344',X,Y,T,T);if(!gym)for(let n=0;n<6;n++)R('#473e52',X+rnd()*26,Y+rnd()*28,5,3);if(open){R(gym?col:'#574c62',X,Y+8,T,24);R('rgba(255,255,255,.2)',X,Y+8,T,3);R('rgba(0,0,0,.25)',X,Y+28,T,4)}}
   if(c==='r'){R('#8d8172',X,Y,T,T);R('#a89b89',X,Y,T,10);for(let n=0;n<5;n++)R(n%2?'#786c5f':'#9d907f',X+rnd()*24,Y+10+rnd()*18,7,3);R('#6a5f54',X,Y+29,T,3)}
   if(c==='k'){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(ZONE.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}

@@ -81,12 +81,13 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);cx.drawImage(bg,0,0);
  const x0=Math.floor(X/T),x1=(X+W)/T|0,y0=Math.floor(Y/T),y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
  for(let j=y0;j<=y1+1;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
-  if(c==='w'||c==='d'){cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);const fo=1+(f%2);cx.fillStyle='#e6f7ee';if(map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1]))cx.fillRect(i*T,j*T,3,T)}
+  if(c==='w'||c==='d'){if(!tile(cx,'water',i*T,j*T+T))cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);const fo=1+(f%2);cx.fillStyle='#e6f7ee';if(map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1]))cx.fillRect(i*T,j*T,3,T)}
   if(c==='d'){cx.fillStyle='#5d4334';cx.fillRect(i*T,j*T,T,T);for(let n=0;n<4;n++){cx.fillStyle=n%2?'#a57f5c':'#b98f68';cx.fillRect(i*T,j*T+n*8,T,7)}}
-  if(c==='t')E.push([j*T+T,()=>cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
-  if(c==='h'){const h=HEATH[(i+j)%3],w=Math.sin(t/700+i)>.6?1:0;cx.drawImage(h,i*T+w,j*T-2);E.push([j*T+T+.5,()=>cx.drawImage(h,0,20,T,16,i*T+w,j*T+18,T,16)])}}
+  if(c==='t')E.push([j*T+T,()=>tile(cx,'tree',i*T,j*T+T)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
+  if(c==='h'&&tile(cx,'tallGrass',i*T,j*T+T))E.push([j*T+T+.5,()=>tile(cx,'tallGrass',i*T,j*T+T,T,.4)]); // le bas repasse devant les pieds
+  else if(c==='h'){const h=HEATH[(i+j)%3],w=Math.sin(t/700+i)>.6?1:0;cx.drawImage(h,i*T+w,j*T-2);E.push([j*T+T+.5,()=>cx.drawImage(h,0,20,T,16,i*T+w,j*T+18,T,16)])}}
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
- for(const b of BUILD)E.push([(b.y+b.h)*T,()=>b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,b.x*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],b.x*T,(b.y+b.h)*T-128)]);
+ for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,b.x*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],b.x*T,(b.y+b.h)*T-128)]);
  for(const o of THING)E.push([o.y*T+T,()=>cx.drawImage(o.k==='sign'?SIGN:CHEST[S.f[o.id]?1:0],o.x*T,o.y*T)]);
  for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);cx.drawImage(person(n.k,LOOK[n.k],n.d,0),n.x*T,n.y*T-10)}]);
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
@@ -107,14 +108,40 @@ function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><img alt="" src
  if(tab==='bag')s.innerHTML=`<p><b>Lanternes : ${S.bag.lanterne}</b><br>À utiliser en combat, sur une créature sauvage affaiblie.</p><p><b>Baumes : ${S.bag.baume}</b><br>Rend 20 PV. Choisis qui soigner :</p><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${dex(c.id).n}</b><small>${c.hp}/${maxHp(c)} PV</small></span><button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp>=maxHp(c)?'disabled':''}>Soigner</button></li>`).join('')}</ul>`;
  if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>S.seen[c.id]===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>S.seen[c.id]?`<li><img alt="" src="${iconURL(c.id)}"><span><b>${c.n}</b><small>${TYPES[c.t][0]}${S.seen[c.id]===2?' · '+c.d:' · aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les bruyères</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
- if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button>`}
+ if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
  if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
+ if(k==='tiles')return openTiles();
  if(k==='new'){if(i){S=fresh();loadZone(S.z);closeMenu()}else sheet('opt','sure')}save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sheet(b.dataset.t));$('close').onclick=closeMenu;$('menu').onclick=()=>menu();
+
+// Inspecteur de tuiles : affiche une planche et sa grille 16x16, un toucher donne la découpe à recopier dans tilesetConfig.js
+const insp={k:'terrain',z:2,s:null,ext:false};
+function openTiles(){$('tiles').hidden=false;tilesView()}
+function tilesView(){const im=SHEET[insp.k],ok=im.complete&&im.naturalWidth,z=insp.z,box=$('tbox');
+ document.querySelectorAll('#tiles [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===insp.k));
+ $('text').setAttribute('aria-pressed',insp.ext);$('tzoom').textContent='×'+z;
+ box.hidden=!ok;if(!ok){$('tout').textContent=im.complete?'Planche introuvable : '+TILE_SHEETS[insp.k]:'Chargement de la planche…';if(!im.complete)im.addEventListener('load',tilesView,{once:true});return}
+ box.style.cssText=`width:${im.naturalWidth*z}px;height:${im.naturalHeight*z}px;--g:${16*z}px`;
+ const frame=(m,cls,t='')=>`<i class="${cls}" style="left:${m.sx*z}px;top:${m.sy*z}px;width:${m.sw*z}px;height:${m.sh*z}px">${t}</i>`;
+ box.innerHTML=`<img alt="" src="${im.src}"><i class="grid"></i>`+Object.entries(TILE_MAP).filter(([,m])=>m?.img===insp.k).map(([n,m])=>frame(m,'used',n)).join('')+(insp.s?frame(insp.s,'sel'):'');
+ $('tout').textContent=insp.s?tilesText():`${im.naturalWidth}×${im.naturalHeight} px. Touche une tuile.`}
+const tilesText=()=>{const s=insp.s;return`{img:'${insp.k}',sx:${s.sx},sy:${s.sy},sw:${s.sw},sh:${s.sh}}`};
+$('tbox').onclick=e=>{const r=$('tbox').getBoundingClientRect(),q=v=>Math.floor(v/insp.z/16)*16,x=q(e.clientX-r.left),y=q(e.clientY-r.top),s=insp.s;
+ if(insp.ext&&s){const l=Math.min(s.sx,x),t=Math.min(s.sy,y);insp.s={sx:l,sy:t,sw:Math.max(s.sx+s.sw,x+16)-l,sh:Math.max(s.sy+s.sh,y+16)-t}}else insp.s={sx:x,sy:y,sw:16,sh:16};
+ tilesView()};
+$('tiles').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.s){insp.k=d.s;insp.s=null;$('tscroll').scrollTo(0,0)}
+ if(d.z)insp.z=Math.max(1,Math.min(6,insp.z+ +d.z));
+ if(d.m&&insp.s){const[a,c]=d.m.split(',').map(Number);insp.s.sx=Math.max(0,insp.s.sx+a);insp.s.sy=Math.max(0,insp.s.sy+c)}
+ if(b.id==='text')insp.ext=!insp.ext;
+ if(b.id==='tclose')return void($('tiles').hidden=true);
+ tilesView();
+ if(b.id==='tcopy'&&insp.s)Promise.resolve(navigator.clipboard?.writeText(tilesText())??Promise.reject()).then(()=>$('tout').textContent='Copié : '+tilesText(),()=>$('tout').textContent='Copie impossible ici. '+tilesText())};
+if(new URLSearchParams(location.search).get('debug')==='1')openTiles();
 
 // Commandes tactiles : le pouce peut glisser d'une direction à l'autre
 const pad=$('pad'),aim=e=>{const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;held=Math.hypot(x,y)<r.width*.09?null:Math.abs(x)>Math.abs(y)?(x<0?2:3):(y<0?1:0);pad.dataset.d=held??''};
@@ -124,7 +151,7 @@ $('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.
 $('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
 document.oncontextmenu=e=>e.preventDefault();
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
-addEventListener('keydown',e=>{KB=true;const d=KM[e.code];
+addEventListener('keydown',e=>{if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
  if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
  if(e.shiftKey)run=true;if(e.repeat)return;
  if(e.code==='Escape'||e.code==='Backspace'){if(mode==='menu')closeMenu();else if(B?.back)B.back();else menu()}

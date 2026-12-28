@@ -1,6 +1,6 @@
 # Lueurs d'Estran
 
-RPG 2D de créatures à apprivoiser, en HTML5, CSS et JavaScript pur (Canvas 2D). Univers, créatures, carte et visuels originaux, tous dessinés par le code.
+RPG 2D de créatures à apprivoiser, en HTML5, CSS et JavaScript pur (Canvas 2D). Univers et cartes originaux. Le décor utilise deux planches de textures locales, avec repli sur un dessin par code.
 
 ## Lancer
 
@@ -21,6 +21,7 @@ Puis ouvrir http://localhost:8000
 
 - `src/creatures.js` : types, attaques, créatures, statistiques
 - `src/sprites.js` : pixel art des créatures et des personnages
+- `src/tilesetConfig.js` : découpe des planches de textures (réglage : Menu > Options > Inspecteur de tuiles, ou `?debug=1`)
 - `src/map.js` : carte, bâtiments, habitants, coffres
 - `src/battle.js` : combat, capture, expérience
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
