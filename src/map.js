@@ -14,10 +14,23 @@ const pix=(w,h,_,fn)=>layer(w,h,x=>fn({
 /* Planches de textures. tile() renvoie false tant que la texture n'est pas utilisable : l'appelant dessine alors l'ancien décor.
    X = bord gauche, Y = bord bas, w = largeur de l'emprise, part = portion basse à dessiner (1 = tout). */
 const SHEET={},PX=T/16;
-for(const k in TILE_SHEETS){const im=SHEET[k]=new Image();im.onload=()=>{if(ZONE)repaint()};im.onerror=()=>console.warn('Planche introuvable, décor dessiné par code :',TILE_SHEETS[k]);im.src=TILE_SHEETS[k]}
-const tileOK=k=>{const m=TILE_MAP[k],im=SHEET[m?.img];return!!im&&im.complete&&im.naturalWidth>0&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.naturalWidth&&m.sy+m.sh<=im.naturalHeight};
-function tile(x,k,X,Y,w=T,part=1){if(!tileOK(k))return false;const m=TILE_MAP[k],h=Math.round(m.sh*part);x.imageSmoothingEnabled=false;
- x.drawImage(SHEET[m.img],m.sx,m.sy+m.sh-h,m.sw,h,Math.round(X+(w-m.sw*PX)/2+(m.dx||0)*PX),Math.round(Y-h*PX+(m.dy||0)*PX),m.sw*PX,h*PX);return true}
+// Rend une couleur transparente dans un canvas (petite tolérance)
+const clearColor=(x,hex)=>{const[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),d=x.getImageData(0,0,x.canvas.width,x.canvas.height),p=d.data;
+ for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=3)p[i+3]=0;x.putImageData(d,0,0)};
+// Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
+function cleanSheet(im,{gap,clear}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
+  xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
+ return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clear)clearColor(x,clear)})}
+const SHEET_ERR={};
+for(const k in TILE_SHEETS){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
+ im.onerror=()=>fail('Planche introuvable : '+c.src);
+ im.onload=()=>{try{SHEET[k]=cleanSheet(im,c)}catch{return fail('Planche bloquée par le navigateur, lance le jeu par un serveur local : '+c.src)}if(ZONE)repaint()};im.src=c.src}
+const tileOK=k=>{const m=TILE_MAP[k],im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.width&&m.sy+m.sh<=im.height};
+// Découpe d'une tuile, sans sa couleur de fond si l'entrée a un champ clear
+const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear)clearColor(x,m.clear)});
+function tile(x,k,X,Y,w=T,part=1){if(!tileOK(k))return false;const m=TILE_MAP[k],im=cut(m),h=Math.round(m.sh*part);x.imageSmoothingEnabled=false;
+ if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=m.sw*PX)x.drawImage(im,X+a,Y-T+b,m.sw*PX,m.sh*PX);return true}
+ x.drawImage(im,0,m.sh-h,m.sw,h,Math.round(X+(w-m.sw*PX)/2+(m.dx||0)*PX),Math.round(Y-h*PX+(m.dy||0)*PX),m.sw*PX,h*PX);return true}
 const buildingTile=b=>b.soin?'center':b.k;
 
 /* Rencontres : [numéro, niveau min, niveau max, poids] */
@@ -58,7 +71,7 @@ const sign=(x,y,t)=>({k:'sign',x,y,t}),chest=(id,x,y,it,q)=>({k:'chest',id,x,y,i
 /* links : zone voisine dans chaque direction (n, s, e, w). ex : colonne ou ligne du passage si elle n'est pas centrale. */
 const ZONES={
  port:{name:'Port-Lanterne',kind:'port',links:{n:'r1'},ex:{n:11},
-  build:[{k:'lab',x:15,y:3,w:4,h:4,door:[17,6]},{k:'house',x:4,y:3,w:4,h:3,c:0,door:[6,5]},{k:'house',x:4,y:12,w:4,h:3,c:1,door:[6,14]},{k:'house',x:15,y:12,w:4,h:3,c:2,door:[17,14]}],
+  build:[{k:'lab',x:15,y:3,w:4,h:4,door:[17,6]},{k:'house',x:4,y:3,w:5,h:3,c:0,door:[6,5]},{k:'house',x:4,y:12,w:5,h:3,c:1,door:[6,14]},{k:'house',x:15,y:12,w:5,h:3,c:2,door:[17,14]}],
   npc:[{k:'solveig',x:16,y:8,d:0,n:'Solveig'},{k:'pecheur',x:12,y:18,d:3,n:'Goulven'},{k:'petite',x:9,y:8,d:3,n:'Naïg'}],
   thing:[sign(10,3,'PORT-LANTERNE. Au nord, la Route 1.')]},
  r1:{name:'Route 1 · Sentier des Bruyères',kind:'r1',links:{s:'port',n:'foret'},ex:{s:11,n:8},
@@ -85,9 +98,9 @@ const ZONES={
  v8:{name:'Terre-Haute',kind:'town',pal:CLAY,links:{w:'r5'},talk:'Huit badges ? Peu de gens peuvent en dire autant.'}
 };
 const OPP={n:'s',s:'n',e:'w',w:'e'},FOLK=['petite','pecheur','timea'],SIDE={n:'au nord',s:'au sud',e:'à l’est',w:'à l’ouest'};
-GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:4,y:7,w:4,h:3,c:1,door:[6,9],soin:1},{k:'house',x:4,y:17,w:4,h:3,c:0,door:[6,19]}];
- if(!v.pond)houses.push({k:'house',x:15,y:17,w:4,h:3,c:2,door:[17,19]});
- v.build=[{k:'gym',x:15,y:5,w:5,h:5,door:[17,9],to:a,col:g.c},...houses];
+GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:4,y:7,w:5,h:3,c:1,door:[6,9],soin:1},{k:'house',x:4,y:17,w:5,h:3,c:0,door:[6,19]}];
+ if(!v.pond)houses.push({k:'house',x:15,y:17,w:5,h:3,c:2,door:[17,19]});
+ v.build=[{k:'gym',x:14,y:5,w:7,h:5,door:[17,9],to:a,col:g.c},...houses];
  v.npc=[{k:'soin',x:8,y:10,d:0,n:'Soigneuse'},{k:FOLK[i%3],x:9,y:16,d:3,n:'Habitant',t:v.talk}];
  if(v.gift)v.npc.push({k:'don',x:14,y:15,d:0,n:'Éleveur',gift:v.gift});
  v.thing=[sign(13,10,`${v.name.toUpperCase()}. Arène ${i+1}, type ${g.type}. ${Object.entries(v.links).map(([d,z])=>`${SIDE[d][0].toUpperCase()+SIDE[d].slice(1)} : ${ZONES[z].name}`).join('. ')}.`)];
