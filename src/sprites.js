@@ -1,23 +1,35 @@
 const spriteCache = {};
 
-const SPRITE_HOST = "https://" + "githubusercontent.com";
-const SPRITE_PATH = "/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/";
+const HOST = "https://" + "githubusercontent.com";
+const PATH = "/PokeAPI/sprites/master/sprites/pokemon";
 
-function drawPokemonSprite(ctx, id, isBack, x, y, size) {
-  const num = (typeof dex === "function" && dex(id)) ? dex(id).num : (Number(id) || 25);
+function getNum(id) {
+  return (typeof dex === "function" && dex(id)) ? dex(id).num : (Number(id) || 25);
+}
+
+// Utilisé par battle.js pour les icônes dans le menu Équipe
+function iconURL(id) {
+  const num = getNum(id);
+  return `${HOST}${PATH}/versions/generation-viii/icons/${num}.png`;
+}
+
+// Utilisé par battle.js (et main.js/map.js) pour obtenir l'objet Image
+function creature(id, isBack) {
+  const num = getNum(id);
   const folder = isBack ? "animated/back" : "animated";
-  const url = `${SPRITE_HOST}${SPRITE_PATH}${folder}/${num}.gif`;
+  const url = `${HOST}${PATH}/versions/generation-v/black-white/${folder}/${num}.gif`;
 
   if (!spriteCache[url]) {
     const img = new Image();
     img.crossOrigin = "anonymous";
+    // Si le GIF animé n'existe pas, bascule automatiquement sur le PNG fixe
+    img.onerror = () => {
+      const staticFolder = isBack ? "back/" : "";
+      img.src = `${HOST}${PATH}/versions/generation-v/black-white/${staticFolder}${num}.png`;
+    };
     img.src = url;
     spriteCache[url] = img;
   }
 
-  const img = spriteCache[url];
-  if (img.complete && img.naturalWidth > 0) {
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, x, y, size, size);
-  }
+  return spriteCache[url];
 }
