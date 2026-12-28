@@ -1,0 +1,75 @@
+name: Générer les 151 Pokémon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Récupérer les 151 Pokémon (FR) et générer src/pokedex151.js
+        run: |
+          python3 - << 'EOF'
+          import json, urllib.request
+
+          TYPE_MAP = {
+              "grass": "seve", "bug": "seve",
+              "fire": "braise", "dragon": "braise",
+              "water": "maree", "ice": "maree",
+              "electric": "foudre",
+              "rock": "roche", "ground": "roche", "fighting": "roche", "steel": "roche",
+              "flying": "vent", "normal": "vent",
+              "psychic": "brume", "ghost": "brume", "poison": "brume", "fairy": "brume", "dark": "brume"
+          }
+
+          MOVES_BY_TYPE = {
+              "seve": ["roulade", "vrille", "ecorce", "rosee"],
+              "braise": ["griffe", "tison", "cendre", "brasier"],
+              "maree": ["clapot", "corail", "lustre", "plonge"],
+              "foudre": ["bec", "arc", "herisse", "eclat"],
+              "roche": ["pince", "roulade", "carapace", "eboulis"],
+              "vent": ["souffle", "bec", "essor", "graines"],
+              "brume": ["lueur", "bave", "rosee", "songe"]
+          }
+
+          pokedex = []
+          for i in range(1, 152):
+              p_data = json.loads(urllib.request.urlopen(f"https://pokeapi.co{i}").read())
+              s_data = json.loads(urllib.request.urlopen(f"https://pokeapi.co{i}").read())
+              
+              fr_name = next((n["name"] for n in s_data["names"] if n["language"]["name"] == "fr"), p_data["name"].capitalize())
+              fr_desc = next((f["flavor_text"].replace("\n", " ").replace("\f", " ") for f in s_data["flavor_text_entries"] if f["language"]["name"] == "fr"), "")
+              
+              raw_type = p_data["types"][0]["type"]["name"]
+              t = TYPE_MAP.get(raw_type, "vent")
+              
+              stats = {st["stat"]["name"]: st["base_stat"] for st in p_data["stats"]}
+              s = [stats["hp"], stats["attack"], stats["defense"], stats["speed"]]
+              
+              pokedex.append({
+                  "id": i,
+                  "num": i,
+                  "n": fr_name,
+                  "t": t,
+                  "s": s,
+                  "m": MOVES_BY_TYPE[t],
+                  "d": fr_desc
+              })
+              print(f"OK {i}/151 : {fr_name}")
+
+          with open("src/pokedex151.js", "w", encoding="utf-8") as f:
+              f.write("const POKEDEX_151 = " + json.dumps(pokedex, ensure_ascii=False, indent=2) + ";\n")
+          EOF
+
+      - name: Enregistrer dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add src/pokedex151.js
+          git commit -m "Ajout des 151 premiers Pokémon en français"
+          git push
