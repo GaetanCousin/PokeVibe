@@ -108,7 +108,7 @@ function drawFx(x,pos,now){B.anims=B.anims.filter(p=>now<p.t+p.d);for(const p of
 
 /* ---------- Décors de combat : 10 vues de 240 x 112 ---------- */
 const SCENE={neutre:0,herbe:1,mer:2,grotte:3,etang:4};
-const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='cave'?3:lieu==='peche'?4:ZONE.kind==='sea'?2:1;
+const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='hall'?0:ZONE.kind==='cave'?3:lieu==='peche'?4:lieu==='eau'?2:1;
 const scenes={};
 // Chaque ligne du décor est unie : on l'étire à la largeur de l'écran, puis on pose les deux socles, agrandis deux fois
 function battleScene(k,W,H,foe,me){const sh=SHEET.battle;if(!sh)return null;const key=[k,W,H,foe,me].join();return scenes[key]??=layer(W,H,x=>{

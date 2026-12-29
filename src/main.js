@@ -3,9 +3,10 @@ const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const fresh=()=>({z:'port',x:11,y:9,d:0,fx:11,fy:8,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3,soin:2},seen:{25:2},shiny:{},f:{},badges:[],heal:null,snd:true,hero:'hero'});
-// Remet une sauvegarde d'une ancienne version au format actuel (l'ancienne carte = Route 1 au-dessus du village)
-function upgrade(s){if(!ZONES[s.z]){const v=s.y>=27;s.z=v?'port':'r1';if(v){s.y-=27;s.fy=Math.max(0,s.fy-27)}}
+const HOMEPOS={z:'village',x:14,y:9,d:0,fx:14,fy:8},WORLD=2; // WORLD : version du monde, à changer si les zones bougent
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3,soin:2},seen:{25:2},shiny:{},f:{},badges:[],heal:null,snd:true,hero:'hero'});
+// Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
+function upgrade(s){if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
  s.bag.soin??=2;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
@@ -33,13 +34,20 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(o?.k==='sign')return dialog([o.t]);
  if(o?.rest){S.team.forEach(heal);S.box.forEach(heal);save();beep(660,.3);return dialog(['Tu t’allonges un instant…','Ton équipe est en pleine forme.'])}
  if(o?.k==='deco'){const f=o.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);return f?speak(f):o.t?dialog([o.t]):undefined}
+ if(o?.k==='barrier')return dialog([o.t]);
+ if(o?.k==='cut'){if(!S.f.secateur)return dialog(['Un arbuste barre le passage. Avec un sécateur, il ne ferait pas long feu.']);S.f[o.id]=1;beep(320,.12,'square');save();return dialog(['Tu tailles l’arbuste. Le passage est libre !'])}
+ if(o?.k==='boss')return wake(o);
  if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
+ if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
+ if(h?.t)return dialog([h.t]);
  if(h?.to)return travel(exitAt(x,y));
  if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
 async function speak(n){
  if(n.gym!==undefined)return challenge(n.gym);
+ if(n.l4!==undefined)return league(n);
  if(n.gift)return offer(n);
+ if(n.act)return ACT[n.act](n);
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
  if(n.shop){stock();beep(660,.2);save();return dialog(['Vendeur : Bienvenue ! Je complète tes Poké Balls, tes Potions et tes Total Soins.','C’est offert par la région. Bonne route !'])}
  if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);stock();S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','J’ai aussi rempli ton sac. Reviens quand tu veux.'])}
@@ -47,10 +55,10 @@ async function speak(n){
   return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ce Pikachu ne te quitte plus d’une semelle. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
  if(n.k==='pecheur')return dialog(['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
- if(S.f.win)return dialog(['Timéa : Traverse la forêt au nord : la première arène est à Pierrebrune.']);
+ if(S.f.win)return dialog(['Timéa : Traverse Terre-Haute, puis la forêt. La première arène est à Pierrebrune. On se reverra tout en haut !']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
  const r=await fight([make(52,6),make(37,7)],{name:'Timéa'});
- if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','La Forêt des Aiguilles est au nord. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
+ if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}return battle(foes,opt)}
 async function challenge(i){const g=GYMS[i];
@@ -59,25 +67,51 @@ async function challenge(i){const g=GYMS[i];
  const r=await fight(g.team.map(([id,l])=>make(id,l)),{name:g.n});
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();beep(880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis. Toute la région connaît ton nom !']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
 async function offer(n){const id=n.gift,k='don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
  if(!team&&S.box.length>=BOX_MAX)return dialog([`${n.n} : J’ai un ${c} à confier, mais tu n’as plus de place. Reviens plus tard !`]);
- (team?S.team:S.box).push(make(id,10));S.f[k]=1;S.seen[id]=2;save();beep(780,.2);
- return dialog([`${n.n} : Ce ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau 10 !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend au laboratoire.'])}
+ (team?S.team:S.box).push(make(id,n.gl||10));S.f[k]=1;S.seen[id]=2;save();beep(780,.2);
+ return dialog([`${n.n} : Ce ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend au laboratoire.'])}
+// Personnages qui confient un objet clé
+const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),beep(780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
+const KEYS={secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Flûte','Réveille les créatures endormies.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.']};
+const ACT={
+ secateur:n=>give(n,'secateur',['Encore cette haie devant l’arène ? Tiens, prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, appuie sur A.'),
+ flute:n=>S.badges.includes(3)?give(n,'flute',['Ce badge… Fougère t’a laissé gagner ? Non, tu l’as mérité.','Voici ma flûte. Même les plus gros dormeurs ouvrent un œil.','Tu reçois la Flûte !'],'Deux gros dormeurs bloquent des routes : la Route 16 et la Route Côtière Est.'):dialog([`${n.n} : Je donnerais bien ma flûte à qui saurait impressionner Fougère, la championne d’ici.`]),
+ planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Brumeval, le chenal mène à l’île volcanique.'),
+ collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),beep(780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et sous la Ligue.`,'Tu reçois 10 balles de capture !'])),
+ dojo:async n=>{if(S.f.don106)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
+  if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight([make(106,37),make(107,37)],{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;save()}
+  return offer({...n,gift:106,gl:30})}
+};
+// Créature unique posée sur la carte. Vaincue, une créature endormie libère le passage ; les autres reviennent
+async function wake(o){const c=dex(o.sp).n;
+ if(o.sleep&&!S.f.flute)return dialog([`${c} dort profondément et bloque tout le passage.`,'Il faudrait de la musique pour le réveiller.']);
+ await dialog(o.sleep?['Tu joues un air de flûte…',`${c} se réveille, de très mauvaise humeur !`]:[`${c} te fixe sans bouger…`]);
+ const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':'eau'});if(r==='lose')return lost();
+ if(r==='catch'||r==='win'&&o.sleep){S.f[o.id]=1;save();if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
+ else if(r==='win')await dialog([`${c} disparaît. Il reviendra sûrement ici.`])}
+// Ligue : cinq combats d'affilée, la progression repart de zéro si on sort ou si on perd
+async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
+ await dialog([`${m.n} : ${m.say}`]);const r=await fight(m.team.map(([id,l])=>make(id,l)),{name:m.n});if(r==='lose')return lost();if(r!=='win')return;
+ S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);save();beep(880,.3);
+ if(!last)return dialog([`${m.n} : Bien joué. La porte suivante t’attend.`]);
+ S.f.ligue=1;S.team.forEach(heal);S.run=0;await dialog([`${m.n} : Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.']);travel({z:'plateau',x:12,y:11,d:0})}
 let toast=0;
-function travel(e){held=null;mv=null;pad.dataset.d='';loadZone(e.z);Object.assign(S,{z:e.z,x:e.x,y:e.y,d:e.d,fx:e.x,fy:e.y});calm=3;toast=performance.now();beep(500,.06);save()}
+function travel(e){if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);Object.assign(S,{z:e.z,x:e.x,y:e.y,d:e.d,fx:e.x,fy:e.y});calm=3;toast=performance.now();beep(500,.06);save()}
 async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
-async function lost(){S.team.forEach(heal);const h=S.heal;travel(h||{z:'port',x:16,y:9,d:1});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
+async function lost(){S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
-async function step(){save();const c=map[S.y][S.x];if(!MEET.includes(c)||calm-->0||Math.random()>(c==='c'?.08:.13))return;
- const w=rollWild('land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau'}[c]||'herbe'})==='lose')await lost()}
+async function step(){save();const c=map[S.y][S.x],sea=c==='w';if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
+ const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
 
 function tick(t){const dt=Math.min(50,t-last);last=t;
- if(mode==='world'){if(mv){mv.t+=dt/(run?125:215);if(mv.t>=1){mv=null;step()}}
-  if(!mv&&held!==null&&mode==='world'){S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);if(e)travel(e);else if(!blocked(x,y)){mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y}}}
+ if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
+  if(!mv&&held!==null&&mode==='world'){S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;if(jump)beep(520,.08)};
+   if(e)travel(e);else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}
  draw(t);requestAnimationFrame(tick)}
 function size(){const r=$('screen').getBoundingClientRect();if(!r.width)return;const w=r.width>460?384:320;cv.width=w;cv.height=Math.max(160,Math.round(w*r.height/r.width))}
 function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
@@ -100,11 +134,17 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
   else if(c==='h'){const h=HEATH[(i+j)%3],w=Math.sin(t/700+i)>.6?1:0;cx.drawImage(h,i*T+w,j*T-2);E.push([j*T+T+.5,()=>cx.drawImage(h,0,20,T,16,i*T+w,j*T+18,T,16)])}}
  for(const[i,j,w,k]of TREES)if(i+w>=x0&&i<=x1+1&&j>=y0&&j<=y1+2)E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T,w*T)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
- for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
- for(const o of THING)if(!taken(o)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
+ for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='big'?cx.drawImage(bigArt(b.w,b.h,b.art),b.x*T,b.y*T-16):b.k==='lab'?cx.drawImage(LAB,(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
+ for(const[i,j,d]of ZONE.posts||[]){for(const k of[-1,2]){const X=(d==='v'?i+k:i)*T,Y=(d==='v'?j:j+k)*T;E.push([Y+T,()=>{cx.fillStyle='#2b2838';cx.fillRect(X+1,Y-22,30,52);cx.fillStyle='#e8e2d2';cx.fillRect(X+4,Y-10,24,37);cx.fillStyle='#4f6fa8';cx.fillRect(X-1,Y-26,34,14);cx.fillStyle='#8fd0e8';cx.fillRect(X+9,Y-4,14,12)}])}
+  if(d==='v')E.push([j*T+T+.4,()=>{cx.fillStyle='#2b2838';cx.fillRect(i*T-4,j*T-42,T*2+8,18);cx.fillStyle='#4f6fa8';cx.fillRect(i*T-4,j*T-40,T*2+8,13);cx.fillStyle='#ffdc6a';cx.fillRect(i*T+T-10,j*T-37,20,7)}])}
+ for(const o of THING)if(o.k==='barrier'&&!taken(o))E.push([o.y*T+T,()=>{for(let n=0;n<8;n++){cx.fillStyle=n%2?'#fff3d9':'#d8483d';cx.fillRect(o.x*T+n*8,o.y*T+10,8,9)}cx.fillStyle='#2b2838';cx.fillRect(o.x*T,o.y*T+19,T*2,2);cx.fillRect(o.x*T,o.y*T+6,5,22);cx.fillRect(o.x*T+T*2-5,o.y*T+6,5,22)}]);
+  else if(o.k==='boss'&&!taken(o))E.push([o.y*T+T,()=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(o.x*T+T,o.y*T+27,26,7,0,0,7);cx.fill();cx.drawImage(creature(o.sp,false),o.x*T,o.y*T-34+(o.sleep?0:Math.sin(t/400)*2|0),64,64)}]);
+ for(const o of THING)if(!taken(o)&&!['barrier','boss'].includes(o.k)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'||o.k==='cut'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
  for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);drawPerson(cx,n,n.d,0,n.x*T,n.y*T)}]);
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
-  E.push([py+T+.2,()=>{sh(px,py);drawPerson(cx,{k:S.hero},S.d,fr,px|0,py|0,!!mv&&run)}]);
+  const up=mv?.jump?Math.sin(mv.t*Math.PI)*18|0:0,sea=map[S.y]?.[S.x]==='w';
+  E.push([py+T+.2,()=>{if(sea){cx.fillStyle='rgba(230,247,238,.8)';cx.beginPath();cx.ellipse(px+16,py+28,20+Math.sin(t/200),8,0,0,7);cx.fill();cx.fillStyle='#8d6549';cx.beginPath();cx.ellipse(px+16,py+26,15,6,0,0,7);cx.fill();cx.fillStyle='#ffdc6a';cx.beginPath();cx.ellipse(px+16,py+24,14,5,0,0,7);cx.fill()}else sh(px,py);drawPerson(cx,{k:S.hero},S.d,sea?0:fr,px|0,(py|0)-up-(sea?3:0),!!mv&&(run||!!ZONE.fast)&&!sea)}]);
+  if(!sea&&map[S.fy]?.[S.fx]!=='w')
   E.push([fy+T+.1,()=>{sh(fx,fy);const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,ld.shiny);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
  E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());cx.setTransform(1,0,0,1,0,0);
  if(mode!=='title'&&toast&&t-toast<2200){cx.font='700 14px "Pixelify Sans",system-ui';const w=cx.measureText(ZONE.name).width+20;cx.fillStyle='#241f3a';cx.fillRect(6,6,w+4,28);cx.fillStyle='#fff3d9';cx.fillRect(8,8,w,24);cx.fillStyle='#241f3a';cx.fillText(ZONE.name,18,25)}
@@ -138,11 +178,15 @@ let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTags(c.id)}</span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  if(tab==='team')s.innerHTML=`<p>Touche une créature pour voir sa fiche.</p><ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
- if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
+ if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul><h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
  if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
-$('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
+// Carte Région : toucher un lieu affiche son nom
+function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`);spot(here)}
+function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`}
+$('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingClientRect(),i=(e.clientX-r.left)/r.width*20-.5,j=(e.clientY-r.top)/r.height*16-.5;let best=null,m=1.6;for(const z in ZONES){const g=ZONES[z].g;if(!g)continue;const d=Math.hypot(g[0]-i,g[1]-j);if(d<m)m=d,best=z}if(best)spot(best);return}
+ const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='mon'){backTo=$('body').scrollTop;return monSheet((b.dataset.from==='team'?S.team:S.box)[i])}
  if(k==='species'){if(b.dataset.s===undefined)backTo=$('body').scrollTop;return speciesSheet(i,!!b.dataset.s)}
  if(k==='back'){sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
@@ -151,6 +195,8 @@ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b
  if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
  if(k==='soin'){S.bag.soin--;S.team[i].st=null;sheet('bag')}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
+ if(k==='map'){backTo=$('body').scrollTop;return mapSheet()}
+ if(k==='spot'){$('body').scrollTop=0;return spot(b.dataset.z)}
  if(k==='tiles')return openTiles();
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
@@ -208,7 +254,7 @@ addEventListener('keydown',e=>{if(!$('prof').hidden){if(!e.repeat&&(e.code==='En
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
 
-function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();if(s)save();loadZone(S.z);if(blocked(S.x,S.y)){loadZone('port');Object.assign(S,{z:'port',x:11,y:9,fx:11,fy:8})}
+function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();if(s)save();loadZone(S.z);if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}
  $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(!s){await profIntro();S.hero=await pickHero();save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
  if(d?.on)$('go').click();
  size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}

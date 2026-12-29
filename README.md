@@ -22,7 +22,7 @@ Puis ouvrir http://localhost:8000
 - `src/creatures.js` : types, attaques, créatures, statistiques
 - `src/sprites.js` : pixel art des créatures et des personnages
 - `src/tilesetConfig.js` : découpe des planches de textures (réglage : Menu > Options > Inspecteur de tuiles, ou `?debug=1`)
-- `src/map.js` : carte, bâtiments, habitants, coffres
+- `src/map.js` : monde (zones, liaisons, rencontres), bâtiments, habitants, coffres, Carte Région
 - `src/fx.js` : effets d'attaque, statuts, objets, décors de combat, intro du professeur
 - `src/battle.js` : combat, capture, expérience
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
