@@ -6,7 +6,9 @@
 const TILE_SHEETS={
  terrain:  {src:'assets/tiles/terrain.png',clear:'#9933cc'},
  buildings:{src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6}}, // fond déjà transparent
- caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}}       // idem, grille 16x16 parfaite une fois nettoyée
+ caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
+ player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
+ chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']}
 };
 
 /* sx, sy : coin haut gauche dans la planche NETTOYÉE, celle que montre l'inspecteur. sw, sh : taille. En pixels source, affichés x2.
@@ -124,4 +126,21 @@ const TILE_MAP={
  sable:     {img:'buildings',sx:704,sy:398,sw:80,sh:56,door:1},
  beige:     {img:'buildings',sx:416,sy:462,sw:96,sh:72,door:2},
  grange:    {img:'buildings',sx:112,sy:774,sw:80,sh:64,door:2}
+};
+
+/* Personnages. Une case fait 16 px de large, tous les 17 px. Directions dans l'ordre bas, haut, gauche, droite.
+   HERO   : une ligne par direction (tous les 33 px), 3 images (pas, arrêt, pas). run = décalage des images de course.
+   PERSOS : [y de la ligne dans characters.png, images par direction : 3 = pas, arrêt, pas ; 1 = arrêt seul].
+   Le champ s d'un habitant dans map.js choisit son sprite (sinon son champ k). Nom absent : ancien dessin par code. */
+const HERO={img:'player',sx:8,sy:42,sw:16,sh:32,run:60};
+const PERSOS={
+ // Rôles
+ soin:[342,1],vendeur:[417,1],assistant:[242,3],solveig:[2159,3],petite:[192,3],pecheur:[875,3],timea:[492,3],mamie:[775,3],
+ // Donneurs de créatures
+ garde:[1659,3],randonneur:[317,3],matelot:[1334,3],
+ // Champions, dans l'ordre des arènes
+ champ0:[1709,1],champ1:[1734,1],champ2:[1759,1],champ3:[1784,1],champ4:[1809,1],champ5:[1834,1],champ6:[1859,1],champ7:[1159,3],
+ // Habitants
+ garcon:[292,3],voisine:[667,3],costaud:[900,3],capitaine:[1384,3],ouvrier:[1184,3],jardiniere:[800,3],ermite:[725,3],reveuse:[567,3],forgeron:[642,3],ancien:[750,3],
+ blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],client:[959,3]
 };

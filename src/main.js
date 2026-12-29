@@ -95,9 +95,9 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
  for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
  for(const o of THING)if(!taken(o))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
- for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);cx.drawImage(person(n.k,LOOK[n.k],n.d,0),n.x*T,n.y*T-10)}]);
+ for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);drawPerson(cx,n,n.d,0,n.x*T,n.y*T)}]);
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
-  E.push([py+T+.2,()=>{sh(px,py);cx.drawImage(person('hero',LOOK.hero,S.d,fr),px|0,(py|0)-10)}]);
+  E.push([py+T+.2,()=>{sh(px,py);drawPerson(cx,{k:'hero'},S.d,fr,px|0,py|0,!!mv&&run)}]);
   E.push([fy+T+.1,()=>{sh(fx,fy);const up=S.y<S.fy&&S.d===1,hop=Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=creature(ld.id,up,34);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);cx.drawImage(s,-17,0,34,34);cx.restore()}])}
  E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());cx.setTransform(1,0,0,1,0,0);
  if(mode!=='title'&&toast&&t-toast<2200){cx.font='700 14px "Pixelify Sans",system-ui';const w=cx.measureText(ZONE.name).width+20;cx.fillStyle='#241f3a';cx.fillRect(6,6,w+4,28);cx.fillStyle='#fff3d9';cx.fillRect(8,8,w,24);cx.fillStyle='#241f3a';cx.fillText(ZONE.name,18,25)}

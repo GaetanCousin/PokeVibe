@@ -120,7 +120,7 @@ const GYMS=[
  {b:'Prisme', type:'Plante', town:'v4',n:'Championne Fougère',  c:'#4f9a4a',team:[[114,30],[70,32],[44,32]],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},
  {b:'Âme',    type:'Poison', town:'v5',n:'Champion Ciguë',      c:'#8a52a8',team:[[48,44],[48,46],[48,48],[49,50]],say:'Respire doucement. L’air d’ici est… particulier.'},
  {b:'Marais', type:'Psy',    town:'v6',n:'Championne Astrale',  c:'#d0628f',team:[[63,50],[64,50],[65,50]],say:'Je savais que tu viendrais aujourd’hui.'},
- {b:'Volcan', type:'Feu',    town:'v7',n:'Championne Fournaise',c:'#d2553a',team:[[38,48],[78,50],[59,54]],say:'Ici, même les murs transpirent. En piste !'},
+ {b:'Volcan', type:'Feu',    town:'v7',n:'Champion Fournaise',c:'#d2553a',team:[[38,48],[78,50],[59,54]],say:'Ici, même les murs transpirent. En piste !'},
  {b:'Terre',  type:'Sol',    town:'v8',n:'Champion Argile',     c:'#a8763e',team:[[51,50],[53,53],[31,53],[34,55],[112,55]],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
 ];
 
@@ -157,29 +157,30 @@ const ZONES={
  v8:{name:'Terre-Haute',kind:'town',pal:CLAY,links:{w:'r5'},talk:'Huit badges ? Peu de gens peuvent en dire autant.'}
 };
 const OPP={n:'s',s:'n',e:'w',w:'e'},FOLK=['petite','pecheur','timea'],SIDE={n:'au nord',s:'au sud',e:'à l’est',w:'à l’ouest'};
+const PASSANT=['blond','rousse','jeune','fillette','dandy','elegant','voyageur','cuisinier']; // passant de chaque ville
 const MODEL=['grise','house','sarcelle','beige','mauve','violette','grange','brique']; // maison de chaque ville
 GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:4,y:7,w:5,h:3,c:1,door:[6,9],soin:1},v.pond?{k:'house',v:MODEL[i],x:4,y:17,w:5,h:3,c:0,door:[6,19]}:{k:'shop',x:4,y:17,w:4,h:3,c:0,door:[6,19]}];
  if(!v.pond)houses.push({k:'house',v:MODEL[i],x:15,y:17,w:5,h:3,c:2,door:[17,19]});
  v.build=[{k:'gym',x:14,y:5,w:7,h:5,door:[17,9],to:a,col:g.c},...houses];
- v.npc=[{k:FOLK[i%3],x:9,y:16,d:3,n:'Habitant',t:v.talk}];
- if(v.gift)v.npc.push({k:'don',x:14,y:15,d:0,n:'Éleveur',gift:v.gift});
+ v.npc=[{k:FOLK[i%3],s:PASSANT[i],x:9,y:16,d:3,n:'Habitant',t:v.talk}];
+ if(v.gift)v.npc.push({k:'don',s:{1:'garde',4:'randonneur',7:'matelot'}[v.gift],x:14,y:15,d:0,n:'Éleveur',gift:v.gift});
  v.thing=[{pic:'signGym',...sign(13,10,`${v.name.toUpperCase()}. Arène ${i+1}, type ${g.type}. ${Object.entries(v.links).map(([d,z])=>`${SIDE[d][0].toUpperCase()+SIDE[d].slice(1)} : ${ZONES[z].name}`).join('. ')}.`)}];
  ZONES[a]={name:`Arène ${i+1} · ${g.type}`,kind:'gym',col:g.c,links:{s:{z:g.town,x:17,y:10}},npc:[{k:'champ'+i,x:5,y:3,d:0,n:g.n,gym:i}]}});
 
 // Intérieurs : une pièce par bâtiment, reliée à sa porte. deco = meuble (pic : tuile, t : texte, w : largeur, over : on parle par-dessus)
 const deco=(pic,x,y,t,o)=>({k:'deco',pic,x,y,t,...o}),counter=(x,y,t,o)=>['L','M','R'].map((s,i)=>deco('counter'+s,x+i,y,t,o));
 const HOME=[
- ['Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['Voisin','Appuie sur A devant l’eau : ça mord souvent.'],['Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
- ['Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['Marin','Nérée ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['Électricien','Contre Ampère, évite surtout les créatures aquatiques.'],
- ['Jardinière','Fougère passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['Ermite','Le Parc au nord cache des espèces rares. Marche doucement.'],['Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['Ancien','La Terre-Haute est la dernière arène. Après, il ne reste que la vue.']];
+ ['mamie','Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['garcon','Voisin','Appuie sur A devant l’eau : ça mord souvent.'],['voisine','Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
+ ['costaud','Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['capitaine','Marin','Nérée ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['ouvrier','Électricien','Contre Ampère, évite surtout les créatures aquatiques.'],
+ ['jardiniere','Jardinière','Fougère passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['ermite','Ermite','Le Parc au nord cache des espèces rares. Marche doucement.'],['reveuse','Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['forgeron','Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['ancien','Ancien','La Terre-Haute est la dernière arène. Après, il ne reste que la vue.']];
 const ROOM={
- center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
+ center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
   thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
- shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',x:5,y:5,d:3,n:'Client',t:'Tout est offert ici. Je ne sais pas comment il tient.'}],
+ shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Tout est offert ici. Je ne sais pas comment il tient.'}],
   thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de baumes.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de lanternes.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
  lab:()=>({title:'Laboratoire',floor:'floorLab',wall:'wallLab',win:[['porthole',3],['porthole',4],['porthole',5],['porthole',6]],npc:[{k:'assistant',x:3,y:5,d:0,n:'Assistant',t:'Solveig travaille dehors aujourd’hui. Elle dit que les créatures s’étudient mieux au grand air.'}],
   thing:[deco('drawers',1,2,'Des carnets d’observation.'),deco('drawers',2,2,'Des carnets d’observation.'),deco('screenMap',4,2,'La carte signale huit arènes.'),deco('screenPC',5,2,'« Lanternes : résultats d’essai n° 151 »'),deco('machine',8,2,'Une machine à analyser les lanternes.',{w:2}),...counter(7,5,'Des notes, des tasses vides, encore des notes.'),deco('vase',1,7),deco('bouquet',9,7)]}),
- house:n=>{const f=n%2,m=(x,w=1)=>f?11-x-w:x,[who,t]=HOME[n%HOME.length];return{title:'Maison',floor:'floorHouse',wall:'wallHouse',npc:[{k:['mamie','petite','pecheur','timea'][n%4],x:m(7),y:4,d:0,n:who,t}],
+ house:n=>{const f=n%2,m=(x,w=1)=>f?11-x-w:x,[s,who,t]=HOME[n%HOME.length];return{title:'Maison',floor:'floorHouse',wall:'wallHouse',npc:[{k:['mamie','petite','pecheur','timea'][n%4],s,x:m(7),y:4,d:0,n:who,t}],
   thing:[deco('drawers',m(1),2,'Un meuble bien rangé.'),deco('crate',m(2),2,'Une caisse de vieux souvenirs.'),deco(n%3?'screenPC':'screenMap',m(4),2,n%3?'La télévision passe un combat d’arène.':'Une carte de la région, un peu jaunie.'),deco('vase',m(9),2,'Un vase ancien. Mieux vaut ne pas y toucher.'),...counter(m(2,3),5,'La table est mise.'),deco('bouquet',m(9),7)]}}
 };
 let homes=0;
@@ -281,6 +282,14 @@ const LOOK={hero:{h:'#5b3b2e',t:'#ee6b62',b:'#33456b',c:'#ffdc6a'},solveig:{h:'#
  soin:{h:'#8c3f3b',t:'#fff3d9',b:'#d5cbb8',c:'#ee6b62'},don:{h:'#4a4456',t:'#4f9a4a',b:'#86634a',c:'#d8b48c'}};
 GYMS.forEach((g,i)=>LOOK['champ'+i]={h:['#2a2c40','#7390ab','#f0c94c','#3d6b64','#5b4a78','#c793cf','#8c3f3b','#5d4334'][i],t:g.c,b:'#2f2b45',cape:'#fff3d9'});
 const crowd={};
+// Sprite d'un personnage : k = 'hero' ou nom dans PERSOS, d = direction, f = 0 arrêt, 1 et 2 = pas. null si la planche n'est pas prête.
+function charSprite(k,d,f,running){let m=null;const col=[1,0,2][f];
+ if(k==='hero')m={...HERO,sx:HERO.sx+(running?HERO.run:0)+col*17,sy:HERO.sy+d*33};
+ else if(Object.hasOwn(PERSOS,k)){const[y,n]=PERSOS[k];m={img:'chars',sx:9+17*(n===3?d*3+col:d),sy:y,sw:16,sh:24}}
+ return m&&inSheet(m)?m:null}
+// Dessine un personnage dans la case X, Y (pixels), avec l'ancien dessin par code en repli
+function drawPerson(x,n,d,f,X,Y,running){const m=charSprite(n.s||n.k,d,f,running);x.imageSmoothingEnabled=false;
+ if(m)x.drawImage(cut(m),X,Y+T-2-m.sh*PX,m.sw*PX,m.sh*PX);else x.drawImage(person(n.k,LOOK[n.k],d,f),X,Y-10)}
 function person(k,o,d,f){return crowd[k+d+f]??=layer(32,42,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},K='#2a2438',skin='#f0c49c',side=d>1;
  if(d===3){x.translate(32,0);x.scale(-1,1)}
  const l=f===1?-3:0,r=f===2?-3:0;
