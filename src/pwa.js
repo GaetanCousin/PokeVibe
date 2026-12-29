@@ -1,0 +1,21 @@
+// Installation sur l'écran d'accueil et jeu hors connexion
+const pwa={ready:false,prompt:null,app:matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true},isApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+// Tout ce qu'il faut pour jouer sans réseau : la page, les scripts, les planches et les polices déjà chargées
+const needed=()=>[...new Set(['./','manifest.webmanifest','icons/icon-192.png',...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(n=>n.src||n.href),...Object.values(TILE_SHEETS).map(s=>s.src),...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith('https://fonts.gstatic.com/'))])];
+if('serviceWorker'in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){
+ navigator.serviceWorker.addEventListener('message',e=>{if('ready'in(e.data||{})){pwa.ready=e.data.ready;refreshInstall()}});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(async r=>{await document.fonts?.ready;setTimeout(()=>r.active?.postMessage({files:needed()}),1200)}).catch(()=>{}))}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwa.prompt=e;refreshInstall()});
+addEventListener('appinstalled',()=>{pwa.prompt=null;pwa.app=true;refreshInstall()});
+const refreshInstall=()=>{$('install').hidden=pwa.app||!(pwa.prompt||isApple);if(!$('sheet').hidden&&$('body').querySelector('#pwabox'))$('pwabox').innerHTML=installBox()};
+// Encadré des Options, selon l'appareil
+function installBox(){const off=`<p>${pwa.ready?'✓ Prêt à jouer sans connexion.':'La copie hors connexion se prépare. Garde la page ouverte quelques secondes.'}</p>`;
+ if(pwa.app)return`<p>Le jeu est installé sur cet appareil.</p>${off}`;
+ if(isApple)return`<ol><li><b>Copie d’abord ton code</b> (Menu, Options, Sauvegarde) : sur iPhone et iPad, le jeu installé démarre avec une partie vide.</li><li>Ouvre cette page dans Safari et touche Partager.</li><li>Choisis « Sur l’écran d’accueil », puis Ajouter.</li><li>Dans le jeu installé, touche « J’ai un code de sauvegarde ».</li></ol>${off}`;
+ if(pwa.prompt)return`<p>Une icône sur ton écran d’accueil, le plein écran et le jeu sans connexion.</p><button data-k="install">Installer le jeu</button>${off}`;
+ return`<p>Ouvre le menu de ton navigateur, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>${off}`}
+async function install(){if(!pwa.prompt){if(mode==='title')return iosHelp();return}const p=pwa.prompt;pwa.prompt=null;try{await p.prompt();await p.userChoice}catch{}refreshInstall()}
+// Depuis l'écran titre : consignes pour iPhone et iPad
+function iosHelp(){$('ioshelp').hidden=false;$('ioshelpb').innerHTML=installBox();if(KB)$('ioshelpx').focus()}
+$('ioshelpx').onclick=()=>$('ioshelp').hidden=true;
+$('install').onclick=()=>install();refreshInstall();
