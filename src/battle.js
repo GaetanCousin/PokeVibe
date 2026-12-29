@@ -1,11 +1,11 @@
 // Combat au tour par tour. Le décor est peint sur le canvas, menus et jauges sont en HTML.
-const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:B?ms*pace():ms));
 let B=null;
 const ARRIVE={herbe:'sort des hautes herbes',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const pick=a=>a[Math.random()*a.length|0];
 const mult=(m,foe)=>effect(m.t,foe.id);
 function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7:1),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).ts.includes(m.t)?1.2:1)*mult(m,b.c)*skyBoost(m.t)*heldPower(a.c,b.c,m)*(crit?1.5:1)*(.88+Math.random()*.12)))}
-const side=c=>({c,atk:0,def:0,x:0,o:1,hit:0,s:1,show:c.hp});
+const side=c=>({c,atk:0,def:0,o:1,...NEUTRAL});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
  // Adversaire : créatures restantes du dresseur, ou coche si l'espèce est déjà apprivoisée
  const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'';
@@ -19,10 +19,11 @@ function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
- mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],scene:sceneFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;
+ mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],shake:null,toss:null,scene:sceneFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
- document.body.classList.add('fight');cards();skyChip();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
- await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
+ document.body.classList.add('fight');cards();skyChip();beep(330,.08);
+ const come=(opt.name?tossIn(B.foe):slideIn(B.foe)).then(()=>tossIn(B.me));
+ await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;
  if(B.foe.c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${dex(B.foe.c.id).n} est chromatique !`,1900)}
  if(opt.first)await say('Première rencontre de la zone : c’est ta seule chance de capture !',1500);else if(opt.locked)await say('Zone verrouillée : capture impossible ici.',1100);
  let end=null;
@@ -71,34 +72,33 @@ async function inflict(b,m){const k=m.st,s=STATUS[k],n=dex(b.c.id).n;if(b.c.st)r
 async function suffer(s){const c=s.c,d={psn:10,brn:14}[c.st];if(!d||c.hp<=0)return;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(maxHp(c)/d)));
  await playFx(c.st==='psn'?'rise':'around',c.st==='psn'?'toxic':'ember','',s,s);cards();beep(180,.12);await say(`${dex(c.id).n} souffre ${c.st==='psn'?'du poison':'de sa brûlure'}.`)}
 async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;const fx=FX[Object.keys(MOVES).find(k=>MOVES[k]===m)]||FX.bec;await say(`${n} : ${m.n} !`,520);
- if(Math.random()*100>m.a*(B.sky?.w==='brume'?FOGGY:1)){await say('Raté !');return}
- const d=a===B.me?1:-1;
- if(m.st){if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);await inflict(b,m);return nibble(b)}
- if(m.fx){beep(600,.15);const tgt=m.fx==='def-'?b:a;if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(tgt,m.t);const[k,up]=[m.fx.slice(0,3),m.fx.endsWith('+')];
-  if(m.fx==='heal'){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.ceil(maxHp(a.c)*.4));cards();await say(`${n} reprend des forces.`)}
-  else if(up){const cap=a[k]>=3;a[k]=Math.min(3,a[k]+1);await say(cap?'Aucun effet de plus.':`${k==='atk'?'L’attaque':'La défense'} de ${n} monte.`)}
-  else{const cap=b.def<=-2;b.def=Math.max(-2,b.def-1);await say(cap?'Aucun effet de plus.':`La défense de ${dex(b.c.id).n} baisse.`)}return}
+ if(Math.random()*100>m.a*(B.sky?.w==='brume'?FOGGY:1)){await windup(a,false);settle(a);pop(b,'Raté','#cfd3dc');await dodge(b);await say('Raté !',800);return}
+ const contact=CONTACT.includes(fx[0]);
+ if(m.st){await windup(a,false);settle(a);if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);await inflict(b,m);return nibble(b)}
+ if(m.fx){beep(600,.15);await windup(a,false);settle(a);const tgt=m.fx==='def-'?b:a;if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(tgt,m.t);const[k,up]=[m.fx.slice(0,3),m.fx.endsWith('+')];
+  if(m.fx==='heal'){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.ceil(maxHp(a.c)*.4));cards();sparks(a,'#7ed29a');await say(`${n} reprend des forces.`)}
+  else if(up){const cap=a[k]>=3;a[k]=Math.min(3,a[k]+1);if(!cap)sparks(a,k==='atk'?'#ee6b62':'#5cb0c8');await say(cap?'Aucun effet de plus.':`${k==='atk'?'L’attaque':'La défense'} de ${n} monte.`)}
+  else{const cap=b.def<=-2;b.def=Math.max(-2,b.def-1);if(!cap)sparks(b,'#5cb0c8',-1);await say(cap?'Aucun effet de plus.':`La défense de ${dex(b.c.id).n} baisse.`)}return}
  if(!mult(m,b.c)){await say(`Aucun effet sur ${dex(b.c.id).n}…`);return}
- for(const x of[8,18,26,12,0]){a.x=x*d;await sleep(34)}
+ await windup(a,contact);if(!contact)settle(a);
  const shown=fx[0]==='bite'?await playFx('bite','','',a,b):await playFx(fx[0],fx[1],fx[2]||'',a,b);
- const crit=Math.random()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0),e=mult(m,b.c);let dm=damage(a,b,m,crit),kept=false;if(b.c.held==='focus'&&!b.c.kept&&b.c.hp===maxHp(b.c)&&dm>=b.c.hp){dm=b.c.hp-1;kept=b.c.kept=true}b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);b.hit=1;beep(e>1?140:200,.12,'square');cards();await sleep(420);b.hit=0;
+ const crit=Math.random()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0),e=mult(m,b.c);let dm=damage(a,b,m,crit),kept=false;if(b.c.held==='focus'&&!b.c.kept&&b.c.hp===maxHp(b.c)&&dm>=b.c.hp){dm=b.c.hp-1;kept=b.c.kept=true}b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);cards();const last=b.c.hp<=0,blow=impact(b,dm,{e,crit,t:m.t,last});if(contact)settle(a);await blow;
  if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
  if(kept)await say(`${dex(b.c.id).n} s’accroche à son Ruban Tenace !`);
  if(m.drain&&a.c.hp<maxHp(a.c)){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.max(1,dm>>1));cards();await say(`${n} récupère des PV.`,800)}
  if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}if(a.c.held==='noire'&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.ceil(maxHp(a.c)/12));cards();await say(`La Lanterne Noire puise dans les forces de ${n}.`,700)}await afflict(b,m);await nibble(b)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
-async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
- if(B.rest.length){B.foe=side(B.rest.shift());cards();await say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`);return null}return'win'}
+ if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
 // Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
 const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
-async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
+async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
-async function enter(c){B.me=side(c);cards();beep(440,.1);await say(`À toi, ${dex(c.id).n} !`)}
+async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
 const tame=id=>{const t=dex(id).s.reduce((a,b)=>a+b);return id>=144&&id<=146||id>=150?.4:t>=350?.6:t>=290?.8:1};
 const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
@@ -111,7 +111,7 @@ async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend au laboratoire.')}return true}
 
 function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+(wide?18:34),mx=W*(wide?.17:.27),my=wide?H-46:Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my]);
- if(scene){x.drawImage(scene,0,0);drawTint(x,W,H,.75)}else{
+ const[qx,qy]=shakeXY();if(scene){x.drawImage(scene,0,0);if(qx||qy)x.drawImage(scene,qx,qy);drawTint(x,W,H,.75)}else{
  const sky=['#f6c9a0','#f3b79c','#dfa3a6','#b994b4'];sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,hz-(i+1)*hz/4,W,hz/4+1)});
  x.fillStyle='#fff0c9';x.beginPath();x.arc(W*.3,hz-14,24,0,7);x.fill();
  x.fillStyle='#4d8ea6';x.fillRect(0,hz-14,W,14);x.fillStyle='#ffe3b0';for(let i=0;i<9;i++)x.fillRect(W*.3-20+((i*17+t/90|0)%40),hz-13+i*1.4,9,1);
@@ -120,13 +120,13 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+
  for(let i=0;i<W/28;i++)x.drawImage(HEATH[i%3],i*30-6,hz-16);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
  disc(fx,fy,60);disc(mx,my,74);drawTint(x,W,H,.75)}
- const sp=(s,bk,a,b,z)=>{if(s.o<=0||s.hit&&(t/60|0)%2)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;x.globalAlpha=s.o;x.drawImage(creature(s.c.id,bk,s.c.shiny),a-q/2+s.x|0,b-q+bob+(1-s.o)*30|0,q,q);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
+ const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,creature(s.c.id,bk,s.c.shiny),a,b,z,bob);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
- sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);
+ x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);
  drawFx(x,s=>s===B.me?[mx,my-54]:[fx,fy-46],performance.now());
  const ball=B.lan&&spr(BALL[B.lan.o||0]);
  if(ball){const q=B.lan.t,Y=B.lan.y||0,a=mx+(fx-mx)*q,b=my-60+(fy-50-my+60)*q-Math.sin(q*3.14)*60+Y*44-Math.sin(Y*3.14)*14;x.save();x.translate(a|0,b|0);if(q<1)x.rotate(q*12.56);else if(B.lan.g)x.rotate(.35);x.drawImage(ball,-ball.width|0,6-ball.height*2|0,ball.width*2,ball.height*2);x.restore()}
  else if(B.lan){const q=B.lan.t,a=mx+(fx-mx)*q,b=my-60+(fy-24-my+60)*q-Math.sin(q*3.14)*60;if(B.lan.g){x.fillStyle='rgba(255,226,130,.45)';x.beginPath();x.arc(a,b,26,0,7);x.fill()}x.fillStyle='#2f2b45';x.fillRect(a-9,b-12,18,24);x.fillRect(a-4,b-17,8,5);x.fillStyle=B.lan.g?'#fff3b0':'#e0a21d';x.fillRect(a-6,b-8,12,16);x.fillStyle='#2f2b45';x.fillRect(a-1,b-8,2,16)}
- for(const p of B.fx){const m=p.s===B.me;p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.l--;x.fillStyle=p.c;x.fillRect((m?mx:fx)+p.x|0,(m?my-55:fy-42)+p.y|0,4,4)}B.fx=B.fx.filter(p=>p.l>0);
+ for(const p of B.fx){const m=p.s===B.me;p.x+=p.vx;p.y+=p.vy;p.vy+=p.g??.09;p.l--;x.fillStyle=p.c;x.fillRect((m?mx:fx)+p.x|0,(m?my-55:fy-42)+p.y|0,4,4)}B.fx=B.fx.filter(p=>p.l>0);const at=s=>s===B.me?[mx,my]:[fx,fy];drawToss(x,at,W);x.restore();drawPops(x,at);
  drawWeather(x,W,H,t);
  if(B.wipe>0){x.fillStyle='#241f3a';const n=9;for(let i=0;i<n;i++){const w=W*B.wipe;x.fillRect(i%2?W-w:0,i*H/n,w,H/n+1)}}}

@@ -106,7 +106,7 @@ const moveRow=(k,pp)=>`<b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${pp===
 // Joue l'effet : a = lanceur, b = cible. Renvoie false si la planche n'est pas prête
 async function playFx(kind,k,k2,a,b){const F=FRAMES[k]||FRAMES.jawT,G=FRAMES[k2];if(!B||!spr(F[0]))return false;
  const now=performance.now(),L=[];let end=0;
- const add=(f,t,d,s0,x0,y0,o={})=>{L.push({f,t:now+t,d,s0,x0,y0,s1:o.s1||s0,x1:o.x1??x0,y1:o.y1??y0,...o});end=Math.max(end,t+d)};
+ const add=(f,t,d,s0,x0,y0,o={})=>{L.push({f,t:now+t*pace(),d:d*pace(),s0,x0,y0,s1:o.s1||s0,x1:o.x1??x0,y1:o.y1??y0,...o});end=Math.max(end,t+d)};
  const R=v=>(Math.random()-.5)*v,burstAt=(t,s)=>{if(G)add(G,t,320,s,0,0)};
  if(kind==='hit')add(F,0,380,b,0,0);
  if(kind==='shot'){for(let i=0;i<4;i++)add(F,i*90,380,a,20,-6,{s1:b,x1:R(34),y1:R(30),loop:90});burstAt(380,b);burstAt(560,b)}

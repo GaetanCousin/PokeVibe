@@ -100,3 +100,5 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 @media(orientation:landscape) and (max-height:500px){#field{left:50%;right:auto;transform:translateX(-50%);max-width:40%}}
 .card img.own-it{width:20px!important;height:20px!important;margin:0 0 0 4px!important;vertical-align:middle}
 .hall>span{width:100%}.six{display:flex;gap:4px;flex-wrap:wrap}.six i{font-style:normal;text-align:center;width:44px}.six img{width:40px;height:40px;margin:0;display:block}
+@keyframes fromL{from{transform:translateX(-120%)}}@keyframes fromR{from{transform:translateX(120%)}}
+@media(prefers-reduced-motion:no-preference){.fight #foe{animation:fromL .4s cubic-bezier(.2,.8,.3,1)}.fight #me{animation:fromR .4s cubic-bezier(.2,.8,.3,1)}}

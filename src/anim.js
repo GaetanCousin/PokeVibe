@@ -1,0 +1,48 @@
+// Animations de combat : entrées, élans, impacts, K.O. Elles déplacent et déforment les images existantes, sans les modifier.
+/* Champs d'un côté (voir side) : x, y décalage ; s taille ; sx, sy étirement ; o opacité ; white, dark voile ; sink enfoncement sous le sol.
+   Une animation se termine toujours sur une pose neutre. En mode rapide (S.quick), tout dure un peu plus de la moitié du temps */
+const pace=()=>S?.quick?.55:1,still=()=>calmView.matches;
+const NEUTRAL={x:0,y:0,s:1,sx:1,sy:1,white:0,dark:0,sink:0};
+function tween(ms,f){if(window.FAST||document.hidden){f(1);return Promise.resolve()}const t0=performance.now(),d=ms*pace();return new Promise(r=>{const go=()=>{const u=Math.min(1,(performance.now()-t0)/d);f(u);if(u<1)setTimeout(go,15);else r()};go()})}
+const easeOut=u=>1-(1-u)**3,easeIn=u=>u*u,back=u=>1+2.7*(u-1)**3+1.7*(u-1)**2,away=s=>s===B.me?-1:1;
+// Silhouette unie d'une image, gardée en mémoire
+const veils=new WeakMap();
+function veil(im,c){const w=im.naturalWidth??im.width,h=im.naturalHeight??im.height;if(!w||!h)return null;let v=veils.get(im);if(!v)veils.set(im,v={});return v[c]??=layer(w,h,g=>{g.drawImage(im,0,0,w,h);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,w,h)})}
+const quake=(p,ms)=>{if(!still()&&!window.FAST)B.shake={p,t:performance.now(),d:ms*pace()}};
+const pop=(s,txt,c,big)=>{if(!window.FAST)B.pops.push({s,txt,c,big,t:performance.now(),d:900*Math.max(.7,pace()),dx:(Math.random()-.5)*24})};
+function dust(s,n=12,c=['#fff6d8','#d9cdb4']){for(let i=0;i<n;i++)B.fx.push({s,x:(Math.random()-.5)*70,y:44,vx:(Math.random()-.5)*3.4,vy:-Math.random()*1.4,l:22+Math.random()*10|0,c:c[i%c.length]})}
+function sparks(s,c,up=1,n=14){for(let i=0;i<n;i++)B.fx.push({s,x:(Math.random()-.5)*76,y:up>0?40-Math.random()*20:-40+Math.random()*20,vx:0,vy:-up*(1.6+Math.random()*1.6),g:0,l:24+Math.random()*14|0,c:i%3?c:'#fff6d8'})}
+
+// Créature sauvage : elle arrive en silhouette par le côté, puis se révèle
+async function slideIn(s){const d=away(s);Object.assign(s,{o:1,dark:1,x:still()?0:170*d});await tween(430,u=>s.x=still()?0:170*d*(1-easeOut(u)));dust(s,8);await tween(200,u=>{s.dark=1-u;s.sy=1+.1*Math.sin(u*3.14);s.sx=1-.06*Math.sin(u*3.14)});Object.assign(s,NEUTRAL)}
+// Créature envoyée : la balle décrit un arc, s'ouvre, et la créature en sort
+async function tossIn(s){s.o=0;B.toss={s,u:0,k:0};beep(300,.1);await tween(360,u=>B.toss.u=u);B.toss.k=2;beep(900,.09);Object.assign(s,{o:1,s:.1,white:1});burst(s);
+ await tween(300,u=>{s.s=Math.max(.05,back(u));s.white=1-easeIn(u);if(u>.35)B.toss=null});B.toss=null;dust(s,8);Object.assign(s,NEUTRAL,{o:1})}
+// Retour dans la balle
+async function recall(s){beep(500,.1);await tween(240,u=>{s.white=Math.min(1,u*2);s.s=1-easeIn(u)*.95;s.y=-30*u});Object.assign(s,NEUTRAL,{o:0})}
+const CONTACT=['hit','bite'];
+// Élan : au contact, elle recule puis fond sur la cible ; à distance, elle se ramasse puis se détend
+async function windup(a,contact){const d=-away(a);if(still())return;
+ if(contact){await tween(120,u=>{a.x=-12*d*easeOut(u);a.sx=1+.07*u;a.sy=1-.07*u});await tween(110,u=>{a.x=d*(-12+58*easeIn(u));a.y=-10*Math.sin(u*3.14);a.sx=1.07-.13*u;a.sy=.93+.13*u})}
+ else{await tween(130,u=>{a.sy=1-.1*u;a.sx=1+.08*u});await tween(110,u=>{a.sy=.9+.18*u;a.sx=1.08-.14*u;a.y=-9*u})}}
+const settle=a=>{const x=a.x,y=a.y,sx=a.sx,sy=a.sy;return tween(180,u=>{const k=1-easeOut(u);a.x=x*k;a.y=y*k;a.sx=1+(sx-1)*k;a.sy=1+(sy-1)*k})};
+// Impact : arrêt bref, secousse, recul et dégâts affichés. part = part des PV enlevée
+async function impact(b,dm,{e=1,crit,t,last}){const part=Math.min(1,dm/maxHp(b.c)),d=away(b),heavy=last||crit||e>1||part>.4,w=still()?0:Math.min(26,8+part*30+(crit?6:0));
+ pop(b,String(dm),e>1?'#ffdc6a':e<1?'#cfd3dc':'#ffffff',crit||e>1);b.white=still()?.4:1;quake(Math.min(9,1.5+part*9+(crit?2:0)+(e>1?1.5:0)),heavy?380:230);if(heavy)burst(b,t);beep(e>1?140:200,.12,'square');if(heavy)beep(80,.22,'sawtooth');
+ await tween(last?130:heavy?80:45,()=>{});await tween(310,u=>{const k=(1-u)**2;b.x=d*w*Math.sin(Math.min(1,u*3)*1.57)*(1-easeIn(u));b.white=Math.max(0,1-u*3.2)*(still()?.4:1);b.sx=1-.12*k;b.sy=1+.06*k});Object.assign(b,NEUTRAL)}
+// Esquive
+const dodge=b=>still()?Promise.resolve():tween(320,u=>b.x=away(b)*34*Math.sin(u*3.14));
+// K.O. : un sursaut, puis elle s'enfonce derrière le sol dans un nuage de poussière
+async function faint(s){[330,262,196,131].forEach((f,i)=>setTimeout(()=>B&&beep(f,.14),i*110*pace()));if(still()){await tween(350,u=>s.o=1-u)}
+ else{await tween(260,u=>{s.x=5*Math.sin(u*25)*(1-u);s.white=.7*(1-u)});dust(s,16);await tween(430,u=>{s.sink=easeIn(u);s.sx=1+.12*u;s.sy=1-.18*u});quake(2.5,160);dust(s,10)}
+ Object.assign(s,NEUTRAL,{o:0})}
+function shine(s,c='#ffdc6a'){sparks(s,c,1,20);if(!still())tween(420,u=>s.white=.75*Math.sin(u*3.14))}
+
+/* Dessin : appelé par drawBattle */
+function shakeXY(){const q=B.shake,u=q?(performance.now()-q.t)/q.d:1;if(u>=1)return[0,0];const k=q.p*(1-u);return[Math.sin(u*47)*k|0,Math.cos(u*39)*k*.6|0]}
+// (a, b) : pieds de la créature, z : taille à l'écran
+function drawSide(x,s,im,a,b,z,bob){const w=z*s.s*s.sx,h=z*s.s*s.sy,X=a+s.x-w/2|0,Y=b+s.y-h+bob+s.sink*h|0,put=(i,o)=>{if(i&&o>0){x.globalAlpha=s.o*Math.min(1,o);x.drawImage(i,X,Y,w,h)}};x.save();if(s.sink){x.beginPath();x.rect(a-z,0,z*2,b+4);x.clip()}
+ put(im,1);if(s.white>0)put(veil(im,'#fffdf2'),s.white);if(s.dark>0)put(veil(im,'#241f3a'),s.dark);x.restore()}
+function drawToss(x,at,W){const q=B.toss;if(!q)return;const ball=spr(BALL[q.k]),[a,b]=at(q.s),m=q.s===B.me,from=m?-20:W+20,X=from+(a-from)*q.u,Y=b-40+(1-q.u)*(m?10:-20)-Math.sin(q.u*3.14)*(m?90:60);x.save();x.translate(X|0,Y|0);x.rotate((m?1:-1)*q.u*14);
+ if(ball)x.drawImage(ball,-ball.width|0,-ball.height|0,ball.width*2,ball.height*2);else{x.fillStyle='#241f3a';x.beginPath();x.arc(0,0,10,0,7);x.fill();x.fillStyle='#fff6d8';x.beginPath();x.arc(0,0,7,0,7);x.fill();x.fillStyle='#ee6b62';x.beginPath();x.arc(0,0,7,3.14,6.28);x.fill()}x.restore()}
+function drawPops(x,at){const now=performance.now();B.pops=B.pops.filter(p=>now<p.t+p.d);x.textAlign='center';x.lineJoin='round';for(const p of B.pops){const u=(now-p.t)/p.d,[a,b]=at(p.s),z=(p.big?30:22)*(u<.14?.6+u*4:1.16-Math.min(.16,(u-.14))),y=b-78-Math.sin(Math.min(1,u*1.6)*1.57)*26;x.globalAlpha=u>.7?(1-u)/.3:1;x.font=`700 ${z|0}px "Pixelify Sans",system-ui`;x.lineWidth=6;x.strokeStyle='#241f3a';x.strokeText(p.txt,a+p.dx|0,y|0);x.fillStyle=p.c;x.fillText(p.txt,a+p.dx|0,y|0)}x.globalAlpha=1;x.textAlign='start'}
