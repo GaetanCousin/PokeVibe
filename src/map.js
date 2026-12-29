@@ -133,7 +133,7 @@ const WILD={
 
 /* Arènes, dans l'ordre des badges */
 const GYMS=[
- {b:'Roche',  type:'Roche',  town:'v2',n:'Champion Basalte',    c:'#8a7360',team:[[74,7],[95,8]],say:'La pierre ne plie pas. Et toi ?'},
+ {b:'Roche',  type:'Roche',  town:'v2',n:'Champion Basalte',    c:'#8a7360',team:[[74,8],[95,10]],say:'La pierre ne plie pas. Et toi ?'},
  {b:'Cascade',type:'Eau',    town:'v3',n:'Championne Nérée',    c:'#2f86b8',team:[[116,17],[120,19],[121,22]],say:'La marée monte toujours plus vite qu’on ne croit.'},
  {b:'Foudre', type:'Électrik',town:'v5',n:'Champion Ampère',    c:'#d9a520',team:[[100,26],[82,28],[26,31]],say:'Tu as passé la haie. Reste à passer le courant !'},
  {b:'Prisme', type:'Plante', town:'v6',n:'Championne Fougère',  c:'#4f9a4a',team:[[114,34],[70,35],[103,35],[45,38]],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},

@@ -11,7 +11,7 @@ const effect=(t,id)=>dex(id).ts.reduce((p,d)=>p*(EFF[t]?.[d]??1),1);
 
 // Attaques
 const MOVES={
- bec:{n:'Vive-Attaque',t:'normal',p:40,a:100,u:25},arc:{n:'Éclair',t:'foudre',p:45,a:100,u:20},herisse:{n:'Rugissement',t:'normal',p:0,a:100,u:15,fx:'atk+'},eclat:{n:'Tonnerre',t:'foudre',p:70,a:85,u:10},
+ bec:{n:'Vive-Attaque',t:'normal',p:40,a:100,u:25,first:1},arc:{n:'Éclair',t:'foudre',p:45,a:100,u:20},herisse:{n:'Rugissement',t:'normal',p:0,a:100,u:15,fx:'atk+'},eclat:{n:'Tonnerre',t:'foudre',p:70,a:85,u:10},
  roulade:{n:'Charge',t:'normal',p:40,a:100,u:25},vrille:{n:'Fouet Lianes',t:'seve',p:45,a:100,u:20},ecorce:{n:'Armure',t:'normal',p:0,a:100,u:15,fx:'def+'},rosee:{n:'Synthèse',t:'seve',p:0,a:100,u:5,fx:'heal'},
  griffe:{n:'Griffe',t:'normal',p:40,a:100,u:25},tison:{n:'Flammèche',t:'braise',p:45,a:100,u:20},cendre:{n:'Brouillard',t:'normal',p:0,a:100,u:15,fx:'def-'},brasier:{n:'Lance-Flammes',t:'braise',p:70,a:85,u:10},
  clapot:{n:'Pistolet à O',t:'maree',p:45,a:100,u:20},corail:{n:'Morsure',t:'tenebres',p:45,a:95,u:18},plonge:{n:'Hydrocanon',t:'maree',p:70,a:82,u:8},lustre:{n:'Repli',t:'maree',p:0,a:100,u:15,fx:'def+'},
@@ -24,10 +24,34 @@ const MOVES={
  dard:{n:'Dard Toxique',t:'poison',p:45,a:100,u:20},acide:{n:'Jet d’Acide',t:'poison',p:70,a:85,u:10},boue:{n:'Jet de Boue',t:'sol',p:45,a:95,u:20},secousse:{n:'Secousse',t:'sol',p:70,a:88,u:10},
  onde:{n:'Onde Mentale',t:'psy',p:45,a:100,u:20},choc:{n:'Choc Psychique',t:'psy',p:70,a:85,u:10},piqure:{n:'Piqûre',t:'insecte',p:45,a:100,u:20},elytre:{n:'Élytres Croisés',t:'insecte',p:70,a:85,u:10},
  hantise:{n:'Souffle Spectral',t:'spectre',p:45,a:100,u:20},ombre:{n:'Sphère d’Ombre',t:'spectre',p:70,a:85,u:10},drake:{n:'Souffle de Dragon',t:'dragon',p:45,a:100,u:20},serre:{n:'Serres de Dragon',t:'dragon',p:70,a:85,u:10},
- machoire:{n:'Mâchoire Sombre',t:'tenebres',p:70,a:85,u:10},fer:{n:'Griffe de Fer',t:'acier',p:45,a:100,u:20},metal:{n:'Rayon Métal',t:'acier',p:70,a:85,u:10},feerie:{n:'Brise Féerique',t:'brume',p:45,a:100,u:20},lunaire:{n:'Éclat Lunaire',t:'brume',p:70,a:85,u:10}
+ machoire:{n:'Mâchoire Sombre',t:'tenebres',p:70,a:85,u:10},fer:{n:'Griffe de Fer',t:'acier',p:45,a:100,u:20},metal:{n:'Rayon Métal',t:'acier',p:70,a:85,u:10},feerie:{n:'Brise Féerique',t:'brume',p:45,a:100,u:20},lunaire:{n:'Éclat Lunaire',t:'brume',p:70,a:85,u:10},
+ /* Apprises en montant de niveau. crit : critiques fréquents, drain : rend la moitié des dégâts, recoil : blesse le lanceur, first : frappe en premier, st : inflige un statut */
+ tranche:{n:'Tranche',t:'normal',p:58,a:95,u:15,crit:1},assaut:{n:'Assaut Final',t:'normal',p:100,a:85,u:5,recoil:1},
+ roue:{n:'Roue de Feu',t:'braise',p:58,a:95,u:15},deflag:{n:'Déflagration',t:'braise',p:95,a:75,u:5},
+ vague:{n:'Vague Vive',t:'maree',p:58,a:95,u:15},raz:{n:'Raz-de-Marée',t:'maree',p:95,a:75,u:5},
+ racine:{n:'Racines Voraces',t:'seve',p:52,a:95,u:12,drain:1},tempete:{n:'Tempête de Feuilles',t:'seve',p:95,a:75,u:5},
+ decharge:{n:'Décharge',t:'foudre',p:58,a:95,u:15},ciel:{n:'Colère du Ciel',t:'foudre',p:95,a:75,u:5},
+ crocgel:{n:'Crocs Gelés',t:'glace',p:58,a:95,u:15},blizzard:{n:'Grand Blizzard',t:'glace',p:95,a:75,u:5},
+ duo:{n:'Double Poing',t:'combat',p:58,a:95,u:15},poing:{n:'Poing Ultime',t:'combat',p:100,a:85,u:5,recoil:1},
+ croc:{n:'Morsure Acide',t:'poison',p:58,a:95,u:15},nappe:{n:'Nappe Toxique',t:'poison',p:95,a:75,u:5},
+ tunnel:{n:'Tunnel',t:'sol',p:58,a:95,u:15},seisme:{n:'Grand Séisme',t:'sol',p:95,a:75,u:5},
+ pique:{n:'Piqué',t:'vent',p:52,a:95,u:12,first:1},ouragan:{n:'Ouragan',t:'vent',p:95,a:75,u:5},
+ reve:{n:'Rêve Perçant',t:'psy',p:52,a:95,u:12,drain:1},esprit:{n:'Tempête Mentale',t:'psy',p:95,a:75,u:5},
+ dard2:{n:'Suce-Sève',t:'insecte',p:52,a:95,u:12,drain:1},essaim:{n:'Essaim Royal',t:'insecte',p:95,a:75,u:5},
+ lame:{n:'Roc Tranchant',t:'roche',p:58,a:92,u:15,crit:1},roc:{n:'Chute de Montagne',t:'roche',p:95,a:75,u:5},
+ griffombre:{n:'Griffe d’Ombre',t:'spectre',p:58,a:95,u:15,crit:1},nuit:{n:'Nuit sans Fin',t:'spectre',p:95,a:75,u:5},
+ queue:{n:'Queue de Dragon',t:'dragon',p:58,a:95,u:15},colere:{n:'Colère du Dragon',t:'dragon',p:95,a:75,u:5},
+ basse:{n:'Coup Bas',t:'tenebres',p:52,a:95,u:12,first:1},eclipse:{n:'Éclipse',t:'tenebres',p:95,a:75,u:5},
+ acier:{n:'Poing d’Acier',t:'acier',p:58,a:95,u:15},titan:{n:'Marteau Titan',t:'acier',p:100,a:85,u:5,recoil:1},
+ baiser:{n:'Baiser Voleur',t:'brume',p:52,a:95,u:12,drain:1},aurore:{n:'Aurore Féerique',t:'brume',p:95,a:75,u:5},
+ spore:{n:'Poudre Dodo',t:'seve',p:0,a:70,u:10,st:'slp'},toxine:{n:'Toxine',t:'poison',p:0,a:90,u:10,st:'psn'},fige:{n:'Onde Statique',t:'foudre',p:0,a:90,u:10,st:'par'},follet:{n:'Feu Follet',t:'braise',p:0,a:85,u:10,st:'brn'}
 };
 // Pour chaque type : attaque légère, attaque puissante, attaque de soutien
 const KIT={normal:['corail','massif','herisse'],braise:['tison','brasier','cendre'],maree:['clapot','plonge','lustre'],seve:['vrille','solaire','rosee'],foudre:['arc','eclat','herisse'],glace:['givre','glacial','ecorce'],combat:['paume','pied','essor'],poison:['dard','acide','cendre'],sol:['boue','secousse','ecorce'],vent:['souffle','lameair','essor'],psy:['onde','choc','essor'],insecte:['piqure','elytre','ecorce'],roche:['pince','eboulis','carapace'],spectre:['hantise','ombre','cendre'],dragon:['drake','serre','essor'],tenebres:['corail','machoire','cendre'],acier:['fer','metal','carapace'],brume:['feerie','lunaire','bave']};
+
+// Moyenne et ultime de chaque type, et type de complément des espèces à type unique
+const KIT2={normal:['tranche','assaut'],braise:['roue','deflag'],maree:['vague','raz'],seve:['racine','tempete'],foudre:['decharge','ciel'],glace:['crocgel','blizzard'],combat:['duo','poing'],poison:['croc','nappe'],sol:['tunnel','seisme'],vent:['pique','ouragan'],psy:['reve','esprit'],insecte:['dard2','essaim'],roche:['lame','roc'],spectre:['griffombre','nuit'],dragon:['queue','colere'],tenebres:['basse','eclipse'],acier:['acier','titan'],brume:['baiser','aurore']};
+const COVER={normal:'sol',braise:'combat',maree:'glace',seve:'poison',foudre:'normal',glace:'maree',combat:'roche',poison:'tenebres',sol:'roche',vent:'normal',psy:'brume',insecte:'poison',roche:'sol',spectre:'tenebres',dragon:'braise',tenebres:'spectre',acier:'roche',brume:'psy'},AFFLICT={seve:'spore',poison:'toxine',foudre:'fige',braise:'follet',spectre:'follet',psy:'spore'};
 
 // Compatibilité avec les 8 noms de départ de la carte
 const ALIAS={voltuette:25,tatousse:1,cendrynx:4,loutrail:7,crabaroc:74,aigrelou:16,limelune:35,phalumine:37};
@@ -40,8 +64,19 @@ for (const c of DEX) {
   c.ts = [...(SPECIES_TYPES[c.id - 1] || 'N')].map(l => TYPE_KEY[l]);
   c.t = c.ts[0];
   const main = c.t === 'normal' && c.ts[1] ? c.ts[1] : c.t, other = c.ts.find(t => t !== main), kit = KIT[main];
-  c.m = [['roulade', 'griffe', 'bec', 'lueur'][c.id % 4], kit[0], other && other !== 'normal' ? KIT[other][0] : kit[2], kit[1]];
+  const basic = ['roulade', 'griffe', 'bec', 'lueur'][c.id % 4];
+  c.m = [basic, kit[0], other && other !== 'normal' ? KIT[other][0] : kit[2], kit[1]]; // attaques d'avant l'apprentissage : sert à relire les anciennes parties
+  // Attaques apprises : [niveau, attaque]. Le décalage évite que toutes les espèces apprennent aux mêmes niveaux
+  const second = other || COVER[main], k2 = KIT[second], shift = c.id % 3, aid = AFFLICT[main] || AFFLICT[other] || ['essor', 'herisse', 'ecorce', 'cendre'].filter(k => k !== kit[2])[c.id % 3];
+  const at = [[1, basic], [3, kit[0]], [6, kit[2]], [10, k2[0]], [15, KIT2[main][0]], [20, aid], [25, KIT2[second][0]], [31, kit[1]], [38, k2[1]], [46, KIT2[main][1]], [54, KIT2[second][1]]], got = new Set();
+  c.learn = at.filter(([, k]) => !got.has(k) && got.add(k)).map(([l, k]) => [l > 6 ? l + shift : l, k]);
 }
+// Attaques d'une créature rencontrée à ce niveau : les trois offensives les plus récentes et le dernier soutien
+const movesAt = (id, l) => {
+  const all = dex(id).learn.filter(e => e[0] <= l).map(e => e[1]), hit = all.filter(k => MOVES[k].p), aid = all.filter(k => !MOVES[k].p).slice(-1);
+  return [...hit.slice(aid.length ? -3 : -4), ...aid];
+};
+const fullPP = c => { c.pp = c.mv.map(k => MOVES[k].u); delete c.left; }; // left : PP des attaques mises de côté
 const dex = id => {
   const num = ALIAS[id] || Number(id) || 25;
   return DEX.find(c => c.id === num) || DEX[0];
@@ -84,6 +119,6 @@ const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante'},EVO={};
 const EVO_FROM={};for(const a in EVO)for(const e of EVO[a])EVO_FROM[e.to]={...e,from:+a};
 const evoAt=c=>EVO[c.id]?.find(e=>e.lv<=c.l);
 // wild : rencontre sauvage, seule occasion d'être chromatique
-function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE};c.hp=maxHp(c);c.pp=dex(id).m.map(m=>MOVES[m].u);return c}
+function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
 function heal(c){if(c.dead)return; // Nuzlocke : un K.O. est définitif
- c.hp=maxHp(c);c.st=null;c.pp=dex(c.id).m.map(m=>MOVES[m].u)}
+ c.hp=maxHp(c);c.st=null;fullPP(c)}

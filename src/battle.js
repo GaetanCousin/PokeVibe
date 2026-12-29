@@ -29,7 +29,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   await say(`Que fait ${dex(B.me.c.id).n} ?`,0);
   const act=await choose([{h:'Attaque',v:'atk',cls:'a1'},{h:'Sac',v:'bag',cls:'a2'},{h:'Équipe',v:'team',cls:'a3'},{h:'Fuite',v:'run',cls:'a4'}]);
   let mv=null;
-  if(act==='atk'){const c=B.me.c,ms=dex(c.id).m;
+  if(act==='atk'){const c=B.me.c,ms=c.mv;
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
    else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv',h:`<b>${m.n}</b><small>${typeTag(m.t)} ${c.pp[i]}/${m.u}${e>1?' · efficace':!e?' · sans effet':e<1?' · faible':''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
@@ -42,13 +42,13 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   }else if(act==='team'){const c=await swap(1);if(!c)continue;await enter(c)}
   else{if(opt.name){await say('Pas question de fuir une épreuve !');continue}
    if(Math.random()<.55+(speed(B.me)-speed(B.foe))*.05){await say('Tu t’éclipses sans bruit.');end='run';break}await say('Impossible de s’échapper !')}
-  const fm=foeMove(),order=mv&&speed(B.me)>=speed(B.foe)?[1,0]:[0,1];
+  const fm=foeMove(),rush=(mv?.first||0)-(fm.first||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
   for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else await strike(B.foe,B.me,fm);
    if(await ko())break}
   if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break}
  }
  document.body.classList.remove('fight');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';save();return end}
-function foeMove(){const ms=dex(B.foe.c.id).m.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*mult(m,B.me.c):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
+function foeMove(){const ms=B.foe.c.mv.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*m.a/100*mult(m,B.me.c):m.st?(B.me.c.st?0:22):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
 const speed=s=>stat(s.c,3)*(s.c.st==='par'?.5:1);
 // Statuts : peut-elle agir ce tour-ci ?
 async function ready(a){const c=a.c,n=dex(c.id).n;
@@ -58,12 +58,16 @@ async function ready(a){const c=a.c,n=dex(c.id).n;
  return true}
 async function afflict(b,m){if(b.c.st||b.c.hp<=0)return;const k=Object.keys(STATUS).find(k=>STATUS[k].by.includes(m.t));
  if(!k||dex(b.c.id).ts.some(t=>STATUS[k].by.includes(t)||STATUS[k].safe===t)||Math.random()>=STATUS[k].p)return;b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();beep(240,.2);await say(`${dex(b.c.id).n} ${STATUS[k].got}`)}
+// Attaque qui inflige un statut à coup sûr si elle touche, sauf type protégé ou statut déjà présent
+async function inflict(b,m){const k=m.st,s=STATUS[k],n=dex(b.c.id).n;if(b.c.st)return say(`${n} a déjà un statut.`);if(dex(b.c.id).ts.some(t=>s.by.includes(t)||s.safe===t)||!mult(m,b.c))return say(`Aucun effet sur ${n}…`);
+ b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();beep(240,.2);await say(`${n} ${s.got}`)}
 // Fin de tour : poison et brûlure
 async function suffer(s){const c=s.c,d={psn:10,brn:14}[c.st];if(!d||c.hp<=0)return;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(maxHp(c)/d)));
  await playFx(c.st==='psn'?'rise':'around',c.st==='psn'?'toxic':'ember','',s,s);cards();beep(180,.12);await say(`${dex(c.id).n} souffre ${c.st==='psn'?'du poison':'de sa brûlure'}.`)}
 async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;const fx=FX[Object.keys(MOVES).find(k=>MOVES[k]===m)]||FX.bec;await say(`${n} : ${m.n} !`,520);
  if(Math.random()*100>m.a){await say('Raté !');return}
  const d=a===B.me?1:-1;
+ if(m.st){if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);return inflict(b,m)}
  if(m.fx){beep(600,.15);const tgt=m.fx==='def-'?b:a;if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(tgt,m.t);const[k,up]=[m.fx.slice(0,3),m.fx.endsWith('+')];
   if(m.fx==='heal'){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.ceil(maxHp(a.c)*.4));cards();await say(`${n} reprend des forces.`)}
   else if(up){const cap=a[k]>=3;a[k]=Math.min(3,a[k]+1);await say(cap?'Aucun effet de plus.':`${k==='atk'?'L’attaque':'La défense'} de ${n} monte.`)}
@@ -71,8 +75,10 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
  if(!mult(m,b.c)){await say(`Aucun effet sur ${dex(b.c.id).n}…`);return}
  for(const x of[8,18,26,12,0]){a.x=x*d;await sleep(34)}
  const shown=fx[0]==='bite'?await playFx('bite','','',a,b):await playFx(fx[0],fx[1],fx[2]||'',a,b);
- const crit=Math.random()<.07,dm=damage(a,b,m,crit),e=mult(m,b.c);b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);b.hit=1;beep(e>1?140:200,.12,'square');cards();await sleep(420);b.hit=0;
- if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);await afflict(b,m)}
+ const crit=Math.random()<(m.crit?.25:.07),dm=damage(a,b,m,crit),e=mult(m,b.c);b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);b.hit=1;beep(e>1?140:200,.12,'square');cards();await sleep(420);b.hit=0;
+ if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
+ if(m.drain&&a.c.hp<maxHp(a.c)){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.max(1,dm>>1));cards();await say(`${n} récupère des PV.`,800)}
+ if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}await afflict(b,m)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
@@ -81,9 +87,9 @@ async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.i
 // Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
 const worth=(f,c)=>(9+f.l*5)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2;
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
- for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.up=1;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
+ for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
-async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.up=1;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
+async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV</small></span>`})),back)}
 async function enter(c){B.me=side(c);cards();beep(440,.1);await say(`À toi, ${dex(c.id).n} !`)}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)

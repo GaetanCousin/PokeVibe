@@ -93,7 +93,15 @@ const FX={bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],g
  pince:['shot','rock','impact'],eboulis:['fall','rock','impact'],graines:['shot','leaf','slash'],souffle:['whirl','tornado'],songe:['magic','finger','shine'],
  massif:['hit','impact'],solaire:['stream','star','boom'],lameair:['whirl','tornado'],givre:['around','shine'],glacial:['shot','shine','shine'],paume:['hit','impact'],pied:['hit','impact'],
  dard:['shot','toxic','pop'],acide:['stream','toxic','pop'],boue:['shot','rock','impact'],secousse:['fall','rock','impact'],onde:['around','ring'],choc:['swirl','ring'],piqure:['hit','slash'],elytre:['hit','slash'],
- hantise:['fog','cloud'],ombre:['shot','toxic','boom'],drake:['shot','blaze','boom'],serre:['hit','slash'],machoire:['bite'],fer:['hit','slash'],metal:['shot','star','shine'],feerie:['shot','heart','star'],lunaire:['magic','star','shine']};
+ hantise:['fog','cloud'],ombre:['shot','toxic','boom'],drake:['shot','blaze','boom'],serre:['hit','slash'],machoire:['bite'],fer:['hit','slash'],metal:['shot','star','shine'],feerie:['shot','heart','star'],lunaire:['magic','star','shine'],
+ tranche:['hit','slash'],assaut:['hit','impact'],roue:['swirl','blaze'],deflag:['pillars','flame'],vague:['shot','splash','pop'],raz:['stream','jet','splash'],racine:['hit','whip'],tempete:['stream','leaf','slash'],decharge:['around','spark'],ciel:['bolt','bolt'],
+ crocgel:['bite'],blizzard:['fog','shine'],duo:['hit','impact'],poing:['hit','impact'],croc:['bite'],nappe:['pillars','toxic'],tunnel:['fall','rock','impact'],seisme:['fall','rock','boom'],pique:['hit','impact'],ouragan:['whirl','tornado'],
+ reve:['magic','finger','shine'],esprit:['swirl','ring'],dard2:['bite'],essaim:['swirl','leaf'],lame:['hit','slash'],roc:['fall','rock','boom'],griffombre:['hit','slash'],nuit:['fog','cloud'],queue:['hit','whip'],colere:['pillars','blaze'],
+ basse:['hit','impact'],eclipse:['fog','cloud'],acier:['hit','impact'],titan:['hit','impact'],baiser:['shot','heart','star'],aurore:['magic','star','shine'],spore:['fog','leaf'],toxine:['shot','toxic','pop'],fige:['around','spark'],follet:['shot','ember','boom']};
+// Résumé d'une attaque, pour les fiches et l'apprentissage
+const AID={'atk+':'Monte l’attaque','def+':'Monte la défense','def-':'Baisse la défense adverse',heal:'Rend 40 % des PV'},INFLICT={slp:'Endort la cible',psn:'Empoisonne la cible',par:'Paralyse la cible',brn:'Brûle la cible'};
+const moveInfo=k=>{const m=MOVES[k];return[m.p?`Puissance ${m.p}`:AID[m.fx]||INFLICT[m.st],`précision ${m.a}`,m.crit&&'critiques fréquents',m.drain&&'rend des PV',m.recoil&&'blesse le lanceur',m.first&&'frappe en premier'].filter(Boolean).join(' · ')};
+const moveRow=(k,pp)=>`<b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${pp===undefined?MOVES[k].u:pp+'/'+MOVES[k].u} PP</small><small>${moveInfo(k)}</small>`;
 // Joue l'effet : a = lanceur, b = cible. Renvoie false si la planche n'est pas prête
 async function playFx(kind,k,k2,a,b){const F=FRAMES[k]||FRAMES.jawT,G=FRAMES[k2];if(!B||!spr(F[0]))return false;
  const now=performance.now(),L=[];let end=0;
