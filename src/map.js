@@ -191,7 +191,7 @@ const ZONES={
  finale:{name:'Grotte Finale',g:[1,4],kind:'cave',set:'Green',links:{s:'r22',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
  plateau:{name:'Plateau de la Ligue',g:[1,1],kind:'town',size:[24,22],links:{s:'finale'},
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},
-  build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2'},{to:'ligue'}),soinB(3,13),shopB(16,13)],
+  build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
   npc:[npc('petite','dandy',9,13,3,'Fan','Cinq combats de suite, sans repasser au centre ! Fais le plein avant d’entrer.')]},
  ligue:{name:'Salle de la Ligue',kind:'hall',size:[13,36],col:'#5a48a8',entry:[6,34],exits:[5,6,7],links:{s:{z:'plateau',x:12,y:11}},npc:LIGUE.map((m,i)=>({...m,x:6,y:29-i*6,d:0,l4:i}))},
  r2:{name:'Route 2',g:[4,5],kind:'route',size:[24,28],links:{s:'v1',n:'foret'},hub:[7,14],hg:[[12,4,8,5],[12,12,8,5],[12,20,8,4]],led:[[10,10,12],[10,18,12]],thing:[sign(9,24,'ROUTE 2. Au nord, la Forêt des Aiguilles.'),chest('w7',20,22,'baume',2)]},
@@ -463,7 +463,11 @@ const GYMPIC=Object.fromEntries(GYMS.map(g=>[g.c,GYMART(g.c)]));
 
 // Grands bâtiments dessinés par code : musée, grand magasin, manoirs, Ligue…
 const bigCache={};
-const bigArt=(w,h,{roof,wall})=>bigCache[[w,h,roof]]??=layer(w*T,h*T+16,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},L=w*T,B=h*T+16,rh=Math.round(h*T*.36),D=(w>>1)*T;
+const bigArt=(w,h,{roof,wall,light})=>bigCache[[w,h,roof]]??=layer(w*T,h*T+16,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},L=w*T,B=h*T+16,rh=Math.round(h*T*.36),D=(w>>1)*T;
+ if(light){const m=L/2,top=62;for(let y=top;y<B;y+=4){const q=20+(y-top)/(B-top)*20|0,red=((y-top)/34|0)%2;R('#2b2838',m-q-3,y,q*2+6,4);R(red?roof:wall,m-q,y,q*2,4);R('rgba(0,0,0,.16)',m+q*.35|0,y,q*.65|0,4);R('rgba(255,255,255,.22)',m-q+3,y,5,4)} // fût à bandes
+  R('#2b2838',m-28,top-6,56,10);R('#6b6880',m-26,top-4,52,5);R('#2b2838',m-19,24,38,34);R('#ffe58a',m-16,27,32,28);R('#fffbe0',m-9,31,18,18);R('#2b2838',m-2,27,3,28);R('#2b2838',m-24,18,48,8);R(roof,m-21,12,42,9);R(roof,m-13,5,26,8);R('#2b2838',m-3,0,6,6); // lanterne
+  for(const y of[92,140])R('#2b2838',m-7,y,14,20),R('#8fd0e8',m-5,y+2,10,16),R('#e2f6ff',m-4,y+3,3,7);
+  R('#2b2838',D-3,B-42,T+6,42);R('#7a5138',D,B-39,T,39);R('#a87350',D+3,B-36,11,34);R('#a87350',D+18,B-36,11,34);R('#f0ac2c',D+13,B-20,3,4);return}
  R('#2b2838',2,18,L-4,B-18);R(wall,5,rh,L-10,B-rh-4);R('rgba(0,0,0,.12)',5,B-16,L-10,12);
  R('#2b2838',0,2,L,rh);R(roof,3,5,L-6,rh-6);for(let y=11;y<rh-6;y+=8)R('rgba(255,255,255,.16)',3,y,L-6,2);R('rgba(255,255,255,.3)',3,5,L-6,3);R('rgba(0,0,0,.25)',3,rh-6,L-6,5);
  for(let y=rh+10;y<B-34;y+=32)for(let a=12;a<L-26;a+=32){if(y>B-76&&a>D-24&&a<D+T+4)continue;R('#2b2838',a,y,20,18);R('#8fd0e8',a+2,y+2,16,14);R('#e2f6ff',a+3,y+3,5,8)}

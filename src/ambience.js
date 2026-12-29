@@ -101,7 +101,7 @@ function musicTick(){const p=now_;if(!p||ac.state!=='running')return;const night
  for(let n=0;n<80;n++){const e=p.song[p.i],at=p.t0+e[0]*p.step;if(at>ac.currentTime+.35)return;if(at>ac.currentTime-.03)note(p.f,p.th,e,Math.max(at,ac.currentTime),e[2]*p.step);if(++p.i>=p.song.length){p.i=0;p.t0+=256*p.step;p.step=undefined;return}}}
 // Quel thème pour la situation actuelle ?
 function themeNow(){if(mode==='title')return'titre';if(mode==='over')return'fin';if(B){const o=B.opt;return o.unique||o.gym?'champion':o.name?'dresseur':'sauvage'}const k=ZONE.kind,id=ZONE.id;
- return k==='gym'?'arene':k==='hall'?'ligue':k==='cave'?'grotte':k==='room'?/_(center|shop|magasin)/.test(id)?'soin':'maison':id==='village'?'village':id==='volcan'?'volcan':id==='plateau'?'ligue':['foret','parc','v6'].includes(id)?'foret':['v2','r3','r4','sommet'].includes(id)?'montagne':k==='sea'&&id!=='piste'?'mer':k==='town'?'ville':'route'}
+ return k==='gym'?'arene':k==='hall'||id==='etage'?'ligue':k==='cave'?'grotte':k==='room'?/_(center|shop|magasin)/.test(id)?'soin':'maison':id==='village'?'village':id==='volcan'?'volcan':id==='plateau'?'ligue':['foret','parc','v6'].includes(id)?'foret':['v2','r3','r4','sommet'].includes(id)?'montagne':k==='sea'&&id!=='piste'?'mer':k==='town'?'ville':'route'}
 let gesture=false,wanted='',since=0;
 setInterval(()=>{if(!gesture||window.FAST||!S||document.hidden)return;if(S.music===false){if(now_)play(null);return}const k=themeNow(),t=performance.now();if(k!==wanted){wanted=k;since=t}
  if(now_?.key!==k&&(t-since>(B||!now_?0:700))&&t>hush)play(k);musicTick()},90); // le thème d'un lieu attend un peu, pour ne pas changer à chaque frontière frôlée

@@ -98,3 +98,5 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 #field{display:none;position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;max-width:calc(48% - 24px);align-items:center;gap:7px;padding:5px 9px;border-radius:10px;background:rgba(36,31,58,.8);color:var(--cream)}.fight #field:not([hidden]){display:flex}#field img{width:22px;height:22px;flex:none}#field b,#field small{display:block;font:700 13px/1.2 "Atkinson Hyperlegible",system-ui}#field small{font-weight:400;color:#e3d9c4}
 .rdy{font:700 13px/1 system-ui;background:#3a8f5c;color:#fff;padding:5px 8px;border-radius:6px}li strong{font-size:20px}
 @media(orientation:landscape) and (max-height:500px){#field{left:50%;right:auto;transform:translateX(-50%);max-width:40%}}
+.card img.own-it{width:20px!important;height:20px!important;margin:0 0 0 4px!important;vertical-align:middle}
+.hall>span{width:100%}.six{display:flex;gap:4px;flex-wrap:wrap}.six i{font-style:normal;text-align:center;width:44px}.six img{width:40px;height:40px;margin:0;display:block}

@@ -123,6 +123,6 @@ const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante'},EVO={};
 const EVO_FROM={};for(const a in EVO)for(const e of EVO[a])EVO_FROM[e.to]={...e,from:+a};
 const evoAt=c=>EVO[c.id]?.find(e=>e.lv<=c.l);
 // wild : rencontre sauvage, seule occasion d'être chromatique
-function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
+function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE*(S?.f?.charme?3:1)};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
 function heal(c){if(c.dead)return; // Nuzlocke : un K.O. est définitif
  c.hp=maxHp(c);c.st=null;fullPP(c)}

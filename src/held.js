@@ -13,17 +13,24 @@ const HELD={
  braisel:{n:'Braise Éternelle',p:'Braises Éternelles',d:'Attaques Feu +15 %.',boost:'braise',price:3000,need:3,big:1,art:['px',['....x....','...xx....','...xxx.x.','.x.xxxxx.','.xxxyxxx.','xxxyyyxxx','xxyyyyyxx','.xxyyyxx.','..xxxxx..'],'#ee6b62']},
  perle:{n:'Perle des Marées',p:'Perles des Marées',d:'Attaques Eau +15 %.',boost:'maree',price:3000,need:3,big:1,art:['px',['...xxx...','..xxxxx..','.xxwwxxx.','.xwwxxxx.','.xwxxxxx.','.xxxxxxx.','.xxxxxxx.','..xxxxx..','...xxx...'],'#2f86b8']},
  graine:{n:'Graine Ancienne',p:'Graines Anciennes',d:'Attaques Plante +15 %.',boost:'seve',price:3000,need:3,big:1,art:['px',['.....xx..','....xxx..','....xx...','....x....','..nnnnn..','.nnnnnnn.','.nnwnnnn.','..nnnnn..','...nnn...'],'#4f9a4a']},
+ galet:{n:'Galet Lisse',p:'Galets Lisses',d:'Attaques Roche +15 %.',boost:'roche',art:['px',['.........','..xxxxx..','.xxwwxxx.','xxwwxxxxx','xxxxxxxxx','xxxxxxxxx','.xxxxxxk.','..kkkkk..','.........'],'#a08a72']},
+ fiole:{n:'Fiole Violette',p:'Fioles Violettes',d:'Attaques Poison +15 %.',boost:'poison',art:['px',['...nnn...','...www...','...w.w...','..ww.ww..','.wwxxxww.','.wxxxxxw.','.wxxwxxw.','.wxxxxxw.','..wwwww..'],'#8f4c9c']},
+ miroir:{n:'Miroir Fêlé',p:'Miroirs Fêlés',d:'Attaques Psy +15 %.',boost:'psy',art:['px',['..xxxxx..','.xwwwkwx.','.xwwkwwx.','.xwkwwwx.','.xwwkwwx.','..xxxxx..','....x....','....x....','...xxx...'],'#d0507a']},
+ argile:{n:'Argile Cuite',p:'Argiles Cuites',d:'Attaques Sol +15 %.',boost:'sol',art:['px',['..xxxxx..','...xxx...','..xxxxx..','.xxkxkxx.','.xkxkxkx.','.xxxxxxx.','.xwxxxxx.','..xxxxx..','...xxx...'],'#c08a4a']},
+ ecaille:{n:'Écaille Lustrée',p:'Écailles Lustrées',d:'Réduit d’un quart les coups très efficaces.',art:['px',['....x....','..xxxxx..','.xxwwxxx.','.xwwxxxx.','.xwxxxxx.','.xxxxxxx.','..xxxxx..','...xxx...','....x....'],'#5a48c8']},
+ noire:{n:'Lanterne Noire',p:'Lanternes Noires',d:'Dégâts infligés +25 %, mais chaque coup porté coûte un peu de PV.',art:['px',['...kkk...','..k...k..','.kkkkkkk.','..kxxxk..','..kxyxk..','..kxyxk..','..kxxxk..','.kkkkkkk.','.........'],'#8a52a8']},
+ flamme:{n:'Flamme du Phare',p:'Flammes du Phare',d:'Dégâts infligés +10 %, et rend un peu de PV à chaque tour.',art:['px',['....x....','...xx....','..xxxx...','..xxyxx..','.xxyyxxx.','.xyywyxx.','.xyywwyx.','.xxywyxx.','..xxxxx..'],'#f0862c']},
  pile:{n:'Pile Usée',p:'Piles Usées',d:'Attaques Électrik +15 %.',boost:'foudre',price:3000,need:3,big:1,art:['px',['...ggg...','..xxxxx..','..xxwxx..','..xwwxx..','..xxwwx..','..xxwxx..','..kkkkk..','..kkkkk..','..kkkkk..'],'#ffdc6a']}
 };
 for(const k in HELD)ITEM[k]={...HELD[k],hold:1};
 const HOLD_KEYS=Object.keys(HELD),holds=(c,k)=>c?.held===k&&!(HELD[k].once&&c.hp<=0);
 // Multiplicateur de dégâts dû aux objets : a attaque, b défend
-const heldPower=(a,b,m)=>(a.held==='bandeau'?1.1:1)*(HELD[a.held]?.boost===m.t?1.15:1)*(b.held==='plastron'?.9:1);
+const heldPower=(a,b,m)=>(a.held==='bandeau'?1.1:1)*(HELD[a.held]?.boost===m.t?1.15:1)*(a.held==='noire'?1.25:a.held==='flamme'?1.1:1)*(b.held==='plastron'?.9:1)*(b.held==='ecaille'&&effect(m.t,b.id)>1?.75:1);
 // Baies : mangées toutes seules dès qu'elles servent
 async function nibble(s){const c=s.c,n=dex(c.id).n;if(c.hp<=0)return;
  if(c.held==='baie'&&c.hp<maxHp(c)*.34){c.held=null;c.hp=Math.min(maxHp(c),c.hp+Math.ceil(maxHp(c)*.3));cards();beep(700,.12);await say(`${n} mange sa Baie Rouge et reprend des forces.`)}
  if(c.held==='prune'&&c.st){c.held=null;c.st=null;cards();beep(700,.12);await say(`${n} mange sa Baie Claire et guérit.`)}}
-async function crumbs(s){const c=s.c;if(c.held!=='pain'||c.hp<=0||c.hp>=maxHp(c))return;c.hp=Math.min(maxHp(c),c.hp+Math.max(1,maxHp(c)>>4));cards();await say(`${dex(c.id).n} grignote sa Miche Dorée.`,700)}
+async function crumbs(s){const c=s.c;if(c.held!=='pain'&&c.held!=='flamme'||c.hp<=0||c.hp>=maxHp(c))return;c.hp=Math.min(maxHp(c),c.hp+Math.max(1,maxHp(c)>>4));cards();await say(`${c.held==='flamme'?`La Flamme du Phare réchauffe ${dex(c.id).n}.`:`${dex(c.id).n} grignote sa Miche Dorée.`}`,700)}
 
 /* Donner, échanger ou reprendre un objet, depuis la fiche */
 function setHeld(c,k){if(c.held)S.bag[c.held]++;c.held=null;if(k&&S.bag[k]>0){S.bag[k]--;c.held=k}save()}

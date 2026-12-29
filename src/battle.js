@@ -9,7 +9,7 @@ const side=c=>({c,atk:0,def:0,x:0,o:1,hit:0,s:1,show:c.hp});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
  // Adversaire : créatures restantes du dresseur, ou coche si l'espèce est déjà apprivoisée
  const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'';
- el.innerHTML=`${top}<b>${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}</span><i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>${mine?`<small class="num"><b>${Math.max(0,c.hp)}</b> / ${m} PV ${statusTag(c)}</small><i class="bar xp"><i class="exp"></i></i>`:`<small>${typeTags(c.id)} ${statusTag(c)}</small>`}`;
+ el.innerHTML=`${top}<b>${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}</span><i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>${mine?`<small class="num"><b>${Math.max(0,c.hp)}</b> / ${m} PV ${statusTag(c)}</small><i class="bar xp"><i class="exp"></i></i>`:`<small>${typeTags(c.id)} ${statusTag(c)}${c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>`}`;
  el.classList.toggle('low',!!mine&&p>0&&p<=.22);slide(el,c,p,c.xp/need(c.l))}
 // Fait glisser une jauge de son ancienne valeur vers la nouvelle ; la partie perdue s'efface avec un temps de retard
 function slide(el,c,p,q){const same=el.who===c,old=same?el.hpWas:p,xo=same&&q>=el.xpWas?el.xpWas:0;for(const[s,a,b]of[['.hp',old,p],['.lost',old,p],['.exp',xo,q]]){const i=el.querySelector(s);if(!i)continue;i.style.transition='none';i.style.width=a*100+'%';void i.offsetWidth;i.style.transition='';i.style.width=b*100+'%'}el.who=c;el.hpWas=p;el.xpWas=q}
@@ -85,7 +85,7 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
  if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
  if(kept)await say(`${dex(b.c.id).n} s’accroche à son Ruban Tenace !`);
  if(m.drain&&a.c.hp<maxHp(a.c)){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.max(1,dm>>1));cards();await say(`${n} récupère des PV.`,800)}
- if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}await afflict(b,m);await nibble(b)}
+ if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}if(a.c.held==='noire'&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.ceil(maxHp(a.c)/12));cards();await say(`La Lanterne Noire puise dans les forces de ${n}.`,700)}await afflict(b,m);await nibble(b)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
