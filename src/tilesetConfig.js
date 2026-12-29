@@ -129,10 +129,13 @@ const TILE_MAP={
 };
 
 /* Personnages. Une case fait 16 px de large, tous les 17 px. Directions dans l'ordre bas, haut, gauche, droite.
-   HERO   : une ligne par direction (tous les 33 px), 3 images (pas, arrêt, pas). run = décalage des images de course.
+   HEROES : une ligne par direction (tous les 33 px), 3 images (pas, arrêt, pas). run = décalage des images de course. face = portrait du choix de départ.
    PERSOS : [y de la ligne dans characters.png, images par direction : 3 = pas, arrêt, pas ; 1 = arrêt seul].
    Le champ s d'un habitant dans map.js choisit son sprite (sinon son champ k). Nom absent : ancien dessin par code. */
-const HERO={img:'player',sx:8,sy:42,sw:16,sh:32,run:60};
+const HEROES={
+ hero:{n:'Red', img:'player',sx:8,sy:42, sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:183,sw:64,sh:96}},
+ leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:448,sw:64,sh:96}}
+};
 const PERSOS={
  // Rôles
  soin:[342,1],vendeur:[417,1],assistant:[242,3],solveig:[2159,3],petite:[192,3],pecheur:[875,3],timea:[492,3],mamie:[775,3],

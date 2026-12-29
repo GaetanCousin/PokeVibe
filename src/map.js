@@ -277,14 +277,15 @@ const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRe
  R('#3a3650',62,138,36,50);R(col,65,141,14,47);R(col,81,141,14,47);R('#fff3d9',76,162,2,6);R('#fff3d9',82,162,2,6)});
 
 // Personnages : silhouettes originales, dessinées par code et mises en cache
-const LOOK={hero:{h:'#5b3b2e',t:'#ee6b62',b:'#33456b',c:'#ffdc6a'},solveig:{h:'#d9d4de',t:'#35948a',b:'#24504e'},pecheur:{h:'#8d6549',t:'#e0a21d',b:'#3d4f6b',c:'#546b8a'},petite:{h:'#c9791c',t:'#a9dcc4',b:'#7c4f9c'},timea:{h:'#241f3a',t:'#7c4f9c',b:'#3a3650'},
+const LOOK={hero:{h:'#5b3b2e',t:'#ee6b62',b:'#33456b',c:'#ffdc6a'},leaf:{h:'#8d6549',t:'#5cb0c8',b:'#d2553a',c:'#fff3d9'},solveig:{h:'#d9d4de',t:'#35948a',b:'#24504e'},pecheur:{h:'#8d6549',t:'#e0a21d',b:'#3d4f6b',c:'#546b8a'},petite:{h:'#c9791c',t:'#a9dcc4',b:'#7c4f9c'},timea:{h:'#241f3a',t:'#7c4f9c',b:'#3a3650'},
  vendeur:{h:'#33456b',t:'#2f86b8',b:'#3a3650',c:'#5cb0c8'},assistant:{h:'#5d4334',t:'#f3ecdd',b:'#6d6876'},mamie:{h:'#cfc6d8',t:'#c793cf',b:'#7c4f9c'},
  soin:{h:'#8c3f3b',t:'#fff3d9',b:'#d5cbb8',c:'#ee6b62'},don:{h:'#4a4456',t:'#4f9a4a',b:'#86634a',c:'#d8b48c'}};
 GYMS.forEach((g,i)=>LOOK['champ'+i]={h:['#2a2c40','#7390ab','#f0c94c','#3d6b64','#5b4a78','#c793cf','#8c3f3b','#5d4334'][i],t:g.c,b:'#2f2b45',cape:'#fff3d9'});
 const crowd={};
-// Sprite d'un personnage : k = 'hero' ou nom dans PERSOS, d = direction, f = 0 arrêt, 1 et 2 = pas. null si la planche n'est pas prête.
+// Sprite d'un personnage : k = nom dans HEROES ou PERSOS, d = direction, f = 0 arrêt, 1 et 2 = pas. null si la planche n'est pas prête.
 function charSprite(k,d,f,running){let m=null;const col=[1,0,2][f];
- if(k==='hero')m={...HERO,sx:HERO.sx+(running?HERO.run:0)+col*17,sy:HERO.sy+d*33};
+ const h=Object.hasOwn(HEROES,k)&&HEROES[k];
+ if(h)m={img:h.img,sx:h.sx+(running?h.run:0)+col*17,sy:h.sy+d*33,sw:h.sw,sh:h.sh};
  else if(Object.hasOwn(PERSOS,k)){const[y,n]=PERSOS[k];m={img:'chars',sx:9+17*(n===3?d*3+col:d),sy:y,sw:16,sh:24}}
  return m&&inSheet(m)?m:null}
 // Dessine un personnage dans la case X, Y (pixels), avec l'ancien dessin par code en repli
