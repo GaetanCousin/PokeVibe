@@ -27,7 +27,7 @@ function hudTick(){const on=S&&S.hud!==false&&(mode==='world'||mode==='talk')&&!
  const w=openAir()&&S.sky!==false?weatherOf(ZONE.id):null,ph=phase(),ic=ZONE.kind==='cave'?'grotte':!openAir()?'toit':w!=='clair'&&w?w:ph==='Nuit'?'nuit':ph==='Jour'?'jour':'aube',cap=S.nuz&&WILD[S.z]?S.zones[S.z]?' · capture faite':' · capture possible':'';
  const key=[ZONE.id,clockText(),ic,cap,S.money,goal().t,S.team.map(c=>[c.hp,maxHp(c),c.st])].join();if(key!==hudKey){hudKey=key;$('hudi').src=glyph(ic);$('hudn').textContent=ZONE.name;$('hudc').textContent=clockText()+(w&&w!=='clair'?' · '+WEATHER[w]:'')+cap;$('hudp').innerHTML=pips();$('hudm').textContent=coins(S.money);$('hudg').textContent=goal().t}
  if(toast!==hudToast){hudToast=toast;const z=$('hudz');z.classList.remove('new');void z.offsetWidth;z.classList.add('new')}}
-setInterval(()=>{if(S)hudTick()},120);
+setInterval(()=>{if(S){hudTick();if(document.body.classList.contains('turbo')!==!!S.turbo)turboView()}},120);
 $('hudg').onclick=()=>{$('hudg').blur();if(mode!=='world'||mv)return;const z=goal().z;menu('bag');mapSheet();if(z&&ZONES[z]?.g)spot(z)};
 // Raccourcis : le lieu ouvre la Carte Région, l'équipe ouvre l'onglet Équipe
 $('hudz').onclick=()=>{$('hudz').blur();if(mode!=='world'||mv)return;menu('bag');mapSheet()};

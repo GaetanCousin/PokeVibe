@@ -1,5 +1,5 @@
 // Combat au tour par tour. Le décor est peint sur le canvas, menus et jauges sont en HTML.
-const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:B?ms*pace():ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:B?ms*pace():ms/boost()));
 let B=null;
 const ARRIVE={herbe:'sort des hautes herbes',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const pick=a=>a[Math.random()*a.length|0];
@@ -127,6 +127,6 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+
  const ball=B.lan&&spr(BALL[B.lan.o||0]);
  if(ball){const q=B.lan.t,Y=B.lan.y||0,a=mx+(fx-mx)*q,b=my-60+(fy-50-my+60)*q-Math.sin(q*3.14)*60+Y*44-Math.sin(Y*3.14)*14;x.save();x.translate(a|0,b|0);if(q<1)x.rotate(q*12.56);else if(B.lan.g)x.rotate(.35);x.drawImage(ball,-ball.width|0,6-ball.height*2|0,ball.width*2,ball.height*2);x.restore()}
  else if(B.lan){const q=B.lan.t,a=mx+(fx-mx)*q,b=my-60+(fy-24-my+60)*q-Math.sin(q*3.14)*60;if(B.lan.g){x.fillStyle='rgba(255,226,130,.45)';x.beginPath();x.arc(a,b,26,0,7);x.fill()}x.fillStyle='#2f2b45';x.fillRect(a-9,b-12,18,24);x.fillRect(a-4,b-17,8,5);x.fillStyle=B.lan.g?'#fff3b0':'#e0a21d';x.fillRect(a-6,b-8,12,16);x.fillStyle='#2f2b45';x.fillRect(a-1,b-8,2,16)}
- for(const p of B.fx){const m=p.s===B.me;p.x+=p.vx;p.y+=p.vy;p.vy+=p.g??.09;p.l--;x.fillStyle=p.c;x.fillRect((m?mx:fx)+p.x|0,(m?my-55:fy-42)+p.y|0,4,4)}B.fx=B.fx.filter(p=>p.l>0);const at=s=>s===B.me?[mx,my]:[fx,fy];drawToss(x,at,W);x.restore();drawPops(x,at);
+ for(const p of B.fx){const m=p.s===B.me,v=boost();p.x+=p.vx*v;p.y+=p.vy*v;p.vy+=(p.g??.09)*v;p.l-=v;x.fillStyle=p.c;x.fillRect((m?mx:fx)+p.x|0,(m?my-55:fy-42)+p.y|0,4,4)}B.fx=B.fx.filter(p=>p.l>0);const at=s=>s===B.me?[mx,my]:[fx,fy];drawToss(x,at,W);x.restore();drawPops(x,at);
  drawWeather(x,W,H,t);
  if(B.wipe>0){x.fillStyle='#241f3a';const n=9;for(let i=0;i<n;i++){const w=W*B.wipe;x.fillRect(i%2?W-w:0,i*H/n,w,H/n+1)}}}

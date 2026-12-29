@@ -5,13 +5,13 @@ let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=3; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,t:START,hero:'hero'});
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
  if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
- s.hud??=true;s.quick??=false;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
+ s.hud??=true;s.quick??=false;s.turbo=!!s.turbo;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
  s.rand??=false;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
  s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
@@ -80,9 +80,9 @@ const spotter=()=>NPC.find(n=>{if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n
  for(let k=1;k<=SIGHT;k++){const x=n.x+a*k,y=n.y+b*k;if(x===S.x&&y===S.y)return true;if(!walk(map[y]?.[x])||blocked(x,y))return false}return false});
 // Défi : il s'avance jusqu'au joueur, combat, puis reprend sa place
 async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d:n.d0};n.alert=performance.now();beep(900,.12);await sleep(650);n.alert=0;
- const[a,b]=DIR[n.d];while(Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>1){n.x+=a;n.y+=b;n.from={x:n.x-a,y:n.y-b,t:performance.now(),ms:190};await sleep(190)}
+ const[a,b]=DIR[n.d];while(Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>1){n.x+=a;n.y+=b;n.from={x:n.x-a,y:n.y-b,t:performance.now(),ms:gait()};await sleep(190)}
  S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n,gym:n.lead});
- const back=()=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:190*(Math.abs(n.x-home.x)+Math.abs(n.y-home.y))};Object.assign(n,home)};
+ const back=()=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:gait()*(Math.abs(n.x-home.x)+Math.abs(n.y-home.y))};Object.assign(n,home)};
  if(r!=='win'){Object.assign(n,home,{from:null});return r==='lose'?lost():undefined}
  S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`,pay(n.team,n.lead?60:20)]);back();if(n.band)await storyCheck()}
 // Argent : récompense d'un dresseur, selon le niveau de sa créature la plus forte
@@ -115,7 +115,7 @@ async function speak(n){
 function bury(){if(!S.team.some(c=>c.dead))return;if(S.team.every(c=>c.dead))S.over=true;if(S.over)return;
  S.team=S.team.filter(c=>{if(c.dead&&c.held){S.bag[c.held]++;c.held=null}if(c.dead)S.grave.push({...c,hp:0,st:null,lieu:ZONES[spotOf(S.z)]?.name??ZONE.name});return!c.dead})}
 async function evolve(c,to){const from=c.id,h=maxHp(c);c.id=to;if(c.hp>0)c.hp=Math.max(1,c.hp+maxHp(c)-h);S.seen[to]=2;if(c.shiny)S.shiny[to]=2;save();if(!window.FAST)await evoScene(from,to,c.shiny)}
-function evoScene(from,to,shiny){return new Promise(done=>{const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=calmMotion?600:3000;mode='talk';talk=null;held=null;let over=false;
+function evoScene(from,to,shiny){return new Promise(done=>{const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=(calmMotion?600:3000)/boost();mode='talk';talk=null;held=null;let over=false;
  const shade=id=>layer(64,64,g=>{g.drawImage(creature(id,false,shiny),0,0,64,64);g.globalCompositeOperation='source-in';g.fillStyle='#fff6d8';g.fillRect(0,0,64,64)});
  const draw=()=>{const t=performance.now()-t0,end=t>=LEN;x.imageSmoothingEnabled=false;x.fillStyle=end?'#a9dcc4':'#33456b';x.fillRect(0,0,240,160);for(let i=0;i<12;i++){const a=i*.52+t/2600,r=end?70:90-(t/14+i*23)%80;x.fillStyle=i%2?'#ffdc6a':'#fff6d8';x.fillRect(120+Math.cos(a)*r*1.3|0,82+Math.sin(a)*r*.8|0,3,3)}
   x.drawImage(end?creature(to,false,shiny):t<500?creature(from,false,shiny):shade(calmMotion||(t/400|0)%2?to:from),56,16,128,128);
@@ -194,11 +194,15 @@ let calm=0;
 async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
 
-function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt/1000;skyTick(t);
- if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
-  if(!mv&&held!==null&&mode==='world'){S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)beep(520,.08)};
-   if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}
+function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*boost()/1000;skyTick(t);
+ for(let i=boost();i--;)walkTick(dt,t);
  draw(t);requestAnimationFrame(tick)}
+// En vitesse ×5, un appui bref n'avance que d'une case : il faut maintenir pour filer
+let press0=0,dir0=null,walked=false;
+function walkTick(dt,t){if(held!==dir0){dir0=held;press0=held===null?0:t;walked=false}
+ if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
+  if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)beep(520,.08)};
+   if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}}
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. La caméra se centre au-dessus
 let under=0;
 function size(){const r=$('screen').getBoundingClientRect(),d=$('deck').getBoundingClientRect();if(!r.width)return;const w=r.width>460?384:320,h=Math.max(160,Math.round(w*r.height/r.width));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -354,6 +358,8 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
  if(k==='new'){if(i)return void newGame();sheet('opt','sure')}save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sheet(b.dataset.t));$('close').onclick=closeMenu;$('menu').onclick=()=>menu();
+const turboView=()=>{const on=!!S?.turbo;$('turbo').setAttribute('aria-pressed',on);document.body.classList.toggle('turbo',on)};
+$('turbo').onclick=()=>{S.turbo=!S.turbo;turboView();beep(S.turbo?880:440,.08);save();$('turbo').blur()};
 
 // Choix du personnage : la partie en cours n'est touchée qu'une fois le choix fait
 function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTML='';held=null;
