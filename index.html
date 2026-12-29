@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Un RPG 2D de créatures à apprivoiser, en français et en pixel art original, jouable au pouce sur mobile ou au clavier. On explore un village côtier et un sentier de bruyères, on combat au tour par tour et on capture 151 créatures. Genre : monster tamer, jeu de rôle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261229o"></head><body>
+<link rel="stylesheet" href="style.css?v=20261229p"></head><body>
 <main>
  <section id="screen"><canvas id="cv" aria-label="Écran de jeu"></canvas>
   <div id="foe" class="card"></div><div id="me" class="card"></div>
@@ -12,8 +12,8 @@
   <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button><button id="restore">J’ai un code de sauvegarde</button></div>
  </section>
  <section id="deck">
-  <div id="pad" data-d="" role="group" aria-label="Croix directionnelle"><i></i><i></i><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b></div>
-  <button id="menu">Menu</button>
+  <div id="pad" data-d="" role="group" aria-label="Croix directionnelle"><i class="nub"></i><svg class="u" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="d" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></div>
+  <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   <div id="ab"><button id="b" aria-label="B, courir">B</button><button id="a" aria-label="A, agir">A</button><small id="aim"></small><small id="runs">Courir</small></div>
   <div id="panel"></div>
  </section>
@@ -31,6 +31,6 @@
    <div><button data-m="-1,0" aria-label="Décaler d’un pixel à gauche">←</button><button data-m="1,0" aria-label="Décaler d’un pixel à droite">→</button><button data-m="0,-1" aria-label="Décaler d’un pixel en haut">↑</button><button data-m="0,1" aria-label="Décaler d’un pixel en bas">↓</button><small>Décaler de 1 px</small></div></footer></section>
 </main>
 <!-- ?v= : à changer à chaque mise à jour, pour que les navigateurs rechargent les fichiers -->
-<script src="src/pokedex151.js?v=20261229o"></script>
-<script src="src/creatures.js?v=20261229o"></script><script src="src/sprites.js?v=20261229o"></script><script src="src/tilesetConfig.js?v=20261229o"></script><script src="src/map.js?v=20261229o"></script><script src="src/trainers.js?v=20261229o"></script><script src="src/world.js?v=20261229o"></script><script src="src/ambience.js?v=20261229o"></script><script src="src/fx.js?v=20261229o"></script><script src="src/battle.js?v=20261229o"></script><script src="src/main.js?v=20261229o"></script><script src="src/hud.js?v=20261229o"></script>
+<script src="src/pokedex151.js?v=20261229p"></script>
+<script src="src/creatures.js?v=20261229p"></script><script src="src/sprites.js?v=20261229p"></script><script src="src/tilesetConfig.js?v=20261229p"></script><script src="src/map.js?v=20261229p"></script><script src="src/trainers.js?v=20261229p"></script><script src="src/world.js?v=20261229p"></script><script src="src/ambience.js?v=20261229p"></script><script src="src/fx.js?v=20261229p"></script><script src="src/battle.js?v=20261229p"></script><script src="src/main.js?v=20261229p"></script><script src="src/hud.js?v=20261229p"></script>
 </body></html>

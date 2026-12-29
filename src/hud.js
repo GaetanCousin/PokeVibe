@@ -23,7 +23,7 @@ function aimText(){const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b,o=thingAt(x,y),n=NPC.find
  if(o)return o.k==='sign'||o.k==='barrier'?'Lire':o.rest?'Dormir':o.k==='chest'?'Prendre':o.k==='cut'?'Tailler':o.k==='boss'?o.sleep?'Réveiller':'Défier':o.t?'Regarder':'';
  if(BUILD.some(b=>b.door[0]===x&&b.door[1]===y))return'Entrer';return map[y]?.[x]==='w'&&WILD[S.z]?.water?'Pêcher':''}
 let hudKey='',hudToast=0;
-function hudTick(){const on=S&&S.hud!==false&&(mode==='world'||mode==='talk')&&!B&&!document.body.classList.contains('fight');$('hud').hidden=!on;$('aim').textContent=mode==='world'&&S?aimText():mode==='talk'?'Suite':'';if(!on)return;
+function hudTick(){const on=S&&S.hud!==false&&(mode==='world'||mode==='talk')&&!B&&!document.body.classList.contains('fight');$('hud').hidden=!on;$('aim').textContent=mode==='world'&&S?aimText():mode==='talk'?'Suite':'';$('a').classList.toggle('ready',!!$('aim').textContent);if(!on)return;
  const w=openAir()&&S.sky!==false?weatherOf(ZONE.id):null,ph=phase(),ic=ZONE.kind==='cave'?'grotte':!openAir()?'toit':w!=='clair'&&w?w:ph==='Nuit'?'nuit':ph==='Jour'?'jour':'aube',cap=S.nuz&&WILD[S.z]?S.zones[S.z]?' · capture faite':' · capture possible':'';
  const key=[ZONE.id,clockText(),ic,cap,S.money,S.team.map(c=>[c.hp,maxHp(c),c.st])].join();if(key!==hudKey){hudKey=key;$('hudi').src=glyph(ic);$('hudn').textContent=ZONE.name;$('hudc').textContent=clockText()+(w&&w!=='clair'?' · '+WEATHER[w]:'')+cap;$('hudp').innerHTML=pips();$('hudm').textContent=coins(S.money)}
  if(toast!==hudToast){hudToast=toast;const z=$('hudz');z.classList.remove('new');void z.offsetWidth;z.classList.add('new')}}

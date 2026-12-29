@@ -192,13 +192,16 @@ function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt/1
   if(!mv&&held!==null&&mode==='world'){S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)beep(520,.08)};
    if(e)travel(e);else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}
  draw(t);requestAnimationFrame(tick)}
-function size(){const r=$('screen').getBoundingClientRect();if(!r.width)return;const w=r.width>460?384:320;cv.width=w;cv.height=Math.max(160,Math.round(w*r.height/r.width))}
+// under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. La caméra se centre au-dessus
+let under=0;
+function size(){const r=$('screen').getBoundingClientRect(),d=$('deck').getBoundingClientRect();if(!r.width)return;const w=r.width>460?384:320,h=Math.max(160,Math.round(w*r.height/r.width));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ under=r.height>r.width&&d.height?Math.max(0,Math.round((r.bottom-d.top-24)*w/r.width)):0;if(S&&map)draw(last)}
 function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  if(B&&(document.body.classList.contains('fight'))){drawBattle(cx,W,H,t);return}
  const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=L(mv?mv.x:S.x,S.x)*T,py=L(mv?mv.y:S.y,S.y)*T;
- const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;let X=px+16-W/2,Y=py+16-H/2;
+ const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+16-V/2;
  if(mode==='title')X+=Math.sin(t/5000)*20;
- const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,H); // carte plus petite que l'écran : centrée
+ const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,V); // carte plus petite que l'écran : centrée
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);drawGround(cx,X,Y,W,H);
  const x0=Math.floor(X/T),x1=(X+W)/T|0,y0=Math.floor(Y/T),y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
  for(let j=y0;j<=y1+2;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
@@ -394,6 +397,6 @@ addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')r
 function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();place();if(s)save();
  $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(S.over)return gameOver();if(!s){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
  if(d?.on)$('go').click();
- size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}
+ size();const ro=new ResizeObserver(size);ro.observe($('screen'));ro.observe($('deck'));requestAnimationFrame(tick)}
 window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
