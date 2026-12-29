@@ -138,17 +138,17 @@ const GYMS=[
  {b:'Foudre', type:'Électrik',town:'v5',n:'Champion Ampère',    c:'#d9a520',team:[[100,26],[82,28],[26,31]],say:'Tu as passé la haie. Reste à passer le courant !'},
  {b:'Prisme', type:'Plante', town:'v6',n:'Championne Fougère',  c:'#4f9a4a',team:[[114,34],[70,35],[103,35],[45,38]],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},
  {b:'Âme',    type:'Poison', town:'v7',n:'Champion Ciguë',      c:'#8a52a8',team:[[89,42],[49,43],[42,43],[110,46]],say:'Respire doucement. L’air d’ici est… particulier.'},
- {b:'Marais', type:'Psy',    town:'v4',n:'Championne Astrale',  c:'#d0628f',team:[[122,47],[97,47],[80,48],[64,48],[65,51]],say:'Je savais que tu viendrais aujourd’hui.'},
- {b:'Volcan', type:'Feu',    town:'volcan',n:'Champion Fournaise',c:'#d2553a',team:[[38,48],[78,48],[59,50]],say:'Ici, même les murs transpirent. En piste !'},
- {b:'Terre',  type:'Sol',    town:'v1',n:'Champion Argile',     c:'#a8763e',team:[[51,47],[53,48],[31,49],[34,50],[112,52]],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
+ {b:'Marais', type:'Psy',    town:'v4',n:'Championne Astrale',  c:'#d0628f',team:[[122,48],[97,48],[80,49],[64,49],[65,52]],say:'Je savais que tu viendrais aujourd’hui.'},
+ {b:'Volcan', type:'Feu',    town:'volcan',n:'Champion Fournaise',c:'#d2553a',team:[[38,51],[78,51],[59,54]],say:'Ici, même les murs transpirent. En piste !'},
+ {b:'Terre',  type:'Sol',    town:'v1',n:'Champion Argile',     c:'#a8763e',team:[[51,51],[53,52],[31,53],[34,54],[112,56]],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
 ];
 /* Ligue : quatre maîtres puis la rivale, à battre d'affilée */
 const LIGUE=[
- {k:'petite',s:'rousse',  n:'Givrelle',type:'Glace',  team:[[87,50],[91,50],[124,51],[131,52]],say:'Le froid ne pardonne pas les gestes brusques.'},
- {k:'pecheur',s:'costaud',n:'Brandir', type:'Combat', team:[[95,51],[106,52],[107,52],[68,54]],say:'Pas de ruse ici. Seulement la force !'},
- {k:'mamie',s:'mamie',    n:'Ombeline',type:'Spectre',team:[[94,51],[42,51],[93,52],[94,54]],say:'Tu entends ces murmures ? Ils parient contre toi.'},
- {k:'don',s:'elegant',    n:'Draghan', type:'Dragon', team:[[130,52],[148,51],[142,52],[149,54]],say:'Peu de gens sont arrivés jusqu’aux dragons.'},
- {k:'timea',              n:'Timéa',   type:'Rivale', team:[[18,53],[65,53],[112,53],[130,54],[6,56]],say:'Te voilà enfin ! La maîtresse de la Ligue, c’est moi. Montre-moi tout !'}
+ {k:'petite',s:'rousse',  n:'Givrelle',type:'Glace',  team:[[87,52],[91,52],[124,53],[131,54]],say:'Le froid ne pardonne pas les gestes brusques.'},
+ {k:'pecheur',s:'costaud',n:'Brandir', type:'Combat', team:[[95,53],[106,53],[107,53],[68,55]],say:'Pas de ruse ici. Seulement la force !'},
+ {k:'mamie',s:'mamie',    n:'Ombeline',type:'Spectre',team:[[94,53],[42,53],[93,54],[94,56]],say:'Tu entends ces murmures ? Ils parient contre toi.'},
+ {k:'don',s:'elegant',    n:'Draghan', type:'Dragon', team:[[130,53],[148,53],[142,53],[149,55]],say:'Peu de gens sont arrivés jusqu’aux dragons.'},
+ {k:'timea',              n:'Timéa',   type:'Rivale', team:[[18,54],[65,54],[112,54],[130,55],[6,57]],say:'Te voilà enfin ! La maîtresse de la Ligue, c’est moi. Montre-moi tout !'}
 ];
 
 const GRASS=['#8dbb78','#7fae6e','#a1ca86'],DEEP=['#6da169','#5f945e','#82b57a'],ROCKY=['#b3a58c','#a19379','#c6b99f'],ASH=['#a99a94','#988883','#bcafa8'],GOLD=['#b9bb72','#a9ab62','#cbcd88'],CLAY=['#c4a274','#b39164','#d6b689'];
@@ -343,7 +343,7 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
  if(ZONE.kind==='cave')for(const w of ZONE.warps||[])for(const k of[-1,0,1])map[w.y][w.x+k]='c';
 }
 // Prépare une carte : le monde entier pour une zone extérieure, sinon l'intérieur demandé
-function loadZone(id){if(outdoor(id))return enterWorld(id);genZone(id);WARPS=ZONE.warps||[];POSTS=ZONE.posts||[];markBuild();paintSeed=seed;plantTrees();bg=undefined;bg=paint()}
+function loadZone(id){if(outdoor(id))return enterWorld(id);genZone(id);WARPS=ZONE.warps||[];POSTS=ZONE.posts||[];markBuild();paintSeed=seed;plantTrees();bg=undefined;bg=paint();NPC=shownNpc(NPC)}
 const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 // Objet ramassé, arbuste coupé, créature partie ou barrière ouverte : ne bloque plus et ne s'affiche plus
 const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss'].includes(o.k)&&!!S.f[o.id]);
@@ -351,7 +351,7 @@ const surfable=(x,y)=>map[y]?.[x]==='w'&&!!S.f.surf&&!seaRock(x,y);
 function repaint(){if(!map)return;if(!bg){blocks.clear();plantTrees();return void(WORLDMAP.trees=TREES)}seed=paintSeed;plantTrees();bg=undefined;bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
-function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b){if(b.lock>S.badges.length)return null;const t=ZONES[b.to],[ex,ey]=t.entry||[5,dims(t)[1]-(t.kind==='room'?1:2)];return{z:b.to,x:ex,y:ey,d:1}}
+function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b){if(b.lock>S.badges.length||b.shut?.())return null;const t=ZONES[b.to],[ex,ey]=t.entry||[5,dims(t)[1]-(t.kind==='room'?1:2)];return{z:b.to,x:ex,y:ey,d:1}}
  const wp=WARPS.find(w=>w.x===x&&w.y===y);if(wp)return{z:wp.z,x:wp.tx,y:wp.ty,d:wp.d};
  if(!bg)return null; // dans le monde, on passe d'une zone à l'autre en marchant
  if(y>=MH&&ZONE.exits&&!ZONE.exits.includes(x))return null;
@@ -404,7 +404,7 @@ function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRec
   if(c==='k'&&!tileOK(rockTile(z))){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(z.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
  }
  if(bg===null&&map===WORLDMAP?.map)for(const id in AT){const[a,b]=AT[id],[w,h]=dims(ZONES[id]);if(a<x1&&a+w>x0&&b<y1&&b+h>y0)stairs(x,ZONES[id],a,b)}else stairs(x);
- for(const w of WARPS){if(w.x<x0-1||w.x>x1||w.y<y0-1||w.y>y1)continue;const z=zoneOf(w.x,w.y);if(w.cave){R('#5a4d40',w.x*T-4,w.y*T-6,T+8,T+6);R('#1b1622',w.x*T+2,w.y*T,T-4,T);R('#33293d',w.x*T+2,w.y*T,T-4,4)}else if(z.kind==='cave'&&!tile(x,'stairs'+z.set+'L',w.x*T,w.y*T+T))for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8)}
+ for(const w of WARPS){if(w.x<x0-1||w.x>x1||w.y<y0-1||w.y>y1)continue;if(w.step){for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8),R('rgba(20,16,30,.3)',w.x*T+2,w.y*T+n*8+6,T-4,2);continue}const z=zoneOf(w.x,w.y);if(w.cave){R('#5a4d40',w.x*T-4,w.y*T-6,T+8,T+6);R('#1b1622',w.x*T+2,w.y*T,T-4,T);R('#33293d',w.x*T+2,w.y*T,T-4,4)}else if(z.kind==='cave'&&!tile(x,'stairs'+z.set+'L',w.x*T,w.y*T+T))for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8)}
  const{walled,room,col}=lookOf(ZONE);if(bg!==null&&walled){backWall(x);if(!room){R(col,T,2*T-8,(MW-2)*T,8);R('rgba(255,255,255,.3)',T,2*T-8,(MW-2)*T,2)}R('rgba(20,16,30,.22)',T,2*T,(MW-2)*T,6)}}
 const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  R('#3a3650',4,70,152,118);R('#efe8da',7,73,146,112);R('#cfc6b5',7,170,146,15);

@@ -69,7 +69,7 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
- if(h?.t)return dialog([h.t]);
+ if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);
  if(h?.to)return travel(exitAt(x,y));
  if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
 // Dresseur qui voit le joueur : droit devant lui, à SIGHT cases au plus, sans obstacle entre les deux
@@ -78,10 +78,10 @@ const spotter=()=>NPC.find(n=>{if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n
 // Défi : il s'avance jusqu'au joueur, combat, puis reprend sa place
 async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d:n.d0};n.alert=performance.now();beep(900,.12);await sleep(650);n.alert=0;
  const[a,b]=DIR[n.d];while(Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>1){n.x+=a;n.y+=b;n.from={x:n.x-a,y:n.y-b,t:performance.now(),ms:190};await sleep(190)}
- S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n});
+ S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n,gym:n.lead});
  const back=()=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:190*(Math.abs(n.x-home.x)+Math.abs(n.y-home.y))};Object.assign(n,home)};
  if(r!=='win'){Object.assign(n,home,{from:null});return r==='lose'?lost():undefined}
- S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`,pay(n.team,20)]);back()}
+ S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`,pay(n.team,n.lead?60:20)]);back();if(n.band)await storyCheck()}
 // Argent : récompense d'un dresseur, selon le niveau de sa créature la plus forte
 const coins=n=>`${n.toLocaleString('fr-FR')} écu${n>1?'s':''}`;
 const pay=(team,k)=>{const n=Math.max(...team.map(t=>t[1]))*k;S.money+=n;save();return`Tu gagnes ${coins(n)}.`};
@@ -97,11 +97,11 @@ async function speak(n){
  if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Solveig : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Solveig',gift:151,gl:30})}
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
   return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ce Pikachu ne te quitte plus d’une semelle. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
- if(n.k==='pecheur')return dialog(['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
+ if(n.k==='pecheur')return dialog(S.f.n4?['Goulven : Les phares sont tous allumés, ce soir. On dit que c’est grâce à toi.']:S.f.n1&&!S.f.n4?['Goulven : Des Naufrageurs ? Mon grand-père en parlait. Ils allumaient de faux phares pour attirer les bateaux.','Il disait aussi que ces gens-là ont toujours perdu leur propre lumière.']:['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Timéa : Traverse Terre-Haute, puis la forêt. La première arène est à Pierrebrune. On se reverra tout en haut !']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
- const r=await fight(trainerTeam('timea',[[52,6],[37,7]]),{name:'Timéa'});
+ const r=await fight(trainerTeam('timea',[[16,6],[4,7]]),{name:'Timéa'});
  if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
@@ -141,8 +141,8 @@ async function challenge(i){const g=GYMS[i];
  await dialog([`${g.n} : ${g.say}`]);
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n,gym:1});
  if(r==='lose')return lost();if(r!=='win')return;
- S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();beep(880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
+ S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();refreshNpc();beep(880,.3);
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
@@ -184,7 +184,7 @@ async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Ma
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
 async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
-async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(foe)return defy(foe);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
+async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
 
 function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt/1000;skyTick(t);
@@ -265,9 +265,9 @@ $('restore').onclick=()=>codePanel(true);
 /* Boutique : le rayon s'agrandit avec les badges. rate : 0,9 au grand magasin */
 let storeRate=1;
 function openStore(rate){storeRate=rate;mode='menu';held=null;$('store').hidden=false;$('storem').textContent=rate<1?'Bienvenue ! Ici, tout est à −10 %.':'Bienvenue ! Que te faut-il ?';shelves();$('stored').scrollTop=0;if(KB)$('storex').focus()}
-function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length;
+function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).filter(k=>ITEM[k].price).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length;
  return`<li class="obj${shut?' shut':''}">${itemImg(k)}<span><b>${m.n}</b><small>${shut?`En rayon à partir de ${m.need} badges.`:m.d}</small><small><b>${coins(p)}</b> · tu en as ${S.bag[k]}</small></span>${shut?'':[1,...(m.gem?[]:[5])].map(q=>`<button data-b="${k}" data-q="${q}" aria-label="Acheter ${q} ${itemName(k,q)}" ${S.money<p*q?'disabled':''}>×${q}</button>`).join('')}</li>`}).join('')}</ul>`}
-$('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if((ITEM[k].need||0)>S.badges.length||S.money<p)return;
+$('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if(!p||(ITEM[k].need||0)>S.badges.length||S.money<p)return;
  S.money-=p;S.bag[k]+=q;save();beep(740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
 function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
@@ -313,7 +313,7 @@ function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li class="mon${c.h
  if(tab==='badges')s.innerHTML=`<ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="music">Musique : ${S.music?'activée':'coupée'}</button> <button data-k="sky">Jour, nuit et météo : ${S.sky?'activés':'coupés'}</button> <button data-k="hud">Infos à l’écran : ${S.hud?'affichées':'cachées'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Installer le jeu</h3><div id="pwabox">${installBox()}</div><h3>Sauvegarde</h3><p>Copie ton code pour garder ta partie à l’abri ou la continuer sur un autre appareil.</p><button data-k="export">Voir mon code</button> <button data-k="import">Restaurer un code</button>${(()=>{try{return localStorage.getItem(OLD)}catch{}})()?' <button data-k="undo">Revenir à la partie d’avant</button>':''}<h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 // Carte Région : toucher un lieu affiche son nom
-function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p class="sky"><b>${clockText()}</b> · ${phase()}${openAir()&&S.sky?', '+WEATHER[weatherOf(ZONE.id)]:''}</p><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`);spot(here)}
+function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p class="sky"><b>${clockText()}</b> · ${phase()}${openAir()&&S.sky?', '+WEATHER[weatherOf(ZONE.id)]:''}</p><p class="goal">${goal().t}</p><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`);spot(here)}
 function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`}
 $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingClientRect(),i=(e.clientX-r.left)/r.width*20-.5,j=(e.clientY-r.top)/r.height*16-.5;let best=null,m=1.6;for(const z in ZONES){const g=ZONES[z].g;if(!g)continue;const d=Math.hypot(g[0]-i,g[1]-j);if(d<m)m=d,best=z}if(best)spot(best);return}
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;

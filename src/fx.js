@@ -11,6 +11,7 @@ const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegarde
  lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',price:200,ball:1,ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
  superb:{n:'Super Ball',p:'Super Balls',d:'Capture mieux qu’une Poké Ball.',price:600,need:2,ball:1.5,art:['ball','#3f7fc4','#d8483d']},
  hyperb:{n:'Hyper Ball',p:'Hyper Balls',d:'La meilleure pour les créatures rares.',price:1200,need:5,ball:2,art:['ball','#33304a','#ffdc6a']},
+ fanal:{n:'Balle Fanal',p:'Balles Fanal',d:'Attrape n’importe quelle créature sauvage, à coup sûr.',ball:100,art:['ball','#7c4f9c','#ffdc6a']},
  baume:{n:'Potion',p:'Potions',d:'Rend 20 PV à une créature.',price:200,heal:20,ico:{img:'items',sx:8,sy:76,sw:24,sh:24}},
  superp:{n:'Super Potion',p:'Super Potions',d:'Rend 60 PV à une créature.',price:600,need:2,heal:60,art:['flask','#e08a3c','#ffd9a0']},
  hyperp:{n:'Hyper Potion',p:'Hyper Potions',d:'Rend 150 PV à une créature.',price:1200,need:5,heal:150,art:['flask','#c4508f','#ffc4e2']},

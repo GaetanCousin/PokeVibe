@@ -24,6 +24,7 @@ Puis ouvrir http://localhost:8000
 - `src/tilesetConfig.js` : découpe des planches de textures (réglage : Menu > Options > Inspecteur de tuiles, ou `?debug=1`)
 - `src/map.js` : monde (zones, liaisons, rencontres), bâtiments, habitants, coffres, Carte Région
 - `src/trainers.js` : dresseurs des routes et des grottes
+- `src/story.js` : histoire (Timéa, Naufrageurs), tour, objectif affiché
 - `src/world.js` : monde continu (position des zones, chemins, relief, sol dessiné par blocs)
 - `src/ambience.js` : musiques composées par code, cycle jour/nuit, météo
 - `src/fx.js` : objets et prix, effets d'attaque, statuts, décors de combat, intro du professeur

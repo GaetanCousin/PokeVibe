@@ -50,7 +50,7 @@ function buildWorld(){const W={map:Array.from({length:WH},()=>Array(WW).fill('t'
 // Zone dont dépend l'apparence d'une case
 const zoneOf=(i,j)=>{const W=WORLDMAP;if(!W||map!==W.map)return ZONE;const r=W.region[j]?.[i];return r===undefined?ZONE:W.fill[j][i]?W.styles[r]:ZONES[W.ids[r]]};
 const regionAt=(x,y)=>WORLDMAP.ids[WORLDMAP.region[y][x]];
-function enterWorld(id){const W=WORLDMAP??=buildWorld();ZONE=ZONES[id];ZONE.id=id;[MW,MH]=[WW,WH];map=W.map;BUILD=W.build;NPC=W.npc;THING=W.thing;WARPS=W.warps;POSTS=W.posts;markBuild();if(!W.trees){plantTrees();W.trees=TREES}TREES=W.trees;bg=null}
+function enterWorld(id){const W=WORLDMAP??=buildWorld();ZONE=ZONES[id];ZONE.id=id;[MW,MH]=[WW,WH];map=W.map;BUILD=W.build;NPC=shownNpc(W.npc);THING=W.thing;WARPS=W.warps;POSTS=W.posts;markBuild();if(!W.trees){plantTrees();W.trees=TREES}TREES=W.trees;bg=null}
 
 /* Sol peint par blocs de 16 cases, gardés en mémoire autour du joueur */
 const BLOCK=16,blocks=new Map();

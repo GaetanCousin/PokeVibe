@@ -108,7 +108,7 @@ const stat = (c, i) => (4 + potential(c, i)) * natureMult(c, i);
 const STAR = '<i class="star" role="img" aria-label="chromatique">★</i>';
 const label = c => dex(c.id).n + (c.shiny ? ' ' + STAR : '');
 const maxHp = c => 10 + c.l + Math.floor(potential(c, 0));
-const need = l => 14 * l;
+const need = l => Math.round(14 * l * (1 + Math.max(0, l - 34) / 20)); // la montée ralentit après le niveau 34
 // Expérience donnée par une espèce, d'après ses statistiques de base : 1 = moyenne. Une forme évoluée ou rare rapporte bien plus
 const YIELD_REF = 245;
 const yieldOf = id => Math.max((dex(id).s.reduce((a, b) => a + b) / YIELD_REF) ** 1.5, EVO_FROM[id] ? 1.15 * yieldOf(EVO_FROM[id].from) : 0); // une évolution rapporte toujours plus
