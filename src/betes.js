@@ -1,20 +1,15 @@
 // Créatures visibles sur la carte : rencontres uniques, compagnons des villes, et celle qui suit le héros
-/* Découpe de la planche « roam », par numéro. Quatre images : de face, de dos, vers la gauche, vers la droite. Une seule pour les rencontres uniques.
-   Chaque image : [x, y, largeur, hauteur], affichée x2 et posée sur le bas de la case */
-const row=(y,h,...c)=>c.map(([x,w,dy=0])=>[x,y+dy,w,h-dy]);
-const ROAM={
- 143:[[3,3,24,22]],145:[[30,7,24,19]],146:[[56,6,24,20]],144:[[82,6,24,20]],
- 21:row(27,14,[3,12,1],[18,12],[32,16,2],[50,16,2]),138:row(44,14,[3,13],[19,15],[36,15,1],[53,15,1]),54:row(79,15,[3,15],[20,15],[37,16],[55,16]),
- 29:row(96,14,[3,12],[17,12],[31,13],[46,13]),32:row(112,14,[3,12],[17,12],[31,13],[46,13]),33:row(128,15,[2,14],[18,12],[32,16],[50,16]),
- 52:row(145,14,[2,15],[19,15],[36,14],[52,14]),104:row(180,15,[2,14],[18,14],[34,13],[49,13]),
- 79:row(43,15,[94,15],[111,15],[128,16,1],[146,16,1]),80:row(60,16,[94,16],[112,15],[129,16],[147,16]),66:row(78,15,[95,13],[110,13],[125,11],[138,11]),
- 40:row(95,16,[94,15],[111,15],[128,13],[143,13]),84:row(113,16,[94,16],[112,16],[130,13],[145,13]),22:row(131,16,[94,16],[112,16],[130,16],[148,16]),67:row(172,16,[93,15],[110,15],[127,12],[141,12]),
- 16:row(75,13,[173,12],[187,12],[201,16,1],[219,16,1]),35:row(75,13,[237,14],[253,14],[269,14],[285,14]),39:row(90,13,[173,13],[188,13],[203,14],[219,14]),25:row(105,14,[172,14],[188,14],[204,16],[222,16]),
- 113:row(121,15,[171,16],[189,16],[207,16],[225,16]),18:row(137,16,[172,14],[188,14],[204,16,1],[222,16,1]),62:row(156,14,[171,16],[189,16],[207,13,1],[222,13,1])
-};
-const roam=(id,d=0)=>{const p=ROAM[id],[sx,sy,sw,sh]=p?.[d]||p?.[0]||[];return p?spr({img:'roam',sx,sy,sw,sh}):null};
-// (X, Y) : milieu et bas. sx, sy : étirement
-function putRoam(x,im,X,Y,sx=1,sy=1){const w=im.width*2*sx,h=im.height*2*sy;x.imageSmoothingEnabled=false;x.drawImage(im,X-w/2|0,Y-h|0,w,h)}
+/* Planche « walk » : 15 blocs par ligne, un bloc = 2 colonnes de 4 images de 32 px. À gauche : dos, dos, face, face. À droite : gauche, gauche, droite, droite.
+   Les numéros 3 et 25 y ont deux blocs (femelle et mâle) */
+const WALK_COL=[0,65,130,194,259,324,389,454,519,584,649,714,779,844,909],walkCache={};
+function walkCell(id){const k=id-1+(id>3)+(id>25),c=k%15,r=k/15|0;return[WALK_COL[c]-(r>6&&c<4&&c?1:0)-(r===9&&c===14?3:0),r*129]}
+// Couleur de fond : la plus fréquente sur le tour de l'image
+function paper(x){const n={};for(let i=2;i<30;i++)for(const p of[[i,1],[i,30],[2,i],[29,i]]){const c=colorAt(x,p);n[c]=(n[c]||0)+1}return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
+// d : 0 face, 1 dos, 2 gauche, 3 droite. f : image du pas, 0 ou 1. Renvoie null si la planche n'est pas prête
+function roam(id,d=0,f=0){const src=SHEET.walk;if(!src||!(id>=1&&id<=151))return null;return walkCache[id*8+d*2+f]??=layer(32,32,x=>{const[a,b]=walkCell(id),sx=a+(d>1?32:0),sy=b+[64,0,0,64][d]+f*32;x.drawImage(src,sx,sy,32,32,0,0,32,32);
+ clearColor(x,[paper(x),'#004080','#000080','#0080ff','#ff00ff'])})} // fond du bloc, traits de séparation et points de couleur
+// (X, Y) : milieu et bas de la case. sx, sy : étirement
+function putRoam(x,im,X,Y,sx=1,sy=1){const w=64*sx,h=64*sy;x.imageSmoothingEnabled=false;x.drawImage(im,X-w/2|0,Y+4-h|0,w,h)}
 
 /* Compagnons des villes. t : ce qu'on remarque en s'approchant */
 const PETS=[
@@ -31,14 +26,14 @@ const PETS=[
 ];
 for(const p of PETS)(ZONES[p.z].npc??=[]).push({k:'bete',sp:p.sp,x:p.x,y:p.y,d:0,pet:p.t,n:''});
 const petDir=(n,t)=>{if(n.hold>t)return n.d;const i=Math.floor(t/1900+hash(n.x,n.y)*9);return[0,0,2,0,3,0,2,3][(i*5+(n.x*3+n.y))%8]};
-function drawPet(x,n,X,Y,t){const d=petDir(n,t),u=(t/1900+hash(n.x,n.y)*9)%1,hop=still()?0:n.hold>t?Math.abs(Math.sin(t/110))*7:u<.12?Math.sin(u/.12*3.14)*4:0,im=roam(n.sp,d);
+function drawPet(x,n,X,Y,t){const d=petDir(n,t),u=(t/1900+hash(n.x,n.y)*9)%1,hop=still()?0:n.hold>t?Math.abs(Math.sin(t/110))*7:u<.12?Math.sin(u/.12*3.14)*4:0,im=roam(n.sp,d,still()?0:(t/420+n.x|0)%2);
  if(im)return putRoam(x,im,X+16,Y+30-hop);const s=creature(n.sp,false);x.drawImage(s,X-2,Y-6-hop|0,36,36)}
 async function pat(n){n.hold=performance.now()+2200;beep(520+hash(n.sp,1)*500,.09);setTimeout(()=>beep(700+hash(n.sp,1)*500,.12),110);return dialog([`${dex(n.sp).n} ${n.pet}`])}
 
 /* Rencontre unique : souffle lent si elle dort, battement d'ailes sinon. Renvoie faux si l'image manque */
-function drawWild(x,o,t){const im=roam(o.sp);if(!im)return false;const X=o.x*T+T,Y=o.y*T+30,q=still()?0:Math.sin(t/(o.sleep?900:260));
- if(o.sleep){putRoam(x,im,X,Y,1-.015*q,1+.035*q);x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<2;i++){const u=still()?.4+i*.3:(t/2600+i/2)%1;x.globalAlpha=1-u;x.font=`700 ${9+u*9|0}px system-ui`;x.strokeText('Z',X+16+u*14,Y-36-u*22);x.fillText('Z',X+16+u*14,Y-36-u*22)}x.globalAlpha=1}
- else putRoam(x,im,X,Y-6-Math.round(q*2.5),1+.05*q,1);return true}
+function drawWild(x,o,t){const im=roam(o.sp,0,still()||o.sleep?0:(t/300|0)%2);if(!im)return false;const X=o.x*T+T,Y=o.y*T+30,q=still()?0:Math.sin(t/(o.sleep?900:260));
+ if(o.sleep){putRoam(x,im,X,Y,1-.015*q,1+.035*q);x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<2;i++){const u=still()?.4+i*.3:(t/2600+i/2)%1;x.globalAlpha=1-u;x.font=`700 ${9+u*9|0}px system-ui`;x.strokeText('Z',X+18+u*14,Y-42-u*22);x.fillText('Z',X+18+u*14,Y-42-u*22)}x.globalAlpha=1}
+ else putRoam(x,im,X,Y-6-Math.round(q*2.5));return true}
 
 /* Celle qui suit le héros : elle regarde là où elle va */
-function drawTail(x,id,X,Y,t,moving){const a=S.x-S.fx,b=S.y-S.fy,d=Math.abs(a)>Math.abs(b)?a<0?2:3:b<0?1:0,im=ROAM[id]?.length===4&&roam(id,d);if(!im)return false;const hop=still()?0:moving?Math.abs(Math.sin(t/85))*4:Math.max(0,Math.sin(t/520))*1.5;putRoam(x,im,X+16,Y+30-hop);return true}
+function drawTail(x,id,X,Y,t,moving){const a=S.x-S.fx,b=S.y-S.fy,d=Math.abs(a)>Math.abs(b)?a<0?2:3:b<0?1:0,im=roam(id,d,still()?0:(t/(moving?130:420)|0)%2);if(!im)return false;putRoam(x,im,X+16,Y+30);return true}

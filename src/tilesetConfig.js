@@ -9,7 +9,11 @@ const TILE_SHEETS={
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
- roam:     {src:'assets/planches/exterieur.png',flood:'#ffffff'}, // petites créatures. flood : fond effacé depuis les bords, sans toucher au blanc des dessins
+ walk:     {src:'assets/black_sprite/creatures-carte.png'}, // les 151 créatures sur la carte, découpe dans betes.js
+ front:    {src:'assets/black_sprite/creatures-face.png'}, // combat, découpe dans grand() (sprites.js)
+ back:     {src:'assets/black_sprite/creatures-dos.png'},
+ frontS:   {src:'assets/black_sprite/creatures-face-chroma.png',lazy:1}, // lazy : chargée au premier besoin
+ backS:    {src:'assets/black_sprite/creatures-dos-chroma.png',lazy:1},
  people:   {src:'assets/planches/dresseurs.png',clear:'#ff7f27'}, // dresseurs en pied, découpe dans poses.js
  monsters: {src:'assets/sprites/Monster151.png'}, // chaque case a sa propre couleur de fond, effacée à la découpe
  // clearAt : le fond est la couleur du pixel [x, y]. Découpes de ces planches dans fx.js

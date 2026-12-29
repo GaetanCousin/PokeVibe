@@ -32,6 +32,21 @@ function monster(id, kind, shiny) {
   });
 }
 
+// Grande image de combat, 96 px : cases de 96 x 103, 8 par ligne. Les espèces de DOUBLE ont deux cases, la seconde est le mâle
+const DOUBLE = [3, 12, 19, 20, 25, 26, 41, 42, 44, 45, 64, 65, 84, 85, 97, 111, 112, 118, 119, 123, 129, 130], grandCache = {};
+function grand(id, back, shiny) {
+  const n = dex(id).id, name = (back ? 'back' : 'front') + (shiny ? 'S' : ''), src = n >= 1 && n <= 151 && wantSheet(name);
+  if (!src) return null;
+  return grandCache[name + n] ??= layer(96, 96, x => {
+    const k = n - 1 + DOUBLE.filter(d => d <= n).length, d = src.getContext('2d').getImageData(k % 8 * 96, Math.floor(k / 8) * 103, 96, 96), p = new Uint32Array(d.data.buffer), bg = p[0];
+    for (let q = 0; q < p.length; q++) if (p[q] === bg) p[q] = 0;
+    let low = p.length - 1; while (low > 0 && !p[low]) low--;
+    x.putImageData(d, 0, 95 - Math.floor(low / 96)); // les pieds touchent le bas
+  });
+}
+// Côté d'affichage d'une créature quand la place est prévue pour une image de 64 px
+const spread = (im, z, H) => im.width === 96 && !im.src ? H >= 300 ? 192 : 96 : z; // H : hauteur du canvas de combat
+
 // Adresse utilisable dans une balise img. kind : 'dex' (carnet) ou 'bag' (équipe)
 const iconData = {};
 function iconURL(id, kind = 'bag') {
