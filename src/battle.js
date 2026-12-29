@@ -47,7 +47,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
    if(await ko())break}
   if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break}
  }
- document.body.classList.remove('fight');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';save();return end}
+ document.body.classList.remove('fight');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';if(end==='win'||end==='catch')fanfare();save();return end}
 function foeMove(){const ms=B.foe.c.mv.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*m.a/100*mult(m,B.me.c):m.st?(B.me.c.st?0:22):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
 const speed=s=>stat(s.c,3)*(s.c.st==='par'?.5:1);
 // Statuts : peut-elle agir ce tour-ci ?
@@ -104,7 +104,7 @@ async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend au laboratoire.')}return true}
 
 function drawBattle(x,W,H,t){const hz=H*.46|0,fx=W*.71,fy=hz+34,mx=W*.27,my=Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my]);
- if(scene)x.drawImage(scene,0,0);else{
+ if(scene){x.drawImage(scene,0,0);drawTint(x,W,H,.75)}else{
  const sky=['#f6c9a0','#f3b79c','#dfa3a6','#b994b4'];sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,hz-(i+1)*hz/4,W,hz/4+1)});
  x.fillStyle='#fff0c9';x.beginPath();x.arc(W*.3,hz-14,24,0,7);x.fill();
  x.fillStyle='#4d8ea6';x.fillRect(0,hz-14,W,14);x.fillStyle='#ffe3b0';for(let i=0;i<9;i++)x.fillRect(W*.3-20+((i*17+t/90|0)%40),hz-13+i*1.4,9,1);
@@ -112,7 +112,7 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,fx=W*.71,fy=hz+34,mx=W*.27,my=Math
  x.fillStyle='#7da873';x.fillRect(0,hz,W,H);for(let j=0;j<40;j++){x.fillStyle=j%2?'#8dbb78':'#6f9a68';x.fillRect(j*73%W,hz+4+j*37%(H-hz),14,2)}
  for(let i=0;i<W/28;i++)x.drawImage(HEATH[i%3],i*30-6,hz-16);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
- disc(fx,fy,60);disc(mx,my,74)}
+ disc(fx,fy,60);disc(mx,my,74);drawTint(x,W,H,.75)}
  const sp=(s,bk,a,b,z)=>{if(s.o<=0||s.hit&&(t/60|0)%2)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;x.globalAlpha=s.o;x.drawImage(creature(s.c.id,bk,s.c.shiny),a-q/2+s.x|0,b-q+bob+(1-s.o)*30|0,q,q);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
  sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,128);
@@ -121,4 +121,5 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,fx=W*.71,fy=hz+34,mx=W*.27,my=Math
  if(ball){const q=B.lan.t,Y=B.lan.y||0,a=mx+(fx-mx)*q,b=my-60+(fy-50-my+60)*q-Math.sin(q*3.14)*60+Y*44-Math.sin(Y*3.14)*14;x.save();x.translate(a|0,b|0);if(q<1)x.rotate(q*12.56);else if(B.lan.g)x.rotate(.35);x.drawImage(ball,-ball.width|0,6-ball.height*2|0,ball.width*2,ball.height*2);x.restore()}
  else if(B.lan){const q=B.lan.t,a=mx+(fx-mx)*q,b=my-60+(fy-24-my+60)*q-Math.sin(q*3.14)*60;if(B.lan.g){x.fillStyle='rgba(255,226,130,.45)';x.beginPath();x.arc(a,b,26,0,7);x.fill()}x.fillStyle='#2f2b45';x.fillRect(a-9,b-12,18,24);x.fillRect(a-4,b-17,8,5);x.fillStyle=B.lan.g?'#fff3b0':'#e0a21d';x.fillRect(a-6,b-8,12,16);x.fillStyle='#2f2b45';x.fillRect(a-1,b-8,2,16)}
  for(const p of B.fx){const m=p.s===B.me;p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.l--;x.fillStyle=p.c;x.fillRect((m?mx:fx)+p.x|0,(m?my-55:fy-42)+p.y|0,4,4)}B.fx=B.fx.filter(p=>p.l>0);
+ drawWeather(x,W,H,t);
  if(B.wipe>0){x.fillStyle='#241f3a';const n=9;for(let i=0;i<n;i++){const w=W*B.wipe;x.fillRect(i%2?W-w:0,i*H/n,w,H/n+1)}}}
