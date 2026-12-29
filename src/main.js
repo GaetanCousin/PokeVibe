@@ -2,9 +2,10 @@
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
+const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=3; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[Object.assign(make(25,5),{dep:1})],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{25:2},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,t:START,hero:'hero'});
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
@@ -29,7 +30,7 @@ creature=(id,back,shiny)=>{const m=monster(id,back?'back':'front',shiny);if(m)re
  const s=drawnBy(id,back);if(!(s instanceof HTMLImageElement))return s;
  if(!watched.has(s)){watched.add(s);let n=0;s.addEventListener('error',()=>{if(++n>2)s.onerror=null})} // pas de relance sans fin
  return s.naturalWidth?s:token(id)};
-const valid=d=>d&&Array.isArray(d.team)&&d.team.length&&d.team.every(c=>dex(c.id));
+const valid=d=>d&&Array.isArray(d.team)&&(d.team.length||!d.f?.start&&!d.badges?.length)&&d.team.every(c=>dex(c.id));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 /* Code de sauvegarde : PV1 (compressé) ou PV0, somme de contrôle, puis la partie en base64 */
 const sumOf=b=>{let h=2166136261;for(const v of b)h=Math.imul(h^v,16777619);return(h>>>0).toString(36)};
@@ -65,13 +66,14 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(o?.k==='deco'){const f=o.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);return f?speak(f):o.t?dialog([o.t]):undefined}
  if(o?.k==='barrier')return dialog([o.t]);
  if(o?.k==='cut'){if(!S.f.secateur)return dialog(['Un arbuste barre le passage. Avec un sécateur, il ne ferait pas long feu.']);S.f[o.id]=1;beep(320,.12,'square');save();return dialog(['Tu tailles l’arbuste. Le passage est libre !'])}
+ if(o?.k==='starter')return lookStarter(o);
  if(o?.k==='boss')return wake(o);
  if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
  if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);
  if(h?.to)return travel(exitAt(x,y));
- if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
+ if(x===S.fx&&y===S.fy&&S.team[0]){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
 // Dresseur qui voit le joueur : droit devant lui, à SIGHT cases au plus, sans obstacle entre les deux
 const spotter=()=>NPC.find(n=>{if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>SIGHT||!walk(map[S.y][S.x]))return false;const[a,b]=DIR[n.d];
  for(let k=1;k<=SIGHT;k++){const x=n.x+a*k,y=n.y+b*k;if(x===S.x&&y===S.y)return true;if(!walk(map[y]?.[x])||blocked(x,y))return false}return false});
@@ -95,13 +97,14 @@ async function speak(n){
  if(n.shop){beep(660,.2);return openStore(n.shop)}
  if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','Reviens quand tu veux.'])}
  if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Solveig : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Solveig',gift:151,gl:30})}
+ if(n.k==='solveig'&&!S.team.length)return dialog(['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Solveig : Entre donc. Trois créatures t’attendent sur la grande table, et tu peux en emmener une.']);
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
-  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ce Pikachu ne te quitte plus d’une semelle. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
+  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ton équipe a l’air en forme. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
  if(n.k==='pecheur')return dialog(S.f.n4?['Goulven : Les phares sont tous allumés, ce soir. On dit que c’est grâce à toi.']:S.f.n1&&!S.f.n4?['Goulven : Des Naufrageurs ? Mon grand-père en parlait. Ils allumaient de faux phares pour attirer les bateaux.','Il disait aussi que ces gens-là ont toujours perdu leur propre lumière.']:['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Timéa : Traverse Terre-Haute, puis la forêt. La première arène est à Pierrebrune. On se reverra tout en haut !']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
- const r=await fight(trainerTeam('timea',[[16,6],[4,7]]),{name:'Timéa'});
+ const r=await fight(trainerTeam('timea',[[16,5],[4,6]]),{name:'Timéa'});
  if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
@@ -128,7 +131,7 @@ function learnScene(c,k){if(window.FAST)return Promise.resolve(autoLearn(c,k));r
  $('learnb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('learn').hidden=true;mode=was;done(b.dataset.j===''?null:+b.dataset.j)};$('learn').hidden=false;$('learn').scrollTop=0;beep(620,.12);if(KB)$('learnb').querySelector('button').focus()})}
 const autoLearn=(c,k)=>{const v=m=>MOVES[m].p*MOVES[m].a*(dex(c.id).ts.includes(MOVES[m].t)?1.2:1),w=c.mv.map((m,j)=>[MOVES[m].p?v(m):5500,j]).sort((a,b)=>a[0]-b[0])[0];return MOVES[k].p&&v(k)>w[0]?w[1]:null};
 async function useStone(i,k){const c=S.team[i],e=EVO[c.id]?.find(e=>e.stone===k);if(!e||!S.bag[k])return;
- if(c.dep&&k==='pfoudre'){beep(160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
+ if(c.dep&&c.id===25&&k==='pfoudre'){beep(160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
  S.bag[k]--;await evolve(c,e.to);sheet('bag',`${dex(c.id).n} te regarde fièrement.`)}
 async function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}
  // Nuzlocke : la première rencontre sauvage verrouille la zone, quelle que soit l'issue. Les créatures uniques ne comptent pas
@@ -190,7 +193,7 @@ async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(
 function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt/1000;skyTick(t);
  if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
   if(!mv&&held!==null&&mode==='world'){S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)beep(520,.08)};
-   if(e)travel(e);else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}
+   if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}
  draw(t);requestAnimationFrame(tick)}
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. La caméra se centre au-dessus
 let under=0;
@@ -220,15 +223,15 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  for(const b of BUILD)if(seen(b))E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='big'?cx.drawImage(bigArt(b.w,b.h,b.art),b.x*T,b.y*T-16):b.k==='lab'?cx.drawImage(LAB,(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
  for(const[i,j,d]of POSTS){if(!seen({x:i,y:j},3))continue;for(const k of[-1,2]){const X=(d==='v'?i+k:i)*T,Y=(d==='v'?j:j+k)*T;E.push([Y+T,()=>{cx.fillStyle='#2b2838';cx.fillRect(X+1,Y-22,30,52);cx.fillStyle='#e8e2d2';cx.fillRect(X+4,Y-10,24,37);cx.fillStyle='#4f6fa8';cx.fillRect(X-1,Y-26,34,14);cx.fillStyle='#8fd0e8';cx.fillRect(X+9,Y-4,14,12)}])}
   if(d==='v')E.push([j*T+T+.4,()=>{cx.fillStyle='#2b2838';cx.fillRect(i*T-4,j*T-42,T*2+8,18);cx.fillStyle='#4f6fa8';cx.fillRect(i*T-4,j*T-40,T*2+8,13);cx.fillStyle='#ffdc6a';cx.fillRect(i*T+T-10,j*T-37,20,7)}])}
- for(const o of THING)if(!seen(o))continue;else if(o.k==='barrier'&&!taken(o))E.push([o.y*T+T,()=>{for(let n=0;n<8;n++){cx.fillStyle=n%2?'#fff3d9':'#d8483d';cx.fillRect(o.x*T+n*8,o.y*T+10,8,9)}cx.fillStyle='#2b2838';cx.fillRect(o.x*T,o.y*T+19,T*2,2);cx.fillRect(o.x*T,o.y*T+6,5,22);cx.fillRect(o.x*T+T*2-5,o.y*T+6,5,22)}]);
+ for(const o of THING)if(!seen(o))continue;else if(o.k==='starter'){if(S.f.start!==o.i+1)E.push([o.y*T+T+.5,()=>{if(!picOK())cx.drawImage(BOX,o.x*T,o.y*T);const Y=o.y*T-(picOK()?12:14)+(S.f.start?0:Math.max(0,Math.sin(t/260-o.i*.9))*-3|0);tile(cx,'ball',o.x*T,Y+T)||cx.drawImage(STARTBALL,o.x*T+6,Y+8)}])}else if(o.k==='barrier'&&!taken(o))E.push([o.y*T+T,()=>{for(let n=0;n<8;n++){cx.fillStyle=n%2?'#fff3d9':'#d8483d';cx.fillRect(o.x*T+n*8,o.y*T+10,8,9)}cx.fillStyle='#2b2838';cx.fillRect(o.x*T,o.y*T+19,T*2,2);cx.fillRect(o.x*T,o.y*T+6,5,22);cx.fillRect(o.x*T+T*2-5,o.y*T+6,5,22)}]);
   else if(o.k==='boss'&&!taken(o))E.push([o.y*T+T,()=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(o.x*T+T,o.y*T+27,26,7,0,0,7);cx.fill();cx.drawImage(creature(o.sp,false),o.x*T,o.y*T-34+(o.sleep?0:Math.sin(t/400)*2|0),64,64)}]);
- for(const o of THING)if(seen(o)&&!taken(o)&&!['barrier','boss'].includes(o.k)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'||o.k==='cut'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
+ for(const o of THING)if(seen(o)&&!taken(o)&&!['barrier','boss','starter'].includes(o.k)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'||o.k==='cut'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
  for(const n of NPC)if(seen(n)){let nx=n.x*T,ny=n.y*T,step=0;const m=n.from;if(m){const q=m.ms?(performance.now()-m.t)/m.ms:1;if(q>=1)n.from=null;else{nx=((m.x+(n.x-m.x)*q)*T)|0;ny=((m.y+(n.y-m.y)*q)*T)|0;step=[1,0,2,0][(t/95|0)%4]}}
   E.push([ny+T,()=>{sh(nx,ny);drawPerson(cx,n,n.d,step,nx,ny);if(n.alert){const u=Math.min(1,(performance.now()-n.alert)/120),Y=ny-44-u*6|0;cx.fillStyle='#241f3a';cx.fillRect(nx+5,Y,22,26);cx.fillStyle='#fff3d9';cx.fillRect(nx+7,Y+2,18,22);cx.fillStyle='#d8483d';cx.fillRect(nx+14,Y+5,4,10);cx.fillRect(nx+14,Y+17,4,4)}}])}
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
   const up=mv?.jump?Math.sin(mv.t*Math.PI)*18|0:0,sea=map[S.y]?.[S.x]==='w';
   E.push([py+T+.2,()=>{if(sea){cx.fillStyle='rgba(230,247,238,.8)';cx.beginPath();cx.ellipse(px+16,py+28,20+Math.sin(t/200),8,0,0,7);cx.fill();cx.fillStyle='#8d6549';cx.beginPath();cx.ellipse(px+16,py+26,15,6,0,0,7);cx.fill();cx.fillStyle='#ffdc6a';cx.beginPath();cx.ellipse(px+16,py+24,14,5,0,0,7);cx.fill()}else sh(px,py);drawPerson(cx,{k:S.hero},S.d,sea?0:fr,px|0,(py|0)-up-(sea?3:0),!!mv&&(run||!!ZONE.fast)&&!sea)}]);
-  if(!sea&&map[S.fy]?.[S.fx]!=='w')
+  if(ld&&!sea&&map[S.fy]?.[S.fx]!=='w')
   E.push([fy+T+.1,()=>{sh(fx,fy);const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,ld.shiny);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
  E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());cx.setTransform(1,0,0,1,0,0);drawTint(cx,W,H);
  if(bg===null&&nightness()>0){cx.setTransform(1,0,0,1,-X,-Y);const L=[[px+16,py+10,74,.3]];for(const b of BUILD)if(seen(b,3)){const a=b.door[0]*T+16,c=b.door[1]*T+6;L.push([a,c,64,.75]);if(b.w>=6)L.push([a-b.w*9,c-34,46,.45],[a+b.w*9,c-34,46,.45])}for(const[i,j]of POSTS)if(seen({x:i,y:j},3))L.push([i*T+T,j*T-6,56,.6]);drawLights(cx,L,t);cx.setTransform(1,0,0,1,0,0)}
@@ -259,7 +262,7 @@ async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('co
  $('codep').onclick=async()=>{try{box.value=await navigator.clipboard.readText();idle();tell('Code collé. Vérifie-le avant de continuer.')}catch{tell('Collage refusé par le navigateur. Appuie longuement dans la case, puis choisis Coller.')}};
  go.onclick=async()=>{if(!importing){try{await navigator.clipboard.writeText(box.value);tell('Code copié !')}catch{box.focus();box.select();tell('Copie automatique impossible. Le code est sélectionné : copie-le à la main.')}return}
   if(ready)return resume(ready);
-  try{const s=await readCode(box.value);ready=s;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent='Reprendre cette partie';tell(`Partie trouvée : ${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(...s.team.map(c=>c.l))}. Elle remplacera la partie de cet appareil.`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
+  try{const s=await readCode(box.value);ready=s;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent='Reprendre cette partie';tell(`Partie trouvée : ${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(0,...s.team.map(c=>c.l))}. Elle remplacera la partie de cet appareil.`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
  if(!importing){box.value=await exportCode()}else if(KB)box.focus()}
 $('restore').onclick=()=>codePanel(true);
 /* Boutique : le rayon s'agrandit avec les badges. rate : 0,9 au grand magasin */
@@ -350,7 +353,7 @@ function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTM
   let c=face();b.append(c,n);b.onclick=()=>{$('pick').hidden=true;beep(620,.1);done(k)};box.append(b);
   if(!inSheet(h.face)){const w=setInterval(()=>{if($('pick').hidden)clearInterval(w);else if(inSheet(h.face)){clearInterval(w);const f=face();c.replaceWith(f);c=f}},200)}} // portrait dès que la planche arrive
  $('pick').hidden=false;if(KB)box.firstChild.focus()})}
-const intro=()=>dialog(['Port-Lanterne, à marée basse.','Solveig t’attend devant le laboratoire. Approche-toi d’elle et appuie sur A.']);
+const intro=()=>dialog(['Port-Lanterne, à marée basse.','Aujourd’hui, tu choisis ta première créature. Entre dans le laboratoire : trois balles t’attendent sur la grande table.']);
 
 // Inspecteur de tuiles : affiche une planche et sa grille 16x16, un toucher donne la découpe à recopier dans tilesetConfig.js
 const insp={k:'terrain',z:2,s:null,ext:false};

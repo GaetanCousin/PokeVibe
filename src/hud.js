@@ -20,7 +20,7 @@ const hpTone=p=>p>.5?'#3f9f62':p>.22?'#e0a21d':'#d8483d';
 const pips=()=>Array.from({length:6},(_,i)=>{const c=S.team[i];if(!c)return'<i class="none"></i>';const p=Math.max(0,c.hp)/maxHp(c);return p?`<i class="${c.st?'ill':''}"><u style="height:${Math.max(12,p*100)}%;background:${hpTone(p)}"></u></i>`:'<i class="ko"></i>'}).join('');
 // Ce que fera le bouton A face à la case devant le joueur
 function aimText(){const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b,o=thingAt(x,y),n=NPC.find(n=>n.x===x&&n.y===y)||o?.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);if(n)return n.tr&&!S.f[n.tr]||n.gym!==undefined&&!S.badges.includes(n.gym)||n.l4!==undefined?'Défier':n.shop?'Acheter':n.k==='soin'?'Soigner':'Parler';
- if(o)return o.k==='sign'||o.k==='barrier'?'Lire':o.rest?'Dormir':o.k==='chest'?'Prendre':o.k==='cut'?'Tailler':o.k==='boss'?o.sleep?'Réveiller':'Défier':o.t?'Regarder':'';
+ if(o)return o.k==='starter'?S.f.start?'Regarder':'Choisir':o.k==='sign'||o.k==='barrier'?'Lire':o.rest?'Dormir':o.k==='chest'?'Prendre':o.k==='cut'?'Tailler':o.k==='boss'?o.sleep?'Réveiller':'Défier':o.t?'Regarder':'';
  if(BUILD.some(b=>b.door[0]===x&&b.door[1]===y))return'Entrer';return map[y]?.[x]==='w'&&WILD[S.z]?.water?'Pêcher':''}
 let hudKey='',hudToast=0;
 function hudTick(){const on=S&&S.hud!==false&&(mode==='world'||mode==='talk')&&!B&&!document.body.classList.contains('fight');$('hud').hidden=!on;$('aim').textContent=mode==='world'&&S?aimText():mode==='talk'?'Suite':'';$('a').classList.toggle('ready',!!$('aim').textContent);if(!on)return;

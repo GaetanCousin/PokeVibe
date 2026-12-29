@@ -22,6 +22,7 @@ Puis ouvrir http://localhost:8000
 - `src/creatures.js` : types, attaques, créatures, statistiques, évolutions
 - `src/sprites.js` : pixel art des créatures et des personnages
 - `src/tilesetConfig.js` : découpe des planches de textures (réglage : Menu > Options > Inspecteur de tuiles, ou `?debug=1`)
+- `src/starter.js` : choix de la première créature au laboratoire
 - `src/map.js` : monde (zones, liaisons, rencontres), bâtiments, habitants, coffres, Carte Région
 - `src/trainers.js` : dresseurs des routes et des grottes
 - `src/story.js` : histoire (Timéa, Naufrageurs), tour, objectif affiché
