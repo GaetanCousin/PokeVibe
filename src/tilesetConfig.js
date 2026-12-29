@@ -8,7 +8,8 @@ const TILE_SHEETS={
  buildings:{src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6}}, // fond déjà transparent
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
- chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']}
+ chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
+ monsters: {src:'assets/sprites/Monster151.png'} // chaque case a sa propre couleur de fond, effacée à la découpe
 };
 
 /* sx, sy : coin haut gauche dans la planche NETTOYÉE, celle que montre l'inspecteur. sw, sh : taille. En pixels source, affichés x2.
@@ -147,3 +148,14 @@ const PERSOS={
  garcon:[292,3],voisine:[667,3],costaud:[900,3],capitaine:[1384,3],ouvrier:[1184,3],jardiniere:[800,3],ermite:[725,3],reveuse:[567,3],forgeron:[642,3],ancien:[750,3],
  blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],client:[959,3]
 };
+
+/* Créatures : 151 blocs de 130 x 165 px, 15 par ligne, dans l'ordre des numéros. Le premier commence en x, y.
+   Dans un bloc : dx, dy = position, s = côté de l'image, shiny = décalage en x de la version chromatique.
+   dex = icône du carnet, bag = icône de l'équipe, front = adversaire en combat, back = ta créature en combat. */
+const MONSTERS={img:'monsters',x:10,y:10,w:130,h:165,cols:15,count:151,
+ dex:  {dx:64,dy:2,  s:32},
+ bag:  {dx:97,dy:2,  s:32},
+ front:{dx:1, dy:36, s:64,shiny:65},
+ back: {dx:1, dy:101,s:64,shiny:65}
+};
+const SHINY_RATE=1/512; // chance qu'une créature sauvage soit chromatique

@@ -23,6 +23,7 @@ const dex = id => {
   return DEX.find(c => c.id === num) || DEX[0];
 };
 const stat = (c,i) => 4 + Math.floor(dex(c.id).s[i]*c.l/40);
+const label = c => dex(c.id).n + (c.shiny ? ' ★' : ''); // étoile = version chromatique
 const maxHp = c => 10 + c.l + Math.floor(dex(c.id).s[0]*c.l/40);
 const need = l => 14 * l;
 function make(id,l){const c={id,l,xp:0};c.hp=maxHp(c);c.pp=dex(id).m.map(m=>MOVES[m].u);return c}

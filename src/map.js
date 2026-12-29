@@ -20,7 +20,7 @@ const clearColor=(x,hex)=>{if(Array.isArray(hex))return hex.forEach(h=>clearColo
 // Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
 function cleanSheet(im,{gap,clear}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
   xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
- return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clear)clearColor(x,clear)})}
+ return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)})} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
 const SHEET_ERR={};
 for(const k in TILE_SHEETS){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
  im.onerror=()=>fail('Planche introuvable : '+c.src);
@@ -241,7 +241,7 @@ function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);i
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
  const t=ZONES[l],o=OPP[d],[w,h]=DIMS[t.kind]||[24,26],v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
  return{z:l,x:v?p:d==='e'?0:w-1,y:v?(d==='n'?h-1:0):p,d:{s:0,n:1,w:2,e:3}[d]}}
-function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*l.reduce((a,w)=>a+w[3],0);const w=l.find(w=>(r-=w[3])<0)||l[0];return make(w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)))}
+function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*l.reduce((a,w)=>a+w[3],0);const w=l.find(w=>(r-=w[3])<0)||l[0];const c=make(w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)));if(Math.random()<SHINY_RATE)c.shiny=true;return c}
 
 const paint=()=>layer(MW*T,MH*T,x=>{
  const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',room=ZONE.kind==='room',gym=ZONE.kind==='gym'||room,col=ZONE.col||'#7390ab';

@@ -1,12 +1,12 @@
 // Combat au tour par tour. Le décor est peint sur le canvas, menus et jauges sont en HTML.
 const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:ms));
 let B=null;
-const ARRIVE={herbe:'sort des bruyères',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
+const ARRIVE={herbe:'sort des hautes herbes',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const pick=a=>a[Math.random()*a.length|0];
 function mult(m,foe){return EFF[m.t]?.[dex(foe.id).t]??1}
 function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).t===m.t?1.2:1)*mult(m,b.c)*(crit?1.5:1)*(.88+Math.random()*.12)))}
 const side=c=>({c,atk:0,def:0,x:0,o:1,hit:0,s:1,show:c.hp});
-function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m;el.innerHTML=`<b>${dex(c.id).n}</b><span>Niv. ${c.l}</span><i class="bar"><i style="width:${p*100}%;background:${p>.5?'#3f9f62':p>.22?'#e0a21d':'#d8483d'}"></i></i>${mine?`<small>${Math.max(0,c.hp)} / ${m} PV</small><i class="bar xp"><i style="width:${c.xp/need(c.l)*100}%"></i></i>`:`<small>${TYPES[dex(c.id).t][0]}</small>`}`}
+function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m;el.innerHTML=`<b>${label(c)}</b><span>Niv. ${c.l}</span><i class="bar"><i style="width:${p*100}%;background:${p>.5?'#3f9f62':p>.22?'#e0a21d':'#d8483d'}"></i></i>${mine?`<small>${Math.max(0,c.hp)} / ${m} PV</small><i class="bar xp"><i style="width:${c.xp/need(c.l)*100}%"></i></i>`:`<small>${TYPES[dex(c.id).t][0]}</small>`}`}
 function cards(){card($('foe'),B.foe,0);card($('me'),B.me,1)}
 const say=async(t,ms=1050)=>{$('msg').textContent=t;$('msg').hidden=false;await sleep(ms)};
 function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML='';list.forEach(o=>{const b=document.createElement('button');b.className=o.cls||'';b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{beep(520,.04);p.innerHTML='';B.back=null;r(o.v)};p.append(b)});
@@ -15,8 +15,8 @@ function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
  mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],lan:null,wipe:1,opt};
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
- document.body.classList.add('fight');cards();beep(330,.08);
- await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n} ${ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
+ document.body.classList.add('fight');cards();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
+ await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
  let end=null;
  while(!end){
   await say(`Que fait ${dex(B.me.c.id).n} ?`,0);
@@ -55,7 +55,7 @@ async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await gain(B.me.c,Math.round((9+f.l*5)*(B.opt.name?1.4:1)));
  if(B.rest.length){B.foe=side(B.rest.shift());cards();await say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`);return null}return'win'}
 async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
-function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${dex(c.id).n}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV</small></span>`})),back)}
+function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV</small></span>`})),back)}
 async function enter(c){B.me=side(c);cards();beep(440,.1);await say(`À toi, ${dex(c.id).n} !`)}
 async function lantern(){const c=B.foe.c;await say('Tu tends une lanterne…',500);
  for(let i=0;i<=14;i++){B.lan={t:i/14,g:0};await sleep(28)}for(let i=0;i<10;i++){B.foe.s=1-i/10;await sleep(28)}B.foe.o=0;
@@ -75,8 +75,8 @@ function drawBattle(x,W,H,t){const hz=H*.46|0;
  const fx=W*.71,fy=hz+34,mx=W*.27,my=Math.min(H-58,hz+128);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
  disc(fx,fy,60);disc(mx,my,74);
- const sp=(s,bk,a,b,z)=>{if(s.o<=0||s.hit&&(t/60|0)%2)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;x.globalAlpha=s.o;x.drawImage(creature(s.c.id,bk),a-q/2+s.x|0,b-q+bob+(1-s.o)*30|0,q,q);x.globalAlpha=1};
- sp(B.foe,false,fx,fy+4,96);sp(B.me,true,mx,my+6,128);
+ const sp=(s,bk,a,b,z)=>{if(s.o<=0||s.hit&&(t/60|0)%2)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;x.globalAlpha=s.o;x.drawImage(creature(s.c.id,bk,0,s.c.shiny),a-q/2+s.x|0,b-q+bob+(1-s.o)*30|0,q,q);x.globalAlpha=1};
+ sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,128);
  if(B.lan){const q=B.lan.t,a=mx+(fx-mx)*q,b=my-60+(fy-24-my+60)*q-Math.sin(q*3.14)*60;if(B.lan.g){x.fillStyle='rgba(255,226,130,.45)';x.beginPath();x.arc(a,b,26,0,7);x.fill()}x.fillStyle='#2f2b45';x.fillRect(a-9,b-12,18,24);x.fillRect(a-4,b-17,8,5);x.fillStyle=B.lan.g?'#fff3b0':'#e0a21d';x.fillRect(a-6,b-8,12,16);x.fillStyle='#2f2b45';x.fillRect(a-1,b-8,2,16)}
  for(const p of B.fx){const m=p.s===B.me;p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.l--;x.fillStyle=p.c;x.fillRect((m?mx:fx)+p.x|0,(m?my-55:fy-42)+p.y|0,4,4)}B.fx=B.fx.filter(p=>p.l>0);
  if(B.wipe>0){x.fillStyle='#241f3a';const n=9;for(let i=0;i<n;i++){const w=W*B.wipe;x.fillRect(i%2?W-w:0,i*H/n,w,H/n+1)}}}
