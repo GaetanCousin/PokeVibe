@@ -5,7 +5,16 @@ const cells=(img,list,o)=>list.map(([sx,sy,sw,sh])=>({img,sx,sy,sw,sh,...o}));
 const strip=(n,x,y,w,h,dy)=>Array.from({length:n},(_,i)=>[x,y+i*dy,w,h]);
 const imgURL=m=>{const c=spr(m);return c?c.url??=c.toDataURL():''};
 
+// Copie une case d'une planche et efface son fond en partant des bords : la même couleur au milieu du dessin reste en place
+function lift(img,sx,sy,w,h){const x0=SHEET[img]?.getContext('2d');if(!x0)return null;return layer(w,h,x=>{const d=x0.getImageData(sx,sy,w,h),p=new Uint32Array(d.data.buffer),bg=p[0],todo=[];
+ for(let i=0;i<w;i++)todo.push(i,(h-1)*w+i);for(let i=0;i<h;i++)todo.push(i*w,i*w+w-1);
+ while(todo.length){const q=todo.pop();if(p[q]!==bg)continue;p[q]=0;const c=q%w;if(c)todo.push(q-1);if(c<w-1)todo.push(q+1);if(q>=w)todo.push(q-w);if(q<w*(h-1))todo.push(q+w)}x.putImageData(d,0,0)})}
+
 /* ---------- Objets ---------- */
+/* Icônes de la planche « objets », grille de 41 px : [ligne, colonne]. Sans la planche, on garde les dessins par code */
+const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],fanal:[0,10],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],
+ baie:[8,4],prune:[8,10],bandeau:[15,11],plastron:[13,7],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],fiole:[4,10],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8]};
+const objCache={},objURL=k=>{const o=OBJ[k];if(!o||!SHEET.objets)return'';return objCache[k]??=lift('objets',5+41*o[1],5+41*o[0],25,25).toDataURL()};
 /* Objets. price : prix en écus, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
 const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
  lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',price:200,ball:1,ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
@@ -33,7 +42,7 @@ const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=
  else if(kind==='flask'){R('#241f3a',8,1,8,6);R('#e8e2d2',10,2,4,4);R('#241f3a',4,6,16,17);R(c,6,8,12,13);R(l,7,9,3,8);R('#fff',12,12,2,6);R('#fff',10,14,6,2)}
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
 const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
-const itemImg=k=>{const u=ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico);return u?`<img class="it" alt="" src="${u}">`:''};
+const itemImg=k=>{const u=objURL(k)||(ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico));return u?`<img class="it" alt="" src="${u}">`:''};
 const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
 
@@ -137,11 +146,20 @@ function drawFx(x,pos,now){B.anims=B.anims.filter(p=>now<p.t+p.d);for(const p of
 /* ---------- Décors de combat : 10 vues de 240 x 112 ---------- */
 const SCENE={neutre:0,herbe:1,mer:2,grotte:3,etang:4};
 const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='hall'||ZONE.id==='etage'?0:ZONE.kind==='cave'?3:lieu==='peche'?4:lieu==='eau'?2:1;
+/* Sols de combat, planche « sols » : cases de 128 x 64 */
+const SOL=Object.fromEntries(Object.entries({herbe:[0,0],eau:[1,0],terre:[2,0],glace:[3,0],roche:[0,1],neige:[1,1],beton:[2,1],sable:[3,1],grotte:[0,2],lave:[1,2],tapis:[3,2],psy:[0,3],phare:[3,3],feu:[2,4],foudre:[3,4],poison:[3,5]}).map(([k,[c,r]])=>[k,[272+136*c,8+72*r]]));
+const GYMFLOOR=['roche','eau','foudre','herbe','poison','psy','feu','sable'],PALFLOOR=[[ROCKY,'roche'],[ASH,'lave'],[GOLD,'terre'],[CLAY,'terre']],CAVEFLOOR={grottes:'glace',centrale:'beton',ruine:'feu'};
+const floorFor=lieu=>{const z=ZONE;if(z.kind==='gym')return GYMFLOOR[Number(z.id.slice(5))-1]||'beton';if(z.kind==='hall')return'tapis';if(z.id==='etage')return'phare';if(z.kind==='cave')return CAVEFLOOR[z.id]||'grotte';if(!openAir())return'beton';
+ if(lieu==='eau'||lieu==='peche')return'eau';if(skyNow()==='neige')return'neige';if('ds'.includes(map[S.y]?.[S.x]))return'sable';return PALFLOOR.find(([p])=>p===z.pal)?.[1]||'herbe'};
+const floorCache={},floorIm=k=>SHEET.sols?floorCache[k]??=lift('sols',...SOL[k],128,64):null;
+// (a, b) : pieds de la créature
+function putFloor(x,k,H,...at){const im=floorIm(k);if(!im)return false;const z=H>=300?2:1;x.imageSmoothingEnabled=false;for(const[a,b]of at)x.drawImage(im,a-64*z|0,b-38*z|0,128*z,64*z);return true}
 const scenes={};
 // Chaque ligne du décor est unie : on l'étire à la largeur de l'écran, puis on pose les deux socles, agrandis deux fois
-function battleScene(k,W,H,foe,me){const sh=SHEET.battle;if(!sh)return null;const key=[k,W,H,foe,me].join();return scenes[key]??=layer(W,H,x=>{
+function battleScene(k,W,H,foe,me,floor){const sh=SHEET.battle;if(!sh)return null;const key=[k,W,H,foe,me,!!SHEET.sols&&floor].join();return scenes[key]??=layer(W,H,x=>{
  const X0=[6,249,492][k%3],Y0=[6,121,235,349][k/3|0],d=sh.getContext('2d').getImageData(X0,Y0,240,112),p=d.data,row=y=>{const i=(y*240+40)*4;return[p[i],p[i+1],p[i+2]]};
  const top=Math.round(foe[1]/2)-66;for(let j=0;j<H/2;j++){const r=j-top,c=row(r<0?0:r<94?r:86+(r-86)%8);x.fillStyle=`rgb(${c})`;x.fillRect(0,j*2,W,2)}
+ if(putFloor(x,floor,H,foe,me))return;
  const o=layer(128,48,q=>{const m=q.createImageData(128,48);for(let y=0;y<48;y++){const c=row(y+44);for(let a=0;a<128;a++){const i=((y+44)*240+112+a)*4;if(p[i]!==c[0]||p[i+1]!==c[1]||p[i+2]!==c[2])m.data.set([p[i],p[i+1],p[i+2],255],(y*128+a)*4)}}q.putImageData(m,0,0)});
  x.imageSmoothingEnabled=false;for(const[a,b]of[foe,me])x.drawImage(o,a-128|0,b-44|0,256,96)})}
 
