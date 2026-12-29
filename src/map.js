@@ -18,16 +18,17 @@ const SHEET={},PX=T/16;
 const clearColor=(x,hex)=>{if(Array.isArray(hex))return hex.forEach(h=>clearColor(x,h));const[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),d=x.getImageData(0,0,x.canvas.width,x.canvas.height),p=d.data;
  for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=8)p[i+3]=0;x.putImageData(d,0,0)};
 // Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
-function cleanSheet(im,{gap,clear}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
+const colorAt=(x,[a,b])=>'#'+[...x.getImageData(a,b,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+function cleanSheet(im,{gap,clear,clearAt}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
   xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
- return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)})} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
+ return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)})} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
 const SHEET_ERR={};
 for(const k in TILE_SHEETS){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
  im.onerror=()=>fail('Planche introuvable : '+c.src);
  im.onload=()=>{try{SHEET[k]=cleanSheet(im,c)}catch{return fail('Planche bloquée par le navigateur, lance le jeu par un serveur local : '+c.src)}if(ZONE)repaint()};im.src=c.src}
 const inSheet=m=>{const im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.width&&m.sy+m.sh<=im.height},tileOK=k=>inSheet(TILE_MAP[k]);
 // Découpe d'une tuile, sans sa couleur de fond si l'entrée a un champ clear
-const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear)clearColor(x,m.clear);if(m.erase)x.clearRect(...m.erase)});
+const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear||m.clearAt)clearColor(x,m.clear||colorAt(x,m.clearAt));if(m.erase)x.clearRect(...m.erase)});
 const hash=(i,j)=>((Math.imul(i+7,374761393)^Math.imul(j+3,668265263))>>>5)%997/997; // tirage fixe par case
 const frameOf=(m,t)=>{const f=m.frames;if(!f||!t)return m;const n=Math.floor(t/(m.ms||260)),a={...m,sx:Array.isArray(f)?f[n%f.length]:m.sx+n%f*m.step};return inSheet(a)?a:m};
 function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(!tileOK(k))return false;let m=frameOf(TILE_MAP[k],t);
@@ -169,6 +170,8 @@ GYMS.forEach((g,i)=>{const v=ZONES[g.town],a='arene'+(i+1),houses=[{k:'house',x:
 
 // Intérieurs : une pièce par bâtiment, reliée à sa porte. deco = meuble (pic : tuile, t : texte, w : largeur, over : on parle par-dessus)
 const deco=(pic,x,y,t,o)=>({k:'deco',pic,x,y,t,...o}),counter=(x,y,t,o)=>['L','M','R'].map((s,i)=>deco('counter'+s,x+i,y,t,o));
+// hid : meuble déjà visible dans l'image de la pièce, on ne fait que l'examiner
+const hid=(xs,y,t,o)=>xs.map(x=>deco('',x,y,t,{hid:1,...o}));
 const HOME=[
  ['mamie','Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['garcon','Voisin','Appuie sur A devant l’eau : ça mord souvent.'],['voisine','Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
  ['costaud','Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['capitaine','Marin','Nérée ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['ouvrier','Électricien','Contre Ampère, évite surtout les créatures aquatiques.'],
@@ -177,13 +180,15 @@ const ROOM={
  center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
   thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
  shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Tout est offert ici. Je ne sais pas comment il tient.'}],
-  thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de baumes.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de lanternes.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
- lab:()=>({title:'Laboratoire',floor:'floorLab',wall:'wallLab',win:[['porthole',3],['porthole',4],['porthole',5],['porthole',6]],npc:[{k:'assistant',x:3,y:5,d:0,n:'Assistant',t:'Solveig travaille dehors aujourd’hui. Elle dit que les créatures s’étudient mieux au grand air.'}],
-  thing:[deco('drawers',1,2,'Des carnets d’observation.'),deco('drawers',2,2,'Des carnets d’observation.'),deco('screenMap',4,2,'La carte signale huit arènes.'),deco('screenPC',5,2,'« Lanternes : résultats d’essai n° 151 »'),deco('machine',8,2,'Une machine à analyser les lanternes.',{w:2}),...counter(7,5,'Des notes, des tasses vides, encore des notes.'),deco('vase',1,7),deco('bouquet',9,7)]}),
- house:n=>{const f=n%2,m=(x,w=1)=>f?11-x-w:x,[s,who,t]=HOME[n%HOME.length];return{title:'Maison',floor:'floorHouse',wall:'wallHouse',npc:[{k:['mamie','petite','pecheur','timea'][n%4],s,x:m(7),y:4,d:0,n:who,t}],
-  thing:[deco('drawers',m(1),2,'Un meuble bien rangé.'),deco('crate',m(2),2,'Une caisse de vieux souvenirs.'),deco(n%3?'screenPC':'screenMap',m(4),2,n%3?'La télévision passe un combat d’arène.':'Une carte de la région, un peu jaunie.'),deco('vase',m(9),2,'Un vase ancien. Mieux vaut ne pas y toucher.'),...counter(m(2,3),5,'La table est mise.'),deco('bouquet',m(9),7)]}}
+  thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de potions.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de Poké Balls.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
+ lab:()=>({title:'Laboratoire',...PLANS.labo,npc:[{k:'assistant',x:4,y:6,d:0,n:'Assistant',t:'Solveig travaille dehors aujourd’hui. Elle dit que les créatures s’étudient mieux au grand air.'}],
+  thing:[...hid([0,1],2,'Des appareils de mesure. Ça clignote.'),...hid([2,3],2,'L’écran affiche : « Capture, essai n° 151 ».'),...hid([4,5],2,'Un bureau couvert de notes.'),...hid([9,10,11,12],2,'Des encyclopédies de créatures.'),...hid([1,2],5,'Une machine à analyser les Poké Balls.'),...hid([8,9,10],5,'Une grande table d’examen, vide pour l’instant.'),...hid([0,1,2,3,4,8,9,10,11,12],8,'Des rayonnages entiers de recherches.'),...hid([0,1,2,3,4,8,9,10,11,12],9,'Des rayonnages entiers de recherches.')]}),
+ chambre:()=>({title:'Chambre',...PLANS.chambre,warps:[{x:9,y:2,z:'port_house1',tx:10,ty:2,d:2}],npc:[],thing:[...hid([1,2],2,'L’ordinateur est en veille.'),...hid([3],2,'Des vêtements bien pliés.'),...hid([4,5],2,'Des bandes dessinées et des guides de voyage.'),...hid([6],5,'La télévision passe un combat d’arène.'),...hid([6],6,'Une console de jeux. Encore une partie ? Plus tard.'),...hid([2,3],5,'',{rest:1}),...hid([2,3],6,'',{rest:1})]}),
+ house:n=>{const[s,who,t]=HOME[n%HOME.length],first=!n;return{title:'Maison',...(first?PLANS.famille:PLANS.maison),warps:first?[{x:11,y:2,z:'port_chambre',tx:10,ty:2,d:3}]:null,npc:[{k:['mamie','petite','pecheur','timea'][n%4],s,...(first?{x:10,y:6}:[{x:3,y:5},{x:10,y:5},{x:9,y:7},{x:2,y:6}][n%4]),d:0,n:who,t}],
+  thing:first?[...hid([1,2],2,'L’évier brille.'),...hid([3,4],2,'Un vaisselier bien garni.'),...hid([6],2,'La télévision passe la météo marine.'),...hid([6,7],4,'La table est mise.'),...hid([6,7],5,'La table est mise.')]:[...hid([0,1],2,'L’évier brille.'),...hid([2,3],2,'Un vaisselier bien garni.'),...hid([5],2,n%3?'La télévision passe un combat d’arène.':'La télévision passe la météo marine.'),...hid([11,12],2,'Des livres sur les créatures de la région.'),...hid([6,7],4,'La table est mise.'),...hid([6,7],5,'La table est mise.')]}}
 };
 let homes=0;
+ZONES.port_chambre={...ROOM.chambre(),name:'Chambre · Port-Lanterne',kind:'room',links:{}};
 for(const[id,z]of Object.entries(ZONES))(z.build||[]).forEach((b,i)=>{if(b.to)return;const type=b.soin?'center':b.k,r=ROOM[type](type==='house'?homes++:0);b.to=id+'_'+type+i;
  ZONES[b.to]={...r,name:r.title+' · '+z.name,kind:'room',links:{s:{z:id,x:b.door[0],y:b.door[1]+1}}}});
 
@@ -218,11 +223,12 @@ const KIND={
   roads([11,12],'p');rect(4,11,16,4,'p');rect(17,10,1,1,'p');rect(6,10,1,1,'p');rect(6,20,6,1,'p');rect(11,14,2,7,'p');
   if(ZONE.pond){rect(15,17,7,6,'s');rect(16,18,5,4,'w')}else rect(12,20,6,1,'p');
   scatter(50,()=>'f')},
- room(){rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
+ room(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'i'));rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
  gym(){rect(1,2,MW-2,MH-2,'i');for(const y of[4,6,8])for(const x of[2,3,8,9])map[y][x]='k'}
 };
 const DIMS={port:[26,21],r1:[26,27],gym:[12,12],room:[11,9]},BASE={cave:'x',sea:'w',gym:'x',room:'x'};
-function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=DIMS[ZONE.kind]||[24,26];map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
+const dims=z=>z.grid?[z.grid[0].length,z.grid.length]:DIMS[z.kind]||[24,26],picOK=()=>!!ZONE.pic&&!!SHEET[ZONE.pic.img];
+function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=ZONE.npc||[];THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
  KIND[ZONE.kind]();
@@ -237,13 +243,16 @@ const taken=o=>o.k==='chest'&&!!S?.f[o.id]; // objet déjà ramassé
 function repaint(){seed=paintSeed;plantTrees();bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
-function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b)return{z:b.to,x:5,y:DIMS[ZONES[b.to].kind][1]-(ZONES[b.to].kind==='room'?1:2),d:1};
+function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b){const t=ZONES[b.to],[ex,ey]=t.entry||[5,dims(t)[1]-(t.kind==='room'?1:2)];return{z:b.to,x:ex,y:ey,d:1}}
+ const wp=ZONE.warps?.find(w=>w.x===x&&w.y===y);if(wp)return{z:wp.z,x:wp.tx,y:wp.ty,d:wp.d};
+ if(y>=MH&&ZONE.exits&&!ZONE.exits.includes(x))return null;
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
- const t=ZONES[l],o=OPP[d],[w,h]=DIMS[t.kind]||[24,26],v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
+ const t=ZONES[l],o=OPP[d],[w,h]=dims(t),v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
  return{z:l,x:v?p:d==='e'?0:w-1,y:v?(d==='n'?h-1:0):p,d:{s:0,n:1,w:2,e:3}[d]}}
 function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*l.reduce((a,w)=>a+w[3],0);const w=l.find(w=>(r-=w[3])<0)||l[0];const c=make(w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)));if(Math.random()<SHINY_RATE)c.shiny=true;return c}
 
 const paint=()=>layer(MW*T,MH*T,x=>{
+ if(picOK()){x.imageSmoothingEnabled=false;x.drawImage(SHEET[ZONE.pic.img],ZONE.pic.sx,ZONE.pic.sy,MW*16,MH*16,0,0,MW*T,MH*T);x.fillStyle='#17141f';x.fillRect(0,0,MW*T,10);return} // la bande blanche du haut est la marge de la planche
  const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',room=ZONE.kind==='room',gym=ZONE.kind==='gym'||room,col=ZONE.col||'#7390ab';
  const get=(i,j)=>map[j]?.[i]??'t';
  const inside=cave||gym,base=floorTile(),floored=inside&&tileOK(base),tint=cave?base==='floor'&&'#75697a':ZONE.pal?.[0],walled=gym&&tileOK(ZONE.wall||'wallGym');

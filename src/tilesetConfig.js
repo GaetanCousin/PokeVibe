@@ -9,7 +9,17 @@ const TILE_SHEETS={
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
- monsters: {src:'assets/sprites/Monster151.png'} // chaque case a sa propre couleur de fond, effacée à la découpe
+ monsters: {src:'assets/sprites/Monster151.png'}, // chaque case a sa propre couleur de fond, effacée à la découpe
+ // clearAt : le fond est la couleur du pixel [x, y]. Découpes de ces planches dans fx.js
+ fx:       {src:'assets/fx/Attack_effect1.png',clearAt:[60,0]},
+ fx2:      {src:'assets/fx/Move_effect2.png'},
+ items:    {src:'assets/items/Items.png',clear:'#ff7f27'},
+ balls:    {src:'assets/items/Balls.png',clearAt:[0,0]},
+ types:    {src:'assets/sprites/Type_status_icons.png'},
+ battle:   {src:'assets/sprites/Battleground.png'},
+ bag:      {src:'assets/sprites/Hud_bag.png',clearAt:[33,33]},
+ intro:    {src:'assets/sprites/Intro_screen.png',clearAt:[0,0]},
+ rooms:    {src:'assets/sprites/Start.png'}
 };
 
 /* sx, sy : coin haut gauche dans la planche NETTOYÉE, celle que montre l'inspecteur. sw, sh : taille. En pixels source, affichés x2.
@@ -159,3 +169,12 @@ const MONSTERS={img:'monsters',x:10,y:10,w:130,h:165,cols:15,count:151,
  back: {dx:1, dy:101,s:64,shiny:65}
 };
 const SHINY_RATE=1/512; // chance qu'une créature sauvage soit chromatique
+
+/* Pièces complètes de Start.png, posées telles quelles. sx, sy : coin haut gauche, grille de 16 px.
+   grid : une ligne par rangée, # = meuble ou mur, . = sol. entry : case d'arrivée. exits : colonnes du paillasson. */
+const PLANS={
+ maison: {pic:{img:'rooms',sx:400,sy:208},entry:[4,8],exits:[3,4,5],grid:['#############','#############','####.#.....##','.............','.....####....','.....####....','.............','#...........#','#...........#']},
+ famille:{pic:{img:'rooms',sx:400,sy:24}, entry:[4,8],exits:[3,4,5],grid:['#############','#############','#####.#....##','#..........##','#....####....','#....####....','##..........#','##..........#','#............']},
+ chambre:{pic:{img:'rooms',sx:616,sy:24}, entry:[10,2],exits:[],grid:['############','############','######..##..','#.......##..','#.....#.....','#.##..#.....','#.##..#.....','#...........','#...........']},
+ labo:   {pic:{img:'rooms',sx:816,sy:24}, entry:[6,12],exits:[5,6,7],grid:['#############','#############','######...####','#............','###.....###..','.##.....###..','.............','.............','#####...#####','#####...#####','.............','#...........#','#...........#']}
+};

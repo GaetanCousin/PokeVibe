@@ -1,0 +1,117 @@
+// Habillage des planches ajoutées : effets d'attaque, décors de combat, objets, icônes de type et de statut, intro du professeur.
+// Coordonnées en pixels source : [x, y, largeur, hauteur]. Planche absente : le jeu garde son ancien rendu.
+const spr=m=>m&&inSheet(m)?cut(m):null;
+const cells=(img,list,o)=>list.map(([sx,sy,sw,sh])=>({img,sx,sy,sw,sh,...o}));
+const strip=(n,x,y,w,h,dy)=>Array.from({length:n},(_,i)=>[x,y+i*dy,w,h]);
+const imgURL=m=>{const c=spr(m);return c?c.url??=c.toDataURL():''};
+
+/* ---------- Objets ---------- */
+const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
+ lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
+ baume:{n:'Potion',p:'Potions',d:'Rend 20 PV à une créature.',ico:{img:'items',sx:8,sy:76,sw:24,sh:24}},
+ soin:{n:'Total Soin',p:'Total Soins',d:'Guérit brûlure, paralysie, poison, sommeil et gel.',ico:{img:'items',sx:133,sy:76,sw:24,sh:24}}
+};
+const itemName=(k,q)=>q>1?ITEM[k].p:ITEM[k].n;
+const itemImg=k=>{const u=imgURL(ITEM[k].ico);return u?`<img class="it" alt="" src="${u}">`:''};
+const stock=()=>{S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);S.bag.soin=Math.max(S.bag.soin,3)};
+const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
+const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
+
+/* ---------- Types et statuts ---------- */
+const TYPE_ICON={seve:[0,50],braise:[64,34],maree:[96,34],foudre:[32,50],roche:[32,18],vent:[64,2]}; // pas d'icône Fée dans la planche
+function typeTag(t){const p=TYPE_ICON[t],u=p&&imgURL({img:'types',sx:p[0],sy:p[1],sw:32,sh:12});return u?`<img class="ty" alt="${TYPES[t][0]}" title="${TYPES[t][0]}" src="${u}">`:`<u class="ty" style="background:${TYPES[t][1]}">${TYPES[t][0]}</u>`}
+// by : type d'attaque qui l'inflige, p : probabilité. Une créature du même type y est insensible.
+const STATUS={
+ brn:{n:'Brûlé',   by:'braise',p:.15,at:[6,88],  got:'est brûlé !'},
+ par:{n:'Paralysé',by:'foudre',p:.2, at:[38,80], got:'est paralysé !'},
+ psn:{n:'Poison',  by:'seve',  p:.15,at:[6,80],  got:'est empoisonné !'},
+ frz:{n:'Gelé',    by:'maree', p:.08,at:[102,80],got:'est gelé !'},
+ slp:{n:'Endormi', by:'brume', p:.12,at:[70,80], got:'s’endort !'}
+};
+function statusTag(c){const s=STATUS[c.st];if(!s)return'';const u=imgURL({img:'types',sx:s.at[0],sy:s.at[1],sw:20,sh:8});return u?`<img class="st" alt="${s.n}" title="${s.n}" src="${u}">`:`<u class="ty" style="background:#7a5aa0">${s.n}</u>`}
+
+/* ---------- Effets d'attaque ---------- */
+const FRAMES={
+ impact:cells('fx',[[757,250,16,15],[750,216,25,29],[744,350,29,25],[746,389,15,16]]),
+ slash:cells('fx',[[51,562,17,15],[50,594,24,27],[53,631,28,25],[60,679,21,10]]),
+ flame:cells('fx',strip(8,6,216,30,32,32)),
+ blaze:cells('fx2',strip(4,151,734,31,31,32),{clear:'#000000'}),
+ ember:cells('fx',[[92,304,12,17],[87,332,24,22],[87,362,21,23],[91,396,14,19]]),
+ boom:cells('fx',strip(5,7,503,32,31,32)),
+ bolt:cells('fx',strip(5,321,617,31,32,32)),
+ spark:cells('fx',[[596,446,17,15],[591,466,26,19],[592,496,27,14],[596,524,19,13]]),
+ jet:cells('fx',[[6,99,14,32],[7,138,13,30],[6,174,15,31]]),
+ bubble:cells('fx',[[63,7,24,24]]),
+ pop:cells('fx',[[60,36,30,30],[65,72,22,21]]),
+ splash:cells('fx',[[24,67,32,13],[27,85,26,14],[29,106,22,6],[25,121,31,3]]),
+ rock:cells('fx',[[799,101,25,25],[800,134,22,24],[800,173,20,16],[805,205,14,15]]),
+ leaf:cells('fx2',[[3,383,8,11],[3,399,11,8],[3,416,13,7],[4,430,12,10],[9,443,7,13]],{clear:'#c0f0f0'}),
+ whip:cells('fx',[[326,488,13,19],[327,520,31,18],[327,552,43,18],[327,571,60,30]]),
+ ring:cells('fx',strip(4,877,99,30,30,31)),
+ heart:cells('fx',[[431,530,13,11],[429,561,17,14],[427,592,21,17]]),
+ star:cells('fx',[[588,406,8,8],[587,389,10,10],[587,373,10,10]]),
+ shine:cells('fx',[[279,269,9,11],[276,298,14,16],[268,325,30,30],[268,357,30,28],[268,390,29,24],[275,424,20,19]]),
+ note:cells('fx',[[241,686,14,14],[241,702,14,14],[241,717,14,15]]),
+ finger:cells('fx',[[636,449,25,22],[633,474,20,30],[633,504,20,29]]),
+ cloud:cells('fx2',strip(4,407,627,31,31,32),{clear:'#000000'}),
+ tornado:cells('fx',[[341,4,32,64]],{clearAt:[0,0]}),
+ shield:cells('fx',[[566,589,30,30]]),
+ toxic:cells('fx',[[381,473,16,14],[381,489,16,15]]),
+ jawT:cells('fx',[[385,90,62,17]]),jawB:cells('fx',[[385,109,62,17]]),
+ ice:cells('fx',[[227,7,59,86]])
+};
+// Pour chaque attaque : mouvement, images, images à l'arrivée
+const FX={bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],griffe:['hit','slash'],corail:['bite'],vrille:['hit','whip'],
+ arc:['around','spark'],eclat:['bolt','bolt'],herisse:['rise','note'],essor:['aura','ring'],ecorce:['aura','shield'],lustre:['aura','shield'],carapace:['aura','shield'],rosee:['rise','star'],
+ tison:['shot','ember','boom'],brasier:['pillars','flame'],poudre:['swirl','blaze'],cendre:['fog','cloud'],
+ clapot:['shot','bubble','pop'],plonge:['stream','jet','splash'],bave:['shot','heart'],
+ pince:['shot','rock','impact'],eboulis:['fall','rock','impact'],graines:['shot','leaf','slash'],souffle:['whirl','tornado'],songe:['magic','finger','shine']};
+// Joue l'effet : a = lanceur, b = cible. Renvoie false si la planche n'est pas prête
+async function playFx(kind,k,k2,a,b){const F=FRAMES[k]||FRAMES.jawT,G=FRAMES[k2];if(!B||!spr(F[0]))return false;
+ const now=performance.now(),L=[];let end=0;
+ const add=(f,t,d,s0,x0,y0,o={})=>{L.push({f,t:now+t,d,s0,x0,y0,s1:o.s1||s0,x1:o.x1??x0,y1:o.y1??y0,...o});end=Math.max(end,t+d)};
+ const R=v=>(Math.random()-.5)*v,burstAt=(t,s)=>{if(G)add(G,t,320,s,0,0)};
+ if(kind==='hit')add(F,0,380,b,0,0);
+ if(kind==='shot'){for(let i=0;i<4;i++)add(F,i*90,380,a,20,-6,{s1:b,x1:R(34),y1:R(30),loop:90});burstAt(380,b);burstAt(560,b)}
+ if(kind==='stream'){for(let i=0;i<14;i++)add(F,i*40,300,a,20,-10,{s1:b,x1:R(10),y1:R(12),loop:60,rot:1});burstAt(320,b);burstAt(620,b)}
+ if(kind==='fall'){for(let i=0;i<7;i++){const x=R(80);add([F[i%F.length]],i*90,360,b,x,-110,{x1:x,y1:20,spin:1})}burstAt(380,b);burstAt(640,b)}
+ if(kind==='bolt')for(let i=0;i<3;i++)add([F[i%2?1:2]],i*150,110,b,R(20),0,{column:1});
+ if(kind==='around')for(let i=0;i<9;i++)add(F,i*60,240,b,R(70),R(70));
+ if(kind==='rise')for(let i=0;i<9;i++){const x=R(80);add([F[i%F.length]],i*70,520,a,x,30,{x1:x+R(20),y1:-50})}
+ if(kind==='aura'){add(F,0,700,a,0,0,{z:3,loop:80,fade:1})}
+ if(kind==='pillars')for(let i=0;i<5;i++)add(F,i*90,560,b,-48+i*24,26,{loop:70});
+ if(kind==='swirl')for(let i=0;i<8;i++)add(F,i*60,620,b,0,0,{loop:70,orbit:i*.785});
+ if(kind==='fog')for(let i=0;i<7;i++)add(F,i*90,520,b,R(80),R(60));
+ if(kind==='whirl')add(F,0,820,b,-30,0,{x1:30,z:2,wobble:1});
+ if(kind==='magic'){add(F,0,640,a,0,-20,{loop:160});burstAt(700,b);end+=250}
+ if(kind==='bite')for(const[q,s]of[['jawT',-1],['jawB',1]])add(FRAMES[q],0,380,b,0,s*46,{y1:s*13,z:2});
+ if(kind==='bite')add(FRAMES.impact,340,240,b,0,0);
+ B.anims.push(...L);await sleep(end+40);return true}
+function drawFx(x,pos,now){B.anims=B.anims.filter(p=>now<p.t+p.d);for(const p of B.anims){if(now<p.t)continue;const u=(now-p.t)/p.d,[ax,ay]=pos(p.s0),[bx,by]=pos(p.s1);
+  const im=spr(p.f[p.loop?Math.floor((now-p.t)/p.loop)%p.f.length:Math.min(p.f.length-1,Math.floor(u*p.f.length))]);if(!im)continue;
+  const z=p.z||2,w=im.width*z,h=im.height*z;let X=ax+p.x0+(bx+p.x1-ax-p.x0)*u,Y=ay+p.y0+(by+p.y1-ay-p.y0)*u;
+  if(p.orbit!==undefined){const g=p.orbit+u*5;X=bx+Math.cos(g)*52;Y=by+Math.sin(g)*24+10}
+  if(p.wobble)X+=Math.sin(u*20)*8;
+  if(p.column){for(let y=by+56-h;y>-h;y-=h)x.drawImage(im,X-w/2|0,y|0,w,h);continue}
+  x.save();if(p.fade)x.globalAlpha=.85*Math.sin(Math.PI*u);x.translate(X|0,Y|0);
+  if(p.spin)x.rotate(Math.floor(u*8)*Math.PI/4);if(p.rot)x.rotate(Math.atan2(by-ay,bx-ax)+Math.PI/2);
+  x.drawImage(im,-w/2|0,-h/2|0,w,h);x.restore()}}
+
+/* ---------- Décors de combat : 10 vues de 240 x 112 ---------- */
+const SCENE={neutre:0,herbe:1,mer:2,grotte:3,etang:4};
+const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='cave'?3:lieu==='peche'?4:ZONE.kind==='sea'?2:1;
+const scenes={};
+// Chaque ligne du décor est unie : on l'étire à la largeur de l'écran, puis on pose les deux socles, agrandis deux fois
+function battleScene(k,W,H,foe,me){const sh=SHEET.battle;if(!sh)return null;const key=[k,W,H,foe,me].join();return scenes[key]??=layer(W,H,x=>{
+ const X0=[6,249,492][k%3],Y0=[6,121,235,349][k/3|0],d=sh.getContext('2d').getImageData(X0,Y0,240,112),p=d.data,row=y=>{const i=(y*240+40)*4;return[p[i],p[i+1],p[i+2]]};
+ const top=Math.round(foe[1]/2)-66;for(let j=0;j<H/2;j++){const r=j-top,c=row(r<0?0:r<94?r:86+(r-86)%8);x.fillStyle=`rgb(${c})`;x.fillRect(0,j*2,W,2)}
+ const o=layer(128,48,q=>{const m=q.createImageData(128,48);for(let y=0;y<48;y++){const c=row(y+44);for(let a=0;a<128;a++){const i=((y+44)*240+112+a)*4;if(p[i]!==c[0]||p[i+1]!==c[1]||p[i+2]!==c[2])m.data.set([p[i],p[i+1],p[i+2],255],(y*128+a)*4)}}q.putImageData(m,0,0)});
+ x.imageSmoothingEnabled=false;for(const[a,b]of[foe,me])x.drawImage(o,a-128|0,b-44|0,256,96)})}
+
+/* ---------- Intro du professeur ---------- */
+const PROF={bg:{img:'intro',sx:5,sy:5,sw:240,sh:160},prof:{img:'intro',sx:5,sy:170,sw:55,sh:86},bete:{img:'intro',sx:65,sy:170,sw:33,sh:32},
+ lines:['Bonjour ! Bienvenue parmi nous.','Ce monde est peuplé de créatures. Certains vivent avec elles, d’autres les font combattre.','Moi, je les étudie depuis toujours. Mais assez parlé de moi…']};
+function profIntro(){return new Promise(done=>{const c=$('profc'),x=c.getContext('2d');let i=0;
+ const draw=()=>{x.imageSmoothingEnabled=false;x.fillStyle='#c8e0d8';x.fillRect(0,0,240,160);const b=spr(PROF.bg),p=spr(PROF.prof),q=spr(PROF.bete);if(b)x.drawImage(b,0,0);if(p)x.drawImage(p,92,28);if(q&&i===1)x.drawImage(q,150,82)};
+ const show=()=>{if(i>=PROF.lines.length){$('prof').hidden=true;clearInterval(w);done();return}$('proft').textContent=PROF.lines[i];draw();beep(420,.03)};
+ const w=setInterval(draw,300);$('prof').onclick=()=>{i++;show()};$('prof').hidden=false;show()})}

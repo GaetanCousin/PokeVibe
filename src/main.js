@@ -3,11 +3,11 @@ const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const fresh=()=>({z:'port',x:11,y:9,d:0,fx:11,fy:8,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3},seen:{25:2},f:{},badges:[],heal:null,snd:true,hero:'hero'});
+const fresh=()=>({z:'port',x:11,y:9,d:0,fx:11,fy:8,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3,soin:2},seen:{25:2},f:{},badges:[],heal:null,snd:true,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel (l'ancienne carte = Route 1 au-dessus du village)
 function upgrade(s){if(!ZONES[s.z]){const v=s.y>=27;s.z=v?'port':'r1';if(v){s.y-=27;s.fy=Math.max(0,s.fy-27)}}
  if(!HEROES[s.hero])s.hero='hero';
- s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
+ s.bag.soin??=2;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;return s}
 // Tant qu'une image n'est pas chargée, on dessine un jeton numéroté
 const tokens={},watched=new WeakSet(),drawnBy=creature;
@@ -27,8 +27,9 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  const n=NPC.find(n=>n.x===x&&n.y===y),o=thingAt(x,y),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
  if(n){n.d=[1,0,3,2][S.d];return speak(n)}
  if(o?.k==='sign')return dialog([o.t]);
+ if(o?.rest){S.team.forEach(heal);S.box.forEach(heal);save();beep(660,.3);return dialog(['Tu t’allonges un instant…','Ton équipe est en pleine forme.'])}
  if(o?.k==='deco'){const f=o.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);return f?speak(f):o.t?dialog([o.t]):undefined}
- if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${o.it}s !`])}
+ if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
  if(h?.to)return travel(exitAt(x,y));
  if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
@@ -36,16 +37,16 @@ async function speak(n){
  if(n.gym!==undefined)return challenge(n.gym);
  if(n.gift)return offer(n);
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
- if(n.shop){S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);beep(660,.2);save();return dialog(['Vendeur : Bienvenue ! Je complète tes lanternes et tes baumes.','C’est offert par la région. Bonne route !'])}
- if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','J’ai complété tes lanternes et tes baumes. Reviens quand tu veux.'])}
+ if(n.shop){stock();beep(660,.2);save();return dialog(['Vendeur : Bienvenue ! Je complète tes Poké Balls, tes Potions et tes Total Soins.','C’est offert par la région. Bonne route !'])}
+ if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);stock();S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','J’ai aussi rempli ton sac. Reviens quand tu veux.'])}
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
-  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tes lanternes sont pleines.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Cette Voltuette ne te quitte plus d’une plume. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis tends une lanterne.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
+  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ce Pikachu ne te quitte plus d’une semelle. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
  if(n.k==='pecheur')return dialog(['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Timéa : Traverse la forêt au nord : la première arène est à Pierrebrune.']);
- await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ta lumière a dans le ventre !']);
+ await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
  const r=await fight([make(74,6),make(37,7)],{name:'Timéa'});
- if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 lanternes.','La Forêt des Aiguilles est au nord. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
+ if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','La Forêt des Aiguilles est au nord. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 function fight(foes,opt){for(const c of foes)S.seen[c.id]??=1;return battle(foes,opt)}
 async function challenge(i){const g=GYMS[i];
@@ -54,7 +55,7 @@ async function challenge(i){const g=GYMS[i];
  const r=await fight(g.team.map(([id,l])=>make(id,l)),{name:g.n});
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();beep(880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 lanternes et 3 baumes.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis. Toute la région connaît ton nom !']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis. Toute la région connaît ton nom !']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
 async function offer(n){const id=n.gift,k='don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
@@ -96,7 +97,7 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  for(const[i,j,w,k]of TREES)if(i+w>=x0&&i<=x1+1&&j>=y0&&j<=y1+2)E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T,w*T)||cx.drawImage(PINE[(i*3+j)%2],i*T-4,j*T-28)]);
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
  for(const b of BUILD)E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(GYMPIC[b.col],b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='lab'?cx.drawImage(LAB,(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(HOUSE[b.c],(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
- for(const o of THING)if(!taken(o))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
+ for(const o of THING)if(!taken(o)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
  for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);drawPerson(cx,n,n.d,0,n.x*T,n.y*T)}]);
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
   E.push([py+T+.2,()=>{sh(px,py);drawPerson(cx,{k:S.hero},S.d,fr,px|0,py|0,!!mv&&run)}]);
@@ -111,22 +112,23 @@ const medal=(g,on)=>`<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden
 function menu(tab='team'){if(mode!=='world'||mv)return;mode='menu';held=null;$('sheet').hidden=false;sheet(tab)}
 function closeMenu(){$('sheet').hidden=true;mode='world';save()}
 const known=id=>S.full?2:S.seen[id]; // carnet complété depuis les options : la vraie progression reste dans S.seen
-function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV · ${TYPES[dex(c.id).t][0]}</small></span><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
+function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTag(dex(c.id).t)}</span><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
- if(tab==='bag')s.innerHTML=`<p><b>Lanternes : ${S.bag.lanterne}</b><br>À utiliser en combat, sur une créature sauvage affaiblie.</p><p><b>Baumes : ${S.bag.baume}</b><br>Rend 20 PV. Choisis qui soigner :</p><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV</small></span><button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp>=maxHp(c)?'disabled':''}>Soigner</button></li>`).join('')}</ul>`;
- if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}</b><small>${TYPES[c.t][0]}${known(c.id)===2?' · '+c.d:' · aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
+ if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
+ if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}</b>${typeTag(c.t)}<small>${known(c.id)===2?c.d:'Aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
  if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
+ if(k==='soin'){S.bag.soin--;S.team[i].st=null;sheet('bag')}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
  if(k==='tiles')return openTiles();
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
- if(k==='new'){if(i)return void pickHero().then(h=>{S=fresh();S.hero=h;loadZone(S.z);closeMenu();intro()});sheet('opt','sure')}save()};
+ if(k==='new'){if(i)return void profIntro().then(pickHero).then(h=>{S=fresh();S.hero=h;loadZone(S.z);closeMenu();intro()});sheet('opt','sure')}save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sheet(b.dataset.t));$('close').onclick=closeMenu;$('menu').onclick=()=>menu();
 
 // Choix du personnage : la partie en cours n'est touchée qu'une fois le choix fait
@@ -171,7 +173,8 @@ $('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.
 $('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
 document.oncontextmenu=e=>e.preventDefault();
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
-addEventListener('keydown',e=>{if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
+addEventListener('keydown',e=>{if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
+ if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
  if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
  if(e.shiftKey)run=true;if(e.repeat)return;
@@ -180,7 +183,7 @@ addEventListener('keydown',e=>{if(!$('pick').hidden){KB=true;const b=[...$('hero
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
 
 function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();loadZone(S.z);if(blocked(S.x,S.y)){loadZone('port');Object.assign(S,{z:'port',x:11,y:9,fx:11,fy:8})}
- $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(!s){S.hero=await pickHero();save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
+ $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(!s){await profIntro();S.hero=await pickHero();save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
  if(d?.on)$('go').click();
  size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}
 window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));

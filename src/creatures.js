@@ -27,4 +27,4 @@ const label = c => dex(c.id).n + (c.shiny ? ' ★' : ''); // étoile = version c
 const maxHp = c => 10 + c.l + Math.floor(dex(c.id).s[0]*c.l/40);
 const need = l => 14 * l;
 function make(id,l){const c={id,l,xp:0};c.hp=maxHp(c);c.pp=dex(id).m.map(m=>MOVES[m].u);return c}
-function heal(c){c.hp=maxHp(c);c.pp=dex(c.id).m.map(m=>MOVES[m].u)}
+function heal(c){c.hp=maxHp(c);c.st=null;c.pp=dex(c.id).m.map(m=>MOVES[m].u)}
