@@ -38,7 +38,8 @@ function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(!tileOK(k))return false;let 
  const l=Math.round(X+(w-W)/2+(m.dx||0)*PX),y=Math.round(Y-h*PX+(m.dy||0)*PX);
  if(flip){x.save();x.translate(2*l+W,0);x.scale(-1,1)}
  x.drawImage(im,0,m.sh-h,m.sw,h,l,y,W,h*PX);if(flip)x.restore();return true}
-const H=T/2,around=[[-1,-1],[1,-1],[-1,1],[1,1]],inBuild=(a,b)=>BUILD.some(o=>a>=o.x&&a<o.x+o.w&&b>=o.y&&b<o.y+o.h);
+const H=T/2,around=[[-1,-1],[1,-1],[-1,1],[1,1]],inBuild=(a,b)=>a>=0&&b>=0&&a<MW&&b<MH&&!!builtOn[b*MW+a];
+let builtOn=[];function markBuild(){builtOn=new Uint8Array(MW*MH);for(const o of BUILD)for(let b=o.y;b<o.y+o.h;b++)for(let a=o.x;a<o.x+o.w;a++)if(a>=0&&b>=0&&a<MW&&b<MH)builtOn[b*MW+a]=1}
 const grassy=(a,b)=>'gfhktylz'.includes(map[b]?.[a]??'p')&&!inBuild(a,b);
 // Même chose pour les sols de caves.png : bloc de 5 x 3 tuiles de 16 px, dont on prend le bon quart
 function blockTile(x,p,i,j){x.imageSmoothingEnabled=false;
@@ -52,11 +53,11 @@ function rockWall(x,k,c,i,j){const m=TILE_MAP[k];if(!tileOK(k)||!m.parts)return 
   const n=!d?['bl','face','br'][s]:!u?['tl','top','tr'][s]:s!==1?['left','','right'][s]:se&&sw?(h?'se':'sw'):se?'se':sw?'sw':'inner',[a,b]=m.parts[n];
   x.drawImage(cut({...m,parts:0,sx:a*16+h*8,sy:b*16,sw:8}),i*T+h*H,j*T,H,T)}
  return true}
-const wallSet=()=>ZONE.kind==='cave'?'wall'+ZONE.set:'wallMount';
-const floorTile=()=>{const k=ZONE.kind==='cave'?'floor'+ZONE.set:ZONE.floor;return k&&tileOK(k)?k:ZONE.kind==='cave'?'floor':['gym','room','hall'].includes(ZONE.kind)?'gymFloor':'grass'};
+const wallSet=z=>z.kind==='cave'?'wall'+z.set:'wallMount';
+const floorTile=z=>{const k=z.kind==='cave'?'floor'+z.set:z.floor;return k&&tileOK(k)?k:z.kind==='cave'?'floor':['gym','room','hall'].includes(z.kind)?'gymFloor':'grass'};
 // Escaliers aux passages : en travers de la falaise en montagne, au bord de la carte dans les grottes
-function stairs(x){const s=ZONE.kind==='cave'?ZONE.set:ZONE.rock?'Mount':'';if(!s)return;
- for(const j of ZONE.kind==='cave'?[ZONE.links.n&&0,ZONE.links.s&&MH-1]:[1])if(map[j])for(let i=0;i<MW;i++)if('pc'.includes(map[j][i]))tile(x,'stairs'+s+('pc'.includes(map[j][i-1])?'R':'L'),i*T,j*T+T)}
+function stairs(x,z=ZONE,ox=0,oy=0){const s=z.kind==='cave'?z.set:z.rock?'Mount':'',[w,h]=dims(z);if(!s)return;
+ for(const j of z.kind==='cave'?[z.links.n&&oy,z.links.s&&oy+h-1]:[oy+1])if(map[j])for(let i=ox;i<ox+w;i++)if('pc'.includes(map[j][i]))tile(x,'stairs'+s+('pc'.includes(map[j][i-1])?'R':'L'),i*T,j*T+T)}
 // Mur du fond d'une pièce : tranche de façade répétée sur les deux rangées du haut
 function backWall(x){const k=ZONE.wall||'wallGym';if(!tileOK(k))return false;const m=TILE_MAP[k],im=cut(m),W=m.sw*PX,h=m.sh*PX;x.imageSmoothingEnabled=false;x.save();x.beginPath();x.rect(T,0,(MW-2)*T,2*T);x.clip();
  for(let a=T;a<(MW-1)*T;a+=W)x.drawImage(im,a,2*T-h,W,h);x.restore();for(const[w,i]of ZONE.win||[])tile(x,w,i*T,24,2*T);return true}
@@ -79,17 +80,17 @@ function cliffTile(x,c,i,j){const m=TILE_MAP.cliff;if(!tileOK('cliff')||!m.step)
  const rows=!u&&!d?[0,5]:!u?[0,1]:!d?[4,5]:[2,3];
  for(const h of[0,1])rows.forEach((row,n)=>{const col=h?(r?(l?1:0):2):(l?(r?1:2):0),q={...m,sx:m.sx+col*m.step[0]+h*8,sy:m.sy+row*m.step[1],sw:8};if(inSheet(q))x.drawImage(cut(q),i*T+h*H,j*T+n*H,H,H)});return true}
 // Arbres : grands arbres sur les blocs de 2 x 2, puis arbres simples, et petits modèles pour les isolés
-let TREES=[];
-function plantTrees(){TREES=[];const used=new Set(),is=(i,j)=>map[j]?.[i]==='t'&&!used.has(i+','+j);
+let TREES=[]; // TREES[j] : arbres dont le pied est sur la rangée j
+function plantTrees(){TREES=Array.from({length:MH},()=>[]);const used=new Set(),is=(i,j)=>map[j]?.[i]==='t'&&!used.has(i+','+j);
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){if(!is(i,j))continue;
-  if(tileOK('bigTree')&&is(i+1,j)&&is(i,j+1)&&is(i+1,j+1)){for(const k of[[i,j],[i+1,j],[i,j+1],[i+1,j+1]])used.add(k+'');TREES.push([i,j+1,2,'bigTree']);continue}
+  if(tileOK('bigTree')&&is(i+1,j)&&is(i,j+1)&&is(i+1,j+1)){for(const k of[[i,j],[i+1,j],[i,j+1],[i+1,j+1]])used.add(k+'');TREES[j+1].push([i,j+1,2,'bigTree']);continue}
   used.add(i+','+j);const alone=!around.concat([[0,-1],[0,1],[-1,0],[1,0]]).some(([a,b])=>map[j+b]?.[i+a]==='t');
-  TREES.push([i,j,1,alone?['smallTree','bush','cutTree','tree'][Math.floor(hash(i,j)*4)]:'tree'])}}
+  TREES[j].push([i,j,1,alone?['smallTree','bush','cutTree','tree'][Math.floor(hash(i,j)*4)]:'tree'])}}
 function hedge(x,i,j){const y=(a,b)=>map[b]?.[a]==='y',u=y(i,j-1),d=y(i,j+1),l=y(i-1,j),r=y(i+1,j);
  const k=l&&r?'hedgeH':r&&d?'hedgeTL':l&&d?'hedgeTR':u&&r?'hedgeBL':u&&l?'hedgeBR':u&&d?'hedgeV':l||r?'hedgeEndR':u?'hedgeEndB':'hedgeEndT';return tile(x,k,i*T,j*T+T,T,1,0,r&&!l&&k==='hedgeEndR')}
-const seaRock=(i,j)=>ZONE.reef===j&&map[j]?.[i]==='w'||hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
-const rockTile=()=>ZONE.kind==='cave'?tileOK('rock'+ZONE.set)&&tileOK('floor'+ZONE.set)?'rock'+ZONE.set:'rockCave':ZONE.kind==='gym'||ZONE.kind==='hall'?'statue':ZONE.rock?'rockCliff':'rock';
-const pathTile=()=>ZONE.kind==='town'?'pathTown':ZONE.rock&&tileOK('pathMount')?'pathMount':ZONE.rock||ZONE.pal===CLAY?'pathEarth':'path';
+const seaRock=(i,j)=>bg===null&&j===REEF_Y&&i>WX+50&&map[j]?.[i]==='w'||hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
+const rockTile=z=>z.kind==='cave'?tileOK('rock'+z.set)&&tileOK('floor'+z.set)?'rock'+z.set:'rockCave':z.kind==='gym'||z.kind==='hall'?'statue':z.rock?'rockCliff':'rock';
+const pathTile=z=>z.kind==='town'?'pathTown':z.rock&&z.pal===ROCKY&&tileOK('pathMount')?'pathMount':z.rock&&z.pal===ROCKY||z.pal===CLAY?'pathEarth':'path';
 const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
 const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 
@@ -231,7 +232,7 @@ const ZONES={
   plan(){frame();P([11,10,3,16]);rect(4,12,6,6,'h');rect(15,12,6,6,'h');rect(3,20,7,1,'l');rect(15,20,6,1,'l');scatter(25,()=>'f')},
   build:[bigB('',8,5,8,5,{roof:'#7a7f4a',wall:'#c9c4a8'},{to:'centrale'})],thing:[sign(15,11,'CENTRALE ABANDONNÉE. Danger : installations encore sous tension.')]},
  centrale:{name:'Centrale Abandonnée',g:[17,3],kind:'cave',set:'Grey',entry:[12,24],links:{s:{z:'r10',x:12,y:10}},thing:[boss('oiseau145',17,10,145,50),chest('w18',5,6,'lanterne',6),chest('w19',5,20,'baume',5)]},
- cote:{name:'Route Côtière Est',g:[17,8],kind:'sea',size:[26,40],links:{n:'v5',w:'v7'},ex:{w:33},reef:20, // récifs : pas de détour en mer autour du dormeur
+ cote:{name:'Route Côtière Est',g:[17,8],kind:'sea',size:[26,40],links:{n:'v5',w:'v7'},ex:{w:33},// des récifs (REEF_Y, dans world.js) ferment la mer autour du dormeur
   plan(){rect(8,9,10,5,'s');rect(9,10,8,3,'g');rect(8,25,10,5,'s');rect(9,26,8,3,'g');road([[12,0],[12,33],[0,33]],'d')},
   npc:[npc('pecheur','pecheur',16,11,3,'Pêcheur','Cette grosse bête dort sur le ponton depuis des jours. Il faudrait un air de flûte.')],
   thing:[boss('dormeur1',12,20,143,30,{sleep:1}),sign(10,12,'ROUTE CÔTIÈRE EST. Au sud-ouest, Brumeval.'),chest('w20',16,28,'baume',6)]},
@@ -248,10 +249,10 @@ const ZONES={
   thing:[sign(13,3,'PISTE CYCLABLE. Tout y va plus vite. Au bout, Brumeval.'),chest('w23',5,40,'lanterne',6)]},
  r6:{name:'Route 6',g:[13,7],kind:'route',size:[24,30],links:{n:'v4',s:'v7'},hub:[16,14],hg:[[4,4,6,5],[4,18,7,5],[13,21,6,4]],led:[[3,11,11],[3,16,11]],thing:[sign(9,26,'ROUTE 6. Au sud, Brumeval.'),chest('w24',3,24,'baume',5)]},
  v7:{name:'Brumeval',g:[12,11],kind:'town',size:[36,30],links:{n:'r6',e:'cote',w:'piste',s:'chenal'},
-  plan(){rect(0,0,36,2,'t');rect(0,0,2,25,'t');rect(34,0,2,25,'t');rect(0,25,36,2,'s');rect(0,27,36,3,'w');P([17,0,2,26],[0,14,36,2],[7,12,1,2],[24,12,1,2],[28,6,1,8],[31,12,1,2]);scatter(50,()=>'f')},
-  build:[gymB(5,4,7),bigB('',25,2,7,4,{roof:'#4f9a4a',wall:'#efe8da'},{to:'parc'}),soinB(22,9),shopB(29,9),homeB('carmin',5,18,7),homeB('verte',22,18,2)],
-  npc:[npc('petite','cuisinier',14,17,3,'Habitant','Le Parc est au nord-est. On y prête une planche pour partir en mer.')]},
- parc:{name:'Parc des Merveilles',g:[12,10],kind:'route',pal:DEEP,size:[30,28],entry:[15,26],links:{s:{z:'v7',x:28,y:6}},
+  plan(){rect(0,0,36,2,'t');rect(0,0,2,25,'t');rect(34,0,2,25,'t');rect(0,25,36,2,'s');rect(0,27,36,3,'w');P([17,0,2,26],[0,14,36,2],[2,0,2,14],[7,12,1,2],[24,12,1,2],[31,12,1,2]);scatter(50,()=>'f')},
+  build:[gymB(5,4,7),soinB(22,9),shopB(29,9),homeB('carmin',5,18,7),homeB('verte',22,18,2)],
+  npc:[npc('petite','cuisinier',14,17,3,'Habitant','Le Parc est au nord-ouest. On y prête une planche pour partir en mer.')]},
+ parc:{name:'Parc des Merveilles',g:[12,10],kind:'route',pal:DEEP,size:[30,28],links:{s:'v7'},
   plan(){frame();road([[14,26],[14,20],[6,20],[6,12],[22,12],[22,5]]);for(const a of[[3,3,8,6],[14,3,6,6],[18,15,8,6],[8,14,6,4],[3,22,8,4],[18,23,8,3]])rect(...a,'h','g');rect(24,13,4,9,'s','gh');rect(25,14,2,7,'w');scatter(70,()=>'f')},
   npc:[npc('mamie','jardiniere',21,4,0,'Gardienne du Parc','',{act:'planche'})],thing:[sign(16,24,'PARC DES MERVEILLES. Espèces rares : marchez doucement. Bureau de la gardienne au nord-est.'),chest('w25',3,3,'lanterne',10)]},
  chenal:{name:'Chenal Sud',g:[8,14],kind:'sea',size:[44,26],links:{n:'v7',w:'volcan'},ex:{n:36},
@@ -282,7 +283,7 @@ const hid=(xs,y,t,o)=>xs.map(x=>deco('',x,y,t,{hid:1,...o}));
 const HOME=[
  ['mamie','Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['garcon','Voisin','Appuie sur A devant l’eau : ça mord souvent.'],['voisine','Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
  ['costaud','Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['capitaine','Marin','Nérée ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['ouvrier','Électricien','Contre Ampère, évite surtout les créatures aquatiques.'],
- ['jardiniere','Jardinière','Fougère passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['ermite','Ermite','Le Parc, au nord-est, cache des espèces rares. Marche doucement.'],['reveuse','Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['forgeron','Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['ancien','Ancien','La Terre-Haute est la dernière arène. Après, il ne reste que la vue.']];
+ ['jardiniere','Jardinière','Fougère passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['ermite','Ermite','Le Parc, au nord-ouest, cache des espèces rares. Marche doucement.'],['reveuse','Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['forgeron','Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['ancien','Ancien','La Terre-Haute est la dernière arène. Après, il ne reste que la vue.']];
 const ROOM={
  center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
   thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
@@ -308,7 +309,7 @@ for(const[id,z]of Object.entries(ZONES))(z.build||[]).forEach((b,i)=>{if(b.to||b
  ZONES[b.to]={...r,name:r.title+' · '+z.name,kind:'room',links:{s:{z:id,x:b.door[0],y:b.door[1]+1}}}});
 
 const walk=c=>'gfhpsdcei'.includes(c),MEET='hce';
-let MW,MH,map,BUILD,NPC,THING,bg,ZONE,paintSeed;
+let MW,MH,map,BUILD,NPC,THING,WARPS=[],POSTS=[],bg,ZONE,paintSeed;
 const rect=(x,y,w,h,c,only)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(map[j]?.[i]&&(!only||only.includes(map[j][i])))map[j][i]=c};
 const road=(pts,c='p',s=2)=>{for(let i=1;i<pts.length;i++){let[x,y]=pts[i-1];const[a,b]=pts[i];for(;;){rect(x,y,s,s,c);if(x===a&&y===b)break;if(x!==a)x+=Math.sign(a-x);else y+=Math.sign(b-y)}}};
 const gate=d=>ZONE.ex?.[d]??((d==='n'||d==='s'?MW:MH)>>1)-1; // première des deux cases du passage
@@ -328,7 +329,8 @@ const KIND={town:out,route:out,sea:out,
 };
 const DIMS={gym:[12,12],room:[11,9]},BASE={cave:'x',sea:'w',gym:'x',room:'x',hall:'x'};
 const dims=z=>z.size||z.grid?z.size||[z.grid[0].length,z.grid.length]:DIMS[z.kind]||[24,26],picOK=()=>!!ZONE.pic&&!!SHEET[ZONE.pic.img];
-function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
+// Dessine le plan d'une zone dans map, à partir de sa description
+function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0));THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
  KIND[ZONE.kind]();
@@ -339,16 +341,19 @@ function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.fro
   rect(b.x,b.y,b.w,b.h,'g');const[x,y]=b.door;map[y+1][x]=floor(map[y+1][x])}
  for(const o of[...NPC,...THING]){map[o.y][o.x]=o.k==='pecheur'?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
  if(ZONE.kind==='cave')for(const w of ZONE.warps||[])for(const k of[-1,0,1])map[w.y][w.x+k]='c';
- paintSeed=seed;plantTrees();bg=paint()}
+}
+// Prépare une carte : le monde entier pour une zone extérieure, sinon l'intérieur demandé
+function loadZone(id){if(outdoor(id))return enterWorld(id);genZone(id);WARPS=ZONE.warps||[];POSTS=ZONE.posts||[];markBuild();paintSeed=seed;plantTrees();bg=undefined;bg=paint()}
 const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 // Objet ramassé, arbuste coupé, créature partie ou barrière ouverte : ne bloque plus et ne s'affiche plus
 const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss'].includes(o.k)&&!!S.f[o.id]);
 const surfable=(x,y)=>map[y]?.[x]==='w'&&!!S.f.surf&&!seaRock(x,y);
-function repaint(){seed=paintSeed;plantTrees();bg=paint()} // même tirage, avec les textures arrivées entre-temps
+function repaint(){if(!map)return;if(!bg){blocks.clear();plantTrees();return void(WORLDMAP.trees=TREES)}seed=paintSeed;plantTrees();bg=undefined;bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
 function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b){if(b.lock>S.badges.length)return null;const t=ZONES[b.to],[ex,ey]=t.entry||[5,dims(t)[1]-(t.kind==='room'?1:2)];return{z:b.to,x:ex,y:ey,d:1}}
- const wp=ZONE.warps?.find(w=>w.x===x&&w.y===y);if(wp)return{z:wp.z,x:wp.tx,y:wp.ty,d:wp.d};
+ const wp=WARPS.find(w=>w.x===x&&w.y===y);if(wp)return{z:wp.z,x:wp.tx,y:wp.ty,d:wp.d};
+ if(!bg)return null; // dans le monde, on passe d'une zone à l'autre en marchant
  if(y>=MH&&ZONE.exits&&!ZONE.exits.includes(x))return null;
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
  const t=ZONES[l],o=OPP[d],[w,h]=dims(t),v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
@@ -366,36 +371,41 @@ const trainerTeam=(key,team)=>{const r=seeded(key);return team.map(([id,l])=>{if
 const RANDOM_TEXT='Apparition aléatoire (toutes zones)';
 function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(S.rand?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
+// Couleurs et sols d'une zone, calculés une fois par dessin
+const lookOf=z=>{const[G,G1,G2]=z.pal||GRASS,cave=z.kind==='cave',room=z.kind==='room',hall=z.kind==='hall',gym=z.kind==='gym'||room||hall,inside=cave||gym,base=floorTile(z);
+ return{z,G,G1,G2,cave,room,hall,gym,col:z.col||'#7390ab',base,floored:inside&&tileOK(base),tint:cave?base==='floor'&&'#75697a':z.pal?.[0],walled:gym&&tileOK(z.wall||'wallGym')}};
 const paint=()=>layer(MW*T,MH*T,x=>{
  if(picOK()){x.imageSmoothingEnabled=false;x.drawImage(SHEET[ZONE.pic.img],ZONE.pic.sx,ZONE.pic.sy,MW*16,MH*16,0,0,MW*T,MH*T);x.fillStyle='#17141f';x.fillRect(0,0,MW*T,10);return} // la bande blanche du haut est la marge de la planche
- const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},[G,G1,G2]=ZONE.pal||GRASS,cave=ZONE.kind==='cave',room=ZONE.kind==='room',hall=ZONE.kind==='hall',gym=ZONE.kind==='gym'||room||hall,col=ZONE.col||'#7390ab';
- const get=(i,j)=>map[j]?.[i]??'t';
- const inside=cave||gym,base=floorTile(),floored=inside&&tileOK(base),tint=cave?base==='floor'&&'#75697a':ZONE.pal?.[0],walled=gym&&tileOK(ZONE.wall||'wallGym');
+ paintCells(x,0,0,MW,MH)});
+function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},get=(i,j)=>map[j]?.[i]??'t',looks=new Map(),look=(i,j)=>{const z=zoneOf(i,j);return looks.get(z)||looks.set(z,lookOf(z)).get(z)};
  // 1. sol de base sous toutes les cases, légèrement teinté pour garder l'ambiance de chaque zone
- for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T;
-  if(tile(x,base,X,Y+T)){if(tint){x.globalAlpha=.35;R(tint,X,Y,T,T);x.globalAlpha=1}}
-  else{R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
+ for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,q=look(i,j),{G,G1,G2,base,tint,cave}=q;
+  // entre deux régions, les couleurs d'herbe se mélangent par petits carrés de 8 px
+  const blend=bg===null&&!cave&&[[-3,-3],[3,-3],[-3,3],[3,3]].some(([a,b])=>look(i+a,j+b).G!==G),mix=f=>{for(let b=0;b<T;b+=8)for(let a=0;a<T;a+=8){const n=look(i+Math.round((hash(i*4+a/8,j*4+b/8)-.5)*6),j+Math.round((hash(j*4+b/8+50,i*4+a/8)-.5)*6));f(n.cave?q:n,X+a,Y+b)}};
+  if(tile(x,base,X,Y+T)){x.globalAlpha=.35;if(blend)mix((n,a,b)=>n.tint&&R(n.tint,a,b,8,8));else if(tint)R(tint,X,Y,T,T);x.globalAlpha=1}
+  else{if(blend)mix((n,a,b)=>R(n.G,a,b,8,8));else R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
  // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
- for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const X=i*T,Y=j*T,c=map[j][i];
-  if(c==='p'&&groundTile(x,pathTile(),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&(rockWall(x,wallSet(),c,i,j)||cliffTile(x,c,i,j)))continue;
+ for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,c=map[j][i],{z,G,G1,cave,room,hall,gym,col,floored,walled}=look(i,j);
+  if(c==='p'&&groundTile(x,pathTile(z),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&(rockWall(x,wallSet(z),c,i,j)||cliffTile(x,c,i,j)))continue;
   if(walled&&c==='x'){R('#17141f',X,Y,T,T);if(hall&&i&&i<MW-1&&j>1&&j<MH-1){R(col,X,Y,T,T);R('rgba(255,255,255,.35)',X,Y,T,5);R('rgba(0,0,0,.3)',X,Y+T-8,T,8)}continue}
-  if(c==='f'&&tileOK('flowers')||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile())&&!gym&&(!cave||floored))continue; // dessinés dans main.js
-  if(c==='l'){const m=ZONE.rock?['#dcd0ba','#94816a','#66573f']:['#a5e3b4','#c39a62','#8a6236'];R(m[0],X,Y+13,T,4);R(m[1],X,Y+17,T,9);R(m[2],X,Y+26,T,4);for(let n=0;n<4;n++)R(m[2],X+2+n*8,Y+19,2,7);continue} // rebord
+  if(c==='f'&&tileOK('flowers')||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile(z))&&!gym&&(!cave||floored))continue; // dessinés dans main.js
+  if(c==='l'){const m=z.rock?['#dcd0ba','#94816a','#66573f']:['#a5e3b4','#c39a62','#8a6236'];R(m[0],X,Y+13,T,4);R(m[1],X,Y+17,T,9);R(m[2],X,Y+26,T,4);for(let n=0;n<4;n++)R(m[2],X+2+n*8,Y+19,2,7);continue} // rebord
   if(c==='z'){R('rgba(30,60,50,.25)',X,Y+27,T,3);for(const y of[11,19])R('#f4e6c8',X,Y+y,T,4),R('#b08d63',X,Y+y+4,T,1);for(const a of[4,22])R('#8d6549',X+a-1,Y+6,8,23),R('#f4e6c8',X+a,Y+7,6,20);continue} // barrière
   if(c==='f'){for(let n=0;n<4;n++){const a=X+4+rnd()*22,b=Y+4+rnd()*20,q=['#fff3c4','#f7a6b4','#ffffff'][n%3];R('#5f9458',a+1,b+4,2,5);R(q,a-1,b,6,4);R(q,a+1,b-2,2,8);R('#e6a62e',a+1,b+1,2,2)}}
   if('swde'.includes(c)){R('#ecd9a6',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#dcc48b':'#f8ebc4',X+rnd()*30,Y+rnd()*30,2,2)}
   if(c==='e'){R('rgba(84,178,200,.72)',X,Y,T,T);for(let n=0;n<4;n++)R('#bfe8e6',X+rnd()*22,Y+3+n*8,8,2)}
   if(c==='p'){R('#d9b98b',X,Y,T,T);for(let n=0;n<12;n++)R(n%2?'#c7a374':'#e9cfa4',X+rnd()*28,Y+rnd()*29,n%3?2:4,2);
    for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if('gfkt'.includes(get(i+a,j+b))&&map[j+b]?.[i+a])for(let n=0;n<8;n++){const d=2+rnd()*4|0;a?R(G,a<0?X:X+T-d,Y+n*4,d,4):R(G,X+n*4,b<0?Y:Y+T-d,4,d)}}
-  if(c==='h'&&!tileOK('tallGrass'))R(ZONE.pal?G1:'#6f9a68',X,Y,T,T);
+  if(c==='h'&&!tileOK('tallGrass'))R(z.pal?G1:'#6f9a68',X,Y,T,T);
   if(!floored&&(c==='c'||cave&&c==='k')){R('#75697a',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#685d6e':'#85798a',X+rnd()*28,Y+rnd()*29,n%3?2:5,2)}
   if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(room?j===MH-1:hall?i>4&&i<8:i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
   if(c==='x'){const open=get(i,j+1)!=='x'&&j+1<MH;R(gym?'#4a4456':'#3b3344',X,Y,T,T);if(!gym)for(let n=0;n<6;n++)R('#473e52',X+rnd()*26,Y+rnd()*28,5,3);if(open){R(gym?col:'#574c62',X,Y+8,T,24);R('rgba(255,255,255,.2)',X,Y+8,T,3);R('rgba(0,0,0,.25)',X,Y+28,T,4)}}
   if(c==='r'){R('#8d8172',X,Y,T,T);R('#a89b89',X,Y,T,10);for(let n=0;n<5;n++)R(n%2?'#786c5f':'#9d907f',X+rnd()*24,Y+10+rnd()*18,7,3);R('#6a5f54',X,Y+29,T,3)}
-  if(c==='k'&&!tileOK(rockTile())){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(ZONE.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
+  if(c==='k'&&!tileOK(rockTile(z))){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(z.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
  }
- stairs(x);for(const w of ZONE.warps||[])if(w.cave){R('#5a4d40',w.x*T-4,w.y*T-6,T+8,T+6);R('#1b1622',w.x*T+2,w.y*T,T-4,T);R('#33293d',w.x*T+2,w.y*T,T-4,4)}else if(cave&&!tile(x,'stairs'+ZONE.set+'L',w.x*T,w.y*T+T))for(let n=0;n<4;n++)x.fillStyle=n%2?'#c9b8a0':'#8f7f8c',x.fillRect(w.x*T+2,w.y*T+n*8,T-4,8);
- if(walled){backWall(x);if(!room){R(col,T,2*T-8,(MW-2)*T,8);R('rgba(255,255,255,.3)',T,2*T-8,(MW-2)*T,2)}R('rgba(20,16,30,.22)',T,2*T,(MW-2)*T,6)}});
+ if(bg===null&&map===WORLDMAP?.map)for(const id in AT){const[a,b]=AT[id],[w,h]=dims(ZONES[id]);if(a<x1&&a+w>x0&&b<y1&&b+h>y0)stairs(x,ZONES[id],a,b)}else stairs(x);
+ for(const w of WARPS){if(w.x<x0-1||w.x>x1||w.y<y0-1||w.y>y1)continue;const z=zoneOf(w.x,w.y);if(w.cave){R('#5a4d40',w.x*T-4,w.y*T-6,T+8,T+6);R('#1b1622',w.x*T+2,w.y*T,T-4,T);R('#33293d',w.x*T+2,w.y*T,T-4,4)}else if(z.kind==='cave'&&!tile(x,'stairs'+z.set+'L',w.x*T,w.y*T+T))for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8)}
+ const{walled,room,col}=lookOf(ZONE);if(bg!==null&&walled){backWall(x);if(!room){R(col,T,2*T-8,(MW-2)*T,8);R('rgba(255,255,255,.3)',T,2*T-8,(MW-2)*T,2)}R('rgba(20,16,30,.22)',T,2*T,(MW-2)*T,6)}}
 const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  R('#3a3650',4,70,152,118);R('#efe8da',7,73,146,112);R('#cfc6b5',7,170,146,15);
  for(let i=0;i<12;i++){const w=160-i*7;R('#3a3650',80-w/2,72-i*5,w,6);R(col,82-w/2,72-i*5,w-4,5);R('rgba(255,255,255,.22)',82-w/2,72-i*5,w-4,2)}
@@ -447,7 +457,6 @@ const LAB=layer(128,208,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w
 const SIGN=pix(32,32,32,g=>{g.R(14,18,4,12,'#6b4a3a');g.R(5,7,22,13,'#b18a66');g.R(5,7,22,2,'#d8b48c');g.R(8,11,16,2,'#5d4334');g.R(8,15,11,2,'#5d4334')});
 const CHEST=[0,1].map(o=>pix(32,32,32,g=>{g.R(5,14,22,14,'#86634a');g.R(5,14,22,3,o?'#33262a':'#b18a66');if(o)g.R(5,7,22,6,'#b18a66');else g.R(14,16,4,5,'#f0ac2c');g.R(5,24,22,2,'#5d4334')}));
 const GYMPIC=Object.fromEntries(GYMS.map(g=>[g.c,GYMART(g.c)]));
-loadZone('village');
 
 // Grands bâtiments dessinés par code : musée, grand magasin, manoirs, Ligue…
 const bigCache={};
