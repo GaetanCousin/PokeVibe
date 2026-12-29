@@ -38,7 +38,7 @@ r16|15,12,0|voyageur|Côme|84:29 22:30|Je cours plus vite que mon ombre !|Essouf
 r16|9,17,3|blond|Joris|108:31 20:30|Le gros dormeur ? Je le connais. Il ronfle.|Il faudrait quelqu’un avec une flûte.
 piste|6,14,3|costaud|Greg|109:32 88:32|Cette piste est à nous !|D’accord, on partage.
 piste|6,28,3|jeune|Malo|57:33 66:33|Pas de freins, pas de pitié !|J’aurais dû freiner.
-piste|6,43,3|dandy|Rodrigue|85:34 22:33|Le dernier au bout paie sa tournée !|Tout est offert ici, de toute façon.
+piste|6,43,3|dandy|Rodrigue|85:34 22:33|Le dernier au bout paie sa tournée !|J’ai oublié ma bourse… Bon, tiens, voilà.
 r6|14,8,0|rousse|Clémence|17:31 22:32|Le ciel appartient à mes oiseaux !|Ils redescendent sur terre. Moi aussi.
 r6|11,21,3|jardiniere|Mélisande|44:33 70:33|Reste donc un peu, mes plantes ont faim.|Elles se contenteront d’eau.
 r6|17,26,2|garcon|Ruben|49:34 48:32|Regarde la poudre sur ses ailes !|Atchoum !

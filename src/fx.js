@@ -6,22 +6,33 @@ const strip=(n,x,y,w,h,dy)=>Array.from({length:n},(_,i)=>[x,y+i*dy,w,h]);
 const imgURL=m=>{const c=spr(m);return c?c.url??=c.toDataURL():''};
 
 /* ---------- Objets ---------- */
+/* Objets. price : prix en écus, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
 const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
- lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
- baume:{n:'Potion',p:'Potions',d:'Rend 20 PV à une créature.',ico:{img:'items',sx:8,sy:76,sw:24,sh:24}},
- soin:{n:'Total Soin',p:'Total Soins',d:'Guérit brûlure, paralysie, poison, sommeil et gel.',ico:{img:'items',sx:133,sy:76,sw:24,sh:24}},
- pfeu:{n:'Pierre Feu',p:'Pierres Feu',d:'Fait évoluer certaines créatures.',gem:['#d2553a','#ff9a5c','#ffe08a']},
- peau:{n:'Pierre Eau',p:'Pierres Eau',d:'Fait évoluer certaines créatures.',gem:['#2f86b8','#7cc8ea','#e2f6ff']},
- pfoudre:{n:'Pierre Foudre',p:'Pierres Foudre',d:'Fait évoluer certaines créatures.',gem:['#b98a12','#ffdc6a','#fffbe0']},
- pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',gem:['#3d8249','#8fcf7e','#e4f7c8']}
+ lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',price:200,ball:1,ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
+ superb:{n:'Super Ball',p:'Super Balls',d:'Capture mieux qu’une Poké Ball.',price:600,need:2,ball:1.5,art:['ball','#3f7fc4','#d8483d']},
+ hyperb:{n:'Hyper Ball',p:'Hyper Balls',d:'La meilleure pour les créatures rares.',price:1200,need:5,ball:2,art:['ball','#33304a','#ffdc6a']},
+ baume:{n:'Potion',p:'Potions',d:'Rend 20 PV à une créature.',price:200,heal:20,ico:{img:'items',sx:8,sy:76,sw:24,sh:24}},
+ superp:{n:'Super Potion',p:'Super Potions',d:'Rend 60 PV à une créature.',price:600,need:2,heal:60,art:['flask','#e08a3c','#ffd9a0']},
+ hyperp:{n:'Hyper Potion',p:'Hyper Potions',d:'Rend 150 PV à une créature.',price:1200,need:5,heal:150,art:['flask','#c4508f','#ffc4e2']},
+ rappel:{n:'Rappel',p:'Rappels',d:'Ranime une créature K.O. avec la moitié de ses PV.',price:1500,need:3,art:['star','#e0a21d','#fff3c4']},
+ soin:{n:'Total Soin',p:'Total Soins',d:'Guérit brûlure, paralysie, poison, sommeil et gel.',price:300,ico:{img:'items',sx:133,sy:76,sw:24,sh:24}},
+ pfeu:{n:'Pierre Feu',p:'Pierres Feu',d:'Fait évoluer certaines créatures.',price:2500,gem:['#d2553a','#ff9a5c','#ffe08a']},
+ peau:{n:'Pierre Eau',p:'Pierres Eau',d:'Fait évoluer certaines créatures.',price:2500,gem:['#2f86b8','#7cc8ea','#e2f6ff']},
+ pfoudre:{n:'Pierre Foudre',p:'Pierres Foudre',d:'Fait évoluer certaines créatures.',price:2500,gem:['#b98a12','#ffdc6a','#fffbe0']},
+ pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',price:2500,gem:['#3d8249','#8fcf7e','#e4f7c8']}
 };
 const STONE_KEYS=Object.values(STONES);
 // Pierres dessinées par code : un cristal taillé
 const gemURL=k=>{const g=ITEM[k].gem;return g.url??=layer(24,24,x=>{const p=(c,l)=>{x.fillStyle=c;x.beginPath();l.forEach(([a,b])=>x.lineTo(a,b));x.fill()};
  p('#241f3a',[[7,2],[17,2],[22,9],[12,23],[2,9]]);p(g[0],[[8,4],[16,4],[20,9],[12,20],[4,9]]);p(g[1],[[8,4],[16,4],[15,9],[12,20],[9,9]]);p(g[2],[[8,4],[12,4],[9,9],[4,9]])}).toDataURL()};
 const itemName=(k,q)=>q>1?ITEM[k].p:ITEM[k].n;
-const itemImg=k=>{const u=ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico);return u?`<img class="it" alt="" src="${u}">`:''};
-const stock=()=>{S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);S.bag.soin=Math.max(S.bag.soin,3)};
+// Balles, flacons et étoiles dessinés par code
+const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;return m.url??=layer(24,24,x=>{const R=(q,a,b,w,h)=>{x.fillStyle=q;x.fillRect(a,b,w,h)},O=(q,a,b,r)=>{x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ if(kind==='ball'){O('#241f3a',12,12,11);O('#f4f0e6',12,12,9);x.save();x.beginPath();x.rect(0,0,24,12);x.clip();O(c,12,12,9);R(l,4,5,4,5);R(l,16,5,4,5);x.restore();R('#241f3a',3,11,18,2);O('#241f3a',12,12,4);O('#fff',12,12,2)}
+ else if(kind==='flask'){R('#241f3a',8,1,8,6);R('#e8e2d2',10,2,4,4);R('#241f3a',4,6,16,17);R(c,6,8,12,13);R(l,7,9,3,8);R('#fff',12,12,2,6);R('#fff',10,14,6,2)}
+ else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
+const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
+const itemImg=k=>{const u=ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico);return u?`<img class="it" alt="" src="${u}">`:''};
 const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
 

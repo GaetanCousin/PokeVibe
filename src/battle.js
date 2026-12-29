@@ -33,10 +33,12 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
    else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv',h:`<b>${m.n}</b><small>${typeTag(m.t)} ${c.pp[i]}/${m.u}${e>1?' · efficace':!e?' · sans effet':e<1?' · faible':''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
-   const it=await choose([{v:'lanterne',off:!S.bag.lanterne||opt.name||opt.locked,cls:'mv obj',h:`${itemImg('lanterne')}<span><b>Poké Ball ×${S.bag.lanterne}</b><small>${opt.locked?'Zone verrouillée':'Capture une créature'}</small></span>`},{v:'baume',off:!S.bag.baume||B.me.c.hp>=maxHp(B.me.c),cls:'mv obj',h:`${itemImg('baume')}<span><b>Potion ×${S.bag.baume}</b><small>Rend 20 PV</small></span>`},{v:'soin',off:!S.bag.soin||!B.me.c.st,cls:'mv obj',h:`${itemImg('soin')}<span><b>Total Soin ×${S.bag.soin}</b><small>Guérit un statut</small></span>`}],1);if(!it)continue;
-   S.bag[it]--;if(it==='baume'){B.me.c.hp=Math.min(maxHp(B.me.c),B.me.c.hp+20);cards();beep(700,.12);await playFx('rise','star','',B.me,B.me);await say('La Potion fait effet.')}
+   // les objets de base sont toujours affichés, les autres seulement si on en a
+   const row=(k,off,d)=>({v:k,off,cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),own=k=>S.bag[k]>0||k==='lanterne'||k==='baume';
+   const it=await choose([...BALLS.filter(own).map(k=>row(k,!S.bag[k]||opt.name||opt.locked,opt.locked?'Zone verrouillée':ITEM[k].ball>1?`Capture ×${String(ITEM[k].ball).replace('.',',')}`:'Capture une créature')),...POTIONS.filter(own).map(k=>row(k,!S.bag[k]||B.me.c.hp>=maxHp(B.me.c),`Rend ${ITEM[k].heal} PV`)),row('soin',!S.bag.soin||!B.me.c.st,'Guérit un statut')],1);if(!it)continue;
+   S.bag[it]--;if(ITEM[it].heal){B.me.c.hp=Math.min(maxHp(B.me.c),B.me.c.hp+ITEM[it].heal);cards();beep(700,.12);await playFx('rise','star','',B.me,B.me);await say(`${ITEM[it].n} : ${dex(B.me.c.id).n} récupère des PV.`)}
    else if(it==='soin'){B.me.c.st=null;cards();beep(700,.12);await playFx('rise','star','',B.me,B.me);await say(`${dex(B.me.c.id).n} est guéri.`)}
-   else if(await lantern()){end='catch';break}
+   else if(await lantern(it)){end='catch';break}
   }else if(act==='team'){const c=await swap(1);if(!c)continue;await enter(c)}
   else{if(opt.name){await say('Pas question de fuir une épreuve !');continue}
    if(Math.random()<.55+(speed(B.me)-speed(B.foe))*.05){await say('Tu t’éclipses sans bruit.');end='run';break}await say('Impossible de s’échapper !')}
@@ -73,14 +75,23 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
  if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);await afflict(b,m)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
-async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await gain(B.me.c,Math.round((9+f.l*5)*(B.opt.name?1.4:1)));
+async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
  if(B.rest.length){B.foe=side(B.rest.shift());cards();await say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`);return null}return'win'}
+// Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
+// Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
+const worth=(f,c)=>(9+f.l*5)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2;
+async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
+ for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.up=1;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
+ if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
 async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.up=1;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV</small></span>`})),back)}
 async function enter(c){B.me=side(c);cards();beep(440,.1);await say(`À toi, ${dex(c.id).n} !`)}
-async function lantern(){const c=B.foe.c;await say('Tu lances une Poké Ball…',500);
+// Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
+const tame=id=>{const t=dex(id).s.reduce((a,b)=>a+b);return id>=144&&id<=146||id>=150?.4:t>=350?.6:t>=290?.8:1};
+const catchRate=(c,k)=>Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
+async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${ITEM[k].n}…`,500);
  for(let i=0;i<=14;i++){B.lan={t:i/14,g:0,o:0};await sleep(28)}B.lan.o=1;await sleep(80);B.lan.o=2;beep(900,.08);for(let i=0;i<10;i++){B.foe.s=1-i/10;await sleep(28)}B.foe.o=0;B.lan.o=1;await sleep(80);B.lan.o=0;for(let i=0;i<=8;i++){B.lan.y=i/8;await sleep(24)}
- const ok=Math.random()<.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0);const n=ok?3:1+(Math.random()*2|0);
+ const ok=Math.random()<catchRate(c,k);const n=ok?3:1+(Math.random()*2|0);
  for(let i=0;i<n;i++){B.lan.g=1;beep(360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){B.lan.o=2;await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say(`Oh non ! ${dex(c.id).n} s’est libéré !`);return false}
  beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;

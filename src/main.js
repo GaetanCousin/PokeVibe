@@ -4,14 +4,15 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=3; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[Object.assign(make(25,5),{dep:1})],box:[],bag:{lanterne:6,baume:3,soin:2,pfeu:0,peau:0,pfoudre:0,pplante:0},seen:{25:2},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,hero:'hero'});
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[Object.assign(make(25,5),{dep:1})],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{25:2},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
  if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
  s.rand??=false;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;
- s.bag.soin??=2;for(const k of STONE_KEYS)s.bag[k]??=0;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
+ s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
+s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
  for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.pp=dex(c.id).m.map((m,j)=>Math.min(c.pp?.[j]??MOVES[m].u,MOVES[m].u))}
@@ -39,7 +40,7 @@ async function readCode(text){const fail=t=>{throw Object.assign(Error(t),{plain
  if(sumOf(b)!==sum)fail('Le code est incomplet ou modifié. Recopie-le en entier.');
  if(v==='PV1'){if(!window.DecompressionStream)fail('Ce navigateur est trop ancien pour lire ce code.');b=await squeeze(b,new DecompressionStream('deflate-raw'))}
  let s;try{const j=new TextDecoder().decode(b);if(/[<>]/.test(j))throw 0;s=JSON.parse(j);if(s.w>WORLD)fail('Ce code vient d’une version plus récente du jeu. Recharge la page, puis réessaie.');
-  const all=[...s.team,...(s.box||[]),...(s.grave||[])];if(!valid(s)||s.team.length>6||!all.every(c=>dex(c.id)&&!(c.id<1||c.id>DEX.length)&&Number.isInteger(c.l)&&c.l>0&&Number.isFinite(c.hp)&&Number.isFinite(c.xp)))throw 0;for(const k of['lanterne','baume'])if(!Number.isFinite(s.bag[k]))throw 0;
+  const all=[...s.team,...(s.box||[]),...(s.grave||[])];if(!valid(s)||s.team.length>6||!all.every(c=>dex(c.id)&&!(c.id<1||c.id>DEX.length)&&Number.isInteger(c.l)&&c.l>0&&Number.isFinite(c.hp)&&Number.isFinite(c.xp)))throw 0;for(const k of['lanterne','baume'])if(!Number.isFinite(s.bag[k]))throw 0;if(s.money!==undefined&&!(Number.isFinite(s.money)&&s.money>=0))throw 0;
   return upgrade(s)}catch(e){fail(e?.plain?e.message:'Ce code ne contient pas une partie valide.')}}
 const OLD=KEY+'-avant'; // partie remplacée par le dernier import
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}}
@@ -75,7 +76,10 @@ async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d
  S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n});
  const back=()=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:190*(Math.abs(n.x-home.x)+Math.abs(n.y-home.y))};Object.assign(n,home)};
  if(r!=='win'){Object.assign(n,home,{from:null});return r==='lose'?lost():undefined}
- S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`]);back()}
+ S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`,pay(n.team,20)]);back()}
+// Argent : récompense d'un dresseur, selon le niveau de sa créature la plus forte
+const coins=n=>`${n.toLocaleString('fr-FR')} écu${n>1?'s':''}`;
+const pay=(team,k)=>{const n=Math.max(...team.map(t=>t[1]))*k;S.money+=n;save();return`Tu gagnes ${coins(n)}.`};
 async function speak(n){
  if(n.tr){if(!S.f[n.tr])return defy(n);await dialog([`${n.n} : ${n.after}`]);return}
  if(n.gym!==undefined)return challenge(n.gym);
@@ -83,8 +87,8 @@ async function speak(n){
  if(n.gift)return offer(n);
  if(n.act)return ACT[n.act](n);
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
- if(n.shop){stock();beep(660,.2);save();const none=STONE_KEYS.filter(k=>!S.bag[k]);none.forEach(k=>S.bag[k]=1);save();return dialog(['Vendeur : Bienvenue ! Je complète tes Poké Balls, tes Potions et tes Total Soins.',none.length?`Voici aussi ${none.length>1?'des Pierres évolutives':'une Pierre évolutive'} : ${none.map(k=>ITEM[k].n).join(', ')}. Utilise-les depuis ton Sac.`:'Tu as déjà une Pierre évolutive de chaque sorte. Reviens quand tu en auras utilisé une.','C’est offert par la région. Bonne route !'])}
- if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);stock();S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','J’ai aussi rempli ton sac. Reviens quand tu veux.'])}
+ if(n.shop){beep(660,.2);return openStore(n.shop)}
+ if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','Reviens quand tu veux.'])}
  if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Solveig : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Solveig',gift:151,gl:30})}
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
   return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ce Pikachu ne te quitte plus d’une semelle. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
@@ -93,7 +97,7 @@ async function speak(n){
  if(S.f.win)return dialog(['Timéa : Traverse Terre-Haute, puis la forêt. La première arène est à Pierrebrune. On se reverra tout en haut !']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
  const r=await fight(trainerTeam('timea',[[52,6],[37,7]]),{name:'Timéa'});
- if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
+ if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
 // Les créatures tombées quittent l'équipe pour le Mémorial. S'il ne reste personne, le défi est perdu
@@ -122,7 +126,7 @@ async function challenge(i){const g=GYMS[i];
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n});
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();beep(880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
@@ -139,7 +143,7 @@ const ACT={
  collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),beep(780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
  dojo:async n=>{const has=[106,107].filter(i=>S.f['don'+i]);if(has.length===2)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
   if(has.length)return S.f.ligue?offer({...n,gift:213-has[0],gl:30}):dialog([`${n.n} : Tu as fait ton choix. Deviens maître de la Ligue, et je te confierai aussi l’autre.`]);
-  if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight(trainerTeam('dojo',[[106,37],[107,37]]),{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;save()}
+  if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight(trainerTeam('dojo',[[106,37],[107,37]]),{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;await dialog([pay([[107,37]],60)])}
   const id=await ask(`${n.n} : Tu as gagné mon respect. Lequel veux-tu emmener ?`,[[dex(106).n,106],[dex(107).n,107],['Je réfléchis',0]]);
   return id?offer({...n,gift:id,gl:30}):dialog([`${n.n} : Prends ton temps. Je ne bouge pas d’ici.`])}
 };
@@ -154,15 +158,15 @@ async function wake(o){const c=dex(o.sp).n;
 async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
  await dialog([`${m.n} : ${m.say}`]);const r=await fight(trainerTeam('ligue'+n.l4,m.team),{name:m.n});if(r==='lose')return lost();if(r!=='win')return;
  S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);save();beep(880,.3);
- if(!last)return dialog([`${m.n} : Bien joué. La porte suivante t’attend.`]);
- S.f.ligue=1;S.team.forEach(heal);S.run=0;await dialog([`${m.n} : Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.']);travel({z:'plateau',x:12,y:11,d:0})}
+ if(!last)return dialog([`${m.n} : Bien joué. La porte suivante t’attend.`,pay(m.team,60)]);
+ S.f.ligue=1;S.team.forEach(heal);S.run=0;await dialog([`${m.n} : Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.',pay(m.team,150)]);travel({z:'plateau',x:12,y:11,d:0})}
 let toast=0;
 // En marchant dans le monde : change de région sans rien recharger, et affiche son nom
 function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return;S.z=z;ZONE=ZONES[z];ZONE.id=z;toast=performance.now()}
 function travel(e){if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();beep(500,.06);save()}
 async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
-async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
+async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
 async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(foe)return defy(foe);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
@@ -239,6 +243,14 @@ async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('co
   try{const s=await readCode(box.value);ready=s;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent='Reprendre cette partie';tell(`Partie trouvée : ${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(...s.team.map(c=>c.l))}. Elle remplacera la partie de cet appareil.`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
  if(!importing){box.value=await exportCode()}else if(KB)box.focus()}
 $('restore').onclick=()=>codePanel(true);
+/* Boutique : le rayon s'agrandit avec les badges. rate : 0,9 au grand magasin */
+let storeRate=1;
+function openStore(rate){storeRate=rate;mode='menu';held=null;$('store').hidden=false;$('storem').textContent=rate<1?'Bienvenue ! Ici, tout est à −10 %.':'Bienvenue ! Que te faut-il ?';shelves();$('stored').scrollTop=0;if(KB)$('storex').focus()}
+function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length;
+ return`<li class="obj${shut?' shut':''}">${itemImg(k)}<span><b>${m.n}</b><small>${shut?`En rayon à partir de ${m.need} badges.`:m.d}</small><small><b>${coins(p)}</b> · tu en as ${S.bag[k]}</small></span>${shut?'':[1,...(m.gem?[]:[5])].map(q=>`<button data-b="${k}" data-q="${q}" aria-label="Acheter ${q} ${itemName(k,q)}" ${S.money<p*q?'disabled':''}>×${q}</button>`).join('')}</li>`}).join('')}</ul>`}
+$('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if((ITEM[k].need||0)>S.badges.length||S.money<p)return;
+ S.money-=p;S.bag[k]+=q;save();beep(740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
+function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
 async function newGame(){await profIntro();const hero=await pickHero(),m=await pickModes(S);S=Object.assign(fresh(),{hero,...m});loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
 const MODES={rand:['Mode Aléatoire','Les 151 créatures peuvent apparaître partout. Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke','K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
@@ -268,7 +280,7 @@ let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTags(c.id)}</span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  if(tab==='team')s.innerHTML=`<p>Touche une créature pour voir sa fiche.</p><ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}${S.grave.length?`<h3>Mémorial</h3><p>Tombées au combat. Elles ne peuvent plus être soignées.</p><ul class="grave">${S.grave.map((c,i)=>`<li><button class="open" data-k="mon" data-from="grave" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.lieu}</small>${typeTags(c.id)}</span></button></li>`).join('')}</ul>`:''}`;
- if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul>${(l=>`<h3>Pierres évolutives</h3><p role="status">${sel||(l.length?'Choisis une créature à faire évoluer.':'Aucune créature de ton équipe ne réagit à une Pierre.')}</p><ul>${l.map(([c,i,e])=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l}</small></span><button data-k="stone" data-i="${i}" data-s="${e.stone}" ${S.bag[e.stone]?'':'disabled'}>${ITEM[e.stone].n}</button></li>`).join('')}</ul>`)(S.team.flatMap((c,i)=>(EVO[c.id]||[]).filter(e=>e.stone).map(e=>[c,i,e])))}<h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
+ if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<p class="purse">Bourse : <b>${coins(S.money)}</b></p><ul>${Object.keys(ITEM).filter(k=>S.bag[k]>0||k==='lanterne'||k==='baume').map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul>${(l=>`<h3>Pierres évolutives</h3><p role="status">${sel||(l.length?'Choisis une créature à faire évoluer.':'Aucune créature de ton équipe ne réagit à une Pierre.')}</p><ul>${l.map(([c,i,e])=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l}</small></span><button data-k="stone" data-i="${i}" data-s="${e.stone}" ${S.bag[e.stone]?'':'disabled'}>${ITEM[e.stone].n}</button></li>`).join('')}</ul>`)(S.team.flatMap((c,i)=>(EVO[c.id]||[]).filter(e=>e.stone).map(e=>[c,i,e])))}<h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>{const b=(k,off)=>`<button data-k="${k}" data-i="${i}" ${off?'disabled':''}>${ITEM[k].n}</button>`,ko=c.hp<=0;return`<li class="care"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small><span class="acts">${c.st&&!ko&&S.bag.soin?b('soin'):''}${ko?S.bag.rappel?b('rappel',c.dead):'<small>K.O. : il faut un Rappel ou un centre de soins.</small>':c.hp>=maxHp(c)?'':POTIONS.filter(k=>S.bag[k]).map(k=>b(k)).join('')||'<small>Plus de potion.</small>'}</span></span></li>`}).join('')}</ul>`}
  if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Sauvegarde</h3><p>Copie ton code pour garder ta partie à l’abri ou la continuer sur un autre appareil.</p><button data-k="export">Voir mon code</button> <button data-k="import">Restaurer un code</button>${(()=>{try{return localStorage.getItem(OLD)}catch{}})()?' <button data-k="undo">Revenir à la partie d’avant</button>':''}<h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
@@ -282,7 +294,8 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='back'){sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
- if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
+ if(ITEM[k]?.heal){const c=S.team[i];S.bag[k]--;c.hp=Math.min(maxHp(c),c.hp+ITEM[k].heal);sheet('bag')}
+ if(k==='rappel'){const c=S.team[i];S.bag.rappel--;c.hp=Math.ceil(maxHp(c)/2);c.st=null;sheet('bag')}
  if(k==='soin'){S.bag.soin--;S.team[i].st=null;sheet('bag')}
  if(k==='mode'){const m=b.dataset.m;S[m]=!S[m];sheet('opt');$('body').querySelector(`[data-m=${m}]`).focus()}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
@@ -340,7 +353,7 @@ $('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.
 $('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
 document.oncontextmenu=e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()};
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
-addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden&&$('code').hidden)){KB=true;if(e.code==='Escape')$('code').hidden=true;return} // boutons ordinaires : le navigateur s'en charge
+addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden&&$('code').hidden&&$('store').hidden)){KB=true;if(e.code==='Escape'){if(!$('store').hidden)closeStore();else $('code').hidden=true}return} // boutons ordinaires : le navigateur s'en charge
  if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
  if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];

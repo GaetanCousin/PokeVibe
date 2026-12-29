@@ -103,7 +103,7 @@ const WILD={
  r1:{land:W(2,5,'c16 c19 u21')},
  r22:{land:W(3,6,'c29 c32 u21 r56')},
  r2:{land:W(4,6,'c16 c19 u10 u13 r39')},
- foret:{land:W(4,7,'c10 c13 u16 u43 u46 r25')},
+ foret:{land:W(4,7,'c10 c13 c43 u16 u46 r25')},
  r3:{land:W(8,12,'c21 c27 u23 u56 r39')},
  mont1:{land:W(10,13,'c41 c74 u27 u46 r50 r35')},
  mont2:{land:W(12,15,'c41 c74 u46 u66 r50 r104 v95 v35')},
@@ -133,22 +133,22 @@ const WILD={
 
 /* Arènes, dans l'ordre des badges */
 const GYMS=[
- {b:'Roche',  type:'Roche',  town:'v2',n:'Champion Basalte',    c:'#8a7360',team:[[74,10],[95,12]],say:'La pierre ne plie pas. Et toi ?'},
- {b:'Cascade',type:'Eau',    town:'v3',n:'Championne Nérée',    c:'#2f86b8',team:[[120,18],[121,21]],say:'La marée monte toujours plus vite qu’on ne croit.'},
- {b:'Foudre', type:'Électrik',town:'v5',n:'Champion Ampère',    c:'#d9a520',team:[[100,24],[26,28]],say:'Tu as passé la haie. Reste à passer le courant !'},
- {b:'Prisme', type:'Plante', town:'v6',n:'Championne Fougère',  c:'#4f9a4a',team:[[114,30],[70,32],[44,32]],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},
- {b:'Âme',    type:'Poison', town:'v7',n:'Champion Ciguë',      c:'#8a52a8',team:[[48,38],[48,38],[48,40],[49,42]],say:'Respire doucement. L’air d’ici est… particulier.'},
- {b:'Marais', type:'Psy',    town:'v4',n:'Championne Astrale',  c:'#d0628f',team:[[63,43],[64,43],[65,46]],say:'Je savais que tu viendrais aujourd’hui.'},
- {b:'Volcan', type:'Feu',    town:'volcan',n:'Champion Fournaise',c:'#d2553a',team:[[38,47],[78,47],[59,50]],say:'Ici, même les murs transpirent. En piste !'},
- {b:'Terre',  type:'Sol',    town:'v1',n:'Champion Argile',     c:'#a8763e',team:[[51,50],[53,53],[31,53],[34,55],[112,55]],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
+ {b:'Roche',  type:'Roche',  town:'v2',n:'Champion Basalte',    c:'#8a7360',team:[[74,7],[95,8]],say:'La pierre ne plie pas. Et toi ?'},
+ {b:'Cascade',type:'Eau',    town:'v3',n:'Championne Nérée',    c:'#2f86b8',team:[[116,17],[120,19],[121,22]],say:'La marée monte toujours plus vite qu’on ne croit.'},
+ {b:'Foudre', type:'Électrik',town:'v5',n:'Champion Ampère',    c:'#d9a520',team:[[100,26],[82,28],[26,31]],say:'Tu as passé la haie. Reste à passer le courant !'},
+ {b:'Prisme', type:'Plante', town:'v6',n:'Championne Fougère',  c:'#4f9a4a',team:[[114,34],[70,35],[103,35],[45,38]],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},
+ {b:'Âme',    type:'Poison', town:'v7',n:'Champion Ciguë',      c:'#8a52a8',team:[[89,42],[49,43],[42,43],[110,46]],say:'Respire doucement. L’air d’ici est… particulier.'},
+ {b:'Marais', type:'Psy',    town:'v4',n:'Championne Astrale',  c:'#d0628f',team:[[122,47],[97,47],[80,48],[64,48],[65,51]],say:'Je savais que tu viendrais aujourd’hui.'},
+ {b:'Volcan', type:'Feu',    town:'volcan',n:'Champion Fournaise',c:'#d2553a',team:[[38,48],[78,48],[59,50]],say:'Ici, même les murs transpirent. En piste !'},
+ {b:'Terre',  type:'Sol',    town:'v1',n:'Champion Argile',     c:'#a8763e',team:[[51,47],[53,48],[31,49],[34,50],[112,52]],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
 ];
 /* Ligue : quatre maîtres puis la rivale, à battre d'affilée */
 const LIGUE=[
- {k:'petite',s:'rousse',  n:'Givrelle',type:'Glace',  team:[[87,53],[91,53],[124,55],[131,56]],say:'Le froid ne pardonne pas les gestes brusques.'},
- {k:'pecheur',s:'costaud',n:'Brandir', type:'Combat', team:[[95,53],[106,55],[107,55],[68,57]],say:'Pas de ruse ici. Seulement la force !'},
- {k:'mamie',s:'mamie',    n:'Ombeline',type:'Spectre',team:[[94,55],[42,55],[93,56],[94,58]],say:'Tu entends ces murmures ? Ils parient contre toi.'},
- {k:'don',s:'elegant',    n:'Draghan', type:'Dragon', team:[[130,57],[148,57],[142,59],[149,61]],say:'Peu de gens sont arrivés jusqu’aux dragons.'},
- {k:'timea',              n:'Timéa',   type:'Rivale', team:[[18,60],[65,59],[112,60],[130,61],[6,63]],say:'Te voilà enfin ! La maîtresse de la Ligue, c’est moi. Montre-moi tout !'}
+ {k:'petite',s:'rousse',  n:'Givrelle',type:'Glace',  team:[[87,50],[91,50],[124,51],[131,52]],say:'Le froid ne pardonne pas les gestes brusques.'},
+ {k:'pecheur',s:'costaud',n:'Brandir', type:'Combat', team:[[95,51],[106,52],[107,52],[68,54]],say:'Pas de ruse ici. Seulement la force !'},
+ {k:'mamie',s:'mamie',    n:'Ombeline',type:'Spectre',team:[[94,51],[42,51],[93,52],[94,54]],say:'Tu entends ces murmures ? Ils parient contre toi.'},
+ {k:'don',s:'elegant',    n:'Draghan', type:'Dragon', team:[[130,52],[148,51],[142,52],[149,54]],say:'Peu de gens sont arrivés jusqu’aux dragons.'},
+ {k:'timea',              n:'Timéa',   type:'Rivale', team:[[18,53],[65,53],[112,53],[130,54],[6,56]],say:'Te voilà enfin ! La maîtresse de la Ligue, c’est moi. Montre-moi tout !'}
 ];
 
 const GRASS=['#8dbb78','#7fae6e','#a1ca86'],DEEP=['#6da169','#5f945e','#82b57a'],ROCKY=['#b3a58c','#a19379','#c6b99f'],ASH=['#a99a94','#988883','#bcafa8'],GOLD=['#b9bb72','#a9ab62','#cbcd88'],CLAY=['#c4a274','#b39164','#d6b689'];
@@ -200,7 +200,7 @@ const ZONES={
  v2:{name:'Pierrebrune',g:[4,2],kind:'town',pal:ROCKY,size:[28,26],links:{s:'foret',e:'r3'},
   plan(){frame();P([13,8,2,18],[13,12,15,2],[6,14,8,2],[7,13,1,1],[13,9,6,1],[18,8,1,1],[13,20,8,1],[7,21,7,1]);scatter(40,()=>'f')},
   build:[gymB(1,4,8),bigB('musee',14,3,9,5,{roof:'#6b7f96',wall:'#efe8da'}),soinB(18,17),shopB(5,18),homeB('brune',4,3,3)],
-  npc:[npc('don','garde',11,17,0,'Éleveur','',{gift:1}),npc('petite','rousse',21,10,0,'Habitante','Le musée expose des fossiles. La Route 3 commence à l’est, vers la montagne.')]},
+  npc:[npc('don','garde',11,17,0,'Éleveur','',{gift:1}),npc('petite','rousse',21,10,0,'Habitante','Basalte ? Ses créatures de pierre détestent la Plante, l’Eau et le Combat. Cherche dans la forêt ! La Route 3 commence à l’est, vers la montagne.')]},
  r3:{name:'Route 3',g:[7,2],kind:'route',pal:ROCKY,rock:1,size:[36,22],links:{w:'v2',e:'mont1'},hub:[17,14],hg:[[6,4,8,5],[22,4,9,5],[24,14,7,4],[5,15,8,4]],led:[[8,10,8],[21,11,10],[4,13,9]],thing:[sign(6,9,'ROUTE 3. À l’est, la montagne et ses deux étages.'),chest('w10',31,4,'baume',3)]},
  mont1:{name:'Montagne du Guet · 1er étage',g:[9,2],kind:'cave',set:'Red',links:{w:'r3'},warps:[{x:18,y:20,z:'mont2',tx:6,ty:19,d:3}],thing:[chest('w11',19,9,'lanterne',5)]},
  mont2:{name:'Montagne du Guet · 2e étage',kind:'cave',set:'Grey',links:{e:'r4'},at:'mont1',warps:[{x:5,y:19,z:'mont1',tx:17,ty:20,d:2},{x:8,y:4,z:'sommet',tx:5,ty:10,d:0}],thing:[chest('w12',5,6,'baume',4),chest('w13',19,20,'lanterne',5)]},
@@ -287,11 +287,11 @@ const HOME=[
 const ROOM={
  center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
   thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
- shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Tout est offert ici. Je ne sais pas comment il tient.'}],
+ shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Il remplit ses rayons à mesure que tu gagnes des badges. Reviens de temps en temps.'}],
   thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de potions.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de Poké Balls.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
  musee:()=>({title:'Musée',floor:'floorLab',wall:'wallLab',win:[['porthole',3],['porthole',5]],npc:[{k:'assistant',x:8,y:4,d:0,n:'Conservatrice',s:'visiteuse',gift:138,gl:15},{k:'petite',s:'client',x:4,y:6,d:1,n:'Visiteur',t:'Ces pierres étaient vivantes, il y a très longtemps. Ça donne le tournis.'}],
   thing:[deco('rockRed',2,3,'Une coquille en spirale, prise dans la pierre.'),deco('rockGrey',4,3,'Une empreinte de carapace. Très ancienne.'),deco('rockCliff',6,3,'Un éclat de roche tombé du ciel, dit l’étiquette.'),deco('machine',8,2,'Un appareil qui réveille les fossiles.',{w:2}),deco('vase',1,7),deco('vase',9,7)]}),
- magasin:()=>({title:'Grand magasin',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'vendeur',x:8,y:2,d:0,n:'Vendeur',shop:1},{k:'mamie',x:5,y:5,d:0,n:'Cliente',t:'Je viens pour un article et je repars avec douze. Tout est offert, il faut dire.'}],
+ magasin:()=>({title:'Grand magasin',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:.9},{k:'vendeur',x:8,y:2,d:0,n:'Vendeur',shop:.9},{k:'mamie',x:5,y:5,d:0,n:'Cliente',t:'Dix pour cent de moins que partout ailleurs ! Je viens pour un article et je repars avec douze.'}],
   thing:[...counter(1,3,'',{over:1}),...counter(7,3,'',{over:1}),...[4,5,6].map(x=>deco('drawers',x,2,'Des rayons bien garnis.')),...[1,2,3,7,8,9].map(x=>deco('crate',x,6,'Des promotions empilées avec soin.'))]}),
  manoir:()=>({title:'Manoir',floor:'floorHouse',wall:'wallHouse',npc:[{k:'mamie',s:'dandy',x:5,y:4,d:0,n:'Châtelain',gift:133,gl:25}],
   thing:[deco('drawers',1,2,'Des lettres jamais ouvertes.'),deco('screenPC',3,2,'Un vieil écran, encore tiède.'),deco('bouquet',7,2),deco('vase',9,2,'Un vase hors de prix. Recule doucement.'),...counter(1,6,'Le couvert est mis pour douze.'),deco('bouquet',9,7)]}),
