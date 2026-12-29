@@ -168,7 +168,6 @@ const MONSTERS={img:'monsters',x:10,y:10,w:130,h:165,cols:15,count:151,
  front:{dx:1, dy:36, s:64,shiny:65},
  back: {dx:1, dy:101,s:64,shiny:65}
 };
-const SHINY_RATE=1/512; // chance qu'une créature sauvage soit chromatique
 
 /* Pièces complètes de Start.png, posées telles quelles. sx, sy : coin haut gauche, grille de 16 px.
    grid : une ligne par rangée, # = meuble ou mur, . = sol. entry : case d'arrivée. exits : colonnes du paillasson. */

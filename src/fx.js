@@ -18,15 +18,21 @@ const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
 
 /* ---------- Types et statuts ---------- */
-const TYPE_ICON={seve:[0,50],braise:[64,34],maree:[96,34],foudre:[32,50],roche:[32,18],vent:[64,2]}; // pas d'icône Fée dans la planche
-function typeTag(t){const p=TYPE_ICON[t],u=p&&imgURL({img:'types',sx:p[0],sy:p[1],sw:32,sh:12});return u?`<img class="ty" alt="${TYPES[t][0]}" title="${TYPES[t][0]}" src="${u}">`:`<u class="ty" style="background:${TYPES[t][1]}">${TYPES[t][0]}</u>`}
-// by : type d'attaque qui l'inflige, p : probabilité. Une créature du même type y est insensible.
+const TYPE_ICON={normal:[0,2],combat:[32,2],vent:[64,2],poison:[96,2],sol:[0,18],roche:[32,18],insecte:[64,18],spectre:[96,18],acier:[0,34],braise:[64,34],maree:[96,34],seve:[0,50],foudre:[32,50],psy:[64,50],glace:[96,50],dragon:[0,66],tenebres:[32,66]};
+// Le type Fée n'est pas dans la planche : étiquette 32 x 12 dessinée dans le même style
+const FAIRY=[['11111','10000','11110','10000','10000','10000','10000'],['01110','10001','10001','11111','10001','10001','10001'],['111','010','010','010','010','010','111'],['11110','10001','10001','11110','10100','10010','10001'],['10001','10001','01010','00100','00100','00100','00100']];
+let fairyURL='';
+const fairyTag=()=>fairyURL||=layer(32,12,x=>{x.fillStyle='#e89ac4';x.fillRect(1,0,30,12);x.fillRect(0,1,32,10);x.fillStyle='#c8649a';x.fillRect(1,11,30,1);
+ for(const[c,d]of[['#6b2f50',1],['#ffffff',0]]){x.fillStyle=c;let X=3;for(const g of FAIRY){g.forEach((r,j)=>[...r].forEach((v,i)=>v==='1'&&x.fillRect(X+i+d,2+j+d,1,1)));X+=g[0].length+1}}}).toDataURL();
+function typeTag(t){const p=TYPE_ICON[t],[n,c]=TYPES[t],u=p?imgURL({img:'types',sx:p[0],sy:p[1],sw:32,sh:12}):SHEET.types&&fairyTag();return u?`<img class="ty" alt="${n}" title="${n}" src="${u}">`:`<u class="ty" style="background:${c}">${n}</u>`}
+const typeTags=id=>dex(id).ts.map(typeTag).join(' ');
+// by : types d'attaque qui l'infligent, p : probabilité. Une créature de ce type, ou du type safe, y est insensible.
 const STATUS={
- brn:{n:'Brûlé',   by:'braise',p:.15,at:[6,88],  got:'est brûlé !'},
- par:{n:'Paralysé',by:'foudre',p:.2, at:[38,80], got:'est paralysé !'},
- psn:{n:'Poison',  by:'seve',  p:.15,at:[6,80],  got:'est empoisonné !'},
- frz:{n:'Gelé',    by:'maree', p:.08,at:[102,80],got:'est gelé !'},
- slp:{n:'Endormi', by:'brume', p:.12,at:[70,80], got:'s’endort !'}
+ brn:{n:'Brûlé',   by:['braise'],p:.15,at:[6,88],  got:'est brûlé !'},
+ par:{n:'Paralysé',by:['foudre'],p:.2, at:[38,80], got:'est paralysé !'},
+ psn:{n:'Poison',  by:['poison'],safe:'acier',p:.2,at:[6,80],  got:'est empoisonné !'},
+ frz:{n:'Gelé',    by:['glace'],p:.12,at:[102,80],got:'est gelé !'},
+ slp:{n:'Endormi', by:['brume','psy'],p:.12,at:[70,80], got:'s’endort !'}
 };
 function statusTag(c){const s=STATUS[c.st];if(!s)return'';const u=imgURL({img:'types',sx:s.at[0],sy:s.at[1],sw:20,sh:8});return u?`<img class="st" alt="${s.n}" title="${s.n}" src="${u}">`:`<u class="ty" style="background:#7a5aa0">${s.n}</u>`}
 
@@ -65,7 +71,10 @@ const FX={bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],g
  arc:['around','spark'],eclat:['bolt','bolt'],herisse:['rise','note'],essor:['aura','ring'],ecorce:['aura','shield'],lustre:['aura','shield'],carapace:['aura','shield'],rosee:['rise','star'],
  tison:['shot','ember','boom'],brasier:['pillars','flame'],poudre:['swirl','blaze'],cendre:['fog','cloud'],
  clapot:['shot','bubble','pop'],plonge:['stream','jet','splash'],bave:['shot','heart'],
- pince:['shot','rock','impact'],eboulis:['fall','rock','impact'],graines:['shot','leaf','slash'],souffle:['whirl','tornado'],songe:['magic','finger','shine']};
+ pince:['shot','rock','impact'],eboulis:['fall','rock','impact'],graines:['shot','leaf','slash'],souffle:['whirl','tornado'],songe:['magic','finger','shine'],
+ massif:['hit','impact'],solaire:['stream','star','boom'],lameair:['whirl','tornado'],givre:['around','shine'],glacial:['shot','shine','shine'],paume:['hit','impact'],pied:['hit','impact'],
+ dard:['shot','toxic','pop'],acide:['stream','toxic','pop'],boue:['shot','rock','impact'],secousse:['fall','rock','impact'],onde:['around','ring'],choc:['swirl','ring'],piqure:['hit','slash'],elytre:['hit','slash'],
+ hantise:['fog','cloud'],ombre:['shot','toxic','boom'],drake:['shot','blaze','boom'],serre:['hit','slash'],machoire:['bite'],fer:['hit','slash'],metal:['shot','star','shine'],feerie:['shot','heart','star'],lunaire:['magic','star','shine']};
 // Joue l'effet : a = lanceur, b = cible. Renvoie false si la planche n'est pas prête
 async function playFx(kind,k,k2,a,b){const F=FRAMES[k]||FRAMES.jawT,G=FRAMES[k2];if(!B||!spr(F[0]))return false;
  const now=performance.now(),L=[];let end=0;

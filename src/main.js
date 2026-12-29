@@ -3,17 +3,21 @@ const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const fresh=()=>({z:'port',x:11,y:9,d:0,fx:11,fy:8,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3,soin:2},seen:{25:2},f:{},badges:[],heal:null,snd:true,hero:'hero'});
+const fresh=()=>({z:'port',x:11,y:9,d:0,fx:11,fy:8,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3,soin:2},seen:{25:2},shiny:{},f:{},badges:[],heal:null,snd:true,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel (l'ancienne carte = Route 1 au-dessus du village)
 function upgrade(s){if(!ZONES[s.z]){const v=s.y>=27;s.z=v?'port':'r1';if(v){s.y-=27;s.fy=Math.max(0,s.fy-27)}}
  if(!HEROES[s.hero])s.hero='hero';
  s.bag.soin??=2;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
- const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;return s}
+ const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
+ // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
+ for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.pp=dex(c.id).m.map((m,j)=>Math.min(c.pp?.[j]??MOVES[m].u,MOVES[m].u))}
+ s.shiny??={};for(const c of[...s.team,...s.box])if(c.shiny)s.shiny[c.id]=2; // carnet : 1 = aperçue chromatique, 2 = capturée
+ return s}
 // Tant qu'une image n'est pas chargée, on dessine un jeton numéroté
 const tokens={},watched=new WeakSet(),drawnBy=creature;
 const token=id=>{const c=dex(id);return tokens[c.id]??=layer(64,64,x=>{x.fillStyle='#241f3a';x.beginPath();x.arc(32,36,25,0,7);x.fill();x.fillStyle=TYPES[c.t][1];x.beginPath();x.arc(32,36,22,0,7);x.fill();x.fillStyle='#fff3d9';x.font='bold 18px system-ui';x.textAlign='center';x.fillText(c.id,32,42)})};
-creature=(id,back,size,shiny)=>{const m=monster(id,back?'back':'front',shiny);if(m)return m;if(!SHEET_ERR.monsters)return token(id);
- const s=drawnBy(id,back,size);if(!(s instanceof HTMLImageElement))return s;
+creature=(id,back,shiny)=>{const m=monster(id,back?'back':'front',shiny);if(m)return m;if(!SHEET_ERR.monsters)return token(id);
+ const s=drawnBy(id,back);if(!(s instanceof HTMLImageElement))return s;
  if(!watched.has(s)){watched.add(s);let n=0;s.addEventListener('error',()=>{if(++n>2)s.onerror=null})} // pas de relance sans fin
  return s.naturalWidth?s:token(id)};
 const valid=d=>d&&Array.isArray(d.team)&&d.team.length&&d.team.every(c=>dex(c.id));
@@ -45,10 +49,10 @@ async function speak(n){
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Timéa : Traverse la forêt au nord : la première arène est à Pierrebrune.']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
- const r=await fight([make(74,6),make(37,7)],{name:'Timéa'});
+ const r=await fight([make(52,6),make(37,7)],{name:'Timéa'});
  if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','La Forêt des Aiguilles est au nord. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
-function fight(foes,opt){for(const c of foes)S.seen[c.id]??=1;return battle(foes,opt)}
+function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}return battle(foes,opt)}
 async function challenge(i){const g=GYMS[i];
  if(S.badges.includes(i))return dialog([`${g.n} : Tu portes déjà le Badge ${g.b}. Fais-lui honneur !`]);
  await dialog([`${g.n} : ${g.say}`]);
@@ -101,7 +105,7 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  for(const n of NPC)E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);drawPerson(cx,n,n.d,0,n.x*T,n.y*T)}]);
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
   E.push([py+T+.2,()=>{sh(px,py);drawPerson(cx,{k:S.hero},S.d,fr,px|0,py|0,!!mv&&run)}]);
-  E.push([fy+T+.1,()=>{sh(fx,fy);const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,34);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
+  E.push([fy+T+.1,()=>{sh(fx,fy);const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,ld.shiny);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
  E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());cx.setTransform(1,0,0,1,0,0);
  if(mode!=='title'&&toast&&t-toast<2200){cx.font='700 14px "Pixelify Sans",system-ui';const w=cx.measureText(ZONE.name).width+20;cx.fillStyle='#241f3a';cx.fillRect(6,6,w+4,28);cx.fillStyle='#fff3d9';cx.fillRect(8,8,w,24);cx.fillStyle='#241f3a';cx.fillText(ZONE.name,18,25)}
  if(B&&B.wipe<1){cx.fillStyle='#241f3a';for(let i=0;i<9;i++){const w=W*(1-B.wipe);cx.fillRect(i%2?W-w:0,i*H/9,w,H/9+1)}}}
@@ -112,14 +116,36 @@ const medal=(g,on)=>`<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden
 function menu(tab='team'){if(mode!=='world'||mv)return;mode='menu';held=null;$('sheet').hidden=false;sheet(tab)}
 function closeMenu(){$('sheet').hidden=true;mode='world';save()}
 const known=id=>S.full?2:S.seen[id]; // carnet complété depuis les options : la vraie progression reste dans S.seen
-function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTag(dex(c.id).t)}</span><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
+const bar=(v,max,c='#35948a')=>`<i class="bar"><i style="width:${Math.min(100,100*v/max)}%;background:${c}"></i></i>`;
+const portrait=(id,shiny)=>{const c=monster(id,'front',shiny);return`<img class="face" alt="" src="${c?c.url??=c.toDataURL():iconURL(id)}">`};
+let backTo=0; // position de la liste, pour y revenir
+const detail=(tab,html)=>{const s=$('body');s.innerHTML=`<button data-k="back" data-tab="${tab}">← Retour</button>${html}`;s.scrollTop=0;if(KB)s.querySelector('button').focus()};
+// Fiche d'un individu : nature, valeurs individuelles, statistiques réelles
+function monSheet(c){const n=NATURES[c.nature],num=v=>v.toFixed(1).replace('.',','),val=i=>i?num(stat(c,i)):maxHp(c);
+ detail('team',`<div class="fiche">${portrait(c.id,c.shiny)}<h3>${label(c)}</h3><p>Niv. ${c.l} ${typeTags(c.id)} ${statusTag(c)}</p></div>
+ <p><b>PV</b> ${c.hp}/${maxHp(c)}${bar(c.hp,maxHp(c),'#3f9f62')}<b>Expérience</b> ${c.xp}/${need(c.l)}${bar(c.xp,need(c.l),'#6b7ff0')}</p>
+ <h3>Nature : ${n.n}</h3><p>${n.up?`+10 % ${STATS[n.up]}, −10 % ${STATS[n.down]}`:'Neutre : aucun bonus, aucun malus'}</p>
+ <h3>Statistiques</h3><table><tr><th>Stat</th><th>Valeur</th><th>IV</th></tr>${STATS.map((s,i)=>`<tr><th>${s}${n.up===i?' <b class="up">▲</b>':n.down===i&&i?' <b class="down">▼</b>':''}</th><td>${val(i)}</td><td>${c.ivs[i]}/${IV_MAX}${bar(c.ivs[i],IV_MAX,c.ivs[i]===IV_MAX?'#e0a21d':'#35948a')}</td></tr>`).join('')}<tr><th>Total</th><td></td><td>${c.ivs.reduce((a,b)=>a+b)}/${IV_MAX*STATS.length}</td></tr></table>`)}
+// Faiblesses et résistances d'une espèce, d'après le tableau d'efficacité
+const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'],[.25,'Résiste ×0,25'],[0,'Insensible']].map(([v,n])=>{const l=Object.keys(TYPES).filter(t=>effect(t,id)===v);return l.length?`<p class="match"><b>${n}</b><br>${l.map(typeTag).join(' ')}</p>`:''}).join('');
+// Fiche d'une espèce dans le carnet
+function speciesSheet(id,shiny){const c=dex(id),h=habitats(id),sh=S.shiny[id];
+ detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
+ <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
+ <h3>Face aux attaques</h3>${matchups(id)}
+ <h3>Où la trouver</h3>${h.length?`<ul class="zones">${h.map(z=>`<li><span><b>${z.zone}</b><small>${z.where} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`:'<p>Zone inconnue / Don spécial</p>'}`)}
+let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
+function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTags(c.id)}</span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
- if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
+ if(tab==='team')s.innerHTML=`<p>Touche une créature pour voir sa fiche.</p><ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
  if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
- if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}</b>${typeTag(c.t)}<small>${known(c.id)===2?c.d:'Aperçue'}</small></span></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
+ if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
+ if(k==='mon'){backTo=$('body').scrollTop;return monSheet((b.dataset.from==='team'?S.team:S.box)[i])}
+ if(k==='species'){if(b.dataset.s===undefined)backTo=$('body').scrollTop;return speciesSheet(i,!!b.dataset.s)}
+ if(k==='back'){sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
  if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
@@ -182,7 +208,7 @@ addEventListener('keydown',e=>{if(!$('prof').hidden){if(!e.repeat&&(e.code==='En
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
 
-function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();loadZone(S.z);if(blocked(S.x,S.y)){loadZone('port');Object.assign(S,{z:'port',x:11,y:9,fx:11,fy:8})}
+function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();if(s)save();loadZone(S.z);if(blocked(S.x,S.y)){loadZone('port');Object.assign(S,{z:'port',x:11,y:9,fx:11,fy:8})}
  $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(!s){await profIntro();S.hero=await pickHero();save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
  if(d?.on)$('go').click();
  size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}

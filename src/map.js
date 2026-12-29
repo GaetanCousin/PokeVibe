@@ -93,24 +93,26 @@ const pathTile=()=>ZONE.kind==='town'?'pathTown':ZONE.rock&&tileOK('pathMount')?
 const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
 const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 
-/* Rencontres : [numéro, niveau min, niveau max, poids] */
+// Rareté : poids dans le tirage d'une zone, et nom affiché dans le carnet
+const RARITY={common:50,uncommon:30,rare:15,veryRare:5},RARITY_NAME={common:'Commune',uncommon:'Peu commune',rare:'Rare',veryRare:'Très rare'};
+/* Rencontres : [numéro, niveau min, niveau max, rareté] */
 const WILD={
- r1:{land:[[16,2,4,40],[19,2,4,40],[21,3,5,20]]},
- foret:{land:[[10,4,6,30],[13,4,6,30],[11,5,7,15],[14,5,7,15],[25,4,7,10]]},
- r2:{land:[[29,8,11,20],[32,8,11,20],[39,8,11,12],[43,8,12,18],[52,9,12,15],[69,8,12,15]]},
- r3:{land:[[43,13,16,16],[69,13,16,16],[52,13,17,16],[56,14,18,18],[58,14,18,14],[77,15,18,10],[39,13,16,10]]},
- r4:{land:[[77,27,32,18],[84,27,32,20],[102,28,33,16],[111,28,33,16],[58,27,32,14],[123,30,34,6],[56,27,32,10]]},
- r5:{land:[[111,44,48,20],[128,44,48,20],[84,44,47,16],[102,44,48,16],[127,45,48,12],[123,45,48,12],[77,44,48,14]]},
- grotte:{land:[[41,10,14,36],[74,10,14,30],[66,11,15,18],[104,12,15,12],[95,13,16,4]]},
- abime:{land:[[41,18,22,25],[74,18,23,24],[66,19,23,20],[104,19,24,18],[95,21,25,13]]},
- mont:{land:[[74,15,19,30],[66,15,19,26],[41,15,18,18],[104,16,20,16],[95,17,21,10]]},
- parc:{land:[[113,25,33,18],[115,26,34,22],[137,25,33,20],[143,30,35,12],[147,25,32,18]],water:[[129,20,25,60],[147,25,32,10],[60,20,26,30]]},
- port:{water:[[129,10,10,1]]},
- v2:{water:[[129,10,14,40],[60,12,16,20],[54,12,16,15],[118,12,16,20],[116,12,16,5]]},
- mer1:{land:[[72,36,39,34],[54,36,39,18],[60,36,39,18],[118,36,39,18],[120,36,40,12]],water:[[129,34,38,34],[118,36,40,22],[116,36,40,22],[120,36,40,12],[60,36,40,10]]},
- v6:{water:[[129,37,41,30],[72,37,41,25],[116,37,41,25],[120,37,42,20]]},
- mer2:{land:[[72,40,43,34],[116,40,43,22],[120,40,43,20],[54,40,43,14],[131,42,44,4]],water:[[129,39,43,28],[116,40,44,24],[118,40,44,20],[120,40,44,18],[131,42,44,10]]},
- v7:{water:[[129,42,44,35],[72,43,45,30],[116,43,45,20],[131,44,45,15]]}
+ r1:{land:[[16,2,4,'common'],[19,2,4,'common'],[21,3,5,'uncommon']]},
+ foret:{land:[[10,4,6,'common'],[13,4,6,'common'],[11,5,7,'uncommon'],[14,5,7,'uncommon'],[25,4,7,'rare']]},
+ r2:{land:[[29,8,11,'common'],[32,8,11,'common'],[39,8,11,'rare'],[43,8,12,'uncommon'],[52,9,12,'uncommon'],[69,8,12,'uncommon']]},
+ r3:{land:[[43,13,16,'common'],[69,13,16,'common'],[52,13,17,'uncommon'],[56,14,18,'uncommon'],[58,14,18,'uncommon'],[77,15,18,'rare'],[39,13,16,'rare']]},
+ r4:{land:[[77,27,32,'common'],[84,27,32,'common'],[102,28,33,'uncommon'],[111,28,33,'uncommon'],[58,27,32,'rare'],[123,30,34,'veryRare'],[56,27,32,'rare']]},
+ r5:{land:[[111,44,48,'common'],[128,44,48,'uncommon'],[84,44,47,'common'],[102,44,48,'uncommon'],[127,45,48,'rare'],[123,45,48,'rare'],[77,44,48,'uncommon']]},
+ grotte:{land:[[41,10,14,'common'],[74,10,14,'common'],[66,11,15,'uncommon'],[104,12,15,'rare'],[95,13,16,'veryRare']]},
+ abime:{land:[[41,18,22,'common'],[74,18,23,'common'],[66,19,23,'uncommon'],[104,19,24,'uncommon'],[95,21,25,'rare']]},
+ mont:{land:[[74,15,19,'common'],[66,15,19,'common'],[41,15,18,'uncommon'],[104,16,20,'uncommon'],[95,17,21,'rare']]},
+ parc:{land:[[113,25,33,'rare'],[115,26,34,'uncommon'],[137,25,33,'common'],[143,30,35,'veryRare'],[147,25,32,'common']],water:[[129,20,25,'common'],[147,25,32,'rare'],[60,20,26,'uncommon']]},
+ port:{water:[[129,10,10,'common']]},
+ v2:{water:[[129,10,14,'common'],[60,12,16,'uncommon'],[54,12,16,'uncommon'],[118,12,16,'uncommon'],[116,12,16,'veryRare']]},
+ mer1:{land:[[72,36,39,'common'],[54,36,39,'uncommon'],[60,36,39,'uncommon'],[118,36,39,'uncommon'],[120,36,40,'rare']],water:[[129,34,38,'common'],[118,36,40,'uncommon'],[116,36,40,'uncommon'],[120,36,40,'rare'],[60,36,40,'rare']]},
+ v6:{water:[[129,37,41,'common'],[72,37,41,'uncommon'],[116,37,41,'uncommon'],[120,37,42,'rare']]},
+ mer2:{land:[[72,40,43,'common'],[116,40,43,'uncommon'],[120,40,43,'uncommon'],[54,40,43,'rare'],[131,42,44,'veryRare']],water:[[129,39,43,'common'],[116,40,44,'uncommon'],[118,40,44,'uncommon'],[120,40,44,'rare'],[131,42,44,'veryRare']]},
+ v7:{water:[[129,42,44,'common'],[72,43,45,'uncommon'],[116,43,45,'uncommon'],[131,44,45,'rare']]}
 };
 
 /* Arènes, dans l'ordre conseillé */
@@ -249,7 +251,11 @@ function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);i
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
  const t=ZONES[l],o=OPP[d],[w,h]=dims(t),v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
  return{z:l,x:v?p:d==='e'?0:w-1,y:v?(d==='n'?h-1:0):p,d:{s:0,n:1,w:2,e:3}[d]}}
-function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*l.reduce((a,w)=>a+w[3],0);const w=l.find(w=>(r-=w[3])<0)||l[0];const c=make(w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)));if(Math.random()<SHINY_RATE)c.shiny=true;return c}
+const weigh=l=>l.reduce((a,w)=>a+RARITY[w[3]],0);
+// Toutes les zones où une espèce apparaît, avec sa vraie probabilité par rencontre
+const TERRAIN={land:z=>({cave:'Grotte',sea:'Hauts-fonds'})[z.kind]||'Hautes herbes',water:()=>'Pêche'};
+const habitats=id=>Object.entries(WILD).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*RARITY[w[3]]/weigh(l)}))));
+function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
 const paint=()=>layer(MW*T,MH*T,x=>{
  if(picOK()){x.imageSmoothingEnabled=false;x.drawImage(SHEET[ZONE.pic.img],ZONE.pic.sx,ZONE.pic.sy,MW*16,MH*16,0,0,MW*T,MH*T);x.fillStyle='#17141f';x.fillRect(0,0,MW*T,10);return} // la bande blanche du haut est la marge de la planche

@@ -3,10 +3,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:ms));
 let B=null;
 const ARRIVE={herbe:'sort des hautes herbes',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const pick=a=>a[Math.random()*a.length|0];
-function mult(m,foe){return EFF[m.t]?.[dex(foe.id).t]??1}
-function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7:1),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).t===m.t?1.2:1)*mult(m,b.c)*(crit?1.5:1)*(.88+Math.random()*.12)))}
+const mult=(m,foe)=>effect(m.t,foe.id);
+function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7:1),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).ts.includes(m.t)?1.2:1)*mult(m,b.c)*(crit?1.5:1)*(.88+Math.random()*.12)))}
 const side=c=>({c,atk:0,def:0,x:0,o:1,hit:0,s:1,show:c.hp});
-function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m;el.innerHTML=`<b>${label(c)}</b><span>Niv. ${c.l}</span><i class="bar"><i style="width:${p*100}%;background:${p>.5?'#3f9f62':p>.22?'#e0a21d':'#d8483d'}"></i></i>${mine?`<small>${Math.max(0,c.hp)} / ${m} PV ${statusTag(c)}</small><i class="bar xp"><i style="width:${c.xp/need(c.l)*100}%"></i></i>`:`<small>${typeTag(dex(c.id).t)} ${statusTag(c)}</small>`}`}
+function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m;el.innerHTML=`<b>${label(c)}</b><span>Niv. ${c.l}</span><i class="bar"><i style="width:${p*100}%;background:${p>.5?'#3f9f62':p>.22?'#e0a21d':'#d8483d'}"></i></i>${mine?`<small>${Math.max(0,c.hp)} / ${m} PV ${statusTag(c)}</small><i class="bar xp"><i style="width:${c.xp/need(c.l)*100}%"></i></i>`:`<small>${typeTags(c.id)} ${statusTag(c)}</small>`}`}
 function cards(){card($('foe'),B.foe,0);card($('me'),B.me,1)}
 const say=async(t,ms=1050)=>{$('msg').textContent=t;$('msg').hidden=false;await sleep(ms)};
 function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML='';list.forEach(o=>{const b=document.createElement('button');b.className=o.cls||'';b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{beep(520,.04);p.innerHTML='';B.back=null;r(o.v)};p.append(b)});
@@ -17,6 +17,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');cards();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
  await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
+ if(B.foe.c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${dex(B.foe.c.id).n} est chromatique !`,1900)}
  let end=null;
  // Une créature vient-elle de tomber ? Met fin au combat ou fait entrer la suivante
  const ko=async()=>{if(B.foe.c.hp<=0){end=await foeDown();return true}
@@ -28,7 +29,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   let mv=null;
   if(act==='atk'){const c=B.me.c,ms=dex(c.id).m;
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
-   else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv',h:`<b>${m.n}</b><small>${typeTag(m.t)} ${c.pp[i]}/${m.u}${e>1?' · efficace':e<1?' · faible':''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
+   else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv',h:`<b>${m.n}</b><small>${typeTag(m.t)} ${c.pp[i]}/${m.u}${e>1?' · efficace':!e?' · sans effet':e<1?' · faible':''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
    const it=await choose([{v:'lanterne',off:!S.bag.lanterne||opt.name,cls:'mv obj',h:`${itemImg('lanterne')}<span><b>Poké Ball ×${S.bag.lanterne}</b><small>Capture une créature</small></span>`},{v:'baume',off:!S.bag.baume||B.me.c.hp>=maxHp(B.me.c),cls:'mv obj',h:`${itemImg('baume')}<span><b>Potion ×${S.bag.baume}</b><small>Rend 20 PV</small></span>`},{v:'soin',off:!S.bag.soin||!B.me.c.st,cls:'mv obj',h:`${itemImg('soin')}<span><b>Total Soin ×${S.bag.soin}</b><small>Guérit un statut</small></span>`}],1);if(!it)continue;
    S.bag[it]--;if(it==='baume'){B.me.c.hp=Math.min(maxHp(B.me.c),B.me.c.hp+20);cards();beep(700,.12);await playFx('rise','star','',B.me,B.me);await say('La Potion fait effet.')}
@@ -51,8 +52,8 @@ async function ready(a){const c=a.c,n=dex(c.id).n;
  if(c.st==='frz'){if(Math.random()<.25){c.st=null;cards();await say(`${n} n’est plus gelé !`);return true}await say(`${n} est gelé !`);return false}
  if(c.st==='par'&&Math.random()<.25){await playFx('around','spark','',a,a);await say(`${n} est paralysé ! Il ne peut pas attaquer.`);return false}
  return true}
-async function afflict(b,m){if(b.c.st||b.c.hp<=0||dex(b.c.id).t===m.t)return;const k=Object.keys(STATUS).find(k=>STATUS[k].by===m.t);
- if(!k||Math.random()>=STATUS[k].p)return;b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();beep(240,.2);await say(`${dex(b.c.id).n} ${STATUS[k].got}`)}
+async function afflict(b,m){if(b.c.st||b.c.hp<=0)return;const k=Object.keys(STATUS).find(k=>STATUS[k].by.includes(m.t));
+ if(!k||dex(b.c.id).ts.some(t=>STATUS[k].by.includes(t)||STATUS[k].safe===t)||Math.random()>=STATUS[k].p)return;b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();beep(240,.2);await say(`${dex(b.c.id).n} ${STATUS[k].got}`)}
 // Fin de tour : poison et brûlure
 async function suffer(s){const c=s.c,d={psn:10,brn:14}[c.st];if(!d||c.hp<=0)return;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(maxHp(c)/d)));
  await playFx(c.st==='psn'?'rise':'around',c.st==='psn'?'toxic':'ember','',s,s);cards();beep(180,.12);await say(`${dex(c.id).n} souffre ${c.st==='psn'?'du poison':'de sa brûlure'}.`)}
@@ -63,10 +64,11 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
   if(m.fx==='heal'){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.ceil(maxHp(a.c)*.4));cards();await say(`${n} reprend des forces.`)}
   else if(up){const cap=a[k]>=3;a[k]=Math.min(3,a[k]+1);await say(cap?'Aucun effet de plus.':`${k==='atk'?'L’attaque':'La défense'} de ${n} monte.`)}
   else{const cap=b.def<=-2;b.def=Math.max(-2,b.def-1);await say(cap?'Aucun effet de plus.':`La défense de ${dex(b.c.id).n} baisse.`)}return}
+ if(!mult(m,b.c)){await say(`Aucun effet sur ${dex(b.c.id).n}…`);return}
  for(const x of[8,18,26,12,0]){a.x=x*d;await sleep(34)}
  const shown=fx[0]==='bite'?await playFx('bite','','',a,b):await playFx(fx[0],fx[1],fx[2]||'',a,b);
  const crit=Math.random()<.07,dm=damage(a,b,m,crit),e=mult(m,b.c);b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);b.hit=1;beep(e>1?140:200,.12,'square');cards();await sleep(420);b.hit=0;
- if(crit)await say('En plein dans le mille !',800);if(e>1)await say('C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);await afflict(b,m)}
+ if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);await afflict(b,m)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await gain(B.me.c,Math.round((9+f.l*5)*(B.opt.name?1.4:1)));
@@ -79,7 +81,7 @@ async function lantern(){const c=B.foe.c;await say('Tu lances une Poké Ball…'
  const ok=Math.random()<.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0);const n=ok?3:1+(Math.random()*2|0);
  for(let i=0;i<n;i++){B.lan.g=1;beep(360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){B.lan.o=2;await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say(`Oh non ! ${dex(c.id).n} s’est libéré !`);return false}
- beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;
+ beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend au laboratoire.')}return true}
 
 function drawBattle(x,W,H,t){const hz=H*.46|0,fx=W*.71,fy=hz+34,mx=W*.27,my=Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my]);
@@ -92,7 +94,7 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,fx=W*.71,fy=hz+34,mx=W*.27,my=Math
  for(let i=0;i<W/28;i++)x.drawImage(HEATH[i%3],i*30-6,hz-16);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
  disc(fx,fy,60);disc(mx,my,74)}
- const sp=(s,bk,a,b,z)=>{if(s.o<=0||s.hit&&(t/60|0)%2)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;x.globalAlpha=s.o;x.drawImage(creature(s.c.id,bk,0,s.c.shiny),a-q/2+s.x|0,b-q+bob+(1-s.o)*30|0,q,q);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
+ const sp=(s,bk,a,b,z)=>{if(s.o<=0||s.hit&&(t/60|0)%2)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;x.globalAlpha=s.o;x.drawImage(creature(s.c.id,bk,s.c.shiny),a-q/2+s.x|0,b-q+bob+(1-s.o)*30|0,q,q);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
  sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,128);
  drawFx(x,s=>s===B.me?[mx,my-54]:[fx,fy-46],performance.now());
