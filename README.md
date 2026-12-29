@@ -28,6 +28,7 @@ Puis ouvrir http://localhost:8000
 - `src/ambience.js` : musiques composées par code, cycle jour/nuit, météo
 - `src/fx.js` : objets et prix, effets d'attaque, statuts, décors de combat, intro du professeur
 - `src/battle.js` : combat, capture, expérience
+- `src/hud.js` : informations affichées en jeu (lieu, heure, équipe, action du bouton A), icônes
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
 
 La sauvegarde est automatique, dans le navigateur.
