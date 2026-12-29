@@ -27,6 +27,21 @@ creature=(id,back,shiny)=>{const m=monster(id,back?'back':'front',shiny);if(m)re
  return s.naturalWidth?s:token(id)};
 const valid=d=>d&&Array.isArray(d.team)&&d.team.length&&d.team.every(c=>dex(c.id));
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+/* Code de sauvegarde : PV1 (compressé) ou PV0, somme de contrôle, puis la partie en base64 */
+const sumOf=b=>{let h=2166136261;for(const v of b)h=Math.imul(h^v,16777619);return(h>>>0).toString(36)};
+const squeeze=async(b,S_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S_)).arrayBuffer());
+async function exportCode(){let b=new TextEncoder().encode(JSON.stringify(S)),v='PV0';if(window.CompressionStream)try{b=await squeeze(b,new CompressionStream('deflate-raw'));v='PV1'}catch{}
+ let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return`${v}.${sumOf(b)}.${btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}`}
+// Relit un code et le met au format actuel. Lève une erreur au message lisible s'il est inutilisable
+async function readCode(text){const fail=t=>{throw Object.assign(Error(t),{plain:1})},[v,sum,data,more]=text.replace(/\s+/g,'').split('.');
+ if(!/^PV[01]$/.test(v)||!data||more!==undefined)fail('Ce texte n’est pas un code de sauvegarde.');
+ let b;try{b=Uint8Array.from(atob(data.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}catch{fail('Le code est abîmé. Recopie-le en entier.')}
+ if(sumOf(b)!==sum)fail('Le code est incomplet ou modifié. Recopie-le en entier.');
+ if(v==='PV1'){if(!window.DecompressionStream)fail('Ce navigateur est trop ancien pour lire ce code.');b=await squeeze(b,new DecompressionStream('deflate-raw'))}
+ let s;try{const j=new TextDecoder().decode(b);if(/[<>]/.test(j))throw 0;s=JSON.parse(j);if(s.w>WORLD)fail('Ce code vient d’une version plus récente du jeu. Recharge la page, puis réessaie.');
+  const all=[...s.team,...(s.box||[]),...(s.grave||[])];if(!valid(s)||s.team.length>6||!all.every(c=>dex(c.id)&&!(c.id<1||c.id>DEX.length)&&Number.isInteger(c.l)&&c.l>0&&Number.isFinite(c.hp)&&Number.isFinite(c.xp)))throw 0;for(const k of['lanterne','baume'])if(!Number.isFinite(s.bag[k]))throw 0;
+  return upgrade(s)}catch(e){fail(e?.plain?e.message:'Ce code ne contient pas une partie valide.')}}
+const OLD=KEY+'-avant'; // partie remplacée par le dernier import
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}}
 function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 
@@ -51,7 +66,18 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(h?.t)return dialog([h.t]);
  if(h?.to)return travel(exitAt(x,y));
  if(x===S.fx&&y===S.fy){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
+// Dresseur qui voit le joueur : droit devant lui, à SIGHT cases au plus, sans obstacle entre les deux
+const spotter=()=>NPC.find(n=>{if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>SIGHT||!walk(map[S.y][S.x]))return false;const[a,b]=DIR[n.d];
+ for(let k=1;k<=SIGHT;k++){const x=n.x+a*k,y=n.y+b*k;if(x===S.x&&y===S.y)return true;if(!walk(map[y]?.[x])||blocked(x,y))return false}return false});
+// Défi : il s'avance jusqu'au joueur, combat, puis reprend sa place
+async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d:n.d0};n.alert=performance.now();beep(900,.12);await sleep(650);n.alert=0;
+ const[a,b]=DIR[n.d];while(Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>1){n.x+=a;n.y+=b;n.from={x:n.x-a,y:n.y-b,t:performance.now(),ms:190};await sleep(190)}
+ S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n});
+ const back=()=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:190*(Math.abs(n.x-home.x)+Math.abs(n.y-home.y))};Object.assign(n,home)};
+ if(r!=='win'){Object.assign(n,home,{from:null});return r==='lose'?lost():undefined}
+ S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`]);back()}
 async function speak(n){
+ if(n.tr){if(!S.f[n.tr])return defy(n);await dialog([`${n.n} : ${n.after}`]);return}
  if(n.gym!==undefined)return challenge(n.gym);
  if(n.l4!==undefined)return league(n);
  if(n.gift)return offer(n);
@@ -138,7 +164,7 @@ async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Ma
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
 async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
-async function step(){save();const c=map[S.y][S.x],sea=c==='w';if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
+async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(foe)return defy(foe);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
 
 function tick(t){const dt=Math.min(50,t-last);last=t;
@@ -174,7 +200,8 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  for(const o of THING)if(!seen(o))continue;else if(o.k==='barrier'&&!taken(o))E.push([o.y*T+T,()=>{for(let n=0;n<8;n++){cx.fillStyle=n%2?'#fff3d9':'#d8483d';cx.fillRect(o.x*T+n*8,o.y*T+10,8,9)}cx.fillStyle='#2b2838';cx.fillRect(o.x*T,o.y*T+19,T*2,2);cx.fillRect(o.x*T,o.y*T+6,5,22);cx.fillRect(o.x*T+T*2-5,o.y*T+6,5,22)}]);
   else if(o.k==='boss'&&!taken(o))E.push([o.y*T+T,()=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(o.x*T+T,o.y*T+27,26,7,0,0,7);cx.fill();cx.drawImage(creature(o.sp,false),o.x*T,o.y*T-34+(o.sleep?0:Math.sin(t/400)*2|0),64,64)}]);
  for(const o of THING)if(seen(o)&&!taken(o)&&!['barrier','boss'].includes(o.k)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'||o.k==='cut'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
- for(const n of NPC)if(seen(n))E.push([n.y*T+T,()=>{sh(n.x*T,n.y*T);drawPerson(cx,n,n.d,0,n.x*T,n.y*T)}]);
+ for(const n of NPC)if(seen(n)){let nx=n.x*T,ny=n.y*T,step=0;const m=n.from;if(m){const q=m.ms?(performance.now()-m.t)/m.ms:1;if(q>=1)n.from=null;else{nx=((m.x+(n.x-m.x)*q)*T)|0;ny=((m.y+(n.y-m.y)*q)*T)|0;step=[1,0,2,0][(t/95|0)%4]}}
+  E.push([ny+T,()=>{sh(nx,ny);drawPerson(cx,n,n.d,step,nx,ny);if(n.alert){const u=Math.min(1,(performance.now()-n.alert)/120),Y=ny-44-u*6|0;cx.fillStyle='#241f3a';cx.fillRect(nx+5,Y,22,26);cx.fillStyle='#fff3d9';cx.fillRect(nx+7,Y+2,18,22);cx.fillStyle='#d8483d';cx.fillRect(nx+14,Y+5,4,10);cx.fillRect(nx+14,Y+17,4,4)}}])}
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
   const up=mv?.jump?Math.sin(mv.t*Math.PI)*18|0:0,sea=map[S.y]?.[S.x]==='w';
   E.push([py+T+.2,()=>{if(sea){cx.fillStyle='rgba(230,247,238,.8)';cx.beginPath();cx.ellipse(px+16,py+28,20+Math.sin(t/200),8,0,0,7);cx.fill();cx.fillStyle='#8d6549';cx.beginPath();cx.ellipse(px+16,py+26,15,6,0,0,7);cx.fill();cx.fillStyle='#ffdc6a';cx.beginPath();cx.ellipse(px+16,py+24,14,5,0,0,7);cx.fill()}else sh(px,py);drawPerson(cx,{k:S.hero},S.d,sea?0:fr,px|0,(py|0)-up-(sea?3:0),!!mv&&(run||!!ZONE.fast)&&!sea)}]);
@@ -198,6 +225,20 @@ function gameOver(){S.over=true;save();mode='over';held=null;talk=null;$('msg').
   <h3>Ton parcours</h3><p>${caught} espèce${caught>1?'s':''} apprivoisée${caught>1?'s':''}, ${fallen.length} créature${fallen.length>1?'s':''} tombée${fallen.length>1?'s':''}${S.f.ligue?', Ligue vaincue':''}.</p><p>${fallen.map(c=>`${label(c)} (niv. ${c.l})`).join(', ')}</p>`;
  $('over').hidden=false;$('overb').scrollTop=0;beep(150,.6);if(KB)$('again').focus()}
 $('again').onclick=()=>newGame();
+// Remplace la partie en cours, en gardant l'ancienne de côté
+function resume(s){try{const now=mode==='title'?localStorage.getItem(KEY):JSON.stringify(S);if(now)localStorage.setItem(OLD,now)}catch{}
+ S=s;place();$('code').hidden=$('title').hidden=$('sheet').hidden=$('over').hidden=true;mv=null;held=null;mode='world';document.activeElement?.blur();save();beep(780,.2);if(S.over)gameOver()}
+// Prépare la carte de la partie S, et revient au village si la position n'est plus valable
+function place(){loadZone(S.z);if(S.nuz)bury();if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}else if(bg===null){S.z=regionAt(S.x,S.y);ZONE=ZONES[S.z];ZONE.id=S.z}}
+async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('codego'),tell=t=>msg.textContent=t;$('codeh').textContent=importing?'Restaurer une partie':'Ton code de sauvegarde';box.readOnly=!importing;box.value='';box.placeholder=importing?'Colle ton code ici':'';let ready=null;
+ const idle=()=>{ready=null;go.textContent=importing?'Vérifier le code':'Copier le code'};idle();tell(importing?'Colle le code en entier, il commence par PV.':'Garde-le dans une note ou envoie-le-toi. Il contient ta partie telle qu’elle est maintenant.');
+ $('codep').hidden=!importing||!navigator.clipboard?.readText;$('code').hidden=false;box.oninput=idle;$('codex').onclick=()=>$('code').hidden=true;
+ $('codep').onclick=async()=>{try{box.value=await navigator.clipboard.readText();idle();tell('Code collé. Vérifie-le avant de continuer.')}catch{tell('Collage refusé par le navigateur. Appuie longuement dans la case, puis choisis Coller.')}};
+ go.onclick=async()=>{if(!importing){try{await navigator.clipboard.writeText(box.value);tell('Code copié !')}catch{box.focus();box.select();tell('Copie automatique impossible. Le code est sélectionné : copie-le à la main.')}return}
+  if(ready)return resume(ready);
+  try{const s=await readCode(box.value);ready=s;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent='Reprendre cette partie';tell(`Partie trouvée : ${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(...s.team.map(c=>c.l))}. Elle remplacera la partie de cet appareil.`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
+ if(!importing){box.value=await exportCode()}else if(KB)box.focus()}
+$('restore').onclick=()=>codePanel(true);
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
 async function newGame(){await profIntro();const hero=await pickHero(),m=await pickModes(S);S=Object.assign(fresh(),{hero,...m});loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
 const MODES={rand:['Mode Aléatoire','Les 151 créatures peuvent apparaître partout. Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke','K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
@@ -230,10 +271,10 @@ function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><button class="
  if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul>${(l=>`<h3>Pierres évolutives</h3><p role="status">${sel||(l.length?'Choisis une créature à faire évoluer.':'Aucune créature de ton équipe ne réagit à une Pierre.')}</p><ul>${l.map(([c,i,e])=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l}</small></span><button data-k="stone" data-i="${i}" data-s="${e.stone}" ${S.bag[e.stone]?'':'disabled'}>${ITEM[e.stone].n}</button></li>`).join('')}</ul>`)(S.team.flatMap((c,i)=>(EVO[c.id]||[]).filter(e=>e.stone).map(e=>[c,i,e])))}<h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
  if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
- if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
+ if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Sauvegarde</h3><p>Copie ton code pour garder ta partie à l’abri ou la continuer sur un autre appareil.</p><button data-k="export">Voir mon code</button> <button data-k="import">Restaurer un code</button>${(()=>{try{return localStorage.getItem(OLD)}catch{}})()?' <button data-k="undo">Revenir à la partie d’avant</button>':''}<h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 // Carte Région : toucher un lieu affiche son nom
 function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`);spot(here)}
-function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`}
+function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`}
 $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingClientRect(),i=(e.clientX-r.left)/r.width*20-.5,j=(e.clientY-r.top)/r.height*16-.5;let best=null,m=1.6;for(const z in ZONES){const g=ZONES[z].g;if(!g)continue;const d=Math.hypot(g[0]-i,g[1]-j);if(d<m)m=d,best=z}if(best)spot(best);return}
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='mon'){backTo=$('body').scrollTop;return monSheet(({team:S.team,box:S.box,grave:S.grave})[b.dataset.from][i])}
@@ -248,6 +289,9 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='stone')return void useStone(i,b.dataset.s);
  if(k==='map'){backTo=$('body').scrollTop;return mapSheet()}
  if(k==='spot'){$('body').scrollTop=0;return spot(b.dataset.z)}
+ if(k==='export')return void codePanel(false);
+ if(k==='import')return void codePanel(true);
+ if(k==='undo'){let o=null;try{o=JSON.parse(localStorage.getItem(OLD))}catch{}if(valid(o))resume(upgrade(o));return}
  if(k==='tiles')return openTiles();
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
@@ -294,9 +338,9 @@ pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}
 const off=()=>{held=null;pad.dataset.d=''};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=off;
 $('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.();
 $('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
-document.oncontextmenu=e=>e.preventDefault();
+document.oncontextmenu=e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()};
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
-addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden)){KB=true;return} // boutons ordinaires : le navigateur s'en charge
+addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden&&$('code').hidden)){KB=true;if(e.code==='Escape')$('code').hidden=true;return} // boutons ordinaires : le navigateur s'en charge
  if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
  if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
@@ -306,7 +350,7 @@ addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
 
-function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();loadZone(S.z);if(S.nuz)bury();if(s)save();if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}
+function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();place();if(s)save();
  $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(S.over)return gameOver();if(!s){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
  if(d?.on)$('go').click();
  size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}

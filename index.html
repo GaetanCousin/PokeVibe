@@ -3,12 +3,12 @@
 <meta name="claude:search" content="Un RPG 2D de créatures à apprivoiser, en français et en pixel art original, jouable au pouce sur mobile ou au clavier. On explore un village côtier et un sentier de bruyères, on combat au tour par tour et on capture 151 créatures. Genre : monster tamer, jeu de rôle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=20261229i"></head><body>
+<link rel="stylesheet" href="style.css?v=20261229j"></head><body>
 <main>
  <section id="screen"><canvas id="cv" aria-label="Écran de jeu"></canvas>
   <div id="foe" class="card"></div><div id="me" class="card"></div>
   <p id="msg" role="status" hidden></p>
-  <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button></div>
+  <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button><button id="restore">J’ai un code de sauvegarde</button></div>
  </section>
  <section id="deck">
   <div id="pad" data-d="" role="group" aria-label="Croix directionnelle"><i></i><i></i><b class="u"></b><b class="d"></b><b class="l"></b><b class="r"></b></div>
@@ -21,12 +21,13 @@
  <section id="prof" hidden aria-label="Introduction"><canvas id="profc" width="240" height="160"></canvas><p id="proft" role="status"></p><button>Suite</button></section>
  <section id="pick" hidden aria-labelledby="pickt"><h2 id="pickt">Qui es-tu ?</h2><div id="heroes"></div></section>
  <section id="modes" hidden aria-labelledby="modet"><h2 id="modet">Quel défi ?</h2><div id="modeb"></div><button id="modego">C’est parti</button></section>
+ <section id="code" hidden aria-labelledby="codeh"><h2 id="codeh"></h2><textarea id="codet" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="codeh"></textarea><p id="codem" role="status"></p><div><button id="codep">Coller</button><button id="codego"></button></div><button id="codex">Fermer</button></section>
  <section id="tiles" hidden aria-label="Inspecteur de tuiles"><header><button data-s="terrain">Terrain</button><button data-s="buildings">Bâtiments</button><button data-s="caves">Grottes</button><button data-s="player">Joueur</button><button data-s="chars">PNJ</button><button data-s="fx">Effets</button><button data-s="items">Objets</button><button id="tclose">Fermer</button></header>
   <div id="tscroll"><div id="tbox"></div></div>
   <footer><output id="tout"></output><div><button data-z="-1" aria-label="Zoom arrière">−</button><b id="tzoom"></b><button data-z="1" aria-label="Zoom avant">+</button><button id="text">Étendre</button><button id="tcopy">Copier</button></div>
    <div><button data-m="-1,0" aria-label="Décaler d’un pixel à gauche">←</button><button data-m="1,0" aria-label="Décaler d’un pixel à droite">→</button><button data-m="0,-1" aria-label="Décaler d’un pixel en haut">↑</button><button data-m="0,1" aria-label="Décaler d’un pixel en bas">↓</button><small>Décaler de 1 px</small></div></footer></section>
 </main>
 <!-- ?v= : à changer à chaque mise à jour, pour que les navigateurs rechargent les fichiers -->
-<script src="src/pokedex151.js?v=20261229i"></script>
-<script src="src/creatures.js?v=20261229i"></script><script src="src/sprites.js?v=20261229i"></script><script src="src/tilesetConfig.js?v=20261229i"></script><script src="src/map.js?v=20261229i"></script><script src="src/world.js?v=20261229i"></script><script src="src/fx.js?v=20261229i"></script><script src="src/battle.js?v=20261229i"></script><script src="src/main.js?v=20261229i"></script>
+<script src="src/pokedex151.js?v=20261229j"></script>
+<script src="src/creatures.js?v=20261229j"></script><script src="src/sprites.js?v=20261229j"></script><script src="src/tilesetConfig.js?v=20261229j"></script><script src="src/map.js?v=20261229j"></script><script src="src/trainers.js?v=20261229j"></script><script src="src/world.js?v=20261229j"></script><script src="src/fx.js?v=20261229j"></script><script src="src/battle.js?v=20261229j"></script><script src="src/main.js?v=20261229j"></script>
 </body></html>
