@@ -74,6 +74,15 @@ const STAR = '<i class="star" role="img" aria-label="chromatique">★</i>';
 const label = c => dex(c.id).n + (c.shiny ? ' ' + STAR : '');
 const maxHp = c => 10 + c.l + Math.floor(potential(c, 0));
 const need = l => 14 * l;
+/* Évolutions : départ>arrivée:palier. Un nombre est un niveau, une lettre une Pierre (f feu, e eau, d foudre, p plante) */
+const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante'},EVO={};
+`1>2:16 2>3:32 4>5:16 5>6:36 7>8:16 8>9:36 10>11:7 11>12:10 13>14:7 14>15:10 16>17:18 17>18:36 19>20:20 21>22:20 23>24:22 25>26:d 27>28:22 29>30:16 30>31:p 32>33:16 33>34:p
+35>36:e 37>38:f 39>40:e 41>42:22 43>44:21 44>45:p 46>47:24 48>49:31 50>51:26 52>53:28 54>55:33 56>57:28 58>59:f 60>61:25 61>62:e 63>64:16 64>65:40 66>67:28 67>68:40 69>70:21 70>71:p
+72>73:30 74>75:25 75>76:40 77>78:40 79>80:37 81>82:30 84>85:31 86>87:34 88>89:38 90>91:e 92>93:25 93>94:40 96>97:26 98>99:28 100>101:30 102>103:p 104>105:28 109>110:35 111>112:42
+116>117:32 118>119:33 120>121:e 129>130:20 133>134:e 133>135:d 133>136:f 138>139:40 140>141:40 147>148:30 148>149:55`
+ .split(/\s+/).forEach(e=>{const[a,to,p]=e.split(/[>:]/);(EVO[a]??=[]).push(STONES[p]?{to:+to,stone:STONES[p]}:{to:+to,lv:+p})});
+const EVO_FROM={};for(const a in EVO)for(const e of EVO[a])EVO_FROM[e.to]={...e,from:+a};
+const evoAt=c=>EVO[c.id]?.find(e=>e.lv<=c.l);
 // wild : rencontre sauvage, seule occasion d'être chromatique
 function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE};c.hp=maxHp(c);c.pp=dex(id).m.map(m=>MOVES[m].u);return c}
 function heal(c){c.hp=maxHp(c);c.st=null;c.pp=dex(c.id).m.map(m=>MOVES[m].u)}

@@ -19,7 +19,7 @@ Puis ouvrir http://localhost:8000
 
 ## Fichiers
 
-- `src/creatures.js` : types, attaques, créatures, statistiques
+- `src/creatures.js` : types, attaques, créatures, statistiques, évolutions
 - `src/sprites.js` : pixel art des créatures et des personnages
 - `src/tilesetConfig.js` : découpe des planches de textures (réglage : Menu > Options > Inspecteur de tuiles, ou `?debug=1`)
 - `src/map.js` : monde (zones, liaisons, rencontres), bâtiments, habitants, coffres, Carte Région

@@ -97,36 +97,37 @@ const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 const RARITY={common:50,uncommon:30,rare:15,veryRare:5},RARITY_NAME={common:'Commune',uncommon:'Peu commune',rare:'Rare',veryRare:'Très rare'};
 /* Rencontres : [numéro, niveau min, niveau max, rareté]. land = herbes ou sol de grotte, water = pêche et surf */
 const W=(min,max,s)=>s.trim().split(/\s+/).map(e=>[+e.slice(1),min,max,{c:'common',u:'uncommon',r:'rare',v:'veryRare'}[e[0]]]);
+// Formes de base uniquement : le reste s'obtient par évolution, don ou rencontre unique
 const WILD={
  r1:{land:W(2,5,'c16 c19 u21')},
  r22:{land:W(3,6,'c29 c32 u21 r56')},
  r2:{land:W(4,6,'c16 c19 u10 u13 r39')},
- foret:{land:W(4,7,'c10 c13 u11 u14 u43 r25 v12')},
+ foret:{land:W(4,7,'c10 c13 u16 u43 u46 r25')},
  r3:{land:W(8,12,'c21 c27 u23 u56 r39')},
  mont1:{land:W(10,13,'c41 c74 u27 u46 r50 r35')},
- mont2:{land:W(12,15,'c41 c74 u46 u66 r104 v95 v36')},
- r4:{land:W(13,16,'c23 c19 u20 u37 r63')},
+ mont2:{land:W(12,15,'c41 c74 u46 u66 r50 r104 v95 v35')},
+ r4:{land:W(13,16,'c23 c19 u27 u37 r63')},
  cap:{land:W(14,18,'c43 c69 u48 r63 r122'),water:W(12,18,'c129 c60 u118 u98')},
  v3:{water:W(10,16,'c129 u60 u54 u118 v116')},
- r5:{land:W(17,21,'c52 c43 u69 u58 r40')},
- r8:{land:W(20,24,'c96 u104 u88 u109 r92 r97')},
- r10:{land:W(22,26,'c100 c81 u101 r125')},
- centrale:{land:W(26,32,'c100 c81 u101 u82 r26 r125 v135 v137')},
+ r5:{land:W(17,21,'c52 c43 u69 u58 r63')},
+ r8:{land:W(20,24,'c96 c52 u104 u88 u109 r92')},
+ r10:{land:W(22,26,'c100 c81 u23 r125')},
+ centrale:{land:W(26,32,'c100 c81 u88 u109 r25 r125 v137')},
  v5:{water:W(18,25,'c129 c72 u90 u98 r86')},
- r7:{land:W(24,28,'c52 c58 u77 u24 u102 r83')},
- v6:{water:W(24,30,'c129 c61 u118')},
- r16:{land:W(27,32,'c84 c20 u85 r18 r108')},
- piste:{land:W(30,36,'c84 c22 u77 u53 r78 r15')},
- r6:{land:W(30,35,'c17 c96 u44 u70 u79 r132')},
- cote:{water:W(32,38,'c72 c90 u86 u98 u116 u120 v130')},
- v7:{water:W(34,40,'c129 c72 u119 u73')},
- parc:{land:W(35,42,'c111 c102 u30 u33 u128 u114 u47 r49 r113 r115 r123 r127 r103 v2 v45 v71'),water:W(32,40,'c129 c54 r147 v148')},
- chenal:{water:W(38,44,'c72 c73 u120 u116 u87 r117 r99 r131 v121 v8 v134')},
- grottes:{land:W(38,44,'c42 c54 u86 u55 r91 r124 v138 v140')},
- ch21:{water:W(36,42,'c72 c90 u79 r91 r80 r62')},
- volcan:{water:W(40,46,'c129 c72 r130')},
- ruine:{land:W(40,47,'c88 c109 u89 u110 r38 r126 v59 v5 v136')},
- finale:{land:W(44,52,'c42 c75 u67 u105 u28 u51 u57 r112 r76 r93 r107 r31 r34 v64 v65 v68 v94 v142 v139 v141 v149 v3 v6 v9')}
+ r7:{land:W(24,28,'c52 c58 u77 u102 r83')},
+ v6:{water:W(24,30,'c129 c60 u118')},
+ r16:{land:W(27,32,'c84 c19 u21 r108')},
+ piste:{land:W(28,33,'c84 c21 u77 r29 r32')},
+ r6:{land:W(28,33,'c96 c16 u43 u69 u79 r132')},
+ cote:{water:W(30,35,'c72 c90 u86 u98 u116 u120')},
+ v7:{water:W(32,37,'c129 c72 u118')},
+ parc:{land:W(30,36,'c111 c102 u29 u32 u128 u114 u46 r113 r115 r123 r127 v133'),water:W(30,36,'c129 c54 r147')},
+ chenal:{water:W(34,40,'c72 c98 u120 u116 u86 r90 v131')},
+ grottes:{land:W(34,40,'c41 c54 u86 r92 r124 v138 v140')},
+ ch21:{water:W(34,40,'c72 c90 u79 r60 r120')},
+ volcan:{water:W(36,42,'c129 c72 u116')},
+ ruine:{land:W(36,42,'c88 c109 u58 r37 r77 r126')},
+ finale:{land:W(38,45,'c41 c74 u50 u66 u104 u27 r92 r95 r111 v142')}
 };
 
 /* Arènes, dans l'ordre des badges */
@@ -183,7 +184,7 @@ const ZONES={
   plan(){frame();rect(2,4,24,1,'t');road([[26,10],[13,10],[13,0]]);rect(4,6,7,5,'h','g');rect(17,12,7,5,'h','g');rect(4,13,8,1,'l','g');rect(18,7,6,1,'l','g');scatter(25,()=>'f')},
   posts:[[13,4,'v']],npc:[guard(16,6,'Seuls les porteurs des huit badges passent. Derrière, c’est la Grotte Finale.')],
   thing:[barrier(13,4,8,'Barrière fermée. Il faut les huit badges pour aller à la Ligue.'),sign(20,9,'ROUTE 22. Au nord : la Grotte Finale et le Plateau de la Ligue.'),chest('w4',4,18,'baume',3)]},
- finale:{name:'Grotte Finale',g:[1,4],kind:'cave',set:'Green',links:{s:'r22',n:'plateau'},thing:[boss('oiseau146',5,18,146,50),chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
+ finale:{name:'Grotte Finale',g:[1,4],kind:'cave',set:'Green',links:{s:'r22',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
  plateau:{name:'Plateau de la Ligue',g:[1,1],kind:'town',size:[24,22],links:{s:'finale'},
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},
   build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2'},{to:'ligue'}),soinB(3,13),shopB(16,13)],
@@ -201,8 +202,12 @@ const ZONES={
   npc:[npc('don','garde',11,17,0,'Éleveur','',{gift:1}),npc('petite','rousse',21,10,0,'Habitante','Le musée expose des fossiles. La Route 3 commence à l’est, vers la montagne.')]},
  r3:{name:'Route 3',g:[7,2],kind:'route',pal:ROCKY,rock:1,size:[36,22],links:{w:'v2',e:'mont1'},hub:[17,14],hg:[[6,4,8,5],[22,4,9,5],[24,14,7,4],[5,15,8,4]],led:[[8,10,8],[21,11,10],[4,13,9]],thing:[sign(6,9,'ROUTE 3. À l’est, la montagne et ses deux étages.'),chest('w10',31,4,'baume',3)]},
  mont1:{name:'Montagne du Guet · 1er étage',g:[9,2],kind:'cave',set:'Red',links:{w:'r3'},warps:[{x:18,y:20,z:'mont2',tx:6,ty:19,d:3}],thing:[chest('w11',19,9,'lanterne',5)]},
- mont2:{name:'Montagne du Guet · 2e étage',kind:'cave',set:'Grey',links:{e:'r4'},warps:[{x:5,y:19,z:'mont1',tx:17,ty:20,d:2}],thing:[chest('w12',5,6,'baume',4),chest('w13',19,20,'lanterne',5)]},
- r4:{name:'Route 4',g:[11,2],kind:'route',pal:ROCKY,rock:1,size:[30,22],links:{w:'mont2',e:'v3'},hub:[13,6],hg:[[18,12,8,5],[4,12,7,5]],led:[[3,9,9],[16,9,11],[4,18,20]],thing:[sign(4,7,'ROUTE 4. À l’est, Rive-Claire. À l’ouest, la montagne.'),chest('w14',26,4,'soin',2)]},
+ mont2:{name:'Montagne du Guet · 2e étage',kind:'cave',set:'Grey',links:{e:'r4'},at:'mont1',warps:[{x:5,y:19,z:'mont1',tx:17,ty:20,d:2},{x:8,y:4,z:'sommet',tx:5,ty:10,d:0}],thing:[chest('w12',5,6,'baume',4),chest('w13',19,20,'lanterne',5)]},
+ sommet:{name:'Sommet du Guet',kind:'route',pal:ROCKY,rock:1,at:'mont1',size:[22,18],links:{},warps:[{x:5,y:9,z:'mont2',tx:8,ty:5,d:0,cave:1}],
+  plan(){frame('r');rect(3,6,5,4,'r');P([4,10,9,2],[11,6,2,5]);rect(14,11,6,1,'l');scatter(8,()=>'k');scatter(14,()=>'f')},
+  thing:[boss('oiseau146',11,5,146,50),sign(8,13,'SOMMET DU GUET. L’air y est brûlant. Ne réveille pas ce qui niche ici sans une équipe solide.')]},
+ secrete:{name:'Grotte Secrète',kind:'cave',set:'Grey',at:'r4',links:{s:{z:'r4',x:20,y:2}},thing:[boss('unique150',5,6,150,70),chest('w32',19,20,'soin',5)]},
+ r4:{name:'Route 4',g:[11,2],kind:'route',pal:ROCKY,rock:1,size:[30,22],links:{w:'mont2',e:'v3'},hub:[13,6],hg:[[18,12,8,5],[4,12,7,5]],led:[[3,9,9],[16,9,11],[4,18,20]],warps:[{x:20,y:1,z:'secrete',tx:12,ty:24,d:1,cave:1}],thing:[barrier(20,2,8,'Une grotte scellée. Une inscription : « Seuls entrent ceux qui ont vaincu les huit arènes. »'),sign(4,7,'ROUTE 4. À l’est, Rive-Claire. À l’ouest, la montagne.'),chest('w14',26,4,'soin',2)]},
  v3:{name:'Rive-Claire',g:[13,2],kind:'town',size:[28,26],links:{w:'r4',n:'cap',s:'r5'},
   plan(){frame();rect(2,3,24,2,'w');P([13,0,2,3],[13,5,2,21],[0,12,22,2],[21,11,1,1],[9,11,1,1],[13,20,8,1]);rect(13,3,2,2,'d');scatter(40,()=>'f')},
   build:[soinB(7,8),gymB(2,18,6),shopB(18,17),homeB('sarcelle',5,16,4)],
@@ -215,7 +220,7 @@ const ZONES={
   plan(){frame();P([16,0,2,32],[0,15,34,2],[18,10,12,2],[28,9,1,1],[21,9,1,1],[4,9,13,1],[10,22,13,1]);scatter(50,()=>'f')},
   posts:[[16,3,'v'],[16,28,'v'],[3,15,'h'],[30,15,'h']],
   build:[gymB(6,25,4),bigB('dojo',19,5,5,4,{roof:'#a8402f',wall:'#e8d8b0'}),soinB(8,19),shopB(20,19),homeB('violette',4,5,8),homeB('mauve',10,5,10),bigB('',24,18,7,7,{roof:'#7390ab',wall:'#d8dfe8'},{t:'Tour des Songes. Bureaux fermés au public.'})],
-  npc:[guard(19,4,'Poste nord. La Route 5 mène à Rive-Claire.'),guard(19,27,'Poste sud. La Route 6 descend vers Brumeval.'),guard(4,18,'Poste ouest. La Route 7 mène à Vertefeuille.'),guard(29,13,'Poste est. La Route 8 mène à Voltane.'),npc('petite','elegant',13,17,3,'Habitant','Quatre routes, quatre postes de garde. Ici, on finit toujours par repasser.')]},
+  npc:[guard(19,4,'Poste nord. La Route 5 mène à Rive-Claire.'),guard(19,27,'Poste sud. La Route 6 descend vers Brumeval.'),guard(4,18,'Poste ouest. La Route 7 mène à Vertefeuille.'),guard(29,13,'Poste est. La Route 8 mène à Voltane.'),npc('petite','rousse',13,13,0,'Éleveuse','',{gift:133,gl:25,key:'don133v4'}),npc('petite','elegant',13,17,3,'Habitant','Quatre routes, quatre postes de garde. Ici, on finit toujours par repasser.')]},
  r8:{name:'Route 8',g:[15,5],kind:'route',pal:GOLD,size:[26,22],links:{w:'v4',e:'v5'},hub:[12,15],hg:[[4,4,8,5],[15,4,7,7],[15,17,7,3]],led:[[3,13,8]],thing:[sign(5,9,'ROUTE 8. À l’est, Voltane et son port.'),chest('w17',22,18,'lanterne',5)]},
  v5:{name:'Voltane',g:[17,5],kind:'town',pal:GOLD,size:[30,28],links:{w:'r8',n:'r10',s:'cote'},
   plan(){frame();rect(0,24,30,1,'s');rect(0,25,30,3,'w');P([14,0,2,25],[0,13,16,2],[6,9,9,1],[14,9,8,1]);rect(14,25,2,3,'d');rect(2,15,11,1,'y');rect(12,16,1,8,'y');rect(2,23,10,1,'y');scatter(35,()=>'f')},
@@ -229,7 +234,7 @@ const ZONES={
  cote:{name:'Route Côtière Est',g:[17,8],kind:'sea',size:[26,40],links:{n:'v5',w:'v7'},ex:{w:33},reef:20, // récifs : pas de détour en mer autour du dormeur
   plan(){rect(8,9,10,5,'s');rect(9,10,8,3,'g');rect(8,25,10,5,'s');rect(9,26,8,3,'g');road([[12,0],[12,33],[0,33]],'d')},
   npc:[npc('pecheur','pecheur',16,11,3,'Pêcheur','Cette grosse bête dort sur le ponton depuis des jours. Il faudrait un air de flûte.')],
-  thing:[boss('dormeur1',12,20,143,34,{sleep:1}),sign(10,12,'ROUTE CÔTIÈRE EST. Au sud-ouest, Brumeval.'),chest('w20',16,28,'baume',6)]},
+  thing:[boss('dormeur1',12,20,143,30,{sleep:1}),sign(10,12,'ROUTE CÔTIÈRE EST. Au sud-ouest, Brumeval.'),chest('w20',16,28,'baume',6)]},
  r7:{name:'Route 7',g:[11,5],kind:'route',size:[24,22],links:{w:'v6',e:'v4'},hub:[11,14],hg:[[4,4,7,5],[13,4,7,6],[14,16,6,3]],led:[[3,12,7]],thing:[sign(5,9,'ROUTE 7. À l’ouest, Vertefeuille.'),chest('w21',20,18,'lanterne',5)]},
  v6:{name:'Vertefeuille',g:[8,5],kind:'town',pal:DEEP,size:[36,28],links:{e:'r7',w:'r16'},
   plan(){frame();P([0,13,36,2],[8,10,1,3],[18,10,1,3],[28,11,1,2],[14,15,2,9],[7,23,8,1],[7,22,1,1],[24,15,1,6],[24,20,5,1]);rect(20,22,7,4,'s');rect(21,23,5,2,'w');scatter(50,()=>'f')},
@@ -237,7 +242,7 @@ const ZONES={
   npc:[npc('mamie','ancien',22,11,0,'Musicien','',{act:'flute'}),npc('petite','fillette',11,16,3,'Habitante','Le grand magasin est au nord-ouest. Le manoir, juste à côté, a une petite créature à confier.')]},
  r16:{name:'Route 16',g:[7,5],kind:'route',size:[24,22],links:{e:'v6',s:'piste'},
   plan(){frame();rect(2,15,20,1,'t');road([[22,10],[11,10],[11,20]]);rect(4,4,8,5,'h','g');rect(14,4,6,4,'h','g');scatter(20,()=>'f')},
-  thing:[boss('dormeur2',11,15,143,34,{sleep:1}),sign(14,9,'ROUTE 16. Au sud, la Piste Cyclable.'),chest('w22',3,13,'soin',3)]},
+  thing:[boss('dormeur2',11,15,143,30,{sleep:1}),boss('dormeur3',4,17,143,30,{sleep:1,si:()=>S.f.dormeur1&&S.f.dormeur2&&S.seen[143]!==2}),sign(14,9,'ROUTE 16. Au sud, la Piste Cyclable.'),chest('w22',3,13,'soin',3)]},
  piste:{name:'Piste Cyclable',g:[7,8],kind:'sea',fast:1,size:[20,50],links:{n:'r16',e:'v7'},ex:{e:44},
   plan(){rect(4,0,12,48,'s');rect(5,0,10,47,'g');P([7,0,6,46],[7,42,13,5]);for(const y of[6,18,30])rect(5,y,2,8,'h');for(const y of[12,24,36])rect(13,y,2,8,'h');rect(5,16,2,1,'l');rect(13,34,2,1,'l');rect(0,49,20,1,'w')},
   thing:[sign(13,3,'PISTE CYCLABLE. Tout y va plus vite. Au bout, Brumeval.'),chest('w23',5,40,'lanterne',6)]},
@@ -337,7 +342,7 @@ function loadZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.fro
  paintSeed=seed;plantTrees();bg=paint()}
 const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 // Objet ramassé, arbuste coupé, créature partie ou barrière ouverte : ne bloque plus et ne s'affiche plus
-const taken=o=>o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss'].includes(o.k)&&!!S.f[o.id];
+const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss'].includes(o.k)&&!!S.f[o.id]);
 const surfable=(x,y)=>map[y]?.[x]==='w'&&!!S.f.surf&&!seaRock(x,y);
 function repaint(){seed=paintSeed;plantTrees();bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
@@ -468,7 +473,7 @@ const LAND={'.':['#8fcf7e','#7fc070'],f:['#4f9a5a','#3d8249'],'^':['#b59a72','#9
 // Tracés entre les lieux ; en mer, ils deviennent des pointillés
 const TRACKS=[[4,11,4,2,13,2,13,11,12,11],[13,0,13,2],[7,5,17,5],[17,3,17,11,12,11],[7,5,7,11,12,11],[12,11,12,14,4,14,4,11],[4,7,1,7,1,1]];
 // Lieu affiché pour une zone : elle-même, ou celle où mène sa sortie
-const spotOf=(id,n=0)=>{const z=ZONES[id];if(!z||n>4)return null;if(z.g)return id;const l=[...Object.values(z.links||{}),...(z.warps||[])];for(const e of l){const r=spotOf(typeof e==='string'?e:e.z,n+1);if(r)return r}return null};
+const spotOf=(id,n=0)=>{const z=ZONES[id];if(!z||n>4)return null;if(z.at)return z.at;if(z.g)return id;const l=[...Object.values(z.links||{}),...(z.warps||[])];for(const e of l){const r=spotOf(typeof e==='string'?e:e.z,n+1);if(r)return r}return null};
 const regionMap=()=>layer(320,256,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},at=(i,j)=>REGION[Math.max(0,Math.min(15,j))][Math.max(0,Math.min(19,i))],
   noise=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5;return v-Math.floor(v)};
  // côtes arrondies : la terre est interpolée entre les cases, puis coupée par pas de 4 px
@@ -491,3 +496,14 @@ const regionMap=()=>layer(320,256,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fill
 let regionBase=null;
 const drawRegion=(cv,pick)=>{regionBase||=regionMap();const x=cv.getContext('2d'),box=(id,c)=>{const g=ZONES[id]?.g;if(!g)return;const X=g[0]*16,Y=g[1]*16;x.strokeStyle='#2b2838';x.lineWidth=4;x.strokeRect(X,Y,16,16);x.strokeStyle=c;x.lineWidth=2;x.strokeRect(X,Y,16,16)};
  x.drawImage(regionBase,0,0);if(pick)box(pick,'#fff');const me=spotOf(S.z),g=ZONES[me]?.g;if(g){box(me,'#ffdc6a');x.imageSmoothingEnabled=false;x.drawImage(person(S.hero,LOOK[S.hero],0,0),0,0,16,14,g[0]*16+1,g[1]*16-1,14,13)}};
+
+/* ---------- Carnet : moyens d'obtention ---------- */
+// [moyen, détail]. Les dons et les rencontres uniques sont lus directement sur la carte
+const OTHER_WAYS={};
+{const add=(id,...w)=>(OTHER_WAYS[id]??=[]).push(w),place=z=>ZONES[spotOf(z)]?.name??ZONES[z].name;
+ add(25,'Don','Ta créature de départ');add(106,'Don','Maître du Dojo, '+ZONES.v4.name+' · niv. 30, au choix');add(107,'Don','Maître du Dojo, '+ZONES.v4.name+' · niv. 30, au choix');add(151,'Don','Solveig, quand les 150 autres sont apprivoisées');
+ for(const z in ZONES){for(const n of ZONES[z].npc||[])if(n.gift)add(n.gift,'Don',`${n.n}, ${place(z)} · niv. ${n.gl||10}`);
+  for(const o of ZONES[z].thing||[])if(o.k==='boss'&&!o.si)add(o.sp,'Rencontre unique',`${ZONES[z].name} · niv. ${o.l}`)}}
+const ways=id=>{const e=EVO_FROM[id];return[...(e?[e.stone?['Pierre',`${ITEM[e.stone].n} sur le n° ${e.from}`]:['Évolution',`n° ${e.from} au niv. ${e.lv}`]]:[]),...OTHER_WAYS[id]||[]]};
+// Résumé d'une ligne pour la liste du Carnet
+const wayHint=id=>{const h=[...new Set(habitats(id).map(z=>z.zone))],w=ways(id);return[...(h.length?[`Zone sauvage : ${h[0]}${h.length>1?` (+${h.length-1})`:''}`]:[]),...w.map(([k,t])=>k==='Évolution'?`Évolution niv. ${EVO_FROM[id].lv}`:k==='Pierre'?ITEM[EVO_FROM[id].stone].n:k)].filter((t,i,a)=>a.indexOf(t)===i).join(' · ')};

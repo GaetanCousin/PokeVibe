@@ -4,14 +4,15 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS={z:'village',x:14,y:9,d:0,fx:14,fy:8},WORLD=2; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[make(25,5)],box:[],bag:{lanterne:6,baume:3,soin:2},seen:{25:2},shiny:{},f:{},badges:[],heal:null,snd:true,hero:'hero'});
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[Object.assign(make(25,5),{dep:1})],box:[],bag:{lanterne:6,baume:3,soin:2,pfeu:0,peau:0,pfoudre:0,pplante:0},seen:{25:2},shiny:{},f:{},badges:[],heal:null,snd:true,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
- s.bag.soin??=2;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
+ s.bag.soin??=2;for(const k of STONE_KEYS)s.bag[k]??=0;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
  for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.pp=dex(c.id).m.map((m,j)=>Math.min(c.pp?.[j]??MOVES[m].u,MOVES[m].u))}
+ const all=[...s.team,...s.box],first=all.find(c=>c.id===25);if(first&&!all.some(c=>c.dep))first.dep=1; // dep : créature de départ, elle refuse la Pierre Foudre
  s.shiny??={};for(const c of[...s.team,...s.box])if(c.shiny)s.shiny[c.id]=2; // carnet : 1 = aperçue chromatique, 2 = capturée
  return s}
 // Tant qu'une image n'est pas chargée, on dessine un jeton numéroté
@@ -27,6 +28,10 @@ function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d
 function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 
 function dialog(lines){held=null;return new Promise(r=>{let i=0;mode='talk';const show=()=>{if(i>=lines.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{$('msg').textContent=lines[i++];$('msg').hidden=false;$('msg').classList.add('more');beep(420,.03)}};talk=show;show()})}
+// Question à choix, dans la bulle de dialogue
+function ask(q,opts){held=null;return new Promise(r=>{const m=$('msg');mode='talk';m.textContent=q;m.classList.remove('more');m.hidden=false;const box=document.createElement('span');box.className='asks';
+ opts.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();beep(520,.05);talk=null;m.hidden=true;mode='world';r(v)};box.append(b)});m.append(box);
+ talk=()=>{const b=document.activeElement;if(KB&&box.contains(b))b.click()};if(KB)box.firstChild.focus()})}
 async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b;
  const n=NPC.find(n=>n.x===x&&n.y===y),o=thingAt(x,y),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
@@ -49,8 +54,9 @@ async function speak(n){
  if(n.gift)return offer(n);
  if(n.act)return ACT[n.act](n);
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
- if(n.shop){stock();beep(660,.2);save();return dialog(['Vendeur : Bienvenue ! Je complète tes Poké Balls, tes Potions et tes Total Soins.','C’est offert par la région. Bonne route !'])}
+ if(n.shop){stock();beep(660,.2);save();const none=STONE_KEYS.filter(k=>!S.bag[k]);none.forEach(k=>S.bag[k]=1);save();return dialog(['Vendeur : Bienvenue ! Je complète tes Poké Balls, tes Potions et tes Total Soins.',none.length?`Voici aussi ${none.length>1?'des Pierres évolutives':'une Pierre évolutive'} : ${none.map(k=>ITEM[k].n).join(', ')}. Utilise-les depuis ton Sac.`:'Tu as déjà une Pierre évolutive de chaque sorte. Reviens quand tu en auras utilisé une.','C’est offert par la région. Bonne route !'])}
  if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);stock();S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','J’ai aussi rempli ton sac. Reviens quand tu veux.'])}
+ if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Solveig : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Solveig',gift:151,gl:30})}
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
   return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ce Pikachu ne te quitte plus d’une semelle. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
  if(n.k==='pecheur')return dialog(['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
@@ -60,7 +66,21 @@ async function speak(n){
  const r=await fight([make(52,6),make(37,7)],{name:'Timéa'});
  if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
-function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}return battle(foes,opt)}
+// Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
+async function evolve(c,to){const from=c.id,h=maxHp(c);c.id=to;if(c.hp>0)c.hp=Math.max(1,c.hp+maxHp(c)-h);c.pp=dex(to).m.map((m,j)=>Math.min(c.pp[j]??MOVES[m].u,MOVES[m].u));S.seen[to]=2;if(c.shiny)S.shiny[to]=2;save();if(!window.FAST)await evoScene(from,to,c.shiny)}
+function evoScene(from,to,shiny){return new Promise(done=>{const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=calmMotion?600:3000;mode='talk';talk=null;held=null;let over=false;
+ const shade=id=>layer(64,64,g=>{g.drawImage(creature(id,false,shiny),0,0,64,64);g.globalCompositeOperation='source-in';g.fillStyle='#fff6d8';g.fillRect(0,0,64,64)});
+ const draw=()=>{const t=performance.now()-t0,end=t>=LEN;x.imageSmoothingEnabled=false;x.fillStyle=end?'#a9dcc4':'#33456b';x.fillRect(0,0,240,160);for(let i=0;i<12;i++){const a=i*.52+t/2600,r=end?70:90-(t/14+i*23)%80;x.fillStyle=i%2?'#ffdc6a':'#fff6d8';x.fillRect(120+Math.cos(a)*r*1.3|0,82+Math.sin(a)*r*.8|0,3,3)}
+  x.drawImage(end?creature(to,false,shiny):t<500?creature(from,false,shiny):shade(calmMotion||(t/400|0)%2?to:from),56,16,128,128);
+  if(end&&!over){over=true;beep(880,.35);$('proft').textContent=`${dex(from).n} a évolué en ${dex(to).n} !`}};
+ $('proft').textContent=`Quoi ? ${dex(from).n} évolue !`;beep(440,.3);const w=setInterval(draw,60);draw();$('prof').hidden=false;
+ $('prof').onclick=()=>{if(!over)return;clearInterval(w);$('prof').hidden=true;mode=was;done()}})}
+async function useStone(i,k){const c=S.team[i],e=EVO[c.id]?.find(e=>e.stone===k);if(!e||!S.bag[k])return;
+ if(c.dep&&k==='pfoudre'){beep(160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
+ S.bag[k]--;await evolve(c,e.to);sheet('bag',`${dex(c.id).n} te regarde fièrement.`)}
+async function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}const r=await battle(foes,opt);
+ if(r!=='lose')for(const c of[...S.team])if(c.up){delete c.up;const e=evoAt(c);if(e)await evolve(c,e.to)}
+ return r}
 async function challenge(i){const g=GYMS[i];
  if(S.badges.includes(i))return dialog([`${g.n} : Tu portes déjà le Badge ${g.b}. Fais-lui honneur !`]);
  await dialog([`${g.n} : ${g.say}`]);
@@ -68,12 +88,12 @@ async function challenge(i){const g=GYMS[i];
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();beep(880,.3);
  await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
-async function offer(n){const id=n.gift,k='don'+id,c=dex(id).n;
+async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
  if(!team&&S.box.length>=BOX_MAX)return dialog([`${n.n} : J’ai un ${c} à confier, mais tu n’as plus de place. Reviens plus tard !`]);
  (team?S.team:S.box).push(make(id,n.gl||10));S.f[k]=1;S.seen[id]=2;save();beep(780,.2);
- return dialog([`${n.n} : Ce ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend au laboratoire.'])}
+ return dialog([`${n.n} : ${/^[AEÉIOUY]/.test(c)?"Cet":"Ce"} ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend au laboratoire.'])}
 // Personnages qui confient un objet clé
 const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),beep(780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
 const KEYS={secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Flûte','Réveille les créatures endormies.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.']};
@@ -81,17 +101,19 @@ const ACT={
  secateur:n=>give(n,'secateur',['Encore cette haie devant l’arène ? Tiens, prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, appuie sur A.'),
  flute:n=>S.badges.includes(3)?give(n,'flute',['Ce badge… Fougère t’a laissé gagner ? Non, tu l’as mérité.','Voici ma flûte. Même les plus gros dormeurs ouvrent un œil.','Tu reçois la Flûte !'],'Deux gros dormeurs bloquent des routes : la Route 16 et la Route Côtière Est.'):dialog([`${n.n} : Je donnerais bien ma flûte à qui saurait impressionner Fougère, la championne d’ici.`]),
  planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Brumeval, le chenal mène à l’île volcanique.'),
- collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),beep(780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et sous la Ligue.`,'Tu reçois 10 balles de capture !'])),
- dojo:async n=>{if(S.f.don106)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
+ collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),beep(780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
+ dojo:async n=>{const has=[106,107].filter(i=>S.f['don'+i]);if(has.length===2)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
+  if(has.length)return S.f.ligue?offer({...n,gift:213-has[0],gl:30}):dialog([`${n.n} : Tu as fait ton choix. Deviens maître de la Ligue, et je te confierai aussi l’autre.`]);
   if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight([make(106,37),make(107,37)],{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;save()}
-  return offer({...n,gift:106,gl:30})}
+  const id=await ask(`${n.n} : Tu as gagné mon respect. Lequel veux-tu emmener ?`,[[dex(106).n,106],[dex(107).n,107],['Je réfléchis',0]]);
+  return id?offer({...n,gift:id,gl:30}):dialog([`${n.n} : Prends ton temps. Je ne bouge pas d’ici.`])}
 };
 // Créature unique posée sur la carte. Vaincue, une créature endormie libère le passage ; les autres reviennent
 async function wake(o){const c=dex(o.sp).n;
  if(o.sleep&&!S.f.flute)return dialog([`${c} dort profondément et bloque tout le passage.`,'Il faudrait de la musique pour le réveiller.']);
  await dialog(o.sleep?['Tu joues un air de flûte…',`${c} se réveille, de très mauvaise humeur !`]:[`${c} te fixe sans bouger…`]);
- const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':'eau'});if(r==='lose')return lost();
- if(r==='catch'||r==='win'&&o.sleep){S.f[o.id]=1;save();if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
+ const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':ZONE.kind==='sea'?'eau':'herbe',arrive:'se dresse devant toi'});if(r==='lose')return lost();
+ if(r==='catch'||r==='win'&&o.sleep&&!o.si){S.f[o.id]=1;save();if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
  else if(r==='win')await dialog([`${c} disparaît. Il reviendra sûrement ici.`])}
 // Ligue : cinq combats d'affilée, la progression repart de zéro si on sort ou si on perd
 async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
@@ -173,13 +195,14 @@ function speciesSheet(id,shiny){const c=dex(id),h=habitats(id),sh=S.shiny[id];
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
  <h3>Face aux attaques</h3>${matchups(id)}
- <h3>Où la trouver</h3>${h.length?`<ul class="zones">${h.map(z=>`<li><span><b>${z.zone}</b><small>${z.where} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`:'<p>Zone inconnue / Don spécial</p>'}`)}
+ ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
+ <h3>Comment l’obtenir</h3><ul class="zones">${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
 let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTags(c.id)}</span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
  if(tab==='team')s.innerHTML=`<p>Touche une créature pour voir sa fiche.</p><ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
- if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul><h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
- if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>Inconnue</b><small>Cherche dans les hautes herbes</small></span></li>`).join('')}</ul>`;
+ if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul>${(l=>`<h3>Pierres évolutives</h3><p role="status">${sel||(l.length?'Choisis une créature à faire évoluer.':'Aucune créature de ton équipe ne réagit à une Pierre.')}</p><ul>${l.map(([c,i,e])=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l}</small></span><button data-k="stone" data-i="${i}" data-s="${e.stone}" ${S.bag[e.stone]?'':'disabled'}>${ITEM[e.stone].n}</button></li>`).join('')}</ul>`)(S.team.flatMap((c,i)=>(EVO[c.id]||[]).filter(e=>e.stone).map(e=>[c,i,e])))}<h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
+ if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
  if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 // Carte Région : toucher un lieu affiche son nom
@@ -195,6 +218,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
  if(k==='soin'){S.bag.soin--;S.team[i].st=null;sheet('bag')}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
+ if(k==='stone')return void useStone(i,b.dataset.s);
  if(k==='map'){backTo=$('body').scrollTop;return mapSheet()}
  if(k==='spot'){$('body').scrollTop=0;return spot(b.dataset.z)}
  if(k==='tiles')return openTiles();
@@ -248,7 +272,7 @@ const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,Ke
 addEventListener('keydown',e=>{if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
  if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
- if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
+ if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='talk'&&$('msg').querySelector('button')){const b=[...$('msg').querySelectorAll('button')],i=b.indexOf(document.activeElement);b[(i+(d===0||d===3?1:-1)+b.length)%b.length].focus()}else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
  if(e.shiftKey)run=true;if(e.repeat)return;
  if(e.code==='Escape'||e.code==='Backspace'){if(mode==='menu')closeMenu();else if(B?.back)B.back();else menu()}
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});

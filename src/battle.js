@@ -16,7 +16,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
  mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],scene:sceneFor(opt.lieu),lan:null,wipe:1,opt};
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');cards();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
- await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
+ await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
  if(B.foe.c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${dex(B.foe.c.id).n} est chromatique !`,1900)}
  let end=null;
  // Une créature vient-elle de tomber ? Met fin au combat ou fait entrer la suivante
@@ -73,7 +73,7 @@ function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const
 async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await gain(B.me.c,Math.round((9+f.l*5)*(B.opt.name?1.4:1)));
  if(B.rest.length){B.foe=side(B.rest.shift());cards();await say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`);return null}return'win'}
-async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
+async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.l++;c.up=1;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV</small></span>`})),back)}
 async function enter(c){B.me=side(c);cards();beep(440,.1);await say(`À toi, ${dex(c.id).n} !`)}
 async function lantern(){const c=B.foe.c;await say('Tu lances une Poké Ball…',500);

@@ -9,10 +9,18 @@ const imgURL=m=>{const c=spr(m);return c?c.url??=c.toDataURL():''};
 const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
  lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
  baume:{n:'Potion',p:'Potions',d:'Rend 20 PV à une créature.',ico:{img:'items',sx:8,sy:76,sw:24,sh:24}},
- soin:{n:'Total Soin',p:'Total Soins',d:'Guérit brûlure, paralysie, poison, sommeil et gel.',ico:{img:'items',sx:133,sy:76,sw:24,sh:24}}
+ soin:{n:'Total Soin',p:'Total Soins',d:'Guérit brûlure, paralysie, poison, sommeil et gel.',ico:{img:'items',sx:133,sy:76,sw:24,sh:24}},
+ pfeu:{n:'Pierre Feu',p:'Pierres Feu',d:'Fait évoluer certaines créatures.',gem:['#d2553a','#ff9a5c','#ffe08a']},
+ peau:{n:'Pierre Eau',p:'Pierres Eau',d:'Fait évoluer certaines créatures.',gem:['#2f86b8','#7cc8ea','#e2f6ff']},
+ pfoudre:{n:'Pierre Foudre',p:'Pierres Foudre',d:'Fait évoluer certaines créatures.',gem:['#b98a12','#ffdc6a','#fffbe0']},
+ pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',gem:['#3d8249','#8fcf7e','#e4f7c8']}
 };
+const STONE_KEYS=Object.values(STONES);
+// Pierres dessinées par code : un cristal taillé
+const gemURL=k=>{const g=ITEM[k].gem;return g.url??=layer(24,24,x=>{const p=(c,l)=>{x.fillStyle=c;x.beginPath();l.forEach(([a,b])=>x.lineTo(a,b));x.fill()};
+ p('#241f3a',[[7,2],[17,2],[22,9],[12,23],[2,9]]);p(g[0],[[8,4],[16,4],[20,9],[12,20],[4,9]]);p(g[1],[[8,4],[16,4],[15,9],[12,20],[9,9]]);p(g[2],[[8,4],[12,4],[9,9],[4,9]])}).toDataURL()};
 const itemName=(k,q)=>q>1?ITEM[k].p:ITEM[k].n;
-const itemImg=k=>{const u=imgURL(ITEM[k].ico);return u?`<img class="it" alt="" src="${u}">`:''};
+const itemImg=k=>{const u=ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico);return u?`<img class="it" alt="" src="${u}">`:''};
 const stock=()=>{S.bag.lanterne=Math.max(S.bag.lanterne,8);S.bag.baume=Math.max(S.bag.baume,3);S.bag.soin=Math.max(S.bag.soin,3)};
 const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
