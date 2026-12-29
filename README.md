@@ -36,6 +36,7 @@ Puis ouvrir http://localhost:8000
 - `src/apres.js` : après la Ligue (revanches, Ligue renforcée, Phare Sans Fin, Panthéon)
 - `src/anim.js` : animations de combat
 - `src/slots.js` : trois emplacements de sauvegarde et écran « Mes parties »
+- `src/poses.js` : dresseurs en pied au début et à la fin des combats
 - `src/hud.js` : informations affichées en jeu (lieu, heure, équipe, action du bouton A), icônes
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
 

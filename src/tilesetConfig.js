@@ -9,6 +9,7 @@ const TILE_SHEETS={
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
+ people:   {src:'assets/planches/dresseurs.png',clear:'#ff7f27'}, // dresseurs en pied, découpe dans poses.js
  monsters: {src:'assets/sprites/Monster151.png'}, // chaque case a sa propre couleur de fond, effacée à la découpe
  // clearAt : le fond est la couleur du pixel [x, y]. Découpes de ces planches dans fx.js
  fx:       {src:'assets/fx/Attack_effect1.png',clearAt:[60,0]},

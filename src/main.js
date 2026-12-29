@@ -80,7 +80,7 @@ const spotter=()=>NPC.find(n=>{if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n
 // Défi : il s'avance jusqu'au joueur, combat, puis reprend sa place
 async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d:n.d0};n.alert=performance.now();beep(900,.12);await sleep(650);n.alert=0;
  const[a,b]=DIR[n.d];while(Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>1){n.x+=a;n.y+=b;n.from={x:n.x-a,y:n.y-b,t:performance.now(),ms:gait()};await sleep(190)}
- S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n,gym:n.lead});
+ S.d=[1,0,3,2][n.d];await dialog([`${n.n} : ${n.say}`]);const r=await fight(trainerTeam(n.tr,n.team),{name:n.n,look:n.s,gym:n.lead});
  const back=()=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:gait()*(Math.abs(n.x-home.x)+Math.abs(n.y-home.y))};Object.assign(n,home)};
  if(r!=='win'){Object.assign(n,home,{from:null});return r==='lose'?lost():undefined}
  S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`,pay(n.team,n.lead?60:20)]);back();if(n.band)await storyCheck()}

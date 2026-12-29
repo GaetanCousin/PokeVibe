@@ -19,10 +19,11 @@ function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
- mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],shake:null,toss:null,scene:sceneFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
+ mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');cards();skyChip();beep(330,.08);
- const come=(opt.name?tossIn(B.foe):slideIn(B.foe)).then(()=>tossIn(B.me));
+ const duo=opt.name&&await present(opt);
+ const come=(duo?foeSteps().then(()=>tossIn(B.foe)):opt.name?tossIn(B.foe):slideIn(B.foe)).then(()=>duo&&heroThrows()).then(()=>tossIn(B.me));
  await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;
  if(B.foe.c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${dex(B.foe.c.id).n} est chromatique !`,1900)}
  if(opt.first)await say('Première rencontre de la zone : c’est ta seule chance de capture !',1500);else if(opt.locked)await say('Zone verrouillée : capture impossible ici.',1100);
@@ -54,7 +55,8 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
    if(await ko())break}
   if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break;await nibble(s);await crumbs(s)}
  }
- document.body.classList.remove('fight');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';if(end==='win'||end==='catch')fanfare();save();return end}
+ if(end==='win'&&opt.name)await salute(opt.name);
+ document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';if(end==='win'||end==='catch')fanfare();save();return end}
 function foeMove(){const ms=B.foe.c.mv.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*m.a/100*mult(m,B.me.c):m.st?(B.me.c.st?0:22):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
 const speed=s=>stat(s.c,3)*(s.c.held==='plume'?1.15:1)*(s.c.st==='par'?.5:1);
 // Statuts : peut-elle agir ce tour-ci ?
@@ -125,7 +127,7 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+
  disc(fx,fy,60);disc(mx,my,74);drawTint(x,W,H,.75)}
  const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,creature(s.c.id,bk,s.c.shiny),a,b,z,bob);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
- x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);
+ x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);drawDuo(x,[fx,fy+4],[mx,my+6],H>=300?128:64,wide?96:128);
  drawFx(x,s=>s===B.me?[mx,my-54]:[fx,fy-46],performance.now());
  const ball=B.lan&&spr(BALL[B.lan.o||0]);
  if(ball){const q=B.lan.t,Y=B.lan.y||0,a=mx+(fx-mx)*q,b=my-60+(fy-50-my+60)*q-Math.sin(q*3.14)*60+Y*44-Math.sin(Y*3.14)*14;x.save();x.translate(a|0,b|0);if(q<1)x.rotate(q*12.56);else if(B.lan.g)x.rotate(.35);x.drawImage(ball,-ball.width|0,6-ball.height*2|0,ball.width*2,ball.height*2);x.restore()}

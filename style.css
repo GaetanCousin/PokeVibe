@@ -124,3 +124,5 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 #panel .pic{padding:4px 8px;min-height:0}#panel .pic img{width:44px;height:44px;margin:0;flex:none}#panel .pic small{margin-top:1px;white-space:nowrap}#panel .pic .ty{font-size:11px;line-height:16px;padding:0 5px;margin-top:1px}#panel:has(.pic){gap:7px;padding-top:9px;padding-bottom:9px}
 @media(orientation:landscape) and (max-height:500px){#slots{gap:8px;padding-block:12px}#slotl .crew img{width:32px;height:32px}.crew i{width:34px}.acts button{font-size:15px;padding:6px 10px}}
 #panel .pic{position:relative;padding-bottom:9px}#panel .pic .bar{position:absolute;left:8px;right:8px;bottom:3px;height:5px;margin:0;width:auto}#panel .pic img{width:40px;height:40px}#panel:has(.pic) .back{min-height:36px;padding:4px}
+/* Dresseurs en scène : les fiches attendent leur départ */
+.duo #foe,.duo #me{visibility:hidden;animation:none!important}

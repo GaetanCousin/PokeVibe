@@ -76,7 +76,7 @@ QACT.phare=async n=>{const best=S.f.tb||0,from=Math.floor(best/10)*10+1;
  const go=await ask(`${n.n} : ${best?`Ton record : étage ${best}. `:''}D’où veux-tu partir ?`,[['Étage 1',1],...(from>1?[[`Étage ${from}`,from]]:[]),['Pas maintenant',0]]);
  if(go){S.tw={k:Math.random()*1e6|0};goFloor(go)}};
 QACT.etage=async()=>{if(!S.tw)return goLobby();const n=S.tw.n;
- if(!S.tw.ok){const f=floorFoe(n);await dialog([`${f.n} : ${f.say}`]);const r=await fight(arm(trainerTeam(f.key,f.team),f.items),{name:f.n,gym:f.boss});
+ if(!S.tw.ok){const f=floorFoe(n);await dialog([`${f.n} : ${f.say}`]);const r=await fight(arm(trainerTeam(f.key,f.team),f.items),{name:f.n,look:f.s,gym:f.boss});
   if(r==='lose'){if(S.nuz)return gameOver();S.team.forEach(heal);goLobby();return dialog([`Gardienne du Phare : Étage ${n}. C’est déjà haut ! Ton équipe est soignée.`])}
   if(r!=='win')return;S.tw.ok=1;const lines=[`Étage ${n} franchi !${n>(S.f.tb||0)?' C’est ton record.':''}`,pay(f.team,f.pay)];S.f.tb=Math.max(S.f.tb||0,n);
   if(n%10===0&&n>(S.f.tp||0)){S.f.tp=n;const p=prizeOf(n);for(const k in p)S.bag[k]+=p[k];lines.push(`Récompense du gardien : ${Object.entries(p).map(([k,q])=>`${q} ${itemName(k,q)}`).join(', ')}.`)}
