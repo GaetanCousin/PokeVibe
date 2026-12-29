@@ -18,10 +18,12 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
  document.body.classList.add('fight');cards();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
  await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
  if(B.foe.c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${dex(B.foe.c.id).n} est chromatique !`,1900)}
+ if(opt.first)await say('Première rencontre de la zone : c’est ta seule chance de capture !',1500);else if(opt.locked)await say('Zone verrouillée : capture impossible ici.',1100);
  let end=null;
  // Une créature vient-elle de tomber ? Met fin au combat ou fait entrer la suivante
  const ko=async()=>{if(B.foe.c.hp<=0){end=await foeDown();return true}
   if(B.me.c.hp>0)return false;await faint(B.me);await say(`${dex(B.me.c.id).n} n’en peut plus.`);
+  if(S.nuz){B.me.c.dead=true;save();await say(`Règle Nuzlocke : ${dex(B.me.c.id).n} rejoint le Mémorial.`,1500)}
   if(S.team.some(c=>c.hp>0))await enter(await swap(0));else end='lose';return true};
  while(!end){
   await say(`Que fait ${dex(B.me.c.id).n} ?`,0);
@@ -31,7 +33,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
    else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv',h:`<b>${m.n}</b><small>${typeTag(m.t)} ${c.pp[i]}/${m.u}${e>1?' · efficace':!e?' · sans effet':e<1?' · faible':''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
-   const it=await choose([{v:'lanterne',off:!S.bag.lanterne||opt.name,cls:'mv obj',h:`${itemImg('lanterne')}<span><b>Poké Ball ×${S.bag.lanterne}</b><small>Capture une créature</small></span>`},{v:'baume',off:!S.bag.baume||B.me.c.hp>=maxHp(B.me.c),cls:'mv obj',h:`${itemImg('baume')}<span><b>Potion ×${S.bag.baume}</b><small>Rend 20 PV</small></span>`},{v:'soin',off:!S.bag.soin||!B.me.c.st,cls:'mv obj',h:`${itemImg('soin')}<span><b>Total Soin ×${S.bag.soin}</b><small>Guérit un statut</small></span>`}],1);if(!it)continue;
+   const it=await choose([{v:'lanterne',off:!S.bag.lanterne||opt.name||opt.locked,cls:'mv obj',h:`${itemImg('lanterne')}<span><b>Poké Ball ×${S.bag.lanterne}</b><small>${opt.locked?'Zone verrouillée':'Capture une créature'}</small></span>`},{v:'baume',off:!S.bag.baume||B.me.c.hp>=maxHp(B.me.c),cls:'mv obj',h:`${itemImg('baume')}<span><b>Potion ×${S.bag.baume}</b><small>Rend 20 PV</small></span>`},{v:'soin',off:!S.bag.soin||!B.me.c.st,cls:'mv obj',h:`${itemImg('soin')}<span><b>Total Soin ×${S.bag.soin}</b><small>Guérit un statut</small></span>`}],1);if(!it)continue;
    S.bag[it]--;if(it==='baume'){B.me.c.hp=Math.min(maxHp(B.me.c),B.me.c.hp+20);cards();beep(700,.12);await playFx('rise','star','',B.me,B.me);await say('La Potion fait effet.')}
    else if(it==='soin'){B.me.c.st=null;cards();beep(700,.12);await playFx('rise','star','',B.me,B.me);await say(`${dex(B.me.c.id).n} est guéri.`)}
    else if(await lantern()){end='catch';break}

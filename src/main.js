@@ -4,15 +4,16 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1';
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS={z:'village',x:14,y:9,d:0,fx:14,fy:8},WORLD=2; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[Object.assign(make(25,5),{dep:1})],box:[],bag:{lanterne:6,baume:3,soin:2,pfeu:0,peau:0,pfoudre:0,pplante:0},seen:{25:2},shiny:{},f:{},badges:[],heal:null,snd:true,hero:'hero'});
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[Object.assign(make(25,5),{dep:1})],box:[],bag:{lanterne:6,baume:3,soin:2,pfeu:0,peau:0,pfoudre:0,pplante:0},seen:{25:2},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
- s.bag.soin??=2;for(const k of STONE_KEYS)s.bag[k]??=0;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box])c.id=dex(c.id).id;
+ s.rand??=false;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;
+ s.bag.soin??=2;for(const k of STONE_KEYS)s.bag[k]??=0;s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
  for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.pp=dex(c.id).m.map((m,j)=>Math.min(c.pp?.[j]??MOVES[m].u,MOVES[m].u))}
- const all=[...s.team,...s.box],first=all.find(c=>c.id===25);if(first&&!all.some(c=>c.dep))first.dep=1; // dep : créature de départ, elle refuse la Pierre Foudre
+ const all=[...s.team,...s.box,...s.grave],first=all.find(c=>c.id===25);if(first&&!all.some(c=>c.dep))first.dep=1; // dep : créature de départ, elle refuse la Pierre Foudre
  s.shiny??={};for(const c of[...s.team,...s.box])if(c.shiny)s.shiny[c.id]=2; // carnet : 1 = aperçue chromatique, 2 = capturée
  return s}
 // Tant qu'une image n'est pas chargée, on dessine un jeton numéroté
@@ -63,10 +64,13 @@ async function speak(n){
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Timéa : Traverse Terre-Haute, puis la forêt. La première arène est à Pierrebrune. On se reverra tout en haut !']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
- const r=await fight([make(52,6),make(37,7)],{name:'Timéa'});
+ const r=await fight(trainerTeam('timea',[[52,6],[37,7]]),{name:'Timéa'});
  if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.','Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
+// Les créatures tombées quittent l'équipe pour le Mémorial. S'il ne reste personne, le défi est perdu
+function bury(){if(!S.team.some(c=>c.dead))return;if(S.team.every(c=>c.dead))S.over=true;if(S.over)return;
+ S.team=S.team.filter(c=>{if(c.dead)S.grave.push({...c,hp:0,st:null,lieu:ZONES[spotOf(S.z)]?.name??ZONE.name});return!c.dead})}
 async function evolve(c,to){const from=c.id,h=maxHp(c);c.id=to;if(c.hp>0)c.hp=Math.max(1,c.hp+maxHp(c)-h);c.pp=dex(to).m.map((m,j)=>Math.min(c.pp[j]??MOVES[m].u,MOVES[m].u));S.seen[to]=2;if(c.shiny)S.shiny[to]=2;save();if(!window.FAST)await evoScene(from,to,c.shiny)}
 function evoScene(from,to,shiny){return new Promise(done=>{const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=calmMotion?600:3000;mode='talk';talk=null;held=null;let over=false;
  const shade=id=>layer(64,64,g=>{g.drawImage(creature(id,false,shiny),0,0,64,64);g.globalCompositeOperation='source-in';g.fillStyle='#fff6d8';g.fillRect(0,0,64,64)});
@@ -78,13 +82,16 @@ function evoScene(from,to,shiny){return new Promise(done=>{const was=mode,x=$('p
 async function useStone(i,k){const c=S.team[i],e=EVO[c.id]?.find(e=>e.stone===k);if(!e||!S.bag[k])return;
  if(c.dep&&k==='pfoudre'){beep(160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
  S.bag[k]--;await evolve(c,e.to);sheet('bag',`${dex(c.id).n} te regarde fièrement.`)}
-async function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}const r=await battle(foes,opt);
+async function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}
+ // Nuzlocke : la première rencontre sauvage verrouille la zone, quelle que soit l'issue. Les créatures uniques ne comptent pas
+ if(S.nuz&&!opt.name&&!opt.unique){opt.first=!S.zones[S.z];opt.locked=!opt.first;S.zones[S.z]=1;save()}
+ const r=await battle(foes,opt);if(S.nuz){if(r==='lose')S.over=true;bury();save()}
  if(r!=='lose')for(const c of[...S.team])if(c.up){delete c.up;const e=evoAt(c);if(e)await evolve(c,e.to)}
  return r}
 async function challenge(i){const g=GYMS[i];
  if(S.badges.includes(i))return dialog([`${g.n} : Tu portes déjà le Badge ${g.b}. Fais-lui honneur !`]);
  await dialog([`${g.n} : ${g.say}`]);
- const r=await fight(g.team.map(([id,l])=>make(id,l)),{name:g.n});
+ const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n});
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();beep(880,.3);
  await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`])])}
@@ -104,7 +111,7 @@ const ACT={
  collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),beep(780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
  dojo:async n=>{const has=[106,107].filter(i=>S.f['don'+i]);if(has.length===2)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
   if(has.length)return S.f.ligue?offer({...n,gift:213-has[0],gl:30}):dialog([`${n.n} : Tu as fait ton choix. Deviens maître de la Ligue, et je te confierai aussi l’autre.`]);
-  if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight([make(106,37),make(107,37)],{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;save()}
+  if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight(trainerTeam('dojo',[[106,37],[107,37]]),{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;save()}
   const id=await ask(`${n.n} : Tu as gagné mon respect. Lequel veux-tu emmener ?`,[[dex(106).n,106],[dex(107).n,107],['Je réfléchis',0]]);
   return id?offer({...n,gift:id,gl:30}):dialog([`${n.n} : Prends ton temps. Je ne bouge pas d’ici.`])}
 };
@@ -112,12 +119,12 @@ const ACT={
 async function wake(o){const c=dex(o.sp).n;
  if(o.sleep&&!S.f.flute)return dialog([`${c} dort profondément et bloque tout le passage.`,'Il faudrait de la musique pour le réveiller.']);
  await dialog(o.sleep?['Tu joues un air de flûte…',`${c} se réveille, de très mauvaise humeur !`]:[`${c} te fixe sans bouger…`]);
- const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':ZONE.kind==='sea'?'eau':'herbe',arrive:'se dresse devant toi'});if(r==='lose')return lost();
+ const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':ZONE.kind==='sea'?'eau':'herbe',arrive:'se dresse devant toi',unique:1});if(r==='lose')return lost();
  if(r==='catch'||r==='win'&&o.sleep&&!o.si){S.f[o.id]=1;save();if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
  else if(r==='win')await dialog([`${c} disparaît. Il reviendra sûrement ici.`])}
 // Ligue : cinq combats d'affilée, la progression repart de zéro si on sort ou si on perd
 async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
- await dialog([`${m.n} : ${m.say}`]);const r=await fight(m.team.map(([id,l])=>make(id,l)),{name:m.n});if(r==='lose')return lost();if(r!=='win')return;
+ await dialog([`${m.n} : ${m.say}`]);const r=await fight(trainerTeam('ligue'+n.l4,m.team),{name:m.n});if(r==='lose')return lost();if(r!=='win')return;
  S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);save();beep(880,.3);
  if(!last)return dialog([`${m.n} : Bien joué. La porte suivante t’attend.`]);
  S.f.ligue=1;S.team.forEach(heal);S.run=0;await dialog([`${m.n} : Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.']);travel({z:'plateau',x:12,y:11,d:0})}
@@ -125,7 +132,7 @@ let toast=0;
 function travel(e){if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);Object.assign(S,{z:e.z,x:e.x,y:e.y,d:e.d,fx:e.x,fy:e.y});calm=3;toast=performance.now();beep(500,.06);save()}
 async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
-async function lost(){S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
+async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});await dialog(['Tout s’assombrit…',`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
 async function step(){save();const c=map[S.y][S.x],sea=c==='w';if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
@@ -179,6 +186,20 @@ function menu(tab='team'){if(mode!=='world'||mv)return;mode='menu';held=null;$('
 function closeMenu(){$('sheet').hidden=true;mode='world';save()}
 const known=id=>S.full?2:S.seen[id]; // carnet complété depuis les options : la vraie progression reste dans S.seen
 const bar=(v,max,c='#35948a')=>`<i class="bar"><i style="width:${Math.min(100,100*v/max)}%;background:${c}"></i></i>`;
+// Fin du défi Nuzlocke : récapitulatif, puis nouvelle partie
+function gameOver(){S.over=true;save();mode='over';held=null;talk=null;$('msg').hidden=true;$('sheet').hidden=true;$('title').hidden=true;
+ const fallen=[...S.grave,...S.team.filter(c=>c.dead||c.hp<=0)],n=S.badges.length,caught=Object.values(S.seen).filter(v=>v===2).length;
+ $('overb').innerHTML=`<p>Toute ton équipe est tombée. Lieu : <b>${ZONES[spotOf(S.z)]?.name??ZONE.name}</b>.</p><h3>${n} badge${n>1?'s':''} sur ${GYMS.length}</h3><div class="medals">${GYMS.map((g,i)=>`<span>${medal(g,S.badges.includes(i))}<small>${g.b}</small></span>`).join('')}</div>
+  <h3>Ton parcours</h3><p>${caught} espèce${caught>1?'s':''} apprivoisée${caught>1?'s':''}, ${fallen.length} créature${fallen.length>1?'s':''} tombée${fallen.length>1?'s':''}${S.f.ligue?', Ligue vaincue':''}.</p><p>${fallen.map(c=>`${label(c)} (niv. ${c.l})`).join(', ')}</p>`;
+ $('over').hidden=false;$('overb').scrollTop=0;beep(150,.6);if(KB)$('again').focus()}
+$('again').onclick=()=>newGame();
+// Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
+async function newGame(){await profIntro();const hero=await pickHero(),m=await pickModes(S);S=Object.assign(fresh(),{hero,...m});loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
+const MODES={rand:['Mode Aléatoire','Les 151 créatures peuvent apparaître partout. Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke','K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
+const modeButtons=on=>Object.keys(MODES).map(k=>`<button class="mode" data-k="mode" data-m="${k}" aria-pressed="${!!on[k]}"><b>${MODES[k][0]} : ${on[k]?'activé':'désactivé'}</b><small>${MODES[k][1]}</small></button>`).join('');
+function pickModes(from){return new Promise(done=>{const m={rand:!!from?.rand,nuz:!!from?.nuz},show=f=>{$('modeb').innerHTML=modeButtons(m);if(f)$('modeb').querySelector(`[data-m=${f}]`).focus()};
+ $('modeb').onclick=e=>{const k=e.target.closest('button')?.dataset.m;if(k){m[k]=!m[k];beep(520,.04);show(k)}};
+ $('modego').onclick=()=>{$('modes').hidden=true;beep(620,.1);done(m)};show();$('modes').hidden=false;if(KB)$('modego').focus()})}
 const portrait=(id,shiny)=>{const c=monster(id,'front',shiny);return`<img class="face" alt="" src="${c?c.url??=c.toDataURL():iconURL(id)}">`};
 let backTo=0; // position de la liste, pour y revenir
 const detail=(tab,html)=>{const s=$('body');s.innerHTML=`<button data-k="back" data-tab="${tab}">← Retour</button>${html}`;s.scrollTop=0;if(KB)s.querySelector('button').focus()};
@@ -191,32 +212,33 @@ function monSheet(c){const n=NATURES[c.nature],num=v=>v.toFixed(1).replace('.','
 // Faiblesses et résistances d'une espèce, d'après le tableau d'efficacité
 const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'],[.25,'Résiste ×0,25'],[0,'Insensible']].map(([v,n])=>{const l=Object.keys(TYPES).filter(t=>effect(t,id)===v);return l.length?`<p class="match"><b>${n}</b><br>${l.map(typeTag).join(' ')}</p>`:''}).join('');
 // Fiche d'une espèce dans le carnet
-function speciesSheet(id,shiny){const c=dex(id),h=habitats(id),sh=S.shiny[id];
+function speciesSheet(id,shiny){const c=dex(id),sh=S.shiny[id],h=S.rand?[]:habitats(id);
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
  <h3>Face aux attaques</h3>${matchups(id)}
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
- <h3>Comment l’obtenir</h3><ul class="zones">${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
+ <h3>Comment l’obtenir</h3><ul class="zones">${S.rand?`<li><span><b>${RANDOM_TEXT}</b><small>Zone sauvage · au niveau prévu dans chaque zone</small></span></li>`:''}${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
 let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small>${typeTags(c.id)}</span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':'Échanger'}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
- if(tab==='team')s.innerHTML=`<p>Touche une créature pour voir sa fiche.</p><ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}`;
+ if(tab==='team')s.innerHTML=`<p>Touche une créature pour voir sa fiche.</p><ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul>${S.box.length?`<h3>Au laboratoire</h3><p>L’échange remplace le dernier membre de l’équipe.</p><ul>${S.box.map((c,i)=>row(c,i,'box')).join('')}</ul>`:''}${S.grave.length?`<h3>Mémorial</h3><p>Tombées au combat. Elles ne peuvent plus être soignées.</p><ul class="grave">${S.grave.map((c,i)=>`<li><button class="open" data-k="mon" data-from="grave" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.lieu}</small>${typeTags(c.id)}</span></button></li>`).join('')}</ul>`:''}`;
  if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].p} : ${S.bag[k]}</b><small>${ITEM[k].d}</small></span></li>`).join('')}</ul>${(l=>`<h3>Pierres évolutives</h3><p role="status">${sel||(l.length?'Choisis une créature à faire évoluer.':'Aucune créature de ton équipe ne réagit à une Pierre.')}</p><ul>${l.map(([c,i,e])=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l}</small></span><button data-k="stone" data-i="${i}" data-s="${e.stone}" ${S.bag[e.stone]?'':'disabled'}>${ITEM[e.stone].n}</button></li>`).join('')}</ul>`)(S.team.flatMap((c,i)=>(EVO[c.id]||[]).filter(e=>e.stone).map(e=>[c,i,e])))}<h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small></span>${c.st?`<button data-k="soin" data-i="${i}" ${S.bag.soin?'':'disabled'}>Total Soin</button>`:''}<button data-k="baume" data-i="${i}" ${!S.bag.baume||c.hp<=0||c.hp>=maxHp(c)?'disabled':''}>Potion</button></li>`).join('')}</ul>`}
  if(tab==='dex')s.innerHTML=`<p>${DEX.filter(c=>known(c.id)===2).length} créatures sur ${DEX.length} apprivoisées</p><ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<p>${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}</p><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}</small></span></li>`}).join('')}</ul>`;
- if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
+ if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 // Carte Région : toucher un lieu affiche son nom
 function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`);spot(here)}
-function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`}
+function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`}
 $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingClientRect(),i=(e.clientX-r.left)/r.width*20-.5,j=(e.clientY-r.top)/r.height*16-.5;let best=null,m=1.6;for(const z in ZONES){const g=ZONES[z].g;if(!g)continue;const d=Math.hypot(g[0]-i,g[1]-j);if(d<m)m=d,best=z}if(best)spot(best);return}
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
- if(k==='mon'){backTo=$('body').scrollTop;return monSheet((b.dataset.from==='team'?S.team:S.box)[i])}
+ if(k==='mon'){backTo=$('body').scrollTop;return monSheet(({team:S.team,box:S.box,grave:S.grave})[b.dataset.from][i])}
  if(k==='species'){if(b.dataset.s===undefined)backTo=$('body').scrollTop;return speciesSheet(i,!!b.dataset.s)}
  if(k==='back'){sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
  if(k==='baume'){const c=S.team[i];S.bag.baume--;c.hp=Math.min(maxHp(c),c.hp+20);sheet('bag')}
  if(k==='soin'){S.bag.soin--;S.team[i].st=null;sheet('bag')}
+ if(k==='mode'){const m=b.dataset.m;S[m]=!S[m];sheet('opt');$('body').querySelector(`[data-m=${m}]`).focus()}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
  if(k==='stone')return void useStone(i,b.dataset.s);
  if(k==='map'){backTo=$('body').scrollTop;return mapSheet()}
@@ -224,7 +246,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='tiles')return openTiles();
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
- if(k==='new'){if(i)return void profIntro().then(pickHero).then(h=>{S=fresh();S.hero=h;loadZone(S.z);closeMenu();intro()});sheet('opt','sure')}save()};
+ if(k==='new'){if(i)return void newGame();sheet('opt','sure')}save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sheet(b.dataset.t));$('close').onclick=closeMenu;$('menu').onclick=()=>menu();
 
 // Choix du personnage : la partie en cours n'est touchée qu'une fois le choix fait
@@ -269,7 +291,8 @@ $('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.
 $('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
 document.oncontextmenu=e=>e.preventDefault();
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
-addEventListener('keydown',e=>{if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
+addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden)){KB=true;return} // boutons ordinaires : le navigateur s'en charge
+ if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
  if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
  if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='talk'&&$('msg').querySelector('button')){const b=[...$('msg').querySelectorAll('button')],i=b.indexOf(document.activeElement);b[(i+(d===0||d===3?1:-1)+b.length)%b.length].focus()}else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
@@ -278,8 +301,8 @@ addEventListener('keydown',e=>{if(!$('prof').hidden){if(!e.repeat&&(e.code==='En
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
 
-function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();if(s)save();loadZone(S.z);if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}
- $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(!s){await profIntro();S.hero=await pickHero();save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
+function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();loadZone(S.z);if(S.nuz)bury();if(s)save();if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}
+ $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(S.over)return gameOver();if(!s){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
  if(d?.on)$('go').click();
  size();new ResizeObserver(size).observe($('screen'));requestAnimationFrame(tick)}
 window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));

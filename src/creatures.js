@@ -85,4 +85,5 @@ const EVO_FROM={};for(const a in EVO)for(const e of EVO[a])EVO_FROM[e.to]={...e,
 const evoAt=c=>EVO[c.id]?.find(e=>e.lv<=c.l);
 // wild : rencontre sauvage, seule occasion d'être chromatique
 function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE};c.hp=maxHp(c);c.pp=dex(id).m.map(m=>MOVES[m].u);return c}
-function heal(c){c.hp=maxHp(c);c.st=null;c.pp=dex(c.id).m.map(m=>MOVES[m].u)}
+function heal(c){if(c.dead)return; // Nuzlocke : un K.O. est définitif
+ c.hp=maxHp(c);c.st=null;c.pp=dex(c.id).m.map(m=>MOVES[m].u)}
