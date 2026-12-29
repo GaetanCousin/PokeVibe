@@ -19,9 +19,12 @@ const clearColor=(x,hex)=>{if(Array.isArray(hex))return hex.forEach(h=>clearColo
  for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=8)p[i+3]=0;x.putImageData(d,0,0)};
 // Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
 const colorAt=(x,[a,b])=>'#'+[...x.getImageData(a,b,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
-function cleanSheet(im,{gap,clear,clearAt}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
+// Efface la couleur de fond en partant des bords : le même ton, à l'intérieur d'un dessin fermé, reste en place
+function floodClear(x,hex){const W=x.canvas.width,H=x.canvas.height,[r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),d=x.getImageData(0,0,W,H),p=d.data,see=new Uint8Array(W*H),st=[];const add=(a,c)=>{if(a<0||c<0||a>=W||c>=H||see[c*W+a])return;const i=(c*W+a)*4;if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)>8)return;see[c*W+a]=1;st.push(a,c)};
+ for(let i=0;i<W;i++){add(i,0);add(i,H-1)}for(let i=0;i<H;i++){add(0,i);add(W-1,i)}while(st.length){const c=st.pop(),a=st.pop();p[(c*W+a)*4+3]=0;add(a+1,c);add(a-1,c);add(a,c+1);add(a,c-1)}x.putImageData(d,0,0)}
+function cleanSheet(im,{gap,clear,clearAt,flood}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
   xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
- return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)})} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
+ return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(flood)floodClear(x,flood);else if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)})} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
 const SHEET_ERR={};
 for(const k in TILE_SHEETS){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
  im.onerror=()=>fail('Planche introuvable : '+c.src);
