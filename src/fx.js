@@ -28,7 +28,7 @@ const gemURL=k=>{const g=ITEM[k].gem;return g.url??=layer(24,24,x=>{const p=(c,l
  p('#241f3a',[[7,2],[17,2],[22,9],[12,23],[2,9]]);p(g[0],[[8,4],[16,4],[20,9],[12,20],[4,9]]);p(g[1],[[8,4],[16,4],[15,9],[12,20],[9,9]]);p(g[2],[[8,4],[12,4],[9,9],[4,9]])}).toDataURL()};
 const itemName=(k,q)=>q>1?ITEM[k].p:ITEM[k].n;
 // Balles, flacons et étoiles dessinés par code
-const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;return m.url??=layer(24,24,x=>{const R=(q,a,b,w,h)=>{x.fillStyle=q;x.fillRect(a,b,w,h)},O=(q,a,b,r)=>{x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=pixIcon(c,l);return m.url??=layer(24,24,x=>{const R=(q,a,b,w,h)=>{x.fillStyle=q;x.fillRect(a,b,w,h)},O=(q,a,b,r)=>{x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
  if(kind==='ball'){O('#241f3a',12,12,11);O('#f4f0e6',12,12,9);x.save();x.beginPath();x.rect(0,0,24,12);x.clip();O(c,12,12,9);R(l,4,5,4,5);R(l,16,5,4,5);x.restore();R('#241f3a',3,11,18,2);O('#241f3a',12,12,4);O('#fff',12,12,2)}
  else if(kind==='flask'){R('#241f3a',8,1,8,6);R('#e8e2d2',10,2,4,4);R('#241f3a',4,6,16,17);R(c,6,8,12,13);R(l,7,9,3,8);R('#fff',12,12,2,6);R('#fff',10,14,6,2)}
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};

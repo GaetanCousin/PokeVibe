@@ -4,7 +4,7 @@ let B=null;
 const ARRIVE={herbe:'sort des hautes herbes',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const pick=a=>a[Math.random()*a.length|0];
 const mult=(m,foe)=>effect(m.t,foe.id);
-function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7:1),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).ts.includes(m.t)?1.2:1)*mult(m,b.c)*(crit?1.5:1)*(.88+Math.random()*.12)))}
+function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7:1),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).ts.includes(m.t)?1.2:1)*mult(m,b.c)*skyBoost(m.t)*heldPower(a.c,b.c,m)*(crit?1.5:1)*(.88+Math.random()*.12)))}
 const side=c=>({c,atk:0,def:0,x:0,o:1,hit:0,s:1,show:c.hp});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
  // Adversaire : créatures restantes du dresseur, ou coche si l'espèce est déjà apprivoisée
@@ -19,9 +19,9 @@ function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
- mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],scene:sceneFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length};$('foe').who=$('me').who=null;
+ mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],scene:sceneFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
- document.body.classList.add('fight');cards();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
+ document.body.classList.add('fight');cards();skyChip();beep(330,.08);if(B.foe.c.shiny){burst(B.foe);beep(1040,.25)}
  await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);
  if(B.foe.c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${dex(B.foe.c.id).n} est chromatique !`,1900)}
  if(opt.first)await say('Première rencontre de la zone : c’est ta seule chance de capture !',1500);else if(opt.locked)await say('Zone verrouillée : capture impossible ici.',1100);
@@ -37,7 +37,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   let mv=null;
   if(act==='atk'){const c=B.me.c,ms=c.mv;
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
-   else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv move',tone:TYPES[m.t][1],h:`<b>${m.n}</b><small>${typeTag(m.t)}<span class="pp${c.pp[i]<=m.u/4?' few':''}">${c.pp[i]}/${m.u} PP</span></small><small>${m.p?`Puis. ${m.p}`:(AID[m.fx]||INFLICT[m.st]).replace(' adverse','').replace(' la cible','')}${m.p&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
+   else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv move',tone:TYPES[m.t][1],h:`<b>${m.n}</b><small>${typeTag(m.t)}<span class="pp${c.pp[i]<=m.u/4?' few':''}">${c.pp[i]}/${m.u} PP</span></small><small>${m.p?`Puis. ${m.p}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:(AID[m.fx]||INFLICT[m.st]).replace(' adverse','').replace(' la cible','')}${m.p&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
    // les objets de base sont toujours affichés, les autres seulement si on en a
    const row=(k,off,d)=>({v:k,off,cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),own=k=>S.bag[k]>0||k==='lanterne'||k==='baume';
@@ -51,11 +51,11 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   const fm=foeMove(),rush=(mv?.first||0)-(fm.first||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
   for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else await strike(B.foe,B.me,fm);
    if(await ko())break}
-  if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break}
+  if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break;await nibble(s);await crumbs(s)}
  }
  document.body.classList.remove('fight');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';if(end==='win'||end==='catch')fanfare();save();return end}
 function foeMove(){const ms=B.foe.c.mv.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*m.a/100*mult(m,B.me.c):m.st?(B.me.c.st?0:22):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
-const speed=s=>stat(s.c,3)*(s.c.st==='par'?.5:1);
+const speed=s=>stat(s.c,3)*(s.c.held==='plume'?1.15:1)*(s.c.st==='par'?.5:1);
 // Statuts : peut-elle agir ce tour-ci ?
 async function ready(a){const c=a.c,n=dex(c.id).n;
  if(c.st==='slp'){if((c.sn=(c.sn??1)-1)<0){c.st=null;cards();await say(`${n} se réveille !`);return true}await say(`${n} dort profondément.`);return false}
@@ -71,9 +71,9 @@ async function inflict(b,m){const k=m.st,s=STATUS[k],n=dex(b.c.id).n;if(b.c.st)r
 async function suffer(s){const c=s.c,d={psn:10,brn:14}[c.st];if(!d||c.hp<=0)return;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(maxHp(c)/d)));
  await playFx(c.st==='psn'?'rise':'around',c.st==='psn'?'toxic':'ember','',s,s);cards();beep(180,.12);await say(`${dex(c.id).n} souffre ${c.st==='psn'?'du poison':'de sa brûlure'}.`)}
 async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;const fx=FX[Object.keys(MOVES).find(k=>MOVES[k]===m)]||FX.bec;await say(`${n} : ${m.n} !`,520);
- if(Math.random()*100>m.a){await say('Raté !');return}
+ if(Math.random()*100>m.a*(B.sky?.w==='brume'?FOGGY:1)){await say('Raté !');return}
  const d=a===B.me?1:-1;
- if(m.st){if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);return inflict(b,m)}
+ if(m.st){if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);await inflict(b,m);return nibble(b)}
  if(m.fx){beep(600,.15);const tgt=m.fx==='def-'?b:a;if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(tgt,m.t);const[k,up]=[m.fx.slice(0,3),m.fx.endsWith('+')];
   if(m.fx==='heal'){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.ceil(maxHp(a.c)*.4));cards();await say(`${n} reprend des forces.`)}
   else if(up){const cap=a[k]>=3;a[k]=Math.min(3,a[k]+1);await say(cap?'Aucun effet de plus.':`${k==='atk'?'L’attaque':'La défense'} de ${n} monte.`)}
@@ -81,17 +81,18 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
  if(!mult(m,b.c)){await say(`Aucun effet sur ${dex(b.c.id).n}…`);return}
  for(const x of[8,18,26,12,0]){a.x=x*d;await sleep(34)}
  const shown=fx[0]==='bite'?await playFx('bite','','',a,b):await playFx(fx[0],fx[1],fx[2]||'',a,b);
- const crit=Math.random()<(m.crit?.25:.07),dm=damage(a,b,m,crit),e=mult(m,b.c);b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);b.hit=1;beep(e>1?140:200,.12,'square');cards();await sleep(420);b.hit=0;
+ const crit=Math.random()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0),e=mult(m,b.c);let dm=damage(a,b,m,crit),kept=false;if(b.c.held==='focus'&&!b.c.kept&&b.c.hp===maxHp(b.c)&&dm>=b.c.hp){dm=b.c.hp-1;kept=b.c.kept=true}b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);b.hit=1;beep(e>1?140:200,.12,'square');cards();await sleep(420);b.hit=0;
  if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
+ if(kept)await say(`${dex(b.c.id).n} s’accroche à son Ruban Tenace !`);
  if(m.drain&&a.c.hp<maxHp(a.c)){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.max(1,dm>>1));cards();await say(`${n} récupère des PV.`,800)}
- if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}await afflict(b,m)}
+ if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}await afflict(b,m);await nibble(b)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep(35)}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
  if(B.rest.length){B.foe=side(B.rest.shift());cards();await say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`);return null}return'win'}
 // Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
-const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2;
+const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}

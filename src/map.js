@@ -97,35 +97,38 @@ const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 // Rareté : poids dans le tirage d'une zone, et nom affiché dans le carnet
 const RARITY={common:50,uncommon:30,rare:15,veryRare:5},RARITY_NAME={common:'Commune',uncommon:'Peu commune',rare:'Rare',veryRare:'Très rare'};
 /* Rencontres : [numéro, niveau min, niveau max, rareté]. land = herbes ou sol de grotte, water = pêche et surf */
-const W=(min,max,s)=>s.trim().split(/\s+/).map(e=>[+e.slice(1),min,max,{c:'common',u:'uncommon',r:'rare',v:'veryRare'}[e[0]]]);
+// Une lettre à la fin limite l'apparition : j jour, n nuit, p pluie ou orage, o orage, s neige, b brume
+const W=(min,max,s)=>s.trim().split(/\s+/).map(e=>{const[,r,id,when]=/^([curv])(\d+)([jnposb]?)$/.exec(e);return[+id,min,max,{c:'common',u:'uncommon',r:'rare',v:'veryRare'}[r],when]});
+const WHEN={j:'le jour',n:'la nuit',p:'sous la pluie',o:'pendant l’orage',s:'sous la neige',b:'dans la brume'};
+const comesOut=(w,night,sky)=>{const k=w[4];return!k||k==='n'&&night||k==='j'&&!night||k==='p'&&(sky==='pluie'||sky==='orage')||k==='o'&&sky==='orage'||k==='s'&&sky==='neige'||k==='b'&&sky==='brume'};
 // Formes de base uniquement : le reste s'obtient par évolution, don ou rencontre unique
 const WILD={
- r1:{land:W(2,5,'c16 c19 u21')},
- r22:{land:W(3,6,'c29 c32 u21 r56')},
- r2:{land:W(4,6,'c16 c19 u10 u13 r39')},
- foret:{land:W(4,7,'c10 c13 c43 u16 u46 r25')},
- r3:{land:W(8,12,'c21 c27 u23 u56 r39')},
+ r1:{land:W(2,5,'c16j c19 u21j u41n u52n')},
+ r22:{land:W(3,6,'c29 c32 u21j r56 u96n')},
+ r2:{land:W(4,6,'c16j c19 u10j u13j r39 u48n u43p')},
+ foret:{land:W(4,7,'c10 c13 c43 u16j u46 r25 u48n u92n u69p r102b')},
+ r3:{land:W(8,12,'c21j c27 u23 u56 r39 u41n r124s u104n')},
  mont1:{land:W(10,13,'c41 c74 u27 u46 r50 r35')},
  mont2:{land:W(12,15,'c41 c74 u46 u66 r50 r104 v95 v35')},
- r4:{land:W(13,16,'c23 c19 u27 u37 r63')},
- cap:{land:W(14,18,'c43 c69 u48 r63 r122'),water:W(12,18,'c129 c60 u118 u98')},
+ r4:{land:W(13,16,'c23 c19 u27 u37 r63 u41n r124s u86s')},
+ cap:{land:W(14,18,'c43 c69 u48 r63 r122 u92n u60p'),water:W(12,18,'c129 c60 u118 u98')},
  v3:{water:W(10,16,'c129 u60 u54 u118 v116')},
- r5:{land:W(17,21,'c52 c43 u69 u58 r63')},
- r8:{land:W(20,24,'c96 c52 u104 u88 u109 r92')},
- r10:{land:W(22,26,'c100 c81 u23 r125')},
+ r5:{land:W(17,21,'c52 c43 u69 u58 r63 u96n u60p')},
+ r8:{land:W(20,24,'c96 c52 u104 u88 u109 r92 u92n r125o')},
+ r10:{land:W(22,26,'c100 c81 u23 r125 u125o u92n')},
  centrale:{land:W(26,32,'c100 c81 u88 u109 r25 r125 v137')},
- v5:{water:W(18,25,'c129 c72 u90 u98 r86')},
- r7:{land:W(24,28,'c52 c58 u77 u102 r83')},
+ v5:{water:W(18,25,'c129 c72 u90 u98 r86 u120n')},
+ r7:{land:W(24,28,'c52 c58 u77 u102 r83 u48n u60p')},
  v6:{water:W(24,30,'c129 c60 u118')},
- r16:{land:W(27,32,'c84 c19 u21 r108')},
- piste:{land:W(28,33,'c84 c21 u77 r29 r32')},
- r6:{land:W(28,33,'c96 c16 u43 u69 u79 r132')},
- cote:{water:W(30,35,'c72 c90 u86 u98 u116 u120')},
- v7:{water:W(32,37,'c129 c72 u118')},
- parc:{land:W(30,36,'c111 c102 u29 u32 u128 u114 u46 r113 r115 r123 r127 v133'),water:W(30,36,'c129 c54 r147')},
- chenal:{water:W(34,40,'c72 c98 u120 u116 u86 r90 v131')},
+ r16:{land:W(27,32,'c84 c19 u21j r108 u92n u96n')},
+ piste:{land:W(28,33,'c84 c21j u77 r29 r32 u109n u100o')},
+ r6:{land:W(28,33,'c96 c16j u43 u69 u79 r132 u92n u54p')},
+ cote:{water:W(30,35,'c72 c90 u86 u98 u116 u120 r131p')},
+ v7:{water:W(32,37,'c129 c72 u118 u120n')},
+ parc:{land:W(30,36,'c111 c102 u29 u32 u128 u114 u46 r113 r115 r123 r127 v133 u48n u60p r92b'),water:W(30,36,'c129 c54 r147')},
+ chenal:{water:W(34,40,'c72 c98 u120 u116 u86 r90 v131 r147o')},
  grottes:{land:W(34,40,'c41 c54 u86 r92 r124 v138 v140')},
- ch21:{water:W(34,40,'c72 c90 u79 r60 r120')},
+ ch21:{water:W(34,40,'c72 c90 u79 r60 r120 r131o')},
  volcan:{water:W(36,42,'c129 c72 u116')},
  ruine:{land:W(36,42,'c88 c109 u58 r37 r77 r126')},
  finale:{land:W(38,45,'c41 c74 u50 u66 u104 u27 r92 r95 r111 v142')}
@@ -346,7 +349,7 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
 function loadZone(id){if(outdoor(id))return enterWorld(id);genZone(id);WARPS=ZONE.warps||[];POSTS=ZONE.posts||[];markBuild();paintSeed=seed;plantTrees();bg=undefined;bg=paint();NPC=shownNpc(NPC)}
 const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 // Objet ramassé, arbuste coupé, créature partie ou barrière ouverte : ne bloque plus et ne s'affiche plus
-const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss'].includes(o.k)&&!!S.f[o.id]);
+const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss','lost'].includes(o.k)&&!!S.f[o.id]);
 const surfable=(x,y)=>map[y]?.[x]==='w'&&!!S.f.surf&&!seaRock(x,y);
 function repaint(){if(!map)return;if(!bg){blocks.clear();plantTrees();return void(WORLDMAP.trees=TREES)}seed=paintSeed;plantTrees();bg=undefined;bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
@@ -361,7 +364,7 @@ function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);i
 const weigh=l=>l.reduce((a,w)=>a+RARITY[w[3]],0);
 // Toutes les zones où une espèce apparaît, avec sa vraie probabilité par rencontre
 const TERRAIN={land:z=>({cave:'Grotte',sea:'Hautes herbes'})[z.kind]||'Hautes herbes',water:()=>'Pêche ou surf'};
-const habitats=id=>Object.entries(WILD).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*RARITY[w[3]]/weigh(l)}))));
+const habitats=id=>Object.entries(WILD).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({when:WHEN[w[4]],zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*RARITY[w[3]]/weigh(l.filter(q=>comesOut(q,w[4]==='n',{p:'pluie',o:'orage',s:'neige',b:'brume'}[w[4]]||'clair')))}))));
 /* Mode Aléatoire : toutes les espèces partout, mais aux niveaux prévus */
 const anyId=(r=Math.random)=>1+(r()*DEX.length|0);
 // Hasard à graine : dans une même partie, un dresseur garde la même équipe d'un essai à l'autre
@@ -369,7 +372,7 @@ const seeded=key=>{let h=S.seed|0;for(const c of key)h=Math.imul(h^c.charCodeAt(
 // Équipe d'un dresseur : [[numéro, niveau]…]. Au-dessus du niveau 30, 9 fois sur 10 l'espèce est à son dernier stade
 const trainerTeam=(key,team)=>{const r=seeded(key);return team.map(([id,l])=>{if(/^(timea|riv|ligue4)/.test(key))id=rivalPick(id);if(S.rand){id=anyId(r);if(l>30&&r()<.9)for(let e;e=EVO[id];)id=e[r()*e.length|0].to}return make(id,l)})};
 const RANDOM_TEXT='Apparition aléatoire (toutes zones)';
-function rollWild(terrain){const l=WILD[ZONE.id]?.[terrain];if(!l)return null;let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(S.rand?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
+function rollWild(terrain){const all=WILD[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(S.rand?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
 // Couleurs et sols d'une zone, calculés une fois par dessin
 const lookOf=z=>{const[G,G1,G2]=z.pal||GRASS,cave=z.kind==='cave',room=z.kind==='room',hall=z.kind==='hall',gym=z.kind==='gym'||room||hall,inside=cave||gym,base=floorTile(z);

@@ -11,7 +11,7 @@ const skyColor=h=>{let i=1;while(SKY[i][0]<h)i++;const[a,p]=SKY[i-1],[b,q]=SKY[i
 const nightness=()=>{const h=hourOf();return h<5||h>21.5?1:h<7?(7-h)/2:h>19?(h-19)/2.5:0};
 
 /* ---------- Météo ---------- */
-// Elle change toutes les 3 heures de jeu, selon le climat du lieu. Purement visuelle
+// Elle change toutes les 3 heures de jeu, selon le climat du lieu. Elle joue sur les rencontres et sur la force des attaques
 const WEATHER={clair:'temps clair',pluie:'pluie',orage:'orage',neige:'neige',brume:'brume',cendres:'pluie de cendres'};
 const CLIMATE={plaine:{clair:66,pluie:20,brume:7,orage:7},foret:{clair:48,brume:30,pluie:17,orage:5},cote:{clair:58,pluie:24,orage:10,brume:8},mont:{clair:50,neige:38,brume:12},volcan:{clair:45,cendres:45,orage:10}};
 const climateOf=id=>({v2:'mont',r3:'mont',r4:'mont',sommet:'mont',foret:'foret',parc:'foret',v6:'foret',volcan:'volcan',village:'cote',v5:'cote',v7:'cote'})[id]||(ZONES[id].kind==='sea'?'cote':'plaine');
@@ -23,6 +23,10 @@ function skyTick(t){const dt=Math.min(100,t-sky.last)/1000;sky.last=t;const on=S
  sky.out=go(sky.out,on&&openAir()?1:0,.8);if(want!==sky.kind){sky.mix=go(sky.mix,0,1.2);if(!sky.mix)sky.kind=want}else sky.mix=go(sky.mix,want==='clair'?0:1,2.5);
  if(sky.kind==='orage'&&sky.mix>.8&&t>sky.next){if(sky.next&&!calmView.matches)sky.flash=t;if(sky.next)thunder();sky.next=t+9000+Math.random()*14000}
  rainSound(sky.kind==='pluie'?sky.mix:sky.kind==='orage'?sky.mix*1.4:0)}
+// Heure et météo telles que les règles les voient (à l'abri, le ciel ne compte pas)
+const isNight=()=>phase()==='Nuit',skyNow=()=>openAir()&&S.sky!==false?weatherOf(ZONE.id):'clair';
+const SKYBOOST={pluie:{maree:1.2,braise:.8},orage:{maree:1.2,braise:.8,foudre:1.2},neige:{glace:1.2},cendres:{braise:1.2,seve:.8},nuit:{spectre:1.15,tenebres:1.15}},FOGGY=.9;
+const skyBoost=t=>{if(!B?.sky)return 1;return(SKYBOOST[B.sky.w]?.[t]||1)*(B.sky.night?SKYBOOST.nuit[t]||1:1)};
 const wrap=(v,m)=>((v%m)+m)%m;
 let FOG=null;
 function drawWeather(x,W,H,t,X=0,Y=0){const k=sky.kind,m=sky.mix;if(!m||k==='clair')return;x.save();
