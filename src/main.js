@@ -401,6 +401,10 @@ pad.onpointerdown=e=>{e.preventDefault();try{pad.setPointerCapture(e.pointerId)}
 const off=()=>{held=null;pad.dataset.d=''};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=off;
 $('a').onpointerdown=e=>{e.preventDefault();press()};$('msg').onclick=()=>talk?.();
 $('b').onpointerdown=e=>{e.preventDefault();run=true;try{$('b').setPointerCapture(e.pointerId)}catch{}};$('b').onpointerup=$('b').onpointercancel=()=>run=false;
+// iPhone : deux appuis rapprochés zooment la page. On coupe ce geste sur les commandes et le décor ; les vrais boutons et les menus ne sont pas touchés
+for(const k of['pad','a','b'])$(k).addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+let tapped=0;document.addEventListener('touchend',e=>{const t=e.timeStamp,quick=t-tapped<450;tapped=t;if(quick&&e.cancelable&&(e.target===document.body||e.target===document.documentElement||['MAIN','CANVAS'].includes(e.target.tagName)||['screen','deck','ab','aim','runs'].includes(e.target.id)))e.preventDefault()},{passive:false});
+for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>{if(mode!=='menu')e.preventDefault()},{passive:false});
 document.oncontextmenu=e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()};
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
 addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden&&$('code').hidden&&$('store').hidden&&$('learn').hidden&&$('ioshelp').hidden)){KB=true;if(e.code==='Escape'){if(!$('ioshelp').hidden)$('ioshelp').hidden=true;else if(!$('store').hidden)closeStore();else if($('learn').hidden)$('code').hidden=true}return} // boutons ordinaires : le navigateur s'en charge

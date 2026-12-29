@@ -109,3 +109,5 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 .turbo .card .bar i{transition-duration:.12s!important;transition-delay:0s!important}.turbo.fight #foe,.turbo.fight #me{animation-duration:.1s}
 @media(orientation:landscape) and (max-height:500px){.fight #turbo{left:calc(57% - 60px);bottom:64px}}
 @media(max-width:369px){#menu{left:calc(50% - 12px)}body:not(.fight) #turbo{left:calc(50% + 38px)}}
+/* Pas de zoom par double appui */
+*{touch-action:manipulation}#cv,#screen,#deck{touch-action:none}#pad *{pointer-events:none;touch-action:none}html{-webkit-text-size-adjust:100%}body{-webkit-touch-callout:none}#codet{-webkit-touch-callout:default}
