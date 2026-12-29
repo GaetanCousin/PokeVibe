@@ -109,6 +109,10 @@ const STAR = '<i class="star" role="img" aria-label="chromatique">★</i>';
 const label = c => dex(c.id).n + (c.shiny ? ' ' + STAR : '');
 const maxHp = c => 10 + c.l + Math.floor(potential(c, 0));
 const need = l => 14 * l;
+// Expérience donnée par une espèce, d'après ses statistiques de base : 1 = moyenne. Une forme évoluée ou rare rapporte bien plus
+const YIELD_REF = 245;
+const yieldOf = id => Math.max((dex(id).s.reduce((a, b) => a + b) / YIELD_REF) ** 1.5, EVO_FROM[id] ? 1.15 * yieldOf(EVO_FROM[id].from) : 0); // une évolution rapporte toujours plus
+const yieldName = id => { const y = yieldOf(id); return y < .7 ? 'faible' : y < 1.1 ? 'moyenne' : y < 1.6 ? 'forte' : 'très forte'; };
 /* Évolutions : départ>arrivée:palier. Un nombre est un niveau, une lettre une Pierre (f feu, e eau, d foudre, p plante) */
 const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante'},EVO={};
 `1>2:16 2>3:32 4>5:16 5>6:36 7>8:16 8>9:36 10>11:7 11>12:10 13>14:7 14>15:10 16>17:18 17>18:36 19>20:20 21>22:20 23>24:22 25>26:d 27>28:22 29>30:16 30>31:p 32>33:16 33>34:p

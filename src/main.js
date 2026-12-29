@@ -296,6 +296,7 @@ const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'
 function speciesSheet(id,shiny){const c=dex(id),sh=S.shiny[id],h=S.rand?[]:habitats(id);
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
+ <p><b>Expérience donnée</b> : ${yieldName(id)}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
  <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul>
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}

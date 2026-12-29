@@ -90,8 +90,8 @@ async function faint(s){beep(110,.3);for(let i=0;i<10;i++){s.o=1-i/9;await sleep
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
  if(B.rest.length){B.foe=side(B.rest.shift());cards();await say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`);return null}return'win'}
 // Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
-// Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
-const worth=(f,c)=>(9+f.l*5)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2;
+// Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
+const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2;
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
