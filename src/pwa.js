@@ -11,7 +11,7 @@ const refreshInstall=()=>{$('install').hidden=pwa.app||!(pwa.prompt||isApple);if
 // Encadré des Options, selon l'appareil
 function installBox(){const off=`<p>${pwa.ready?'✓ Prêt à jouer sans connexion.':'La copie hors connexion se prépare. Garde la page ouverte quelques secondes.'}</p>`;
  if(pwa.app)return`<p>Le jeu est installé sur cet appareil.</p>${off}`;
- if(isApple)return`<ol><li><b>Copie d’abord ton code</b> (Menu, Options, Sauvegarde) : sur iPhone et iPad, le jeu installé démarre avec une partie vide.</li><li>Ouvre cette page dans Safari et touche Partager.</li><li>Choisis « Sur l’écran d’accueil », puis Ajouter.</li><li>Dans le jeu installé, touche « J’ai un code de sauvegarde ».</li></ol>${off}`;
+ if(isApple)return`<ol><li><b>Copie d’abord ton code</b> (Menu, Options, Code de sauvegarde) : sur iPhone et iPad, le jeu installé démarre avec une partie vide.</li><li>Ouvre cette page dans Safari et touche Partager.</li><li>Choisis « Sur l’écran d’accueil », puis Ajouter.</li><li>Dans le jeu installé, touche « J’ai un code de sauvegarde ».</li></ol>${off}`;
  if(pwa.prompt)return`<p>Une icône sur ton écran d’accueil, le plein écran et le jeu sans connexion.</p><button data-k="install">Installer le jeu</button>${off}`;
  return`<p>Ouvre le menu de ton navigateur, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>${off}`}
 async function install(){if(!pwa.prompt){if(mode==='title')return iosHelp();return}const p=pwa.prompt;pwa.prompt=null;try{await p.prompt();await p.userChoice}catch{}refreshInstall()}

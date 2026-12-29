@@ -15,7 +15,7 @@ function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.
 function slide(el,c,p,q){const same=el.who===c,old=same?el.hpWas:p,xo=same&&q>=el.xpWas?el.xpWas:0;for(const[s,a,b]of[['.hp',old,p],['.lost',old,p],['.exp',xo,q]]){const i=el.querySelector(s);if(!i)continue;i.style.transition='none';i.style.width=a*100+'%';void i.offsetWidth;i.style.transition='';i.style.width=b*100+'%'}el.who=c;el.hpWas=p;el.xpWas=q}
 function cards(){card($('foe'),B.foe,0);card($('me'),B.me,1)}
 const say=async(t,ms=1050)=>{$('msg').textContent=t;$('msg').hidden=false;await sleep(ms)};
-function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500?40:48}px`:'';list.forEach(o=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{beep(520,.04);p.innerHTML='';B.back=null;r(o.v)};p.append(b)});
+function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500||list[0]?.cls?.includes('pic')?38:48}px`:'';list.forEach(o=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{beep(520,.04);p.innerHTML='';B.back=null;r(o.v)};p.append(b)});
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
@@ -89,7 +89,7 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
  if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}if(a.c.held==='noire'&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.ceil(maxHp(a.c)/12));cards();await say(`La Lanterne Noire puise dans les forces de ${n}.`,700)}await afflict(b,m);await nibble(b)}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
- if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
+ if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
 // Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
 const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
@@ -97,7 +97,10 @@ async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c)
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
 async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;beep(660,.1);setTimeout(()=>beep(880,.16),110);if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
-function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
+// Avant l'arrivée de l'adversaire suivant : sa carte est déjà visible, on peut changer sans perdre de tour
+async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c!==B.me.c&&c.hp>0))return;
+ for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);if(await choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}])!==1)return;const c=await swap(1);if(c)return enter(c)}}
+function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><small>${typeTags(c.id)}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
 async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
 const tame=id=>{const t=dex(id).s.reduce((a,b)=>a+b);return id>=144&&id<=146||id>=150?.4:t>=350?.6:t>=290?.8:1};

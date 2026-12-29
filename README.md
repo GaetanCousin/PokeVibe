@@ -35,6 +35,7 @@ Puis ouvrir http://localhost:8000
 - `src/quests.js` : quêtes secondaires et journal
 - `src/apres.js` : après la Ligue (revanches, Ligue renforcée, Phare Sans Fin, Panthéon)
 - `src/anim.js` : animations de combat
+- `src/slots.js` : trois emplacements de sauvegarde et écran « Mes parties »
 - `src/hud.js` : informations affichées en jeu (lieu, heure, équipe, action du bouton A), icônes
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
 

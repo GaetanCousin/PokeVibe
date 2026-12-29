@@ -5,13 +5,13 @@ let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=3; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,t:START,hero:'hero'});
+const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,shift:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
  if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
- s.hud??=true;s.quick??=false;s.turbo=!!s.turbo;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
+ s.hud??=true;s.quick??=false;s.turbo=!!s.turbo;s.shift??=true;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
  s.rand??=false;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
  s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
@@ -31,7 +31,7 @@ creature=(id,back,shiny)=>{const m=monster(id,back?'back':'front',shiny);if(m)re
  if(!watched.has(s)){watched.add(s);let n=0;s.addEventListener('error',()=>{if(++n>2)s.onerror=null})} // pas de relance sans fin
  return s.naturalWidth?s:token(id)};
 const valid=d=>d&&Array.isArray(d.team)&&(d.team.length||!d.f?.start&&!d.badges?.length)&&d.team.every(c=>dex(c.id));
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function save(at=Date.now()){S.at=at;return!!store(l=>{l.setItem(slotKey(SLOT||1),JSON.stringify(S));return 1})}
 /* Code de sauvegarde : PV1 (compressé) ou PV0, somme de contrôle, puis la partie en base64 */
 const sumOf=b=>{let h=2166136261;for(const v of b)h=Math.imul(h^v,16777619);return(h>>>0).toString(36)};
 const squeeze=async(b,S_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S_)).arrayBuffer());
@@ -46,8 +46,7 @@ async function readCode(text){const fail=t=>{throw Object.assign(Error(t),{plain
  let s;try{const j=new TextDecoder().decode(b);if(/[<>]/.test(j))throw 0;s=JSON.parse(j);if(s.w>WORLD)fail('Ce code vient d’une version plus récente du jeu. Recharge la page, puis réessaie.');
   const all=[...s.team,...(s.box||[]),...(s.grave||[])];if(!valid(s)||s.team.length>6||!all.every(c=>dex(c.id)&&!(c.id<1||c.id>DEX.length)&&Number.isInteger(c.l)&&c.l>0&&Number.isFinite(c.hp)&&Number.isFinite(c.xp)))throw 0;for(const k of['lanterne','baume'])if(!Number.isFinite(s.bag[k]))throw 0;if(s.money!==undefined&&!(Number.isFinite(s.money)&&s.money>=0))throw 0;
   return upgrade(s)}catch(e){fail(e?.plain?e.message:'Ce code ne contient pas une partie valide.')}}
-const OLD=KEY+'-avant'; // partie remplacée par le dernier import
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch{return null}}
+const OLD=KEY+'-avant'; // partie remplacée par le dernier import, et son emplacement dans OLD-n
 function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}}
 
 // Affiche une réplique ; « Nom : texte » devient une étiquette et son texte
@@ -260,9 +259,9 @@ function gameOver(){S.over=true;save();mode='over';held=null;talk=null;$('msg').
   <h3>Ton parcours</h3><p>${caught} espèce${caught>1?'s':''} apprivoisée${caught>1?'s':''}, ${fallen.length} créature${fallen.length>1?'s':''} tombée${fallen.length>1?'s':''}${S.f.ligue?', Ligue vaincue':''}.</p><p>${fallen.map(c=>`${label(c)} (niv. ${c.l})`).join(', ')}</p>`;
  $('over').hidden=false;$('overb').scrollTop=0;beep(150,.6);if(KB)$('again').focus()}
 $('again').onclick=()=>newGame();
-// Remplace la partie en cours, en gardant l'ancienne de côté
-function resume(s){try{const now=mode==='title'?localStorage.getItem(KEY):JSON.stringify(S);if(now)localStorage.setItem(OLD,now)}catch{}
- S=s;place();$('code').hidden=$('title').hidden=$('sheet').hidden=$('over').hidden=true;mv=null;held=null;mode='world';document.activeElement?.blur();save();beep(780,.2);if(S.over)gameOver()}
+// Passe à la partie s dans l'emplacement n. over : elle remplace celle qui s'y trouve, gardée de côté
+function resume(s,n,over){if(mode!=='title')save();if(over)store(l=>{const now=l.getItem(slotKey(n));if(now){l.setItem(OLD,now);l.setItem(OLD+'-n',n)}});
+ setSlot(n);HAS=true;closeSlots();S=s;place();$('code').hidden=$('title').hidden=$('sheet').hidden=$('over').hidden=true;mv=null;held=null;mode='world';document.activeElement?.blur();save();beep(780,.2);if(S.over)gameOver()}
 // Prépare la carte de la partie S, et revient au village si la position n'est plus valable
 function place(){loadZone(S.z);if(S.nuz)bury();if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}else if(bg===null){S.z=regionAt(S.x,S.y);ZONE=ZONES[S.z];ZONE.id=S.z}}
 async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('codego'),tell=t=>msg.textContent=t;$('codeh').textContent=importing?'Restaurer une partie':'Ton code de sauvegarde';box.readOnly=!importing;box.value='';box.placeholder=importing?'Colle ton code ici':'';let ready=null;
@@ -270,10 +269,10 @@ async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('co
  $('codep').hidden=!importing||!navigator.clipboard?.readText;$('code').hidden=false;box.oninput=idle;$('codex').onclick=()=>$('code').hidden=true;
  $('codep').onclick=async()=>{try{box.value=await navigator.clipboard.readText();idle();tell('Code collé. Vérifie-le avant de continuer.')}catch{tell('Collage refusé par le navigateur. Appuie longuement dans la case, puis choisis Coller.')}};
  go.onclick=async()=>{if(!importing){try{await navigator.clipboard.writeText(box.value);tell('Code copié !')}catch{box.focus();box.select();tell('Copie automatique impossible. Le code est sélectionné : copie-le à la main.')}return}
-  if(ready)return resume(ready);
-  try{const s=await readCode(box.value);ready=s;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent='Reprendre cette partie';tell(`Partie trouvée : ${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(0,...s.team.map(c=>c.l))}. Elle remplacera la partie de cet appareil.`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
+  if(ready){const n=freeSlot();return resume(ready,n||SLOT,!n)}
+  try{const s=await readCode(box.value);ready=s;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent='Reprendre cette partie';tell(`Partie trouvée : ${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(0,...s.team.map(c=>c.l))}. ${freeSlot()?`Elle ira dans l’emplacement ${freeSlot()}, sans toucher aux autres.`:`Les trois emplacements sont pris : elle remplacera la partie ${SLOT}.`}`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
  if(!importing){box.value=await exportCode()}else if(KB)box.focus()}
-$('restore').onclick=()=>codePanel(true);
+$('restore').onclick=()=>codePanel(true);$('load').onclick=()=>slotPanel();$('slotx').onclick=closeSlots;$('slotl').onclick=slotClick;
 /* Boutique : le rayon s'agrandit avec les badges. rate : 0,9 au grand magasin */
 let storeRate=1;
 function openStore(rate){storeRate=rate;mode='menu';held=null;$('store').hidden=false;$('storem').textContent=rate<1?'Bienvenue ! Ici, tout est à −10 %.':'Bienvenue ! Que te faut-il ?';shelves();$('stored').scrollTop=0;if(KB)$('storex').focus()}
@@ -283,7 +282,7 @@ $('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=
  S.money-=p;S.bag[k]+=q;save();beep(740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
 function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
-async function newGame(){await profIntro();const hero=await pickHero(),m=await pickModes(S);S=Object.assign(fresh(),{hero,...m});loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
+async function newGame(n=SLOT){const{snd,music,sky,hud,quick,shift}=S;await profIntro();const hero=await pickHero(),m=await pickModes(S);if(n!==SLOT)save();S=Object.assign(fresh(),{hero,...m,snd,music,sky,hud,quick,shift});setSlot(n);HAS=true;loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
 const MODES={rand:['Mode Aléatoire','Les 151 créatures peuvent apparaître partout. Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke','K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
 const modeButtons=on=>Object.keys(MODES).map(k=>`<button class="mode" data-k="mode" data-m="${k}" aria-pressed="${!!on[k]}"><b>${MODES[k][0]} : ${on[k]?'activé':'désactivé'}</b><small>${MODES[k][1]}</small></button>`).join('');
 function pickModes(from){return new Promise(done=>{const m={rand:!!from?.rand,nuz:!!from?.nuz},show=f=>{$('modeb').innerHTML=modeButtons(m);if(f)$('modeb').querySelector(`[data-m=${f}]`).focus()};
@@ -324,7 +323,7 @@ function sheet(tab,sel=null){const s=$('body'),row=(c,i,k)=>`<li class="mon${c.h
  if(tab==='bag'){const art=imgURL(BAG[S.hero]);s.innerHTML=`${art?`<img class="sac" alt="" src="${art}">`:''}<ul>${Object.keys(ITEM).filter(k=>S.bag[k]>0||k==='lanterne'||k==='baume').map(k=>`<li class="obj">${itemImg(k)}<span><b>${ITEM[k].n}</b><small>${ITEM[k].d}</small></span><strong class="qty">×${S.bag[k]}</strong></li>`).join('')}</ul>${(l=>`<h3>Pierres évolutives</h3><p role="status">${sel||(l.length?'Choisis une créature à faire évoluer.':'Aucune créature de ton équipe ne réagit à une Pierre.')}</p><ul>${l.map(([c,i,e])=>`<li><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l}</small></span><button data-k="stone" data-i="${i}" data-s="${e.stone}" ${S.bag[e.stone]?'':'disabled'}>${ITEM[e.stone].n}</button></li>`).join('')}</ul>`)(S.team.flatMap((c,i)=>(EVO[c.id]||[]).filter(e=>e.stone).map(e=>[c,i,e])))}<h3>Objets clés</h3><ul><li class="obj"><span><b>Carte Région</b><small>Tous les lieux de la région, et ta position.</small></span><button data-k="map">Ouvrir</button></li><li class="obj"><span><b>Journal</b><small>Histoire et quêtes : ${QUESTS.filter(q=>qState(q)===1).length} en cours, ${QUESTS.filter(q=>qState(q)===2).length} terminées sur ${QUESTS.length}.</small></span><button data-k="journal">Ouvrir</button></li>${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>`<li class="obj"><span><b>${KEYS[k][0]}</b><small>${KEYS[k][1]}</small></span></li>`).join('')}</ul><h3>Soigner l’équipe</h3><ul>${S.team.map((c,i)=>{const b=(k,off)=>`<button data-k="${k}" data-i="${i}" ${off?'disabled':''}>${ITEM[k].n}</button>`,ko=c.hp<=0;return`<li class="care"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp}/${maxHp(c)} PV ${statusTag(c)}</small><span class="acts">${c.st&&!ko&&S.bag.soin?b('soin'):''}${ko?S.bag.rappel?b('rappel',c.dead):'<small>K.O. : il faut un Rappel ou un centre de soins.</small>':c.hp>=maxHp(c)?'':POTIONS.filter(k=>S.bag[k]).map(k=>b(k)).join('')||'<small>Plus de potion.</small>'}</span></span></li>`}).join('')}</ul>`}
  if(tab==='dex')s.innerHTML=`<ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`<ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}${wonAgain(i)?`<br>Revanches gagnées : ${wonAgain(i)}`:''}</small></span></li>`}).join('')}</ul>${hallBox()}`;
- if(tab==='opt')s.innerHTML=`<p>La partie s’enregistre toute seule dans ce navigateur.</p><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="music">Musique : ${S.music?'activée':'coupée'}</button> <button data-k="sky">Jour, nuit et météo : ${S.sky?'activés':'coupés'}</button> <button data-k="quick">Combats : ${S.quick?'rapides':'normaux'}</button> <button data-k="hud">Infos à l’écran : ${S.hud?'affichées':'cachées'}</button> <button data-k="new" data-i="${sel==='sure'?1:0}">${sel==='sure'?'Tout effacer, vraiment ?':'Nouvelle partie'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Installer le jeu</h3><div id="pwabox">${installBox()}</div><h3>Sauvegarde</h3><p>Copie ton code pour garder ta partie à l’abri ou la continuer sur un autre appareil.</p><button data-k="export">Voir mon code</button> <button data-k="import">Restaurer un code</button>${(()=>{try{return localStorage.getItem(OLD)}catch{}})()?' <button data-k="undo">Revenir à la partie d’avant</button>':''}<h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
+ if(tab==='opt')s.innerHTML=`<h3>Partie ${SLOT}</h3><p>Elle s’enregistre toute seule, à chaque pas et après chaque combat.</p><button data-k="save">${sel==='saved'?'Partie sauvegardée ✓':sel==='nosave'?'Sauvegarde impossible':'Sauvegarder'}</button> <button data-k="slots">Mes parties</button><h3>Réglages</h3><button data-k="snd">Son : ${S.snd?'activé':'coupé'}</button> <button data-k="music">Musique : ${S.music?'activée':'coupée'}</button> <button data-k="sky">Jour, nuit et météo : ${S.sky?'activés':'coupés'}</button> <button data-k="quick">Combats : ${S.quick?'rapides':'normaux'}</button> <button data-k="hud">Infos à l’écran : ${S.hud?'affichées':'cachées'}</button> <button data-k="shift">Changer de créature après un K.O. adverse : ${S.shift?'proposé':'non proposé'}</button><h3>Défis</h3>${modeButtons(S)}${S.nuz?`<p>${Object.keys(S.zones).length} zone${Object.keys(S.zones).length>1?"s":""} verrouillée${Object.keys(S.zones).length>1?"s":""}, ${S.grave.length} créature${S.grave.length>1?"s":""} au Mémorial.</p>`:""}<h3>Personnage</h3><p>Tu joues ${HEROES[S.hero].n}.</p><button data-k="hero">Changer de personnage</button><h3>Carnet</h3><p>${S.full?'Les 151 créatures sont affichées. Ta vraie progression est gardée à part.':'Affiche les 151 créatures comme apprivoisées.'}</p><button data-k="full">${S.full?'Revenir à mon vrai carnet':'Compléter à 100 %'}</button><h3>Installer le jeu</h3><div id="pwabox">${installBox()}</div><h3>Code de sauvegarde</h3><p>Copie ton code pour garder ta partie à l’abri ou la continuer sur un autre appareil.</p><button data-k="export">Voir mon code</button> <button data-k="import">Restaurer un code</button>${(()=>{try{return localStorage.getItem(OLD)}catch{}})()?' <button data-k="undo">Revenir à la partie d’avant</button>':''}<h3>Outils</h3><p>Pour repérer les coordonnées des textures.</p><button data-k="tiles">Inspecteur de tuiles</button>`}
 // Carte Région : toucher un lieu affiche son nom
 function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p class="sky"><b>${clockText()}</b> · ${phase()}${openAir()&&S.sky?', '+WEATHER[weatherOf(ZONE.id)]:''}</p><p class="goal">${goal().t}</p><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`);spot(here)}
 function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`}
@@ -339,7 +338,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='rappel'){const c=S.team[i];S.bag.rappel--;c.hp=Math.ceil(maxHp(c)/2);c.st=null;sheet('bag')}
  if(k==='soin'){S.bag.soin--;S.team[i].st=null;sheet('bag')}
  if(k==='mode'){const m=b.dataset.m;S[m]=!S[m];sheet('opt');$('body').querySelector(`[data-m=${m}]`).focus()}
- if(k==='music'||k==='sky'||k==='hud'||k==='quick'){S[k]=!S[k];sheet('opt');$('body').querySelector(`[data-k=${k}]`).focus()}
+ if(k==='music'||k==='sky'||k==='hud'||k==='quick'||k==='shift'){S[k]=!S[k];sheet('opt');$('body').querySelector(`[data-k=${k}]`).focus()}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
  if(k==='moves')return moveSheet(tuned);
  if(k==='holds')return heldSheet(tuned);
@@ -352,11 +351,13 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='install')return void install();
  if(k==='export')return void codePanel(false);
  if(k==='import')return void codePanel(true);
- if(k==='undo'){let o=null;try{o=JSON.parse(localStorage.getItem(OLD))}catch{}if(valid(o))resume(upgrade(o));return}
+ if(k==='undo'){let o=null;try{o=JSON.parse(localStorage.getItem(OLD))}catch{}if(valid(o))resume(upgrade(o),+store(l=>l.getItem(OLD+'-n'))||SLOT,1);return}
+ if(k==='save'){sheet('opt',save()?'saved':'nosave');beep(780,.12);if(KB)$('body').querySelector('[data-k=save]').focus();return}
+ if(k==='slots')return slotPanel();
  if(k==='tiles')return openTiles();
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
- if(k==='new'){if(i)return void newGame();sheet('opt','sure')}save()};
+ save()};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sheet(b.dataset.t));$('close').onclick=closeMenu;$('menu').onclick=()=>menu();
 const turboView=()=>{const on=!!S?.turbo;$('turbo').setAttribute('aria-pressed',on);document.body.classList.toggle('turbo',on)};
 $('turbo').onclick=()=>{S.turbo=!S.turbo;turboView();beep(S.turbo?880:440,.08);save();$('turbo').blur()};
@@ -407,7 +408,7 @@ let tapped=0;document.addEventListener('touchend',e=>{const t=e.timeStamp,quick=
 for(const k of['gesturestart','gesturechange'])document.addEventListener(k,e=>{if(mode!=='menu')e.preventDefault()},{passive:false});
 document.oncontextmenu=e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault()};
 const KM={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,KeyS:0,KeyW:1,KeyA:2,KeyD:3}; // KeyW/KeyA = Z/Q sur AZERTY
-addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden&&$('code').hidden&&$('store').hidden&&$('learn').hidden&&$('ioshelp').hidden)){KB=true;if(e.code==='Escape'){if(!$('ioshelp').hidden)$('ioshelp').hidden=true;else if(!$('store').hidden)closeStore();else if($('learn').hidden)$('code').hidden=true}return} // boutons ordinaires : le navigateur s'en charge
+addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes').hidden&&$('over').hidden&&$('code').hidden&&$('store').hidden&&$('learn').hidden&&$('slots').hidden&&$('ioshelp').hidden)){KB=true;if(e.code==='Escape'){if(!$('slots').hidden&&$('code').hidden)closeSlots();else if(!$('ioshelp').hidden)$('ioshelp').hidden=true;else if(!$('store').hidden)closeStore();else if($('learn').hidden)$('code').hidden=true}return} // boutons ordinaires : le navigateur s'en charge
  if(!$('prof').hidden){if(!e.repeat&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();$('prof').click()}return}
  if(!$('pick').hidden){KB=true;const b=[...$('heroes').children],d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.code];if(d){e.preventDefault();b[(b.indexOf(document.activeElement)+d+b.length)%b.length].focus()}return}
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
@@ -417,8 +418,8 @@ addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift')run=false});addEventListener('blur',()=>{off();run=false});
 
-function start(d){const s=valid(d?.S)?d.S:load();S=s?upgrade(s):fresh();place();if(s)save();
- $('go').textContent=s?'Continuer':'Commencer';$('go').onclick=async()=>{beep(520,.1);if(S.over)return gameOver();if(!s){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());save()}mode='world';$('title').hidden=true;document.activeElement.blur();if(!s)intro()};
+function start(d){titleView();if(valid(d?.S)){S=upgrade(d.S);HAS=true;place();titleText()}
+ $('go').onclick=begin;
  if(d?.on)$('go').click();
  size();const ro=new ResizeObserver(size);ro.observe($('screen'));ro.observe($('deck'));requestAnimationFrame(tick)}
 window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));

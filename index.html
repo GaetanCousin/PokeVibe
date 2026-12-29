@@ -5,13 +5,13 @@
 <meta name="theme-color" content="#241f3a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lueurs">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261229x"></head><body>
+<link rel="stylesheet" href="style.css?v=20261229y"></head><body>
 <main>
  <section id="screen"><canvas id="cv" aria-label="Écran de jeu"></canvas>
   <div id="foe" class="card"></div><div id="me" class="card"></div><div id="field" hidden></div>
   <div id="hud" hidden><button id="hudz" tabindex="-1" aria-label="Ouvrir la Carte Région"><img id="hudi" alt=""><span><b id="hudn"></b><small id="hudc"></small></span></button><button id="hudt" tabindex="-1" aria-label="Ouvrir l’équipe"><span id="hudp"></span><small id="hudm"></small></button><button id="hudg" tabindex="-1" aria-label="Voir l’objectif sur la carte"></button></div>
   <p id="msg" role="status" hidden></p>
-  <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button><button id="restore">J’ai un code de sauvegarde</button><button id="install" hidden>Installer le jeu</button></div>
+  <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button><button id="load" hidden></button><button id="restore">J’ai un code de sauvegarde</button><button id="install" hidden>Installer le jeu</button></div>
  </section>
  <section id="deck">
   <div id="pad" data-d="" role="group" aria-label="Croix directionnelle"><i class="nub"></i><svg class="u" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="d" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></div>
@@ -25,6 +25,7 @@
  <section id="prof" hidden aria-label="Introduction"><canvas id="profc" width="240" height="160"></canvas><p id="proft" role="status"></p><button>Suite</button></section>
  <section id="pick" hidden aria-labelledby="pickt"><h2 id="pickt">Qui es-tu ?</h2><div id="heroes"></div></section>
  <section id="modes" hidden aria-labelledby="modet"><h2 id="modet">Quel défi ?</h2><div id="modeb"></div><button id="modego">C’est parti</button></section>
+ <section id="slots" hidden aria-labelledby="sloth"><h2 id="sloth">Mes parties</h2><p id="slotm" role="status"></p><ul id="slotl"></ul><button id="slotx">Fermer</button></section>
  <section id="code" hidden aria-labelledby="codeh"><h2 id="codeh"></h2><textarea id="codet" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-labelledby="codeh"></textarea><p id="codem" role="status"></p><div><button id="codep">Coller</button><button id="codego"></button></div><button id="codex">Fermer</button></section>
  <section id="store" hidden aria-labelledby="storeh"><header><h2 id="storeh">Boutique</h2><b id="purse"></b></header><p id="storem" role="status"></p><div id="stored"></div><button id="storex">Quitter la boutique</button></section>
  <section id="learn" hidden aria-labelledby="learnh"><h2 id="learnh"></h2><div id="learnb"></div></section>
@@ -35,6 +36,6 @@
    <div><button data-m="-1,0" aria-label="Décaler d’un pixel à gauche">←</button><button data-m="1,0" aria-label="Décaler d’un pixel à droite">→</button><button data-m="0,-1" aria-label="Décaler d’un pixel en haut">↑</button><button data-m="0,1" aria-label="Décaler d’un pixel en bas">↓</button><small>Décaler de 1 px</small></div></footer></section>
 </main>
 <!-- ?v= : à changer à chaque mise à jour, pour que les navigateurs rechargent les fichiers -->
-<script src="src/pokedex151.js?v=20261229x"></script>
-<script src="src/creatures.js?v=20261229x"></script><script src="src/sprites.js?v=20261229x"></script><script src="src/tilesetConfig.js?v=20261229x"></script><script src="src/starter.js?v=20261229x"></script><script src="src/map.js?v=20261229x"></script><script src="src/trainers.js?v=20261229x"></script><script src="src/story.js?v=20261229x"></script><script src="src/quests.js?v=20261229x"></script><script src="src/apres.js?v=20261229x"></script><script src="src/world.js?v=20261229x"></script><script src="src/ambience.js?v=20261229x"></script><script src="src/fx.js?v=20261229x"></script><script src="src/held.js?v=20261229x"></script><script src="src/anim.js?v=20261229x"></script><script src="src/battle.js?v=20261229x"></script><script src="src/main.js?v=20261229x"></script><script src="src/hud.js?v=20261229x"></script><script src="src/pwa.js?v=20261229x"></script>
+<script src="src/pokedex151.js?v=20261229y"></script>
+<script src="src/creatures.js?v=20261229y"></script><script src="src/sprites.js?v=20261229y"></script><script src="src/tilesetConfig.js?v=20261229y"></script><script src="src/starter.js?v=20261229y"></script><script src="src/map.js?v=20261229y"></script><script src="src/trainers.js?v=20261229y"></script><script src="src/story.js?v=20261229y"></script><script src="src/quests.js?v=20261229y"></script><script src="src/apres.js?v=20261229y"></script><script src="src/world.js?v=20261229y"></script><script src="src/ambience.js?v=20261229y"></script><script src="src/fx.js?v=20261229y"></script><script src="src/held.js?v=20261229y"></script><script src="src/anim.js?v=20261229y"></script><script src="src/battle.js?v=20261229y"></script><script src="src/slots.js?v=20261229y"></script><script src="src/main.js?v=20261229y"></script><script src="src/hud.js?v=20261229y"></script><script src="src/pwa.js?v=20261229y"></script>
 </body></html>
