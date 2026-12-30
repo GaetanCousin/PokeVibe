@@ -1,7 +1,7 @@
 // Installation sur l'écran d'accueil et jeu hors connexion
 const pwa={ready:false,prompt:null,app:matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true},isApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 // Tout ce qu'il faut pour jouer sans réseau : la page, les scripts, les planches et les polices déjà chargées
-const needed=()=>[...new Set(['./','manifest.webmanifest','icons/app-192.png',...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(n=>n.src||n.href),...Object.values(TILE_SHEETS).map(s=>s.src),CRIES.src,FXSND.src,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith('https://fonts.gstatic.com/'))])];
+const needed=()=>[...new Set(['./','manifest.webmanifest','icons/app-192.png?v=2','icons/charge-portrait.jpg?v=1','icons/charge-paysage.jpg?v=1',...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(n=>n.src||n.href),...Object.values(TILE_SHEETS).map(s=>s.src),CRIES.src,FXSND.src,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith('https://fonts.gstatic.com/'))])];
 if('serviceWorker'in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){
  navigator.serviceWorker.addEventListener('message',e=>{if('ready'in(e.data||{})){pwa.ready=e.data.ready;refreshInstall()}});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(async r=>{await document.fonts?.ready;setTimeout(()=>r.active?.postMessage({files:needed()}),1200)}).catch(()=>{}))}
@@ -19,3 +19,7 @@ async function install(){if(!pwa.prompt){if(mode==='title')return iosHelp();retu
 function iosHelp(){$('ioshelp').hidden=false;$('ioshelpb').innerHTML=installBox();if(KB)$('ioshelpx').focus()}
 $('ioshelpx').onclick=()=>$('ioshelp').hidden=true;
 $('install').onclick=()=>install();refreshInstall();
+// Écran de chargement : la barre suit les planches, puis laisse la place au titre. Jamais plus de 8 s, même si une planche manque
+{const el=$('boot'),all=Object.keys(TILE_SHEETS).filter(k=>!TILE_SHEETS[k].lazy),t0=performance.now();
+ const step=()=>{const n=all.filter(k=>SHEET[k]||SHEET_ERR[k]).length,t=performance.now()-t0;el.style.setProperty('--p',6+94*n/all.length+'%');
+  if(n<all.length&&t<8000||t<700)return setTimeout(step,60);el.classList.add('fin');setTimeout(()=>el.remove(),400)};step()}
