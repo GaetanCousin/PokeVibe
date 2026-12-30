@@ -13,7 +13,7 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
  if(!HEROES[s.hero])s.hero='hero';
  s.hud??=true;s.quick??=false;s.turbo=s.turbo===true?5:[2,5].includes(s.turbo)?s.turbo:false;s.shift??=true;if(!s.shiftOk){s.shift=true;s.shiftOk=1} // remis en route une fois : il a pu être coupé par mégarde
  s.fine??=true;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
- s.rand??=false;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
+ s.rand=s.rand==='zones'?s.rand:!!s.rand;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
  s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
@@ -291,10 +291,12 @@ $('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=
 function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
 async function newGame(n=SLOT){const{snd,music,sky,hud,quick,shift,fine,view=1,season='auto'}=S;await profIntro();const hero=await pickHero(),m=await pickModes(S);if(n!==SLOT)save();S=Object.assign(fresh(),{hero,...m,view,season,snd,music,sky,hud,quick,shift,fine});setSlot(n);HAS=true;loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
-const MODES={rand:['Mode Aléatoire','Les 151 créatures peuvent apparaître partout. Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke','K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
-const modeButtons=on=>Object.keys(MODES).map(k=>`<button class="mode" data-k="mode" data-m="${k}" aria-pressed="${!!on[k]}"><b>${MODES[k][0]} : ${on[k]?'activé':'désactivé'}</b><small>${MODES[k][1]}</small></button>`).join('');
-function pickModes(from){return new Promise(done=>{const m={rand:!!from?.rand,nuz:!!from?.nuz},show=f=>{$('modeb').innerHTML=modeButtons(m);if(f)$('modeb').querySelector(`[data-m=${f}]`).focus()};
- $('modeb').onclick=e=>{const k=e.target.closest('button')?.dataset.m;if(k){m[k]=!m[k];son('ok',520,.04);show(k)}};
+const MODES={rand:['Mode Aléatoire',v=>(v==='zones'?'Chaque zone a sa propre liste, tirée au début de la partie : une dizaine de créatures par zone, et les 151 sont toutes quelque part.':v?'Les 151 créatures peuvent apparaître partout.':'Créatures mélangées, au choix partout ou par zone.')+' Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke',()=>'K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
+// Aléatoire : désactivé, partout, par zone. Nuzlocke : oui ou non
+const nextMode=(k,v)=>k==='rand'?v==='zones'?false:v?'zones':true:!v,modeState=v=>v==='zones'?'par zone':v===true?'activé':'désactivé';
+const modeButtons=on=>Object.keys(MODES).map(k=>`<button class="mode" data-k="mode" data-m="${k}" aria-pressed="${!!on[k]}"><b>${MODES[k][0]} : ${k==='rand'&&on[k]===true?'partout':modeState(on[k])}</b><small>${MODES[k][1](on[k])}</small></button>`).join('');
+function pickModes(from){return new Promise(done=>{const m={rand:from?.rand||false,nuz:!!from?.nuz},show=f=>{$('modeb').innerHTML=modeButtons(m);if(f)$('modeb').querySelector(`[data-m=${f}]`).focus()};
+ $('modeb').onclick=e=>{const k=e.target.closest('button')?.dataset.m;if(k){m[k]=nextMode(k,m[k]);son('ok',520,.04);show(k)}};
  $('modego').onclick=()=>{$('modes').hidden=true;son('ok',620,.1);done(m)};show();$('modes').hidden=false;if(KB)$('modego').focus()})}
 const portrait=(id,shiny)=>{const c=S?.fine!==false&&grand(id,false,shiny)||monster(id,'front',shiny);return`<img class="face" alt="" src="${c?c.url??=c.toDataURL():iconURL(id)}">`};
 let backTo=0; // position de la liste, pour y revenir
@@ -317,14 +319,14 @@ function tune(k){const c=tuned,j=c.mv.indexOf(k);let note=`${MOVES[k].n} `;if(j>
 // Faiblesses et résistances d'une espèce, d'après le tableau d'efficacité
 const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'],[.25,'Résiste ×0,25'],[0,'Insensible']].map(([v,n])=>{const l=Object.keys(TYPES).filter(t=>effect(t,id)===v);return l.length?`<p class="match"><b>${n}</b><br>${l.map(typeTag).join(' ')}</p>`:''}).join('');
 // Fiche d'une espèce dans le carnet
-function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.rand?[]:habitats(id);
+function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.rand===true?[]:habitats(id);
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${cryButton(id)}${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
  <p><b>Expérience donnée</b> : ${yieldName(id)}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
  <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul>
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
- <h3>Comment l’obtenir</h3><ul class="zones">${S.rand?`<li><span><b>${RANDOM_TEXT}</b><small>Zone sauvage · au niveau prévu dans chaque zone</small></span></li>`:''}${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where}${z.when?', <b>'+z.when+'</b>':''} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
+ <h3>Comment l’obtenir</h3><ul class="zones">${S.rand===true?`<li><span><b>${RANDOM_TEXT}</b><small>Zone sauvage · au niveau prévu dans chaque zone</small></span></li>`:''}${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where}${z.when?', <b>'+z.when+'</b>':''} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
 let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 // Dernier onglet ouvert : le bouton Sac y revient
 let bagLast='bag';
@@ -338,7 +340,9 @@ function sheet(tab,sel=null){if(tab==='pc')return pcSheet();if(tab!=='opt')bagLa
  listHTML=s.innerHTML}
 // Carte Région : toucher un lieu affiche son nom
 function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p class="sky"><b>${clockText()}</b> · ${phase()}, ${dateText()}${openAir()&&S.sky?', '+WEATHER[weatherOf(ZONE.id)]:''}</p><p class="goal">${goal().t}</p><p id="where"></p><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&ZONES[z].kind==='town').map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`,1);spot(here)}
-function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`}
+// Créatures d'une zone : en couleur si déjà vues, en ombre sinon. Rien en aléatoire « partout », où la liste n'existe pas
+const zoneList=z=>{const w=S.rand!==true&&wildTable()[z];if(!w)return'';const l=[...new Set(Object.values(w).flat().map(e=>e[0]))],n=l.filter(i=>S.seen[i]).length;return`<br>Créatures : ${n} sur ${l.length} découverte${n>1?'s':''}<span class="local">${l.map(i=>`<img alt="${S.seen[i]?dex(i).n:'Inconnue'}" class="${S.seen[i]===2?'got':S.seen[i]?'':'unk'}" src="${(c=>c?c.url??=c.toDataURL():iconURL(i))(roam(i))}">`).join('')}</span>`};
+function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;$('where').innerHTML+=zoneList(id);const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`}
 $('body').onclick=e=>{if(e.target.id==='region'){const[u,v]=inside(e.target,e),i=u*20-.5,j=v*16-.5;let best=null,m=1.6;for(const z in ZONES){const g=ZONES[z].g;if(!g)continue;const d=Math.hypot(g[0]-i,g[1]-j);if(d<m)m=d,best=z}if(best)spot(best);return}
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='mon'){backTo=$('body').scrollTop;return monSheet(({team:S.team,box:S.box,grave:S.grave})[b.dataset.from][i])}
@@ -346,7 +350,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const[u,v]=inside(e.target,e),i
  if(k==='back'){greeted=0;sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(pcClick(k,b))return;
- if(k==='mode'){const m=b.dataset.m;S[m]=!S[m];sheet('opt');$('body').querySelector(`[data-m=${m}]`).focus()}
+ if(k==='mode'){const m=b.dataset.m;S[m]=nextMode(m,S[m]);sheet('opt');$('body').querySelector(`[data-m=${m}]`).focus()}
  if(k==='orient'){nextOrient();sheet('opt');$('body').querySelector('[data-k=orient]').focus();return}
  if(bagClick(k,i,b))return;
  if(k==='view'){S.view=((S.view??1)+1)%VIEWS.length;save();size();sheet('opt');$('body').querySelector('[data-k=view]').focus();return}

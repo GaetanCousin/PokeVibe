@@ -365,15 +365,25 @@ function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);i
 const weigh=l=>l.reduce((a,w)=>a+RARITY[w[3]],0);
 // Toutes les zones où une espèce apparaît, avec sa vraie probabilité par rencontre
 const TERRAIN={land:z=>({cave:'Grotte',sea:'Hautes herbes'})[z.kind]||'Hautes herbes',water:()=>'Pêche ou surf'};
-const habitats=id=>Object.entries(WILD).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({when:WHEN[w[4]],zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*RARITY[w[3]]/weigh(l.filter(q=>comesOut(q,w[4]==='n',{p:'pluie',o:'orage',s:'neige',b:'brume'}[w[4]]||'clair')))}))));
+const habitats=id=>Object.entries(wildTable()).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({when:WHEN[w[4]],zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*RARITY[w[3]]/weigh(l.filter(q=>comesOut(q,w[4]==='n',{p:'pluie',o:'orage',s:'neige',b:'brume'}[w[4]]||'clair')))}))));
 /* Mode Aléatoire : toutes les espèces partout, mais aux niveaux prévus */
 const anyId=(r=Math.random)=>1+(r()*DEX.length|0);
 // Hasard à graine : dans une même partie, un dresseur garde la même équipe d'un essai à l'autre
 const seeded=key=>{let h=S.seed|0;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 // Équipe d'un dresseur : [[numéro, niveau]…]. Au-dessus du niveau 30, 9 fois sur 10 l'espèce est à son dernier stade
 const trainerTeam=(key,team)=>{const r=seeded(key);return team.map(([id,l])=>{if(/^(timea|riv|ligue4)/.test(key))id=rivalPick(id);if(S.rand){id=anyId(r);if(l>30&&r()<.9)for(let e;e=EVO[id];)id=e[r()*e.length|0].to}return make(id,l)})};
+// Variante « par zone » (S.rand==='zones') : chaque zone tire sa liste au début de la partie et la garde. Les 151 espèces sont toutes quelque part, une centaine dans deux zones.
+// Dans une liste, les formes de base sont les plus courantes, puis les évoluées, puis les créatures uniques. Ni l'heure ni la météo ne comptent
+const POOL={land:['common','common','common','uncommon','uncommon','uncommon','rare','rare','veryRare','veryRare'],water:['common','common','uncommon','rare','veryRare']};
+let pools=null;function zonePools(){if(pools?.seed===S.seed)return pools.t;const r=seeded('zones'),mix=l=>{for(let i=l.length;i>1;){const j=r()*i--|0;[l[i],l[j]]=[l[j],l[i]]}return l},all=()=>mix(DEX.map(c=>c.id)),t={},G=[];
+ for(const z in WILD)for(const k in WILD[z])G.push({z,k,ids:[],lo:WILD[z][k][0][1],hi:WILD[z][k][0][2]});
+ let deck=all();for(const g of mix(G.flatMap(g=>POOL[g.k].map(()=>g)))){if(!deck.length)deck=all();let i=deck.findIndex(id=>!g.ids.includes(id));if(i<0){deck=all();i=deck.findIndex(id=>!g.ids.includes(id))}g.ids.push(deck.splice(i,1)[0])}
+ const rank=id=>id>=144&&id<=146||id>=150?2:EVO_FROM[id]?1:0;
+ for(const g of G)(t[g.z]??={})[g.k]=g.ids.sort((a,b)=>rank(a)-rank(b)).map((id,i)=>[id,g.lo,g.hi,POOL[g.k][i]]);
+ pools={seed:S.seed,t};return t}
+const wildTable=()=>S.rand==='zones'?zonePools():WILD;
 const RANDOM_TEXT='Apparition aléatoire (toutes zones)';
-function rollWild(terrain){const all=WILD[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(S.rand?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
+function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
 // Couleurs et sols d'une zone, calculés une fois par dessin
 const lookOf=z=>{const[G,G1,G2]=z.pal||GRASS,cave=z.kind==='cave',room=z.kind==='room',hall=z.kind==='hall',gym=z.kind==='gym'||room||hall,inside=cave||gym,base=floorTile(z);
@@ -532,4 +542,4 @@ const OTHER_WAYS={};
   for(const o of ZONES[z].thing||[])if(o.k==='boss'&&!o.si)add(o.sp,'Rencontre unique',`${ZONES[z].name} · niv. ${o.l}`)}}
 const ways=id=>{const e=EVO_FROM[id];return[...(e?[e.stone?['Pierre',`${ITEM[e.stone].n} sur le n° ${e.from}`]:['Évolution',`n° ${e.from} au niv. ${e.lv}`]]:[]),...OTHER_WAYS[id]||[]]};
 // Résumé d'une ligne pour la liste du Carnet
-const wayHint=id=>{if(S.rand)return RANDOM_TEXT;const h=[...new Set(habitats(id).map(z=>z.zone))],w=ways(id);return[...(h.length?[`Zone sauvage : ${h[0]}${h.length>1?` (+${h.length-1})`:''}`]:[]),...w.map(([k,t])=>k==='Évolution'?`Évolution niv. ${EVO_FROM[id].lv}`:k==='Pierre'?ITEM[EVO_FROM[id].stone].n:k)].filter((t,i,a)=>a.indexOf(t)===i).join(' · ')};
+const wayHint=id=>{if(S.rand===true)return RANDOM_TEXT;const h=[...new Set(habitats(id).map(z=>z.zone))],w=ways(id);return[...(h.length?[`Zone sauvage : ${h[0]}${h.length>1?` (+${h.length-1})`:''}`]:[]),...w.map(([k,t])=>k==='Évolution'?`Évolution niv. ${EVO_FROM[id].lv}`:k==='Pierre'?ITEM[EVO_FROM[id].stone].n:k)].filter((t,i,a)=>a.indexOf(t)===i).join(' · ')};
