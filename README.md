@@ -39,6 +39,7 @@ Puis ouvrir http://localhost:8000
 - `src/poses.js` : dresseurs en pied au début et à la fin des combats
 - `src/betes.js` : créatures visibles sur la carte
 - `src/gens.js` : habitants et dresseurs sur la carte
+- `src/cris.js` : cris des créatures
 - `src/hud.js` : informations affichées en jeu (lieu, heure, équipe, action du bouton A), icônes
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
 

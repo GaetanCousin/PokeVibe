@@ -13,7 +13,7 @@ async function lookStarter(o){const id=starterIds()[o.i],c=dex(id);
  await dialog([`Tu choisis ${c.n} !`,...(first?['Solveig passe la tête par la porte.',`Solveig : ${c.n} ? Très bon choix. Prends-en soin.`,'Solveig : Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une balle.','Solveig : Timéa vient de filer vers la Route 1. Elle aussi a choisi quelqu’un, tu verras…']:[room?'Il rejoint ton équipe.':'Équipe complète : il t’attend au laboratoire.'])])}
 function starterScene(c){if(window.FAST)return Promise.resolve(true);return new Promise(done=>{const was=mode;mode='talk';talk=null;held=null;$('learnh').textContent=c.n;
  $('learnb').innerHTML=`<div class="new pickone">${portrait(c.id)}<p>${typeTags(c.id)}</p><p>${c.d}</p></div><button class="mode keep" data-y="1">Choisir ${c.n}</button><button class="mode keep other" data-y="">Regarder les autres</button>`;
- $('learnb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('learn').hidden=true;mode=was;done(!!b.dataset.y)};$('learn').hidden=false;$('learn').scrollTop=0;beep(560,.1);if(KB)$('learnb').querySelector('button').focus()})}
+ $('learnb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('learn').hidden=true;mode=was;done(!!b.dataset.y)};$('learn').hidden=false;$('learn').scrollTop=0;if(!cry(c.id))beep(560,.1);if(KB)$('learnb').querySelector('button').focus()})}
 // Sans créature, on ne quitte pas le village et on n'entre pas dans les hautes herbes
 const tooSoon=(x,y)=>bg===null&&!S.team.length&&(regionAt(x,y)!=='village'||map[y][x]==='h');
 const warnAlone=()=>dialog(['Solveig : Attends ! Pas sans une créature à tes côtés !','Solveig : Trois balles t’attendent sur la grande table du laboratoire. Choisis bien.']);

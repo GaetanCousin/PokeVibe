@@ -28,7 +28,7 @@ for(const p of PETS)(ZONES[p.z].npc??=[]).push({k:'bete',sp:p.sp,x:p.x,y:p.y,d:0
 const petDir=(n,t)=>{if(n.hold>t)return n.d;const i=Math.floor(t/1900+hash(n.x,n.y)*9);return[0,0,2,0,3,0,2,3][(i*5+(n.x*3+n.y))%8]};
 function drawPet(x,n,X,Y,t){const d=petDir(n,t),u=(t/1900+hash(n.x,n.y)*9)%1,hop=still()?0:n.hold>t?Math.abs(Math.sin(t/110))*7:u<.12?Math.sin(u/.12*3.14)*4:0,im=roam(n.sp,d,still()?0:(t/420+n.x|0)%2);
  if(im)return putRoam(x,im,X+16,Y+30-hop);const s=creature(n.sp,false);x.drawImage(s,X-2,Y-6-hop|0,36,36)}
-async function pat(n){n.hold=performance.now()+2200;beep(520+hash(n.sp,1)*500,.09);setTimeout(()=>beep(700+hash(n.sp,1)*500,.12),110);return dialog([`${dex(n.sp).n} ${n.pet}`])}
+async function pat(n){n.hold=performance.now()+2200;if(!cry(n.sp))beep(520+hash(n.sp,1)*500,.09),setTimeout(()=>beep(700+hash(n.sp,1)*500,.12),110);return dialog([`${dex(n.sp).n} ${n.pet}`])}
 
 /* Rencontre unique : souffle lent si elle dort, battement d'ailes sinon. Renvoie faux si l'image manque */
 function drawWild(x,o,t){const im=roam(o.sp,0,still()||o.sleep?0:(t/300|0)%2);if(!im)return false;const X=o.x*T+T,Y=o.y*T+30,q=still()?0:Math.sin(t/(o.sleep?900:260));

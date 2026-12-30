@@ -115,9 +115,9 @@ async function speak(n){
 function bury(){if(!S.team.some(c=>c.dead))return;if(S.team.every(c=>c.dead))S.over=true;if(S.over)return;
  S.team=S.team.filter(c=>{if(c.dead&&c.held){S.bag[c.held]++;c.held=null}if(c.dead)S.grave.push({...c,hp:0,st:null,lieu:ZONES[spotOf(S.z)]?.name??ZONE.name});return!c.dead})}
 async function evolve(c,to){const from=c.id,h=maxHp(c);c.id=to;if(c.hp>0)c.hp=Math.max(1,c.hp+maxHp(c)-h);S.seen[to]=2;if(c.shiny)S.shiny[to]=2;save();if(!window.FAST)await evoScene(from,to,c.shiny)}
-function evoScene(from,to,shiny){return new Promise(done=>{const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=(calmMotion?600:3000)/boost();mode='talk';talk=null;held=null;let over=false;
+function evoScene(from,to,shiny){return new Promise(done=>{cry(from);let sung=false;const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=(calmMotion?600:3000)/boost();mode='talk';talk=null;held=null;let over=false;
  const shade=id=>{const im=creature(id,false,shiny),z=im.width===96?96:64;return layer(z,z,g=>{g.drawImage(im,0,0,z,z);g.globalCompositeOperation='source-in';g.fillStyle='#fff6d8';g.fillRect(0,0,z,z)})};
- const draw=()=>{const t=performance.now()-t0,end=t>=LEN;x.imageSmoothingEnabled=false;x.fillStyle=end?'#a9dcc4':'#33456b';x.fillRect(0,0,240,160);for(let i=0;i<12;i++){const a=i*.52+t/2600,r=end?70:90-(t/14+i*23)%80;x.fillStyle=i%2?'#ffdc6a':'#fff6d8';x.fillRect(120+Math.cos(a)*r*1.3|0,82+Math.sin(a)*r*.8|0,3,3)}
+ const draw=()=>{const t=performance.now()-t0,end=t>=LEN;if(end&&!sung){sung=true;cry(to)}x.imageSmoothingEnabled=false;x.fillStyle=end?'#a9dcc4':'#33456b';x.fillRect(0,0,240,160);for(let i=0;i<12;i++){const a=i*.52+t/2600,r=end?70:90-(t/14+i*23)%80;x.fillStyle=i%2?'#ffdc6a':'#fff6d8';x.fillRect(120+Math.cos(a)*r*1.3|0,82+Math.sin(a)*r*.8|0,3,3)}
   const im=end?creature(to,false,shiny):t<500?creature(from,false,shiny):shade(calmMotion||(t/400|0)%2?to:from),z=im.width===96?96:128;x.drawImage(im,120-z/2,144-z,z,z);
   if(end&&!over){over=true;beep(880,.35);$('proft').textContent=`${dex(from).n} a évolué en ${dex(to).n} !`}};
  $('proft').textContent=`Quoi ? ${dex(from).n} évolue !`;beep(440,.3);const w=setInterval(draw,60);draw();$('prof').hidden=false;
@@ -293,8 +293,8 @@ const portrait=(id,shiny)=>{const c=S?.fine!==false&&grand(id,false,shiny)||mons
 let backTo=0; // position de la liste, pour y revenir
 const detail=(tab,html)=>{const s=$('body');s.innerHTML=`<button data-k="back" data-tab="${tab}">← Retour</button>${html}`;s.scrollTop=0;if(KB)s.querySelector('button').focus()};
 // Fiche d'un individu : nature, valeurs individuelles, statistiques réelles
-function monSheet(c){tuned=c;const n=NATURES[c.nature],num=v=>v.toFixed(1).replace('.',','),val=i=>i?num(stat(c,i)):maxHp(c);
- detail('team',`<div class="fiche">${portrait(c.id,c.shiny)}<h3>${label(c)}</h3><p>Niv. ${c.l} ${typeTags(c.id)} ${statusTag(c)}</p></div>
+function monSheet(c){tuned=c;greet(c.id);const n=NATURES[c.nature],num=v=>v.toFixed(1).replace('.',','),val=i=>i?num(stat(c,i)):maxHp(c);
+ detail('team',`<div class="fiche">${portrait(c.id,c.shiny)}<h3>${label(c)}</h3><p>Niv. ${c.l} ${typeTags(c.id)} ${statusTag(c)}</p>${cryButton(c.id)}</div>
  <p><b>PV</b> ${c.hp}/${maxHp(c)}${bar(c.hp,maxHp(c),'#3f9f62')}<b>Expérience</b> ${c.xp}/${need(c.l)}${bar(c.xp,need(c.l),'#6b7ff0')}</p>
  <h3>Attaques</h3><ul>${c.mv.map((k,j)=>`<li><span>${moveRow(k,c.pp[j])}</span></li>`).join('')}</ul>${c.dead?'':'<button data-k="moves">Changer les attaques</button>'}
  <h3>Objet tenu</h3>${c.held?`<ul><li class="obj">${itemImg(c.held)}<span><b>${ITEM[c.held].n}</b><small>${ITEM[c.held].d}</small></span></li></ul>`:'<p>Rien pour l’instant.</p>'}${c.dead?'':`<button data-k="holds">${c.held?'Changer d’objet':'Donner un objet'}</button>`}
@@ -309,8 +309,8 @@ function tune(k){const c=tuned,j=c.mv.indexOf(k);let note=`${MOVES[k].n} `;if(j>
 // Faiblesses et résistances d'une espèce, d'après le tableau d'efficacité
 const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'],[.25,'Résiste ×0,25'],[0,'Insensible']].map(([v,n])=>{const l=Object.keys(TYPES).filter(t=>effect(t,id)===v);return l.length?`<p class="match"><b>${n}</b><br>${l.map(typeTag).join(' ')}</p>`:''}).join('');
 // Fiche d'une espèce dans le carnet
-function speciesSheet(id,shiny){const c=dex(id),sh=S.shiny[id],h=S.rand?[]:habitats(id);
- detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
+function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.rand?[]:habitats(id);
+ detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${cryButton(id)}${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
  <p><b>Expérience donnée</b> : ${yieldName(id)}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
@@ -332,7 +332,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='mon'){backTo=$('body').scrollTop;return monSheet(({team:S.team,box:S.box,grave:S.grave})[b.dataset.from][i])}
  if(k==='species'){if(b.dataset.s===undefined)backTo=$('body').scrollTop;return speciesSheet(i,!!b.dataset.s)}
- if(k==='back'){sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
+ if(k==='back'){greeted=0;sheet(b.dataset.tab);$('body').scrollTop=backTo;return}
  if(k==='team'){S.team.unshift(...S.team.splice(i,1));sheet('team')}
  if(k==='box'){const o=S.team.pop();S.team.push(S.box[i]);S.box[i]=o;sheet('team')}
  if(ITEM[k]?.heal){const c=S.team[i];S.bag[k]--;c.hp=Math.min(maxHp(c),c.hp+ITEM[k].heal);sheet('bag')}
@@ -342,6 +342,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='music'||k==='sky'||k==='hud'||k==='quick'||k==='shift'||k==='fine'){S[k]=!S[k];sheet('opt');$('body').querySelector(`[data-k=${k}]`).focus()}
  if(k==='snd'){S.snd=!S.snd;sheet('opt')}
  if(k==='moves')return moveSheet(tuned);
+ if(k==='cry')return void cry(i);
  if(k==='holds')return heldSheet(tuned);
  if(k==='hold'){const m=b.dataset.m,c=tuned;setHeld(c,m);return heldSheet(c,m?`${dex(c.id).n} tient maintenant : ${ITEM[m].n}.`:'Objet repris.')}
  if(k==='journal')return journal();

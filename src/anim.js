@@ -16,9 +16,9 @@ function dust(s,n=12,c=['#fff6d8','#d9cdb4']){for(let i=0;i<n;i++)B.fx.push({s,x
 function sparks(s,c,up=1,n=14){for(let i=0;i<n;i++)B.fx.push({s,x:(Math.random()-.5)*76,y:up>0?40-Math.random()*20:-40+Math.random()*20,vx:0,vy:-up*(1.6+Math.random()*1.6),g:0,l:24+Math.random()*14|0,c:i%3?c:'#fff6d8'})}
 
 // Créature sauvage : elle arrive en silhouette par le côté, puis se révèle
-async function slideIn(s){const d=away(s);Object.assign(s,{o:1,dark:1,x:still()?0:170*d});await tween(430,u=>s.x=still()?0:170*d*(1-easeOut(u)));dust(s,8);await tween(200,u=>{s.dark=1-u;s.sy=1+.1*Math.sin(u*3.14);s.sx=1-.06*Math.sin(u*3.14)});Object.assign(s,NEUTRAL)}
+async function slideIn(s){const d=away(s);Object.assign(s,{o:1,dark:1,x:still()?0:170*d});await tween(430,u=>s.x=still()?0:170*d*(1-easeOut(u)));dust(s,8);cry(s.c.id,{who:'foe'});await tween(200,u=>{s.dark=1-u;s.sy=1+.1*Math.sin(u*3.14);s.sx=1-.06*Math.sin(u*3.14)});Object.assign(s,NEUTRAL)}
 // Créature envoyée : la balle décrit un arc, s'ouvre, et la créature en sort
-async function tossIn(s){s.o=0;B.toss={s,u:0,k:0};beep(300,.1);await tween(360,u=>B.toss.u=u);B.toss.k=2;beep(900,.09);Object.assign(s,{o:1,s:.1,white:1});burst(s);
+async function tossIn(s){s.o=0;B.toss={s,u:0,k:0};beep(300,.1);await tween(360,u=>B.toss.u=u);B.toss.k=2;beep(900,.09);cry(s.c.id,{who:s===B.me?'me':'foe'});Object.assign(s,{o:1,s:.1,white:1});burst(s);
  await tween(300,u=>{s.s=Math.max(.05,back(u));s.white=1-easeIn(u);if(u>.35)B.toss=null});B.toss=null;dust(s,8);Object.assign(s,NEUTRAL,{o:1})}
 // Retour dans la balle
 async function recall(s){beep(500,.1);await tween(240,u=>{s.white=Math.min(1,u*2);s.s=1-easeIn(u)*.95;s.y=-30*u});Object.assign(s,NEUTRAL,{o:0})}
@@ -35,7 +35,7 @@ async function impact(b,dm,{e=1,crit,t,last}){const part=Math.min(1,dm/maxHp(b.c
 // Esquive
 const dodge=b=>still()?Promise.resolve():tween(320,u=>b.x=away(b)*34*Math.sin(u*3.14));
 // K.O. : un sursaut, puis elle s'enfonce derrière le sol dans un nuage de poussière
-async function faint(s){[330,262,196,131].forEach((f,i)=>setTimeout(()=>B&&beep(f,.14),i*110*pace()));if(still()){await tween(350,u=>s.o=1-u)}
+async function faint(s){const sung=cry(s.c.id,{who:s===B.me?'me':'foe',rate:.82});if(!sung)[330,262,196,131].forEach((f,i)=>setTimeout(()=>B&&beep(f,.14),i*110*pace()));if(still()){await tween(350,u=>s.o=1-u)}
  else{await tween(260,u=>{s.x=5*Math.sin(u*25)*(1-u);s.white=.7*(1-u)});dust(s,16);await tween(430,u=>{s.sink=easeIn(u);s.sx=1+.12*u;s.sy=1-.18*u});quake(2.5,160);dust(s,10)}
  Object.assign(s,NEUTRAL,{o:0})}
 function shine(s,c='#ffdc6a'){sparks(s,c,1,20);if(!still())tween(420,u=>s.white=.75*Math.sin(u*3.14))}
