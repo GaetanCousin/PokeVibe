@@ -1,7 +1,7 @@
 // Installation sur l'écran d'accueil et jeu hors connexion
 const pwa={ready:false,prompt:null,app:matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true},isApple=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
 // Tout ce qu'il faut pour jouer sans réseau : la page, les scripts, les planches et les polices déjà chargées
-const needed=()=>[...new Set(['./','manifest.webmanifest','icons/icon-192.png',...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(n=>n.src||n.href),...Object.values(TILE_SHEETS).map(s=>s.src),CRIES.src,FXSND.src,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith('https://fonts.gstatic.com/'))])];
+const needed=()=>[...new Set(['./','manifest.webmanifest','icons/app-192.png',...[...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(n=>n.src||n.href),...Object.values(TILE_SHEETS).map(s=>s.src),CRIES.src,FXSND.src,...performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.startsWith('https://fonts.gstatic.com/'))])];
 if('serviceWorker'in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){
  navigator.serviceWorker.addEventListener('message',e=>{if('ready'in(e.data||{})){pwa.ready=e.data.ready;refreshInstall()}});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(async r=>{await document.fonts?.ready;setTimeout(()=>r.active?.postMessage({files:needed()}),1200)}).catch(()=>{}))}
