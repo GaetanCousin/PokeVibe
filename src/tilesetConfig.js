@@ -11,6 +11,8 @@ const TILE_SHEETS={
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
  foule:    {src:'assets/black_sprite/dresseurs-carte.png'}, // personnages sur la carte, découpe dans gens.js
  gens:     {src:'assets/black_sprite/habitants-carte.png'},
+ heros:    {src:'assets/black_sprite/heros-carte.png',clear:['#389058','#589058']},
+ dos:      {src:'assets/black_sprite/dresseurs-dos.png'}, // héros de dos, découpe dans poses.js
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
  walk:     {src:'assets/black_sprite/creatures-carte.png'}, // les 151 créatures sur la carte, découpe dans betes.js
@@ -155,7 +157,10 @@ const TILE_MAP={
    Le champ s d'un habitant dans map.js choisit son sprite (sinon son champ k). Nom absent : ancien dessin par code. */
 const HEROES={
  hero:{n:'Red', img:'player',sx:8,sy:42, sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:183,sw:64,sh:96}},
- leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:448,sw:64,sh:96}}
+ leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:448,sw:64,sh:96}},
+ // hd : cases de 32 px sur la planche « heros », hd = haut du bloc. 3 images (arrêt, pas, pas), course 108 px plus loin
+ nils:{n:'Nils',hd:4,face:{img:'heros',sx:4,sy:36,sw:32,sh:32}},
+ maud:{n:'Maud',hd:144,face:{img:'heros',sx:4,sy:176,sw:32,sh:32}}
 };
 const PERSOS={
  // Rôles

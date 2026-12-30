@@ -43,7 +43,7 @@ const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
 const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
 const itemImg=k=>{const u=objURL(k)||(ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico));return u?`<img class="it" alt="" src="${u}">`:''};
-const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
+const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};BAG.nils=BAG.hero;BAG.maud=BAG.leaf;
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
 
 /* ---------- Types et statuts ---------- */

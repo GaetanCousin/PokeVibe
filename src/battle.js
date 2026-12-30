@@ -127,7 +127,7 @@ function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+
  if(!putFloor(x,B.floor,H,[fx,fy],[mx,my])){disc(fx,fy,60);disc(mx,my,74)}drawTint(x,W,H,.75)}
  const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;const im=creature(s.c.id,bk,s.c.shiny);z=spread(im,z,H);const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,im,a,b,z,bob);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
- x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);drawDuo(x,[fx,fy+4],[mx,my+6],H>=300?128:64,wide?96:128);
+ x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);drawDuo(x,[fx,fy+4],[mx,my+6],H>=300?128:64,wide?96:128,H);
  drawFx(x,s=>s===B.me?[mx,my-54]:[fx,fy-46],performance.now());
  const ball=B.lan&&spr(BALL[B.lan.o||0]);
  if(ball){const q=B.lan.t,Y=B.lan.y||0,a=mx+(fx-mx)*q,b=my-60+(fy-50-my+60)*q-Math.sin(q*3.14)*60+Y*44-Math.sin(Y*3.14)*14;x.save();x.translate(a|0,b|0);if(q<1)x.rotate(q*12.56);else if(B.lan.g)x.rotate(.35);x.drawImage(ball,-ball.width|0,6-ball.height*2|0,ball.width*2,ball.height*2);x.restore()}

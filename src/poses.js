@@ -8,11 +8,15 @@ const POSE_NAME={Loan:[0,1],'Noé':[0,1],Ruben:[0,1],Eliott:[0,0],'Aurélien':[2
 const poseOf=(name,look)=>{let i=GYMS.findIndex(g=>g.n===name);if(i>=0)return CHAMP(i);i=LIGUE.findIndex(m=>m.n===name&&m.s);if(i>=0)return MASTER(i);const p=POSE_NAME[name]||POSE_LOOK[look||[...TRAINERS,...QUESTS].find(t=>t.n===name)?.s]||[3,0];return FOLKS(...p)};
 // Le héros de dos : la première image attend, les suivantes lancent la balle
 const backPose=k=>CELL(S.hero==='leaf'?1032:967,k);
+/* Grandes poses de dos : [x, y, largeur, hauteur, milieu des hanches]. Attente, bras levé, lancer */
+const BIGBACK={nils:[[3,20,52,108,25],[56,11,64,117,24],[121,34,69,94,15]],maud:[[257,11,54,117,27],[312,16,64,112,24],[376,34,72,94,16]]},bigCacheDos={};
+function bigBack(k){const L=BIGBACK[S.hero],src=L&&SHEET.dos;if(!src)return null;const i=[0,0,1,1,2][k],[a,b,w,h,hip]=L[i];return{hip,im:bigCacheDos[S.hero+i]??=layer(w,h,x=>{const d=src.getContext('2d').getImageData(a,b,w,h),p=new Uint32Array(d.data.buffer),bg=new Uint32Array(src.getContext('2d').getImageData(a<256?2:258,2,1,1).data.buffer)[0];for(let q=0;q<p.length;q++)if(p[q]===bg)p[q]=0;x.putImageData(d,0,0)})}}
+const heroReady=()=>BIGBACK[S.hero]?bigBack(0):spr(backPose(0));
 
 /* B.duo : f adversaire, m héros. fx, mx : décalage vers le bord. k : image du lancer */
-async function present(opt){const f=poseOf(opt.name,opt.look);if(window.FAST||!spr(f)||!spr(backPose(0)))return false;const off=still()?0:1;B.duo={f,m:true,fx:260*off,mx:-260*off,k:0};document.body.classList.add('duo');
+async function present(opt){const f=poseOf(opt.name,opt.look);if(window.FAST||!spr(f)||!heroReady())return false;const off=still()?0:1;B.duo={f,m:true,fx:260*off,mx:-260*off,k:0};document.body.classList.add('duo');
  await tween(420,u=>{const q=1-easeOut(u);B.duo.fx=260*off*q;B.duo.mx=-260*off*q});await say(`${opt.name} te défie !`,650);return true}
 async function foeSteps(){const d=B.duo;await tween(240,u=>d.fx=260*easeIn(u));d.f=null}
 async function heroThrows(){const d=B.duo;document.body.classList.remove('duo');await tween(300,u=>d.k=Math.min(4,1+u*4|0));tween(260,u=>d.mx=-260*easeIn(u)).then(()=>{if(B?.duo===d)B.duo=null})}
 async function salute(name){const f=poseOf(name,B.opt.look);if(window.FAST||!spr(f))return;const d=B.duo={f,m:false,fx:still()?0:260,mx:0,k:0};if(!still())await tween(360,u=>d.fx=260*(1-easeOut(u)));await say(`Victoire contre ${name} !`,750)}
-function drawDuo(x,[fx,fy],[mx,my],zf,zm){const d=B.duo;if(!d)return;x.imageSmoothingEnabled=false;const f=d.f&&spr(d.f),m=d.m&&spr(backPose(d.k));if(f)x.drawImage(f,fx-zf/2+d.fx|0,fy-zf|0,zf,zf);if(m)x.drawImage(m,mx-zm/2+d.mx|0,my-zm|0,zm,zm)}
+function drawDuo(x,[fx,fy],[mx,my],zf,zm,H){const d=B.duo;if(!d)return;x.imageSmoothingEnabled=false;const f=d.f&&spr(d.f),big=d.m&&bigBack(d.k),m=d.m&&!BIGBACK[S.hero]&&spr(backPose(d.k));if(big){const z=H>=300?2:1,{im,hip}=big;x.drawImage(im,mx-hip*z+d.mx|0,H-(z>1?40:14)-im.height*z,im.width*z,im.height*z)}if(f)x.drawImage(f,fx-zf/2+d.fx|0,fy-zf|0,zf,zf);if(m)x.drawImage(m,mx-zm/2+d.mx|0,my-zm|0,zm,zm)}

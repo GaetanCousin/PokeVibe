@@ -366,7 +366,7 @@ $('turbo').onclick=()=>{S.turbo=!S.turbo;turboView();beep(S.turbo?880:440,.08);s
 // Choix du personnage : la partie en cours n'est touchée qu'une fois le choix fait
 function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTML='';held=null;
  for(const k in HEROES){const h=HEROES[k],b=document.createElement('button'),n=document.createElement('b');n.textContent=h.n;
-  const face=()=>layer(128,192,x=>{x.imageSmoothingEnabled=false;if(inSheet(h.face))x.drawImage(cut(h.face),0,0,128,192);else x.drawImage(person(k,LOOK[k],0,0),0,12,128,168)});
+  const face=()=>layer(128,192,x=>{x.imageSmoothingEnabled=false;if(inSheet(h.face))h.hd?x.drawImage(cut(h.face),0,44,128,128):x.drawImage(cut(h.face),0,0,128,192);else x.drawImage(person(k,LOOK[k],0,0),0,12,128,168)});
   let c=face();b.append(c,n);b.onclick=()=>{$('pick').hidden=true;beep(620,.1);done(k)};box.append(b);
   if(!inSheet(h.face)){const w=setInterval(()=>{if($('pick').hidden)clearInterval(w);else if(inSheet(h.face)){clearInterval(w);const f=face();c.replaceWith(f);c=f}},200)}} // portrait dès que la planche arrive
  $('pick').hidden=false;if(KB)box.firstChild.focus()})}

@@ -127,3 +127,6 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 /* Dresseurs en scène : les fiches attendent leur départ */
 .duo #foe,.duo #me{visibility:hidden;animation:none!important}
 .face{width:192px;height:192px;margin:-30px 0 -6px}
+#pick{overflow-y:auto;justify-content:safe center;align-content:safe center}
+@media(orientation:landscape) and (max-height:500px){#heroes{grid-template-columns:repeat(4,minmax(0,150px))}#heroes button{padding:10px 6px;font-size:19px}#heroes canvas{width:auto;height:min(180px,46vh)}#pick h2{margin:0 0 8px}}
+@media(max-height:600px) and (orientation:portrait){#heroes canvas{width:auto;height:140px}}
