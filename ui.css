@@ -1,8 +1,8 @@
 /* Interface mobile. Portrait : exploration à une main. Paysage : combat en deux volets. Chargé après style.css */
 main{background:var(--chrome)}
-.port main{height:100dvh}.land main{height:100dvh}
+html.court,.court body{height:var(--vh)}.port main,.land main{height:100dvh;height:var(--vh,100dvh)}
 /* Orientation forcée : le jeu entier tourne d'un quart de tour */
-.rot main{position:fixed;left:0;top:0;width:100vh;width:100dvh;height:100vw;height:100dvw;max-width:none;min-height:0;margin:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
+.rot main{position:fixed;left:0;top:0;width:100vh;width:100dvh;width:var(--vh,100dvh);height:100vw;height:100dvw;max-width:none;min-height:0;margin:0;transform-origin:0 0;transform:rotate(90deg) translateY(-100%)}
 .turning main{pointer-events:none}
 button{font:700 16px/1.2 var(--ui);background:var(--card);border:2px solid var(--chrome);border-radius:12px;box-shadow:0 3px 0 var(--line);transition:background .12s,translate .08s}
 button:active{translate:0 2px;box-shadow:0 1px 0 var(--line)}button:disabled{opacity:.42;border-color:var(--line)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
