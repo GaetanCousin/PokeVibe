@@ -13,9 +13,13 @@ function figure(m){if(!m?.big)return spr(m);const src=SHEET.pied,[r,c]=m.big;if(
 const poseOf=(name,look)=>{if(S.fine!==false&&SHEET.pied&&POSE_BIG[name])return{big:POSE_BIG[name]};let i=GYMS.findIndex(g=>g.n===name);if(i>=0)return CHAMP(i);i=LIGUE.findIndex(m=>m.n===name&&m.s);if(i>=0)return MASTER(i);const p=POSE_NAME[name]||POSE_LOOK[look||[...TRAINERS,...QUESTS].find(t=>t.n===name)?.s]||[3,0];return FOLKS(...p)};
 // Le héros de dos : la première image attend, les suivantes lancent la balle
 const backPose=k=>CELL(S.hero==='leaf'?1032:967,k);
-/* Grandes poses de dos : [x, y, largeur, hauteur, milieu des hanches]. Attente, bras levé, lancer */
-const BIGBACK={nils:[[3,20,52,108,25],[56,11,64,117,24],[121,34,69,94,15]],maud:[[257,11,54,117,27],[312,16,64,112,24],[376,34,72,94,16]]},bigCacheDos={};
-function bigBack(k){const L=BIGBACK[S.hero],src=L&&SHEET.dos;if(!src)return null;const i=[0,0,1,1,2][k],[a,b,w,h,hip]=L[i];return{hip,im:bigCacheDos[S.hero+i]??=layer(w,h,x=>{const d=src.getContext('2d').getImageData(a,b,w,h),p=new Uint32Array(d.data.buffer),bg=new Uint32Array(src.getContext('2d').getImageData(a<256?2:258,2,1,1).data.buffer)[0];for(let q=0;q<p.length;q++)if(p[q]===bg)p[q]=0;x.putImageData(d,0,0)})}}
+/* Grandes poses de dos : attente, bras levé, lancer. body : [x, y, largeur, hauteur] dans la planche, hip : milieu des hanches.
+   arms : bras rangés à part sur la planche, [x, y, largeur, hauteur, x et y où les poser (repère de la planche), 1 = derrière le corps] */
+const BIGBACK={nils:[{body:[3,20,52,108],hip:25,arms:[[218,40,17,31,6,87],[194,41,19,32,8,57]]},{body:[56,11,64,117],hip:24},{body:[121,34,69,94],hip:15,arms:[[191,0,48,27,103,70,1]]}],
+ maud:[{body:[257,11,54,117],hip:27,arms:[[474,40,16,31,268,87],[455,41,15,31,272,58]]},{body:[312,16,64,112],hip:24},{body:[376,30,72,98],hip:16,arms:[[449,2,48,26,359,74,1]]}]},bigCacheDos={};
+function bigBack(k){const L=BIGBACK[S.hero],src=L&&SHEET.dos;if(!src)return null;const i=[0,0,1,1,2][k],{body:[a,b,w,h],hip,arms=[]}=L[i],left=Math.max(0,...arms.map(r=>a-r[4])); // left : place ajoutée à gauche pour les bras
+ const piece=(x,y,w,h)=>layer(w,h,c=>{const g=src.getContext('2d'),d=g.getImageData(x,y,w,h),p=new Uint32Array(d.data.buffer),bg=new Uint32Array(g.getImageData(a<256?2:258,2,1,1).data.buffer)[0];for(let q=0;q<p.length;q++)if(p[q]===bg)p[q]=0;c.putImageData(d,0,0)});
+ return{hip:hip+left,im:bigCacheDos[S.hero+i]??=layer(w+left,h,x=>{const arm=r=>x.drawImage(piece(...r.slice(0,4)),r[4]-a+left,r[5]-b);arms.filter(r=>r[6]).forEach(arm);x.drawImage(piece(a,b,w,h),left,0);arms.filter(r=>!r[6]).forEach(arm)})}}
 const heroReady=()=>BIGBACK[S.hero]?bigBack(0):spr(backPose(0));
 
 /* B.duo : f adversaire, m héros. fx, mx : décalage vers le bord. k : image du lancer */

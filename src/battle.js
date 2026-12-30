@@ -21,7 +21,7 @@ function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
  mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
- document.body.classList.add('fight');cards();skyChip();beep(330,.08);
+ document.body.classList.add('fight');size();cards();skyChip();warmMoves(lead,...foes);beep(330,.08);
  const duo=opt.name&&await present(opt);
  const come=(duo?foeSteps().then(()=>tossIn(B.foe)):opt.name?tossIn(B.foe):slideIn(B.foe)).then(()=>duo&&heroThrows()).then(()=>tossIn(B.me));
  await say(opt.name?`${opt.name} envoie ${dex(B.foe.c.id).n} !`:`Un ${dex(B.foe.c.id).n}${B.foe.c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;
@@ -56,7 +56,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break;await nibble(s);await crumbs(s)}
  }
  if(end==='win'&&opt.name)await salute(opt.name);
- document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';if(end==='win'||end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
+ document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';size();if(end==='win'||end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
 function foeMove(){const ms=B.foe.c.mv.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*m.a/100*mult(m,B.me.c):m.st?(B.me.c.st?0:22):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
 const speed=s=>stat(s.c,3)*(s.c.held==='plume'?1.15:1)*(s.c.st==='par'?.5:1);
 // Statuts : peut-elle agir ce tour-ci ?
@@ -76,13 +76,13 @@ async function suffer(s){const c=s.c,d={psn:10,brn:14}[c.st];if(!d||c.hp<=0)retu
 async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;const fx=FX[Object.keys(MOVES).find(k=>MOVES[k]===m)]||FX.bec;await say(`${n} : ${m.n} !`,520);
  if(Math.random()*100>m.a*(B.sky?.w==='brume'?FOGGY:1)){await windup(a,false);settle(a);pop(b,'Raté','#cfd3dc');await dodge(b);await say('Raté !',800);return}
  const contact=CONTACT.includes(fx[0]);
- if(m.st){await windup(a,false);settle(a);if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);await inflict(b,m);return nibble(b)}
- if(m.fx){beep(600,.15);await windup(a,false);settle(a);const tgt=m.fx==='def-'?b:a;if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(tgt,m.t);const[k,up]=[m.fx.slice(0,3),m.fx.endsWith('+')];
+ const heard=()=>moveSound(moveKey(m)||'bec');if(m.st){await windup(a,false);heard();settle(a);if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(b,m.t);await inflict(b,m);return nibble(b)}
+ if(m.fx){await windup(a,false);if(!heard())beep(600,.15);settle(a);const tgt=m.fx==='def-'?b:a;if(!await playFx(...fx,...(fx.length<3?['']:[]),a,b))burst(tgt,m.t);const[k,up]=[m.fx.slice(0,3),m.fx.endsWith('+')];
   if(m.fx==='heal'){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.ceil(maxHp(a.c)*.4));cards();sparks(a,'#7ed29a');await say(`${n} reprend des forces.`)}
   else if(up){const cap=a[k]>=3;a[k]=Math.min(3,a[k]+1);if(!cap)sparks(a,k==='atk'?'#ee6b62':'#5cb0c8');await say(cap?'Aucun effet de plus.':`${k==='atk'?'L’attaque':'La défense'} de ${n} monte.`)}
   else{const cap=b.def<=-2;b.def=Math.max(-2,b.def-1);if(!cap)sparks(b,'#5cb0c8',-1);await say(cap?'Aucun effet de plus.':`La défense de ${dex(b.c.id).n} baisse.`)}return}
  if(!mult(m,b.c)){await say(`Aucun effet sur ${dex(b.c.id).n}…`);return}
- await windup(a,contact);if(!contact)settle(a);
+ await windup(a,contact);heard();if(!contact)settle(a);
  const shown=fx[0]==='bite'?await playFx('bite','','',a,b):await playFx(fx[0],fx[1],fx[2]||'',a,b);
  const crit=Math.random()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0),e=mult(m,b.c);let dm=damage(a,b,m,crit),kept=false;if(b.c.held==='focus'&&!b.c.kept&&b.c.hp===maxHp(b.c)&&dm>=b.c.hp){dm=b.c.hp-1;kept=b.c.kept=true}b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);cards();const last=b.c.hp<=0,blow=impact(b,dm,{e,crit,t:m.t,last});if(contact)settle(a);await blow;
  if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
@@ -97,13 +97,19 @@ async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.i
 const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
- if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
-async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);sfx('xp');c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;sfx('plein');if(!sfx('niveau',{wait:.45})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
+ if(ups.length)sfx('niveau');if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
+async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`,700);
+ for(;;){const n=need(c.l),q=c.xp/n,add=Math.min(x,n-c.xp);c.xp+=add;x-=add;if(c===B.me.c)await fillXp(q,c.xp/n);if(c.xp<n)break;
+  c.xp-=n;const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,1250)}cards()}
+// La barre d'expérience se remplit à vitesse régulière ; le son monte avec elle, puis tinte quand elle est pleine
+const XPRISE=1.7;
+async function fillXp(a,b){const e=$('me').querySelector('.exp');if(!e||window.FAST||b<=a)return;const ms=Math.max(260,(b-a)*1500),part=Math.max(.12,(b-a)*XPRISE);e.style.transition=`width ${ms*pace()}ms linear`;void e.offsetWidth;e.style.width=b*100+'%';$('me').xpWas=b;
+ sfx('xp',{from:Math.min(a*XPRISE,XPRISE-.12),dur:part,rate:Math.min(2,part*1000/(ms*pace()))});await sleep(ms+40);if(b>=1){sfx('plein');await sleep(260)}}
 // Avant l'arrivée de l'adversaire suivant : sa carte est déjà visible, on peut changer sans perdre de tour
 async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c!==B.me.c&&c.hp>0))return;
  for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);if(await choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}])!==1)return;const c=await swap(1);if(c)return enter(c)}}
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><small>${typeTags(c.id)}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
-async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
+async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;warmMoves(c);cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
 const tame=id=>{const t=dex(id).s.reduce((a,b)=>a+b);return id>=144&&id<=146||id>=150?.4:t>=350?.6:t>=290?.8:1};
 const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));

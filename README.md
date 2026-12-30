@@ -40,6 +40,7 @@ Puis ouvrir http://localhost:8000
 - `src/betes.js` : créatures visibles sur la carte
 - `src/gens.js` : habitants et dresseurs sur la carte
 - `src/pc.js` : PC, pour gérer les créatures hors de l’équipe
+- `src/attaques.js` : sons des attaques, composés par code
 - `src/cris.js` : cris des créatures
 - `src/effets.js` : effets sonores et jingles (`assets/sons/effets.bin`)
 - `src/saisons.js` : calendrier, décor des quatre saisons (`assets/saisons/decor.png`) et neige sur les toits

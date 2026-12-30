@@ -1,13 +1,13 @@
 // Effets sonores. Un seul fichier : nombre de sons, longueurs (entiers de 32 bits), puis les sons à la suite, 16 bits mono. Ordre des noms = ordre du fichier.
-const FXSND={src:'assets/sons/effets.bin?v=2',rate:22050,buf:{},on:{},names:'ok,texte,retour,ouvre,ferme,refuse,sauve,mur,saut,marches,soin,lance,sort,rappel,touche,pris,fort,normal,faible,ko,fuite,alerte,xp,repos,badge,objet,cle,niveau,capture,attaque,quete,onglet,achat,coupe,porte,sortie,peche,statut,sonnette,plein,pc,pcok,pcfin'.split(',')};
+const FXSND={src:'assets/sons/effets.bin?v=3',rate:22050,buf:{},on:{},names:'ok,texte,retour,ouvre,ferme,refuse,sauve,mur,saut,marches,soin,lance,sort,rappel,touche,pris,fort,normal,faible,ko,fuite,alerte,xp,repos,badge,objet,cle,niveau,capture,attaque,quete,onglet,achat,coupe,porte,sortie,peche,statut,sonnette,plein,pc,pcok,pcfin'.split(',')};
 fetch(FXSND.src).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>{const n=new Uint32Array(b,4,new Uint32Array(b,0,1)[0]);let p=0;FXSND.at={};n.forEach((l,i)=>FXSND.at[FXSND.names[i]]=[p,p+=l]);FXSND.pcm=new Int16Array(b,4+n.length*4)}).catch(()=>{}); // sans le fichier, le jeu garde ses bips
 // Volume (0,3 par défaut). Les jingles passent sur une voie à part et baissent la musique le temps de jouer
-const FXVOL={texte:.1,ok:.16,retour:.16,ouvre:.16,ferme:.16,refuse:.12,mur:.1,saut:.18,marches:.18,xp:.14,alerte:.14,touche:.3,ko:.2,fuite:.22,onglet:.16,achat:.2,coupe:.22,porte:.2,sortie:.2,statut:.2,sonnette:.16,plein:.16,pc:.14,pcok:.14,pcfin:.14},JINGLES=['repos','badge','objet','cle','niveau','capture','attaque','quete'];
+const FXVOL={texte:.1,ok:.16,retour:.16,ouvre:.16,ferme:.16,refuse:.12,mur:.1,saut:.18,marches:.18,xp:.22,alerte:.14,touche:.3,ko:.2,fuite:.22,onglet:.16,achat:.2,coupe:.22,porte:.2,sortie:.2,statut:.2,sonnette:.16,plein:.16,pc:.14,pcok:.14,pcfin:.14},JINGLES=['repos','badge','objet','cle','niveau','capture','attaque','quete'];
 // Joue un effet. Renvoie faux si rien n'est joué. Un même son relancé, ou un nouveau jingle, coupe le précédent
-function sfx(name,{rate=1,wait=0}={}){if(!S?.snd||window.FAST||document.hidden||!FXSND.at?.[name]||!audio())return false;
+function sfx(name,{rate=1,wait=0,from=0,dur=0}={}){if(!S?.snd||window.FAST||document.hidden||!FXSND.at?.[name]||!audio())return false;
  try{const b=FXSND.buf[name]??=(([p,q])=>{const o=ac.createBuffer(1,q-p,FXSND.rate),d=o.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=FXSND.pcm[p+i]/32768;return o})(FXSND.at[name]);
   const jingle=JINGLES.includes(name),way=jingle?'jingle':name,at=ac.currentTime+wait,old=FXSND.on[way];if(old)try{old.g.gain.setTargetAtTime(0,at,.012);old.n.stop(at+.07)}catch{}
-  const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=FXVOL[name]??.26;n.connect(g).connect(master);n.start(at);FXSND.on[way]={n,g};n.onended=()=>{if(FXSND.on[way]?.n===n)delete FXSND.on[way]};
+  const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=FXVOL[name]??.26;n.connect(g).connect(master);n.start(at,from);if(dur){g.gain.setTargetAtTime(0,at+dur/rate,.02);n.stop(at+dur/rate+.1)}FXSND.on[way]={n,g};n.onended=()=>{if(FXSND.on[way]?.n===n)delete FXSND.on[way]};
   if(jingle){const m=musicBus().gain;m.cancelScheduledValues(at);m.setTargetAtTime(.12,at,.04);m.setTargetAtTime(1,at+b.duration/rate,.35)}
   FXSND.last=name;return true}catch{return false}}
 // Effet, ou bip de secours
