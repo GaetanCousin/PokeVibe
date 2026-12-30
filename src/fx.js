@@ -150,7 +150,7 @@ const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kin
 const SOL=Object.fromEntries(Object.entries({herbe:[0,0],eau:[1,0],terre:[2,0],glace:[3,0],roche:[0,1],neige:[1,1],beton:[2,1],sable:[3,1],grotte:[0,2],lave:[1,2],tapis:[3,2],psy:[0,3],phare:[3,3],feu:[2,4],foudre:[3,4],poison:[3,5]}).map(([k,[c,r]])=>[k,[272+136*c,8+72*r]]));
 const GYMFLOOR=['roche','eau','foudre','herbe','poison','psy','feu','sable'],PALFLOOR=[[ROCKY,'roche'],[ASH,'lave'],[GOLD,'terre'],[CLAY,'terre']],CAVEFLOOR={grottes:'glace',centrale:'beton',ruine:'feu'};
 const floorFor=lieu=>{const z=ZONE;if(z.kind==='gym')return GYMFLOOR[Number(z.id.slice(5))-1]||'beton';if(z.kind==='hall')return'tapis';if(z.id==='etage')return'phare';if(z.kind==='cave')return CAVEFLOOR[z.id]||'grotte';if(!openAir())return'beton';
- if(lieu==='eau'||lieu==='peche')return'eau';if(skyNow()==='neige')return'neige';if('ds'.includes(map[S.y]?.[S.x]))return'sable';return PALFLOOR.find(([p])=>p===z.pal)?.[1]||'herbe'};
+ if(lieu==='eau'||lieu==='peche')return'eau';if(skyNow()==='neige')return'neige';if('ds'.includes(map[S.y]?.[S.x]))return'sable';return PALFLOOR.find(([p])=>p===z.pal)?.[1]||(season()===3?'neige':'herbe')};
 const floorCache={},floorIm=k=>SHEET.sols?floorCache[k]??=lift('sols',...SOL[k],128,64):null;
 // (a, b) : pieds de la créature
 function putFloor(x,k,H,...at){const im=floorIm(k);if(!im)return false;const z=H>=300?2:1;x.imageSmoothingEnabled=false;for(const[a,b]of at)x.drawImage(im,a-64*z|0,b-38*z|0,128*z,64*z);return true}

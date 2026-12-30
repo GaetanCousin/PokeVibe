@@ -22,6 +22,7 @@ const TILE_SHEETS={
  frontS:   {src:'assets/black_sprite/creatures-face-chroma.png',lazy:1}, // lazy : chargée au premier besoin
  backS:    {src:'assets/black_sprite/creatures-dos-chroma.png',lazy:1},
  people:   {src:'assets/planches/dresseurs.png',clear:'#ff7f27'}, // dresseurs en pied, découpe dans poses.js
+ saisons:  {src:'assets/saisons/decor.png'}, // décor des quatre saisons, découpe dans saisons.js
  monsters: {src:'assets/sprites/Monster151.png'}, // chaque case a sa propre couleur de fond, effacée à la découpe
  // clearAt : le fond est la couleur du pixel [x, y]. Découpes de ces planches dans fx.js
  fx:       {src:'assets/fx/Attack_effect1.png',clearAt:[60,0]},

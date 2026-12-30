@@ -40,6 +40,7 @@ Puis ouvrir http://localhost:8000
 - `src/betes.js` : créatures visibles sur la carte
 - `src/gens.js` : habitants et dresseurs sur la carte
 - `src/cris.js` : cris des créatures
+- `src/saisons.js` : décor des quatre saisons (`assets/saisons/decor.png`)
 - `src/hud.js` : informations affichées en jeu (lieu, heure, équipe, action du bouton A), icônes
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
 

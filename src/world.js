@@ -57,6 +57,7 @@ const BLOCK=16,blocks=new Map();
 function block(a,b){const k=a+','+b;let c=blocks.get(k);if(c)blocks.delete(k);else{seed=a*7919+b*104729+71|0;c=layer(BLOCK*T,BLOCK*T,x=>{x.translate(-a*BLOCK*T,-b*BLOCK*T);paintCells(x,a*BLOCK,b*BLOCK,Math.min(WW,(a+1)*BLOCK),Math.min(WH,(b+1)*BLOCK))})}
  blocks.set(k,c);if(blocks.size>40)blocks.delete(blocks.keys().next().value);return c}
 // Dessine le sol visible, puis prépare au plus un bloc voisin par image : on ne voit jamais de chargement
-function drawGround(x,X,Y,W,H){if(bg)return void x.drawImage(bg,0,0);const S=BLOCK*T,a0=Math.floor(X/S),a1=Math.floor((X+W-1)/S),b0=Math.floor(Y/S),b1=Math.floor((Y+H-1)/S),ok=(a,b)=>a>=0&&b>=0&&a*BLOCK<WW&&b*BLOCK<WH;
+let shownSeason=-1;
+function drawGround(x,X,Y,W,H){if(bg)return void x.drawImage(bg,0,0);if(shownSeason!==season()){shownSeason=season();blocks.clear()}const S=BLOCK*T,a0=Math.floor(X/S),a1=Math.floor((X+W-1)/S),b0=Math.floor(Y/S),b1=Math.floor((Y+H-1)/S),ok=(a,b)=>a>=0&&b>=0&&a*BLOCK<WW&&b*BLOCK<WH;
  for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)if(ok(a,b))x.drawImage(block(a,b),a*S,b*S);
  for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++)if(ok(a,b)&&!blocks.has(a+','+b)){block(a,b);return}}

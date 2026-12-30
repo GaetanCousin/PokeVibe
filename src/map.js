@@ -32,7 +32,7 @@ const inSheet=m=>{const im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.
 const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear||m.clearAt)clearColor(x,m.clear||colorAt(x,m.clearAt));if(m.erase)x.clearRect(...m.erase)});
 const hash=(i,j)=>((Math.imul(i+7,374761393)^Math.imul(j+3,668265263))>>>5)%997/997; // tirage fixe par case
 const frameOf=(m,t)=>{const f=m.frames;if(!f||!t)return m;const n=Math.floor(t/(m.ms||260)),a={...m,sx:Array.isArray(f)?f[n%f.length]:m.sx+n%f*m.step};return inSheet(a)?a:m};
-function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(!tileOK(k))return false;let m=frameOf(TILE_MAP[k],t);
+function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(seasonTile(x,k,X,Y,w,part))return true;if(!tileOK(k))return false;let m=frameOf(TILE_MAP[k],t);
  if(m.variants)m={...m,sx:m.variants[Math.floor(hash(X/T,Y/T)*m.variants.length)]};
  const im=cut(m),h=Math.round(m.sh*part),W=m.sw*PX;x.imageSmoothingEnabled=false;
  if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=W)x.drawImage(im,X+a,Y-T+b,W,m.sh*PX);return true}
@@ -63,7 +63,7 @@ function stairs(x,z=ZONE,ox=0,oy=0){const s=z.kind==='cave'?z.set:z.rock?'Mount'
 function backWall(x){const k=ZONE.wall||'wallGym';if(!tileOK(k))return false;const m=TILE_MAP[k],im=cut(m),W=m.sw*PX,h=m.sh*PX;x.imageSmoothingEnabled=false;x.save();x.beginPath();x.rect(T,0,(MW-2)*T,2*T);x.clip();
  for(let a=T;a<(MW-1)*T;a+=W)x.drawImage(im,a,2*T-h,W,h);x.restore();for(const[w,i]of ZONE.win||[])tile(x,w,i*T,24,2*T);return true}
 // Sol bordé d'herbe : chaque quart de case choisit sa tuile selon ses trois voisins. Pas de bordure contre un bâtiment ou la sortie de carte.
-function groundTile(x,k,i,j){const p=TILE_MAP[k],e=p?.edges,q=e&&{...p,sx:e.sx,sy:e.sy,sw:4*e.step+p.sw,sh:2*e.step+p.sh};
+function groundTile(x,k,i,j){if(seasonGround(x,k,i,j))return true;const p=TILE_MAP[k],e=p?.edges,q=e&&{...p,sx:e.sx,sy:e.sy,sw:4*e.step+p.sw,sh:2*e.step+p.sh};
  if(p?.block&&tileOK(k))return blockTile(x,p,i,j);
  if(!tileOK(k)||!e||!inSheet(q)||p.sw*PX!==H||p.sh*PX!==H)return tile(x,k,i*T,j*T+T);
  x.imageSmoothingEnabled=false;
@@ -84,7 +84,7 @@ function cliffTile(x,c,i,j){const m=TILE_MAP.cliff;if(!tileOK('cliff')||!m.step)
 let TREES=[]; // TREES[j] : arbres dont le pied est sur la rangée j
 function plantTrees(){TREES=Array.from({length:MH},()=>[]);const used=new Set(),is=(i,j)=>map[j]?.[i]==='t'&&!used.has(i+','+j);
  for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){if(!is(i,j))continue;
-  if(tileOK('bigTree')&&is(i+1,j)&&is(i,j+1)&&is(i+1,j+1)){for(const k of[[i,j],[i+1,j],[i,j+1],[i+1,j+1]])used.add(k+'');TREES[j+1].push([i,j+1,2,'bigTree']);continue}
+  if((tileOK('bigTree')||SHEET.saisons)&&is(i+1,j)&&is(i,j+1)&&is(i+1,j+1)){for(const k of[[i,j],[i+1,j],[i,j+1],[i+1,j+1]])used.add(k+'');TREES[j+1].push([i,j+1,2,'bigTree']);continue}
   used.add(i+','+j);const alone=!around.concat([[0,-1],[0,1],[-1,0],[1,0]]).some(([a,b])=>map[j+b]?.[i+a]==='t');
   TREES[j].push([i,j,1,alone?['smallTree','bush','cutTree','tree'][Math.floor(hash(i,j)*4)]:'tree'])}}
 function hedge(x,i,j){const y=(a,b)=>map[b]?.[a]==='y',u=y(i,j-1),d=y(i,j+1),l=y(i-1,j),r=y(i+1,j);
@@ -386,21 +386,21 @@ function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRec
  for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,q=look(i,j),{G,G1,G2,base,tint,cave}=q;
   // entre deux régions, les couleurs d'herbe se mélangent par petits carrés de 8 px
   const blend=bg===null&&!cave&&[[-3,-3],[3,-3],[-3,3],[3,3]].some(([a,b])=>look(i+a,j+b).G!==G),mix=f=>{for(let b=0;b<T;b+=8)for(let a=0;a<T;a+=8){const n=look(i+Math.round((hash(i*4+a/8,j*4+b/8)-.5)*6),j+Math.round((hash(j*4+b/8+50,i*4+a/8)-.5)*6));f(n.cave?q:n,X+a,Y+b)}};
-  if(tile(x,base,X,Y+T)){x.globalAlpha=.35;if(blend)mix((n,a,b)=>n.tint&&R(n.tint,a,b,8,8));else if(tint)R(tint,X,Y,T,T);x.globalAlpha=1}
+  if(tile(x,base,X,Y+T)){const snowy=season()===3&&openAir();x.globalAlpha=snowy?.1:.35;if(blend)mix((n,a,b)=>n.tint&&R(n.tint,a,b,8,8));else if(tint)R(tint,X,Y,T,T);x.globalAlpha=1}
   else{if(blend)mix((n,a,b)=>R(n.G,a,b,8,8));else R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
  // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
  for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,c=map[j][i],{z,G,G1,cave,room,hall,gym,col,floored,walled}=look(i,j);
   if(c==='p'&&groundTile(x,pathTile(z),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&(rockWall(x,wallSet(z),c,i,j)||cliffTile(x,c,i,j)))continue;
   if(walled&&c==='x'){R('#17141f',X,Y,T,T);if(hall&&i&&i<MW-1&&j>1&&j<MH-1){R(col,X,Y,T,T);R('rgba(255,255,255,.35)',X,Y,T,5);R('rgba(0,0,0,.3)',X,Y+T-8,T,8)}continue}
-  if(c==='f'&&tileOK('flowers')||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile(z))&&!gym&&(!cave||floored))continue; // dessinés dans main.js
-  if(c==='l'){const m=z.rock?['#dcd0ba','#94816a','#66573f']:['#a5e3b4','#c39a62','#8a6236'];R(m[0],X,Y+13,T,4);R(m[1],X,Y+17,T,9);R(m[2],X,Y+26,T,4);for(let n=0;n<4;n++)R(m[2],X+2+n*8,Y+19,2,7);continue} // rebord
+  if(c==='f'&&(tileOK('flowers')||season()>=0)||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile(z))&&!gym&&(!cave||floored))continue; // dessinés dans main.js
+  if(c==='l'){const m=z.rock?['#dcd0ba','#94816a','#66573f']:[['#a5e3b4','#a5e3b4','#d8cf92','#ffffff'][season()]||'#a5e3b4','#c39a62','#8a6236'];R(m[0],X,Y+13,T,4);R(m[1],X,Y+17,T,9);R(m[2],X,Y+26,T,4);for(let n=0;n<4;n++)R(m[2],X+2+n*8,Y+19,2,7);continue} // rebord
   if(c==='z'){R('rgba(30,60,50,.25)',X,Y+27,T,3);for(const y of[11,19])R('#f4e6c8',X,Y+y,T,4),R('#b08d63',X,Y+y+4,T,1);for(const a of[4,22])R('#8d6549',X+a-1,Y+6,8,23),R('#f4e6c8',X+a,Y+7,6,20);continue} // barrière
   if(c==='f'){for(let n=0;n<4;n++){const a=X+4+rnd()*22,b=Y+4+rnd()*20,q=['#fff3c4','#f7a6b4','#ffffff'][n%3];R('#5f9458',a+1,b+4,2,5);R(q,a-1,b,6,4);R(q,a+1,b-2,2,8);R('#e6a62e',a+1,b+1,2,2)}}
   if('swde'.includes(c)){R('#ecd9a6',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#dcc48b':'#f8ebc4',X+rnd()*30,Y+rnd()*30,2,2)}
   if(c==='e'){R('rgba(84,178,200,.72)',X,Y,T,T);for(let n=0;n<4;n++)R('#bfe8e6',X+rnd()*22,Y+3+n*8,8,2)}
   if(c==='p'){R('#d9b98b',X,Y,T,T);for(let n=0;n<12;n++)R(n%2?'#c7a374':'#e9cfa4',X+rnd()*28,Y+rnd()*29,n%3?2:4,2);
    for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if('gfkt'.includes(get(i+a,j+b))&&map[j+b]?.[i+a])for(let n=0;n<8;n++){const d=2+rnd()*4|0;a?R(G,a<0?X:X+T-d,Y+n*4,d,4):R(G,X+n*4,b<0?Y:Y+T-d,4,d)}}
-  if(c==='h'&&!tileOK('tallGrass'))R(z.pal?G1:'#6f9a68',X,Y,T,T);
+  if(c==='h'&&!tileOK('tallGrass')&&season()<0)R(z.pal?G1:'#6f9a68',X,Y,T,T);
   if(!floored&&(c==='c'||cave&&c==='k')){R('#75697a',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#685d6e':'#85798a',X+rnd()*28,Y+rnd()*29,n%3?2:5,2)}
   if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(room?j===MH-1:hall?i>4&&i<8:i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
   if(c==='x'){const open=get(i,j+1)!=='x'&&j+1<MH;R(gym?'#4a4456':'#3b3344',X,Y,T,T);if(!gym)for(let n=0;n<6;n++)R('#473e52',X+rnd()*26,Y+rnd()*28,5,3);if(open){R(gym?col:'#574c62',X,Y+8,T,24);R('rgba(255,255,255,.2)',X,Y+8,T,3);R('rgba(0,0,0,.25)',X,Y+28,T,4)}}
