@@ -175,3 +175,8 @@ li.obj>.it{object-fit:contain}
 .medals .medal{width:auto;margin:auto}
 @media(max-width:369px){.port nav button{display:grid;justify-items:center;gap:1px;font-size:13px;padding:4px 1px}.port nav button img.icc{display:block;width:22px;height:22px}}
 .port .card .ln{flex-wrap:wrap}.card u.ty{flex:none}
+/* Lieu et heure sur deux lignes, saison à droite */
+#hud #hudz{display:grid;grid-template:auto auto/22px minmax(0,auto) auto;column-gap:8px;row-gap:0;align-content:center;align-items:center;text-align:left}#hud #hudz>*{margin:0}
+#hudi{grid-area:1/1/3/2}#hudn{grid-area:1/2;font-size:15px;line-height:18px}#hudc{grid-area:2/2;font-size:13px;line-height:15px}
+#huds{grid-area:1/3/3/4;display:block;width:32px;height:32px}#huds svg{display:block;width:100%;height:100%}#huds:empty{display:none}
+@media(max-width:369px){#hud #hudz{grid-template-columns:0 minmax(0,auto) auto;column-gap:6px}#hudi{visibility:hidden}#huds{width:28px;height:28px}}

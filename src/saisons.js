@@ -8,6 +8,13 @@ const dayOf=(t=S?.t??0)=>Math.floor(t/DAY),gameSeason=t=>Math.floor(dayOf(t)/SEA
 const seasonAt=t=>{const s=S?.season??'auto';return s==='off'?-1:s==='auto'?gameSeason(t):s==='date'?dateSeason():s},season=()=>SHEET.saisons?seasonAt():-1;
 const dateText=()=>{const s=seasonAt(),d=dayOf(),y=Math.floor(d/SEASON_DAYS/4)+1;return S.season==null||S.season==='auto'?`${SEASONS[s]}, jour ${d%SEASON_DAYS+1} sur ${SEASON_DAYS} · année ${y}`:`${s<0?'Jour':SEASONS[s]+', jour'} ${d+1}`};
 // Minute du premier matin de la saison suivante, pour dormir jusque-là
+// Cadran de l'écran de jeu : quatre quarts dans le sens des aiguilles d'une montre depuis midi. Le quart en cours est plein et déborde, l'aiguille montre l'avancée (calendrier du jeu seulement)
+const DIALC=['#EE86AC','#F0B429','#DD6B2F','#62A8E0'];
+const dialKey=()=>{const s=seasonAt();return s<0?'':s+((S.season??'auto')==='auto'?'/'+Math.floor(S.t/DAY%SEASON_DAYS/SEASON_DAYS*24):'')};
+function seasonDial(){const s=seasonAt();if(s<0)return'';const P=(a,r)=>[14+r*Math.sin(a),14-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' '),Q=Math.PI/2;
+ const part=i=>{const r=i===s?13:10.5;return`<path d="M14 14L${P(i*Q,r)}A${r} ${r} 0 0 1 ${P((i+1)*Q,r)}Z" fill="${DIALC[i]}" opacity="${i===s?1:.38}" stroke="#FFFDF7" stroke-width="1.2"/>`};
+ const a=(s+S.t/DAY%SEASON_DAYS/SEASON_DAYS)*Q,hand=(S.season??'auto')==='auto'?`<path d="M14 14L${P(a,10.5)}" stroke="#23312E" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="14" r="2.6" fill="#23312E"/>`:'';
+ return`<svg viewBox="0 0 28 28" role="img" aria-label="${dateText()}">${[0,1,2,3].filter(i=>i!==s).map(part).join('')}${part(s)}${hand}</svg>`}
 const nextSeasonAt=()=>(Math.floor(dayOf()/SEASON_DAYS)+1)*SEASON_DAYS*DAY+480;
 /* Météo : la saison déplace les chances du climat. Hiver : la pluie devient surtout de la neige ; été : orages ; automne : brume */
 const seasonSky=(w,s)=>{if(s<0||w.cendres)return w;const{clair:c=0,pluie:p=0,orage:o=0,neige:n=0,brume:b=0}=w,r=[{pluie:p*1.3,orage:o*.6,neige:n*.6,brume:b},{pluie:p*.7,orage:o*2.2,neige:n*.3,brume:b*.4},{pluie:p*1.2,orage:o,neige:n*.8,brume:b*1.5},{pluie:p*.35,neige:n?n+14:p*.75+o+6,brume:b}][s];
