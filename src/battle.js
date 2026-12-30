@@ -126,9 +126,9 @@ async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend dans le PC.')}return true}
 
 // Places des créatures. En portrait, la plaque de la nôtre est en bas à droite : ses pieds restent au-dessus
-let plateTop=0;const spots=(W,H)=>{const wide=W>H,split=wide&&W/H<1.7;if(wide){const hz=H*.46|0;return{wide,hz,fx:W*(split?.7:.5),fy:hz+18,mx:W*(split?.25:.17),my:H-46}}
+let plateTop=0;const spots=(W,H)=>{const wide=W>H,split=wide&&W/H<1.7;if(wide){const hz=H*.46|0;return{wide,hz,fx:W*(split?.47:.5),fy:hz+18,mx:W*(split?.19:.17),my:H-46}}
  const px=(cv.offsetWidth||W)/W,me=$('me').offsetTop;if(me)plateTop=me/px;const my=Math.min(H*.82,(plateTop||H*.84)-4)|0;return{wide,hz:H*.34|0,fx:W*.7,fy:Math.min(H*.58,my-88)|0,mx:W*.28,my}};
-function drawBattle(x,W,H,t){const{wide,hz,fx,fy,mx,my}=spots(W,H),[qx,qy]=shakeXY(),bg=arena(W,H,hz,B.floor);x.drawImage(bg,0,0);if(qx||qy)x.drawImage(bg,qx,qy);
+function drawBattle(x,W,H,t){const{wide,hz,fx,fy,mx,my}=spots(W,H),[qx,qy]=shakeXY(),bg=arena(W,H,hz,B.floor);x.drawImage(bg,0,0);if(qx||qy)x.drawImage(bg,qx,qy);arenaLife(x,bg,t);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
  if(!putFloor(x,B.floor,H,[fx+qx,fy+qy],[mx+qx,my+qy])){disc(fx,fy,60);disc(mx,my,74)}drawTint(x,W,H,.75);
  const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;const im=creature(s.c.id,bk,s.c.shiny);z=spread(im,z,H);const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,im,a,b,z,bob);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;

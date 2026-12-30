@@ -11,3 +11,5 @@ body{--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe
 body.rot{--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}
 /* Pixels nets partout, sans étirer */
 canvas,img{image-rendering:pixelated}
+/* Paysage : côté sans encoche */
+body.free-r{--sr:min(env(safe-area-inset-right),24px)}body.free-l{--sl:min(env(safe-area-inset-left),24px)}

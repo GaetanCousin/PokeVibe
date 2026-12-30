@@ -208,7 +208,7 @@ function walkTick(dt,t){if(held!==dir0){if(held===null){cruise=walked&&t-press0>
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. La caméra se centre au-dessus
 let under=0;
 // Largeur vue sur la carte, en pixels du jeu (32 par case). Les combats gardent la vue rapprochée
-const VIEWS=[['proche',320,460],['normale',400,580],['large',480,700]],viewW=w=>document.body.classList.contains('fight')?orient.land?340:w>460?384:320:VIEWS[S?.view??1][w>460?2:1];
+const VIEWS=[['proche',320,384],['normale',400,480],['large',480,576]],viewW=w=>document.body.classList.contains('fight')?orient.land?340:w>460?384:320:orient.land?Math.round(VIEWS[S?.view??1][1]*w/Math.max(300,$('screen').offsetHeight)):VIEWS[S?.view??1][w>460?2:1]; // en paysage, même échelle qu'en portrait : on voit plus large, pas plus gros
 // Le canvas garde un nombre entier de pixels d'écran par pixel du jeu quand c'est possible, pour que tous les sprites restent nets
 function size(){const box=$('screen'),d=$('deck'),W=box.offsetWidth,H=box.offsetHeight;if(!W)return;const want=viewW(W),dpr=devicePixelRatio||1,n=Math.max(1,Math.round(W*dpr/want)),snap=Math.abs(W*dpr/n-want)/want<=.16,px=snap?n/dpr:W/want,w=Math.ceil(W/px-.01),h=Math.max(160,Math.ceil(H/px-.01));
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.style.width=w*px+'px';cv.style.height=h*px+'px';

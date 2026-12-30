@@ -157,3 +157,9 @@ li.obj{min-height:58px}li.obj.on{border-bottom:0!important}li.who{display:block;
 /* Sans bouton Retour (changer de créature ?), la question reste visible au-dessus des choix */
 .port #panel:not(.root):not(:has(.back)){min-height:calc(126px + var(--sb));border-top:0;padding-top:12px!important}
 .port #panel:has(>.a3:first-child){grid-auto-rows:minmax(0,1fr)!important}.port #panel:not(.root) .a2,.port #panel:not(.root) .a3{font-size:17px}
+
+/* Paysage : le panneau de combat touche les bords haut, droit et bas */
+.land.fight #screen{width:calc(100% - var(--dw) - var(--sr))}.land.fight #deck{inset:0 0 0 auto;width:calc(var(--dw) + var(--sr));box-shadow:-3px 0 0 var(--chrome)}
+.land.fight #panel{inset:calc(var(--st) + 48px) var(--sr) 0 0!important;padding:8px 10px max(var(--sb),10px)}
+.land.fight #bhead{right:var(--sr);inset-inline-end:var(--sr);top:var(--st);height:48px;width:var(--dw)}.land #gear{right:10px;top:6px}.land.fight #turbo,.land.fight #turbo[aria-pressed=true]{right:calc(var(--sr) + 54px);top:calc(var(--st) + 6px)}
+.land #bopt{top:calc(var(--st) + 52px);right:calc(var(--sr) + 6px);width:calc(var(--dw) - 12px)}
