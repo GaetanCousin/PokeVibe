@@ -105,9 +105,11 @@ async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expéri
 const XPRISE=1.7;
 async function fillXp(a,b){const e=$('me').querySelector('.exp');if(!e||window.FAST||b<=a)return;const ms=Math.max(260,(b-a)*1500),part=Math.max(.12,(b-a)*XPRISE);e.style.transition=`width ${ms*pace()}ms linear`;void e.offsetWidth;e.style.width=b*100+'%';$('me').xpWas=b;
  sfx('xp',{from:Math.min(a*XPRISE,XPRISE-.12),dur:part,rate:Math.min(2,part*1000/(ms*pace()))});await sleep(ms+40);if(b>=1){sfx('plein');await sleep(260)}}
+// Ignore les appuis un court instant : à force de tapoter, on répondait sans avoir lu la question
+function holdPanel(ms=450){const p=$('panel');p.style.pointerEvents='none';setTimeout(()=>p.style.pointerEvents='',ms)}
 // Avant l'arrivée de l'adversaire suivant : sa carte est déjà visible, on peut changer sans perdre de tour
 async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c!==B.me.c&&c.hp>0))return;
- for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);if(await choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}])!==1)return;const c=await swap(1);if(c)return enter(c)}}
+ for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);const asked=choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}]);holdPanel();if(await asked!==1)return;const c=await swap(1);if(c)return enter(c)}}
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><small>${typeTags(c.id)}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
 async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;warmMoves(c);cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
