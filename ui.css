@@ -163,3 +163,5 @@ li.obj{min-height:58px}li.obj.on{border-bottom:0!important}li.who{display:block;
 .land.fight #panel{inset:calc(var(--st) + 48px) var(--sr) 0 0!important;padding:8px 10px max(var(--sb),10px)}
 .land.fight #bhead{right:var(--sr);inset-inline-end:var(--sr);top:var(--st);height:48px;width:var(--dw)}.land #gear{right:10px;top:6px}.land.fight #turbo,.land.fight #turbo[aria-pressed=true]{right:calc(var(--sr) + 54px);top:calc(var(--st) + 6px)}
 .land #bopt{top:calc(var(--st) + 52px);right:calc(var(--sr) + 6px);width:calc(var(--dw) - 12px)}
+/* Titre aux couleurs de l'icône */
+#title h1{color:#FFD24A;text-shadow:0 2px 0 #C9791C,-3px 0 0 #17606A,3px 0 0 #17606A,0 -3px 0 #17606A,0 5px 0 #17606A,-2px -2px 0 #17606A,2px -2px 0 #17606A,-2px 4px 0 #17606A,2px 4px 0 #17606A}

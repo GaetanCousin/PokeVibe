@@ -1,4 +1,4 @@
-# Lueurs d'Estran
+# PokeVibe
 
 RPG 2D de créatures à apprivoiser, en HTML5, CSS et JavaScript pur (Canvas 2D). Univers et cartes originaux. Le décor utilise deux planches de textures locales, avec repli sur un dessin par code.
 

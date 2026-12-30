@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Lueurs d’Estran",
-  "short_name": "Lueurs",
+  "name": "PokeVibe",
+  "short_name": "PokeVibe",
   "description": "RPG 2D de créatures à apprivoiser, en pixel art.",
   "lang": "fr",
   "start_url": "./",
