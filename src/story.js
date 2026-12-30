@@ -49,7 +49,7 @@ const shownNpc=l=>l.filter(n=>!n.si||n.si());
 // À appeler quand un drapeau change : fait apparaître ou disparaître les personnages de l'histoire
 function refreshNpc(){NPC=shownNpc(bg===null?WORLDMAP.npc:(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0)))}
 // Après chaque victoire contre la bande : le chapitre est-il terminé ?
-async function storyCheck(){for(const c of CHAPTERS){if(S.f[c.f]||!c.open()||!c.need.every(k=>S.f[k]))continue;S.f[c.f]=1;for(const k in c.gift)S.bag[k]+=c.gift[k];if(c.money)S.money+=c.money;save();beep(880,.3);
+async function storyCheck(){for(const c of CHAPTERS){if(S.f[c.f]||!c.open()||!c.need.every(k=>S.f[k]))continue;S.f[c.f]=1;for(const k in c.gift)S.bag[k]+=c.gift[k];if(c.money)S.money+=c.money;save();son('quete',880,.3);
   await dialog([...c.end,`Tu reçois : ${[...Object.entries(c.gift).map(([k,q])=>`${q} ${itemName(k,q)}`),...(c.money?[coins(c.money)]:[])].join(', ')}.`]);refreshNpc();toast=performance.now()}}
 // Timéa surgit devant le joueur, le défie, puis repart
 const rivalHere=()=>RIVAL.find(r=>{if(S.z!==r.zone||S.f[r.id]||S.badges.length<r.from||S.badges.length>=r.to&&r.to<8||!walk(map[S.y][S.x]))return false;const[x,y]=toWorld(r.zone,r.at[0],r.at[1]);return S.x>=x&&S.y>=y&&S.x<x+r.at[2]&&S.y<y+r.at[3]});

@@ -168,5 +168,5 @@ const PROF={bg:{img:'intro',sx:5,sy:5,sw:240,sh:160},prof:{img:'intro',sx:5,sy:1
  lines:['Bonjour ! Bienvenue parmi nous.','Ce monde est peuplé de créatures. Certains vivent avec elles, d’autres les font combattre.','Moi, je les étudie depuis toujours. Mais assez parlé de moi…']};
 function profIntro(){return new Promise(done=>{const c=$('profc'),x=c.getContext('2d');let i=0;
  const draw=()=>{x.imageSmoothingEnabled=false;x.fillStyle='#c8e0d8';x.fillRect(0,0,240,160);const b=spr(PROF.bg),p=spr(PROF.prof),q=spr(PROF.bete);if(b)x.drawImage(b,0,0);if(p)x.drawImage(p,92,28);if(q&&i===1)x.drawImage(q,150,82)};
- const show=()=>{if(i>=PROF.lines.length){$('prof').hidden=true;clearInterval(w);done();return}$('proft').textContent=PROF.lines[i];draw();beep(420,.03)};
+ const show=()=>{if(i>=PROF.lines.length){$('prof').hidden=true;clearInterval(w);done();return}$('proft').textContent=PROF.lines[i];draw();son('texte',420,.03)};
  const w=setInterval(draw,300);$('prof').onclick=()=>{i++;show()};$('prof').hidden=false;show()})}

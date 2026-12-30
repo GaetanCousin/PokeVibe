@@ -51,24 +51,24 @@ function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{ac??=new Audi
 
 // Affiche une réplique ; « Nom : texte » devient une étiquette et son texte
 function tellLine(t){const m=$('msg'),q=/^([^:.,«!?]{2,24}) : (?!«)([^]*)$/.exec(t);m.textContent=q?q[2]:t;if(q){const b=document.createElement('b');b.className='who';b.textContent=q[1];m.prepend(b)}}
-function dialog(lines){held=null;return new Promise(r=>{let i=0;mode='talk';const show=()=>{if(i>=lines.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{tellLine(lines[i++]);$('msg').hidden=false;$('msg').classList.add('more');beep(420,.03)}};talk=show;show()})}
+function dialog(lines){held=null;return new Promise(r=>{let i=0;mode='talk';const show=()=>{if(i>=lines.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{tellLine(lines[i++]);$('msg').hidden=false;$('msg').classList.add('more');son('texte',420,.03)}};talk=show;show()})}
 // Question à choix, dans la bulle de dialogue
 function ask(q,opts){held=null;return new Promise(r=>{const m=$('msg');mode='talk';tellLine(q);m.classList.remove('more');m.hidden=false;const box=document.createElement('span');box.className='asks';
- opts.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();beep(520,.05);talk=null;m.hidden=true;mode='world';r(v)};box.append(b)});m.append(box);
+ opts.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();son('ok',520,.05);talk=null;m.hidden=true;mode='world';r(v)};box.append(b)});m.append(box);
  talk=()=>{const b=document.activeElement;if(KB&&box.contains(b))b.click()};if(KB)box.firstChild.focus()})}
 async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b;
  const n=NPC.find(n=>n.x===x&&n.y===y),o=thingAt(x,y),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
  if(n){n.d=[1,0,3,2][S.d];return speak(n)}
  if(o?.k==='sign')return dialog([o.t]);
- if(o?.rest){S.team.forEach(heal);S.box.forEach(heal);save();beep(660,.3);const h=await ask('Ton équipe est en pleine forme. Dormir encore un peu ?',[['Jusqu’au matin',8],['Jusqu’à la nuit',22],['Jusqu’à la prochaine saison',-1],['Me lever',0]]);if(h){const now=S.t%DAY;if(h<0)S.t=nextSeasonAt();else S.t+=wrap(h*60-now,DAY)||DAY;save();return dialog([h<0?'Les jours passent… Te voilà en pleine forme.':h===8?'Le soleil se lève sur Port-Lanterne.':'La nuit est tombée. Les phares s’allument un à un.'])}return}
+ if(o?.rest){S.team.forEach(heal);S.box.forEach(heal);save();son('repos',660,.3);const h=await ask('Ton équipe est en pleine forme. Dormir encore un peu ?',[['Jusqu’au matin',8],['Jusqu’à la nuit',22],['Jusqu’à la prochaine saison',-1],['Me lever',0]]);if(h){const now=S.t%DAY;if(h<0)S.t=nextSeasonAt();else S.t+=wrap(h*60-now,DAY)||DAY;save();return dialog([h<0?'Les jours passent… Te voilà en pleine forme.':h===8?'Le soleil se lève sur Port-Lanterne.':'La nuit est tombée. Les phares s’allument un à un.'])}return}
  if(o?.k==='deco'){const f=o.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);return f?speak(f):o.t?dialog([o.t]):undefined}
  if(o?.k==='barrier')return dialog([o.t]);
  if(o?.k==='cut'){if(!S.f.secateur)return dialog(['Un arbuste barre le passage. Avec un sécateur, il ne ferait pas long feu.']);S.f[o.id]=1;beep(320,.12,'square');save();return dialog(['Tu tailles l’arbuste. Le passage est libre !'])}
  if(o?.k==='starter')return lookStarter(o);
  if(o?.k==='boss')return wake(o);
- if(o?.k==='lost'){S.f[o.id]=1;beep(700,.15);save();return dialog([o.t])}
- if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;beep(700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
+ if(o?.k==='lost'){S.f[o.id]=1;son('objet',700,.15);save();return dialog([o.t])}
+ if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;son('objet',700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
  if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);
@@ -97,10 +97,10 @@ async function speak(n){
  if(n.act)return(ACT[n.act]||QACT[n.act])(n);
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
  if(n.shop){beep(660,.2);return openStore(n.shop)}
- if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();beep(660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','Reviens quand tu veux.'])}
+ if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();son('repos',660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','Reviens quand tu veux.'])}
  if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Solveig : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Solveig',gift:151,gl:30})}
  if(n.k==='solveig'&&!S.team.length)return dialog(['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Solveig : Entre donc. Trois créatures t’attendent sur la grande table, et tu peux en emmener une.']);
- if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();beep(660,.2);
+ if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();son('repos',660,.2);
   return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ton équipe a l’air en forme. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
  if(n.k==='pecheur')return dialog(S.f.n4?['Goulven : Les phares sont tous allumés, ce soir. On dit que c’est grâce à toi.']:S.f.n1&&!S.f.n4?['Goulven : Des Naufrageurs ? Mon grand-père en parlait. Ils allumaient de faux phares pour attirer les bateaux.','Il disait aussi que ces gens-là ont toujours perdu leur propre lumière.']:['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
@@ -119,13 +119,13 @@ function evoScene(from,to,shiny){return new Promise(done=>{cry(from);let sung=fa
  const shade=id=>{const im=creature(id,false,shiny),z=im.width===96?96:64;return layer(z,z,g=>{g.drawImage(im,0,0,z,z);g.globalCompositeOperation='source-in';g.fillStyle='#fff6d8';g.fillRect(0,0,z,z)})};
  const draw=()=>{const t=performance.now()-t0,end=t>=LEN;if(end&&!sung){sung=true;cry(to)}x.imageSmoothingEnabled=false;x.fillStyle=end?'#a9dcc4':'#33456b';x.fillRect(0,0,240,160);for(let i=0;i<12;i++){const a=i*.52+t/2600,r=end?70:90-(t/14+i*23)%80;x.fillStyle=i%2?'#ffdc6a':'#fff6d8';x.fillRect(120+Math.cos(a)*r*1.3|0,82+Math.sin(a)*r*.8|0,3,3)}
   const im=end?creature(to,false,shiny):t<500?creature(from,false,shiny):shade(calmMotion||(t/400|0)%2?to:from),z=im.width===96?96:128;x.drawImage(im,120-z/2,144-z,z,z);
-  if(end&&!over){over=true;beep(880,.35);$('proft').textContent=`${dex(from).n} a évolué en ${dex(to).n} !`}};
+  if(end&&!over){over=true;setTimeout(()=>son('capture',880,.35),window.FAST?0:700);$('proft').textContent=`${dex(from).n} a évolué en ${dex(to).n} !`}};
  $('proft').textContent=`Quoi ? ${dex(from).n} évolue !`;beep(440,.3);const w=setInterval(draw,60);draw();$('prof').hidden=false;
  $('prof').onclick=()=>{if(!over)return;clearInterval(w);$('prof').hidden=true;mode=was;done()}})}
 // Attaques apprises entre le niveau from (exclu) et le niveau actuel
 async function study(c,from){for(const[l,k]of dex(c.id).learn){if(l<=from||l>c.l||c.mv.includes(k))continue;
- if(c.mv.length<4){c.mv.push(k);c.pp.push(MOVES[k].u);save();beep(780,.15);await dialog([`${dex(c.id).n} apprend ${MOVES[k].n} !`]);continue}
- const j=await learnScene(c,k);if(j!==null){const old=c.mv[j];swapMove(c,j,k);save();beep(780,.15);await dialog([`${dex(c.id).n} oublie ${MOVES[old].n} et apprend ${MOVES[k].n} !`])}}}
+ if(c.mv.length<4){c.mv.push(k);c.pp.push(MOVES[k].u);save();son('attaque',780,.15);await dialog([`${dex(c.id).n} apprend ${MOVES[k].n} !`]);continue}
+ const j=await learnScene(c,k);if(j!==null){const old=c.mv[j];swapMove(c,j,k);save();son('attaque',780,.15);await dialog([`${dex(c.id).n} oublie ${MOVES[old].n} et apprend ${MOVES[k].n} !`])}}}
 // Remplace l'attaque j par k. Les PP des attaques mises de côté sont gardés, pour ne pas se recharger en les échangeant
 function swapMove(c,j,k){(c.left??={})[c.mv[j]]=c.pp[j];c.mv[j]=k;c.pp[j]=c.left[k]??MOVES[k].u}
 // Choix de l'attaque à oublier : renvoie son rang, ou null pour ne rien changer
@@ -134,7 +134,7 @@ function learnScene(c,k){if(window.FAST)return Promise.resolve(autoLearn(c,k));r
  $('learnb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('learn').hidden=true;mode=was;done(b.dataset.j===''?null:+b.dataset.j)};$('learn').hidden=false;$('learn').scrollTop=0;beep(620,.12);if(KB)$('learnb').querySelector('button').focus()})}
 const autoLearn=(c,k)=>{const v=m=>MOVES[m].p*MOVES[m].a*(dex(c.id).ts.includes(MOVES[m].t)?1.2:1),w=c.mv.map((m,j)=>[MOVES[m].p?v(m):5500,j]).sort((a,b)=>a[0]-b[0])[0];return MOVES[k].p&&v(k)>w[0]?w[1]:null};
 async function useStone(i,k){const c=S.team[i],e=EVO[c.id]?.find(e=>e.stone===k);if(!e||!S.bag[k])return;
- if(c.dep&&c.id===25&&k==='pfoudre'){beep(160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
+ if(c.dep&&c.id===25&&k==='pfoudre'){son('refuse',160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
  S.bag[k]--;await evolve(c,e.to);sheet('bag',`${dex(c.id).n} te regarde fièrement.`)}
 async function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)S.shiny[c.id]??=1}
  // Nuzlocke : la première rencontre sauvage verrouille la zone, quelle que soit l'issue. Les créatures uniques ne comptent pas
@@ -148,22 +148,22 @@ async function challenge(i){const g=GYMS[i];
  await dialog([`${g.n} : ${g.say}`]);
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n,gym:1});
  if(r==='lose')return lost();if(r!=='win')return;
- S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();refreshNpc();beep(880,.3);
+ S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();refreshNpc();son('badge',880,.3);
  await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
  if(!team&&S.box.length>=BOX_MAX)return dialog([`${n.n} : J’ai un ${c} à confier, mais tu n’as plus de place. Reviens plus tard !`]);
- (team?S.team:S.box).push(make(id,n.gl||10));S.f[k]=1;S.seen[id]=2;save();beep(780,.2);
+ (team?S.team:S.box).push(make(id,n.gl||10));S.f[k]=1;S.seen[id]=2;save();son('capture',780,.2);
  return dialog([`${n.n} : ${/^[AEÉIOUY]/.test(c)?"Cet":"Ce"} ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend au laboratoire.'])}
 // Personnages qui confient un objet clé
-const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),beep(780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
+const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),son('cle',780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
 const KEYS={secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Flûte','Réveille les créatures endormies.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
 const ACT={
  secateur:n=>give(n,'secateur',['Encore cette haie devant l’arène ? Tiens, prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, appuie sur A.'),
  flute:n=>S.badges.includes(3)?give(n,'flute',['Ce badge… Fougère t’a laissé gagner ? Non, tu l’as mérité.','Voici ma flûte. Même les plus gros dormeurs ouvrent un œil.','Tu reçois la Flûte !'],'Deux gros dormeurs bloquent des routes : la Route 16 et la Route Côtière Est.'):dialog([`${n.n} : Je donnerais bien ma flûte à qui saurait impressionner Fougère, la championne d’ici.`]),
  planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Brumeval, le chenal mène à l’île volcanique.'),
- collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),beep(780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
+ collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),son('cle',780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
  dojo:async n=>{const has=[106,107].filter(i=>S.f['don'+i]);if(has.length===2)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
   if(has.length)return S.f.ligue?offer({...n,gift:213-has[0],gl:30}):dialog([`${n.n} : Tu as fait ton choix. Deviens maître de la Ligue, et je te confierai aussi l’autre.`]);
   if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight(trainerTeam('dojo',[[106,37],[107,37]]),{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;await dialog([pay([[107,37]],60)])}
@@ -180,14 +180,14 @@ async function wake(o){const c=dex(o.sp).n;
 // Ligue : cinq combats d'affilée, la progression repart de zéro si on sort ou si on perd
 async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
  await dialog([`${m.n} : ${leagueWins()?MASTERS[n.l4].say:m.say}`]);const foes=leagueTeam(n.l4),top=[[0,Math.max(...foes.map(c=>c.l))]],r=await fight(foes,{name:m.n,gym:1});if(r==='lose')return lost();if(r!=='win')return;
- S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);save();beep(880,.3);
+ S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);save();son('quete',880,.3);
  if(!last)return dialog([`${m.n} : Bien joué. La porte suivante t’attend.`,pay(top,60)]);
  const news=crown();S.team.forEach(heal);S.run=0;refreshNpc();await dialog([`${m.n} : ${S.f.lw>1?'Encore battue ! Je vais finir par y prendre goût. À la prochaine, maître de la Ligue.':'Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !'}`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.',pay(top,150),...news]);travel({z:'plateau',x:12,y:11,d:0})}
 let toast=0;
 // En marchant dans le monde : change de région sans rien recharger, et affiche son nom
 function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return;S.z=z;ZONE=ZONES[z];ZONE.id=z;toast=performance.now()}
-function travel(e){if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();beep(500,.06);save()}
-async function fish(){beep(300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
+function travel(e){if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();son('marches',500,.06);save()}
+async function fish(){son('lance',300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
 async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel(h||{z:'village',x:18,y:17,d:3});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
@@ -201,8 +201,8 @@ function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*b
 let press0=0,dir0=null,walked=false;
 function walkTick(dt,t){if(held!==dir0){dir0=held;press0=held===null?0:t;walked=false}
  if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
-  if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)beep(520,.08)};
-   if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y)}}}
+  if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)son('saut',520,.08)};
+   if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y);else thud()}}}
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. La caméra se centre au-dessus
 let under=0;
 function size(){const r=$('screen').getBoundingClientRect(),d=$('deck').getBoundingClientRect();if(!r.width)return;const w=r.width>460?384:320,h=Math.max(160,Math.round(w*r.height/r.width));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
@@ -249,8 +249,8 @@ function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
 
 // Menu
 const medal=(g,on)=>`<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true" style="flex:none;opacity:${on?1:.3}"><path d="M26 3 46 15v22L26 49 6 37V15z" fill="${on?g.c:'#a89f8c'}" stroke="#241f3a" stroke-width="3"/><path d="M26 14 37 26 26 38 15 26z" fill="#fff3d9"/></svg>`;
-function menu(tab='team'){if(mode!=='world'||mv)return;mode='menu';held=null;$('sheet').hidden=false;sheet(tab)}
-function closeMenu(){$('sheet').hidden=true;mode='world';save()}
+function menu(tab='team'){if(mode!=='world'||mv)return;mode='menu';held=null;sfx('ouvre');$('sheet').hidden=false;sheet(tab)}
+function closeMenu(){sfx('ferme');$('sheet').hidden=true;mode='world';save()}
 const known=id=>S.full?2:S.seen[id]; // carnet complété depuis les options : la vraie progression reste dans S.seen
 const bar=(v,max,c='#35948a')=>`<i class="bar"><i style="width:${Math.min(100,100*v/max)}%;background:${c}"></i></i>`;
 // Fin du défi Nuzlocke : récapitulatif, puis nouvelle partie
@@ -280,15 +280,15 @@ function openStore(rate){storeRate=rate;mode='menu';held=null;$('store').hidden=
 function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).filter(k=>ITEM[k].price&&(!ITEM[k].big||storeRate<1)).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length;
  return`<li class="obj${shut?' shut':''}">${itemImg(k)}<span><b>${m.n}</b><small>${shut?`En rayon à partir de ${m.need} badges.`:m.d}</small><small><b>${coins(p)}</b> · tu en as ${S.bag[k]}</small></span>${shut?'':[1,...(m.gem||m.big?[]:[5])].map(q=>`<button data-b="${k}" data-q="${q}" aria-label="Acheter ${q} ${itemName(k,q)}" ${S.money<p*q?'disabled':''}>×${q}</button>`).join('')}</li>`}).join('')}</ul>`}
 $('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if(!p||(ITEM[k].need||0)>S.badges.length||S.money<p)return;
- S.money-=p;S.bag[k]+=q;save();beep(740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
+ S.money-=p;S.bag[k]+=q;save();son('ok',740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
 function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
 async function newGame(n=SLOT){const{snd,music,sky,hud,quick,shift,fine}=S;await profIntro();const hero=await pickHero(),m=await pickModes(S);if(n!==SLOT)save();S=Object.assign(fresh(),{hero,...m,snd,music,sky,hud,quick,shift,fine});setSlot(n);HAS=true;loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
 const MODES={rand:['Mode Aléatoire','Les 151 créatures peuvent apparaître partout. Les équipes des dresseurs changent aussi, aux mêmes niveaux.'],nuz:['Mode Nuzlocke','K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.']};
 const modeButtons=on=>Object.keys(MODES).map(k=>`<button class="mode" data-k="mode" data-m="${k}" aria-pressed="${!!on[k]}"><b>${MODES[k][0]} : ${on[k]?'activé':'désactivé'}</b><small>${MODES[k][1]}</small></button>`).join('');
 function pickModes(from){return new Promise(done=>{const m={rand:!!from?.rand,nuz:!!from?.nuz},show=f=>{$('modeb').innerHTML=modeButtons(m);if(f)$('modeb').querySelector(`[data-m=${f}]`).focus()};
- $('modeb').onclick=e=>{const k=e.target.closest('button')?.dataset.m;if(k){m[k]=!m[k];beep(520,.04);show(k)}};
- $('modego').onclick=()=>{$('modes').hidden=true;beep(620,.1);done(m)};show();$('modes').hidden=false;if(KB)$('modego').focus()})}
+ $('modeb').onclick=e=>{const k=e.target.closest('button')?.dataset.m;if(k){m[k]=!m[k];son('ok',520,.04);show(k)}};
+ $('modego').onclick=()=>{$('modes').hidden=true;son('ok',620,.1);done(m)};show();$('modes').hidden=false;if(KB)$('modego').focus()})}
 const portrait=(id,shiny)=>{const c=S?.fine!==false&&grand(id,false,shiny)||monster(id,'front',shiny);return`<img class="face" alt="" src="${c?c.url??=c.toDataURL():iconURL(id)}">`};
 let backTo=0; // position de la liste, pour y revenir
 const detail=(tab,html)=>{const s=$('body');s.innerHTML=`<button data-k="back" data-tab="${tab}">← Retour</button>${html}`;s.scrollTop=0;if(KB)s.querySelector('button').focus()};
@@ -355,7 +355,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const r=e.target.getBoundingCli
  if(k==='export')return void codePanel(false);
  if(k==='import')return void codePanel(true);
  if(k==='undo'){let o=null;try{o=JSON.parse(localStorage.getItem(OLD))}catch{}if(valid(o))resume(upgrade(o),+store(l=>l.getItem(OLD+'-n'))||SLOT,1);return}
- if(k==='save'){sheet('opt',save()?'saved':'nosave');beep(780,.12);if(KB)$('body').querySelector('[data-k=save]').focus();return}
+ if(k==='save'){sheet('opt',save()?'saved':'nosave');son('sauve',780,.12);if(KB)$('body').querySelector('[data-k=save]').focus();return}
  if(k==='slots')return slotPanel();
  if(k==='tiles')return openTiles();
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
@@ -369,7 +369,7 @@ $('turbo').onclick=()=>{S.turbo=!S.turbo;turboView();beep(S.turbo?880:440,.08);s
 function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTML='';held=null;
  for(const k in HEROES){const h=HEROES[k],b=document.createElement('button'),n=document.createElement('b');n.textContent=h.n;
   const face=()=>layer(128,192,x=>{x.imageSmoothingEnabled=false;if(inSheet(h.face))h.hd?x.drawImage(cut(h.face),0,44,128,128):x.drawImage(cut(h.face),0,0,128,192);else x.drawImage(person(k,LOOK[k],0,0),0,12,128,168)});
-  let c=face();b.append(c,n);b.onclick=()=>{$('pick').hidden=true;beep(620,.1);done(k)};box.append(b);
+  let c=face();b.append(c,n);b.onclick=()=>{$('pick').hidden=true;son('ok',620,.1);done(k)};box.append(b);
   if(!inSheet(h.face)){const w=setInterval(()=>{if($('pick').hidden)clearInterval(w);else if(inSheet(h.face)){clearInterval(w);const f=face();c.replaceWith(f);c=f}},200)}} // portrait dès que la planche arrive
  $('pick').hidden=false;if(KB)box.firstChild.focus()})}
 const intro=()=>dialog(['Port-Lanterne, à marée basse.','Aujourd’hui, tu choisis ta première créature. Entre dans le laboratoire : trois balles t’attendent sur la grande table.']);

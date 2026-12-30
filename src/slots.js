@@ -10,7 +10,7 @@ function pickSlot(){const last=+store(l=>l.getItem(KEY+'-slot'))||1,all=SLOTS.ma
 // Met l'écran titre à jour d'après ce qui est enregistré
 function titleView(){const s=pickSlot();HAS=!!s;S=s||fresh();place();if(s)save(s.at||null);titleText()}
 function titleText(){const n=SLOTS.filter(n=>store(l=>l.getItem(slotKey(n)))).length;$('go').textContent=HAS?'Continuer':'Commencer';$('load').hidden=!n;$('load').textContent=`Charger une partie (${n} sur 3)`}
-async function begin(){beep(520,.1);if(S.over)return gameOver();const first=!HAS;if(first){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());setSlot(SLOT);HAS=true;save()}mode='world';$('title').hidden=true;document.activeElement?.blur();if(first)intro()}
+async function begin(){son('ok',520,.1);if(S.over)return gameOver();const first=!HAS;if(first){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());setSlot(SLOT);HAS=true;save()}mode='world';$('title').hidden=true;document.activeElement?.blur();if(first)intro()}
 
 /* ---------- Écran « Mes parties » ---------- */
 let sure='';
@@ -23,7 +23,7 @@ function slotRow(n,title){const on=!title&&n===SLOT,s=on?S:readSlot(n),b=(k,t,c=
  <div class="acts">${on?b('save','Sauvegarder','main')+b('again','Recommencer'):b('load','Charger','main')+(title?'':b('copy','Remplacer'))+b('del','Effacer')}</div></li>`}
 function slotPanel(note='',focus){const title=mode==='title';$('slotm').textContent=note||(title?'Choisis la partie à charger.':'Ta partie s’enregistre aussi toute seule. Une copie dans un autre emplacement garde ce moment précis.');$('slotl').innerHTML=SLOTS.map(n=>slotRow(n,title)).join('');$('slots').hidden=false;if(KB)($('slotl').querySelector(focus||'button')||$('slotx')).focus()}
 function closeSlots(){sure='';$('slots').hidden=true}
-function slotClick(e){const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,n=+b.dataset.n,title=mode==='title',id=k+n,full=!!store(l=>l.getItem(slotKey(n)));beep(520,.05);
+function slotClick(e){const b=e.target.closest('button');if(!b)return;const k=b.dataset.k,n=+b.dataset.n,title=mode==='title',id=k+n,full=!!store(l=>l.getItem(slotKey(n)));son('ok',520,.05);
  // Ce qui efface quelque chose demande un second appui
  if((k==='del'||k==='again'||k==='copy'&&full)&&sure!==id){sure=id;return slotPanel(k==='copy'?`La partie ${n} sera remplacée par celle en cours. Appuie encore pour confirmer.`:`La partie ${n} sera effacée pour de bon. Appuie encore pour confirmer.`,`[data-k=${k}][data-n="${n}"]`)}
  sure='';const fail='Sauvegarde impossible : le navigateur refuse d’enregistrer. Copie ton code de sauvegarde pour ne rien perdre.';

@@ -28,7 +28,7 @@ async function rematch(i){const g=GYMS[i],r=REMATCH[i],k=wonAgain(i),l=capped(64
  S.f['re'+i]=k+1;S.f['rd'+i]=today();const lines=[`${g.n} : ${k?'Tu ne laisses vraiment rien passer.':'Même à pleine puissance… Tu mérites mieux qu’un badge.'}`];
  if(!k){S.bag[r.gift]++;lines.push(`Tu reçois : 1 ${ITEM[r.gift].n}.`)}lines.push(pay([[0,l]],80));
  if(!k&&rematches()===GYMS.length&&!S.f.charme){S.f.charme=1;lines.push('Les huit champions ont perdu leur revanche ! Ils t’offrent ensemble le Charme Irisé.','Les créatures chromatiques apparaissent maintenant trois fois plus souvent.')}
- save();beep(880,.3);return dialog(lines)}
+ save();son('quete',880,.3);return dialog(lines)}
 
 
 /* ---------- Ligue renforcée ---------- */
@@ -81,7 +81,7 @@ QACT.etage=async()=>{if(!S.tw)return goLobby();const n=S.tw.n;
   if(r!=='win')return;S.tw.ok=1;const lines=[`Étage ${n} franchi !${n>(S.f.tb||0)?' C’est ton record.':''}`,pay(f.team,f.pay)];S.f.tb=Math.max(S.f.tb||0,n);
   if(n%10===0&&n>(S.f.tp||0)){S.f.tp=n;const p=prizeOf(n);for(const k in p)S.bag[k]+=p[k];lines.push(`Récompense du gardien : ${Object.entries(p).map(([k,q])=>`${q} ${itemName(k,q)}`).join(', ')}.`)}
   if(n%5===0){S.team.forEach(heal);lines.push('Une lumière douce tombe du sommet : toute ton équipe est soignée.')}else for(const c of S.team)if(c.hp>0)c.hp=Math.min(maxHp(c),c.hp+Math.ceil(maxHp(c)*.25));
-  save();beep(880,.25);await dialog(lines)}
+  save();son('quete',880,.25);await dialog(lines)}
  const v=await ask(`L’escalier vers l’étage ${n+1} est ouvert.`,[['Monter',2],['Souffler un peu',0],['Redescendre',1]]);
  if(v===2)goFloor(n+1);else if(v===1)goLobby()};
 

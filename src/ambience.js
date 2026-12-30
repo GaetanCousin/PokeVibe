@@ -93,7 +93,7 @@ function note(out,th,[,m,,v],at,len){
  const[vol,att]=VOICE[v],o=ac.createOscillator(),g=ac.createGain(),k=v==='lead'&&th.lead==='square'?.55:v==='lead'&&th.lead!=='square'?1.25:1;g.gain.value=0;o.type=v==='lead'?th.lead:v==='bass'?'triangle':'square';o.frequency.value=440*2**((m-69)/12);
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol*k,at+att);g.gain.setTargetAtTime(vol*k*.55,at+att,.12);g.gain.setTargetAtTime(.0001,at+len*.85,.04);o.connect(g).connect(out);o.start(at);o.stop(at+len+.2)}
 function play(key){if(now_?.key===key)return;const old=now_;now_=null;if(old){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,key==='sauvage'||key==='dresseur'||key==='champion'?.05:.25);setTimeout(()=>old.g.disconnect(),1800)}
- if(!key||!audio())return;const th=THEMES[key],g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=3800;g.gain.value=0;g.gain.setTargetAtTime(1,ac.currentTime+.05,.3);f.connect(g).connect(master);
+ if(!key||!audio())return;const th=THEMES[key],g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=3800;g.gain.value=0;g.gain.setTargetAtTime(1,ac.currentTime+.05,.3);f.connect(g).connect(musicBus());
  now_={key,th,g,f,song:SONG[key]??=compose(th),i:0,t0:ac.currentTime+.12}}
 // Programme les notes un peu à l'avance ; la nuit, le son est plus doux et plus lent
 function musicTick(){const p=now_;if(!p||ac.state!=='running')return;const night=openAir()&&!B?nightness():0;if(p.i===0||p.step===undefined){p.step=60/(p.th.bpm*(1-.08*night))/4;p.f.frequency.setTargetAtTime(3800-2200*night,ac.currentTime,.5)}

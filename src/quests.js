@@ -20,12 +20,12 @@ ZONES.mont2.thing.push({k:'lost',id:'casque',x:14,y:18,t:'Tu trouves un casque d
 const questMark=n=>n.gym!==undefined?canRematch(n.gym)?'!':'':n.act==='phare'?S.f.phare?'':'!':n.quest?qState(n.quest)===0?'!':qState(n.quest)===1&&n.quest.ok()?'?':'':n.act==='lettre'&&S.f.q_lettre===1&&!S.f.lettre?'?':'';
 async function questTalk(n){const q=n.quest,f='q_'+q.id,say=l=>dialog(l.map(t=>`${n.n} : ${t}`));
  if(qState(q)===2)return say(['Encore merci pour ton aide !']);
- if(!qState(q)){await say(q.ask);S.f[f]=1;save();beep(780,.12);if(!q.ok())return dialog([`Nouvelle quête : « ${q.title} ».`,q.hint])}
+ if(!qState(q)){await say(q.ask);S.f[f]=1;save();son('ok',780,.12);if(!q.ok())return dialog([`Nouvelle quête : « ${q.title} ».`,q.hint])}
  if(!q.ok())return say([q.hint]);
  if(q.fight){const r=await fight(trainerTeam('q_'+q.id,q.fight),{name:n.n});if(r==='lose')return lost();if(r!=='win')return}
- await say(q.done);for(const k in q.take||{})S.bag[k]-=q.take[k];for(const k in q.gift)S.bag[k]+=q.gift[k];if(q.money)S.money+=q.money;S.f[f]=2;save();beep(880,.3);
+ await say(q.done);for(const k in q.take||{})S.bag[k]-=q.take[k];for(const k in q.gift)S.bag[k]+=q.gift[k];if(q.money)S.money+=q.money;S.f[f]=2;save();son('quete',880,.3);
  return dialog([`Quête terminée : « ${q.title} ».`,`Tu reçois : ${[...Object.entries(q.gift).map(([k,v])=>`${v} ${itemName(k,v)}`),...(q.money?[coins(q.money)]:[])].join(', ')}.`,...(Object.keys(q.gift).some(k=>ITEM[k].hold)&&!S.f.tuto?(S.f.tuto=1,save(),['Certains objets se donnent à une créature : ouvre sa fiche dans Équipe, puis « Objet tenu ».']):[])])}
-const QACT={};QACT.lettre=n=>S.f.q_lettre===1&&!S.f.lettre?(S.f.lettre=1,save(),beep(780,.2),dialog([`${n.n} : Une lettre d’Aurèle ? … Dix brouillons, vraiment ?`,`${n.n} : Dis-lui que j’attendais la onzième.`])):dialog([`${n.n} : ${S.f.lettre?'Je relis sa lettre tous les soirs. Ne le lui dis pas.':'J’attends toujours une lettre qui ne vient pas.'}`]);
+const QACT={};QACT.lettre=n=>S.f.q_lettre===1&&!S.f.lettre?(S.f.lettre=1,save(),son('cle',780,.2),dialog([`${n.n} : Une lettre d’Aurèle ? … Dix brouillons, vraiment ?`,`${n.n} : Dis-lui que j’attendais la onzième.`])):dialog([`${n.n} : ${S.f.lettre?'Je relis sa lettre tous les soirs. Ne le lui dis pas.':'J’attends toujours une lettre qui ne vient pas.'}`]);
 // Journal, ouvert depuis le Sac
 function journal(){const row=(q,done)=>`<li><span><b>${q.title}</b><small>${done?`Terminée · ${ZONES[q.z].name}`:q.hint}</small></span>${done?'<strong>✓</strong>':q.ok()?'<em class="rdy">Prête</em>':''}</li>`,on=QUESTS.filter(q=>qState(q)===1),off=QUESTS.filter(q=>qState(q)===2);
  detail('bag',`<h3>Histoire</h3><p>${goal().t}.</p><h3>Quêtes en cours</h3>${on.length?`<ul>${on.map(q=>row(q)).join('')}</ul>`:'<p>Aucune pour l’instant. Cherche les habitants avec un « ! » au-dessus de la tête.</p>'}${off.length?`<h3>Terminées (${off.length} sur ${QUESTS.length})</h3><ul>${off.map(q=>row(q,1)).join('')}</ul>`:''}`)}

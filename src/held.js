@@ -28,8 +28,8 @@ const HOLD_KEYS=Object.keys(HELD),holds=(c,k)=>c?.held===k&&!(HELD[k].once&&c.hp
 const heldPower=(a,b,m)=>(a.held==='bandeau'?1.1:1)*(HELD[a.held]?.boost===m.t?1.15:1)*(a.held==='noire'?1.25:a.held==='flamme'?1.1:1)*(b.held==='plastron'?.9:1)*(b.held==='ecaille'&&effect(m.t,b.id)>1?.75:1);
 // Baies : mangées toutes seules dès qu'elles servent
 async function nibble(s){const c=s.c,n=dex(c.id).n;if(c.hp<=0)return;
- if(c.held==='baie'&&c.hp<maxHp(c)*.34){c.held=null;c.hp=Math.min(maxHp(c),c.hp+Math.ceil(maxHp(c)*.3));cards();beep(700,.12);await say(`${n} mange sa Baie Rouge et reprend des forces.`)}
- if(c.held==='prune'&&c.st){c.held=null;c.st=null;cards();beep(700,.12);await say(`${n} mange sa Baie Claire et guérit.`)}}
+ if(c.held==='baie'&&c.hp<maxHp(c)*.34){c.held=null;c.hp=Math.min(maxHp(c),c.hp+Math.ceil(maxHp(c)*.3));cards();lowHp();son('soin',700,.12);await say(`${n} mange sa Baie Rouge et reprend des forces.`)}
+ if(c.held==='prune'&&c.st){c.held=null;c.st=null;cards();lowHp();son('soin',700,.12);await say(`${n} mange sa Baie Claire et guérit.`)}}
 async function crumbs(s){const c=s.c;if(c.held!=='pain'&&c.held!=='flamme'||c.hp<=0||c.hp>=maxHp(c))return;c.hp=Math.min(maxHp(c),c.hp+Math.max(1,maxHp(c)>>4));cards();await say(`${c.held==='flamme'?`La Flamme du Phare réchauffe ${dex(c.id).n}.`:`${dex(c.id).n} grignote sa Miche Dorée.`}`,700)}
 
 /* Donner, échanger ou reprendre un objet, depuis la fiche */
