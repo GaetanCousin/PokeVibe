@@ -11,6 +11,7 @@ const UI={
  coeur:['.xx...xx.','xxxx.xxxx','xxxxxxxxx','xxxxxxxxx','.xxxxxxx.','..xxxxx..','...xxx...','....x....'],
  sprint:['......xx..','.xx..xxx..','....xxxx..','xxx.xxxxx.','...xxxxxxx','.xxxxxxxxx','xxxxxxxxxx','x.x.x.x.x.'],
  piece:[['..ooooo..','.oyyyyyo.','oyyyoyyyo','oyyoyyyyo','oyyoyyyyo','oyyyoyyyo','.oyyyyyo.','..ooooo..'],0],
+ male:['....xxxxx','......xxx','.....xx.x','..xxxx..x','.xx..xx..','xx....xx.','xx....xx.','.xx..xx..','..xxxx...'],femelle:['..xxxx..','.xx..xx.','xx....xx','.xx..xx.','..xxxx..','...xx...','.xxxxxx.','...xx...','...xx...'],
  quete:[['....y....','....y....','....y....','...yyy...','yyyyyyyyy','...yyy...','....y....','....y....','....y....'],0],
  reglage:['...xxxx...','.x.xxxx.x.','xxxxxxxxxx','.xxx..xxx.','xxx....xxx','xxx....xxx','.xxx..xxx.','xxxxxxxxxx','.x.xxxx.x.','...xxxx...']};
 const uiCache={},uiURL=(k,c='#1E5B53')=>uiCache[k+c]??=pixIcon(UI[k][1]===0?UI[k][0]:UI[k],c),uiIcon=k=>`<img class="ui" alt="" src="${uiURL(k)}">`;
@@ -38,4 +39,4 @@ const typeIcon=t=>TYPEPIX[t]?`<img class="tico" alt="" src="${uiCache['t'+t]??=p
 /* Genre : déduit des valeurs individuelles, qui ne changent jamais. Rien n'est ajouté à la sauvegarde */
 const NOSEX=[81,82,100,101,120,121,132,137,144,145,146,150,151],GIRLS=[29,30,31,113,115,124],BOYS=[32,33,34,106,107,128];
 const sexOf=c=>NOSEX.includes(c.id)?'':GIRLS.includes(c.id)?'f':BOYS.includes(c.id)?'m':((c.ivs||[]).reduce((a,v,i)=>a+v*(i*2+3),0)+(+c.nature||0))%2?'m':'f';
-const sexTag=c=>{const s=sexOf(c);return s?`<i class="sex ${s}" role="img" aria-label="${s==='m'?'mâle':'femelle'}">${s==='m'?'♂':'♀'}</i>`:''};
+const sexTag=c=>{const s=sexOf(c);return s?`<i class="sex ${s}" role="img" aria-label="${s==='m'?'mâle':'femelle'}"><img alt="" src="${uiURL(s==='m'?'male':'femelle',s==='m'?'#2F78C2':'#C8487E')}"></i>`:''};

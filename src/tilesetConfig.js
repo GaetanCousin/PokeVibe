@@ -30,7 +30,7 @@ const TILE_SHEETS={
  items:    {src:'assets/items/Items.png',clear:'#ff7f27'},
  balls:    {src:'assets/items/Balls.png',clearAt:[0,0]},
  types:    {src:'assets/sprites/Type_status_icons.png'},
- battle:   {src:'assets/sprites/Battleground.png'},
+ battle:   {src:'assets/sprites/Battleground.png',lazy:1},
  bag:      {src:'assets/sprites/Hud_bag.png',clearAt:[33,33]},
  intro:    {src:'assets/sprites/Intro_screen.png',clearAt:[0,0]},
  rooms:    {src:'assets/sprites/Start.png'}

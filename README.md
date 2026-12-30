@@ -44,6 +44,7 @@ Puis ouvrir http://localhost:8000
 - `tokens.css`, `ui.css` : couleurs et mise en page mobile (classes `port`, `land`, `rot` sur la page)
 - `src/orient.js` : rotation automatique ou forcée
 - `src/icones.js`, `src/sac.js` : icônes de l’interface, onglets du sac
+- `src/arene.js` : décors de combat peints par code, un par biome
 - `src/cris.js` : cris des créatures
 - `src/effets.js` : effets sonores et jingles (`assets/sons/effets.bin`)
 - `src/saisons.js` : calendrier, décor des quatre saisons (`assets/saisons/decor.png`) et neige sur les toits

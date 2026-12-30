@@ -157,14 +157,7 @@ const floorFor=lieu=>{const z=ZONE;if(z.kind==='gym')return GYMFLOOR[Number(z.id
 const floorCache={},floorIm=k=>SHEET.sols?floorCache[k]??=lift('sols',...SOL[k],128,64):null;
 // (a, b) : pieds de la créature
 function putFloor(x,k,H,...at){const im=floorIm(k);if(!im)return false;const z=H>=300?2:1;x.imageSmoothingEnabled=false;for(const[a,b]of at)x.drawImage(im,a-64*z|0,b-38*z|0,128*z,64*z);return true}
-const scenes={};
-// Chaque ligne du décor est unie : on l'étire à la largeur de l'écran, puis on pose les deux socles, agrandis deux fois
-function battleScene(k,W,H,foe,me,floor){const sh=SHEET.battle;if(!sh)return null;const key=[k,W,H,foe,me,!!SHEET.sols&&floor].join();return scenes[key]??=layer(W,H,x=>{
- const X0=[6,249,492][k%3],Y0=[6,121,235,349][k/3|0],d=sh.getContext('2d').getImageData(X0,Y0,240,112),p=d.data,row=y=>{const i=(y*240+40)*4;return[p[i],p[i+1],p[i+2]]};
- const top=Math.round(foe[1]/2)-66;for(let j=0;j<H/2;j++){const r=j-top,c=row(r<0?0:r<94?r:86+(r-86)%8);x.fillStyle=`rgb(${c})`;x.fillRect(0,j*2,W,2)}
- if(putFloor(x,floor,H,foe,me))return;
- const o=layer(128,48,q=>{const m=q.createImageData(128,48);for(let y=0;y<48;y++){const c=row(y+44);for(let a=0;a<128;a++){const i=((y+44)*240+112+a)*4;if(p[i]!==c[0]||p[i+1]!==c[1]||p[i+2]!==c[2])m.data.set([p[i],p[i+1],p[i+2],255],(y*128+a)*4)}}q.putImageData(m,0,0)});
- x.imageSmoothingEnabled=false;for(const[a,b]of[foe,me])x.drawImage(o,a-128|0,b-44|0,256,96)})}
+
 
 /* ---------- Intro du professeur ---------- */
 const PROF={bg:{img:'intro',sx:5,sy:5,sw:240,sh:160},prof:{img:'intro',sx:5,sy:170,sw:55,sh:86},bete:{img:'intro',sx:65,sy:170,sw:33,sh:32},

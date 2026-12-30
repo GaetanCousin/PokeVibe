@@ -131,3 +131,29 @@ li.obj{min-height:58px}li.obj.on{border-bottom:0!important}li.who{display:block;
 .land.fight #panel:not(.root){grid-template-columns:1fr;grid-auto-rows:max-content}.land #panel:not(.root) .a2,.land #panel:not(.root) .a3{min-height:48px;font-size:16px}
 .land #bopt{top:calc(var(--st) + 54px);right:max(var(--sr),10px);width:var(--dw);max-height:calc(100% - 70px)}
 #panel .a1:focus-visible{background:var(--chrome);outline:3px solid var(--gold);outline-offset:1px}
+
+/* ---------- Combat en portrait : référence du 30 décembre ---------- */
+.card,#panel button{border-radius:7px;border:2.5px solid var(--e);box-shadow:0 4px 0 rgba(22,71,65,.28)}#panel button{box-shadow:0 4px 0 var(--line);margin:0}#panel .a1,#panel .a2,#panel .a3,#panel .a4{box-shadow:0 4px 0 var(--line)}
+.sex{display:inline-block;margin-left:5px;vertical-align:-1px}.sex img{display:block;width:13px;height:13px;object-fit:contain}
+.gauge{grid-column:1/-1}.card .num{align-self:center}#me{grid-template-columns:minmax(0,1fr) auto}#me .gauge{grid-column:1}#me .num{grid-column:2;min-width:66px}#me .num b{font-size:14px}
+.port.fight main{--ask:48px;--dh:calc(var(--ask) + 126px + var(--sb))}.port.fight #screen{overflow:visible}.port.fight #deck{border:0;background:var(--bg)}
+/* L'heure et la batterie restent lisibles sur le décor */
+.port.fight #screen::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--st) + 14px);background:linear-gradient(rgba(22,71,65,.78),rgba(22,71,65,.5) 70%,transparent);pointer-events:none}
+/* Question soudée au panneau, texte sombre sur crème */
+.port.fight #msg{inset:auto 0 calc(var(--ask) * -1);z-index:1;min-height:var(--ask);display:flex;align-items:center;padding:6px 20px;border:solid var(--chrome);border-width:3px 0;border-radius:0;box-shadow:none;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.2}.port.fight #msg[hidden]{display:none}
+.port.fight #panel{padding:12px 12px calc(var(--sb) + 12px);gap:10px;max-height:calc(var(--dh) + 90px)}.port #panel.root{height:calc(126px + var(--sb))}
+.port #panel:not(.root){z-index:2;min-height:var(--dh);align-content:start}.port #panel:empty{min-height:0;padding:0;border:0}.port #panel:not(.root) .back{order:-1;min-height:34px}
+.port #panel .a1,.port #panel .a2,.port #panel .a3,.port #panel .a4{font-size:18px;gap:12px}.port #panel .ui{width:24px;height:24px}
+.port.fight #foe{width:60%;max-width:250px;left:10px}.port.fight #me{width:62%;max-width:262px;right:10px;bottom:12px}.port .card{padding:8px 12px 9px;gap:4px 8px}.port .card .nm{font-size:17px}
+.port.fight #turbo,.port.fight #turbo[aria-pressed=true],.port #gear{width:46px;height:46px;min-height:46px;border-width:2.5px}.port.fight #turbo,.port.fight #turbo[aria-pressed=true]{right:66px}.port.fight #bhead b{top:54px;text-transform:uppercase}
+@media(max-width:350px){.port.fight #foe{width:58%}.port.fight #me{width:66%}.port .card{padding:6px 9px 7px}.port.fight #turbo,.port.fight #turbo[aria-pressed=true],.port #gear{width:42px;height:42px;min-height:42px}.port.fight #turbo,.port.fight #turbo[aria-pressed=true]{right:58px}.port.fight #msg{font-size:15px;padding:6px 14px}}
+.port #panel:not(.root){grid-template-rows:none!important;grid-auto-rows:minmax(54px,auto)!important}.port #panel:not(.root):has(.back){grid-template-rows:36px!important}.port #panel:not(.root) .back{height:36px;padding:0}
+#panel .move,#panel .mv{border:2.5px solid var(--e)}.port #panel .move{min-height:56px;padding:4px 9px}.port #panel .move b{white-space:nowrap}
+.port.fight #foe{width:64%;max-width:254px}.port .card .ln{gap:4px;flex-wrap:nowrap}.port .card u.ty{font-size:10.5px;padding:0 5px}.port .card .own-it{flex:none}.port #foe .num{padding-left:2px}
+@media(max-width:350px){.port.fight #foe{width:62%}.port .card .ln{flex-wrap:wrap}}
+/* Liste des attaques : exactement la hauteur du panneau, la scène ne bouge pas */
+.port.fight #panel:not(.root){padding:8px 12px calc(var(--sb) + 8px);gap:7px;border-top-width:3px}.port #panel:not(.root):has(.back){grid-template-rows:30px!important}.port #panel:not(.root) .back{height:30px;min-height:30px;font-size:14px;box-shadow:none}
+.port #panel .move{min-height:55px;height:55px;padding:1px 9px;align-content:center}.port #panel .move b{line-height:17px}.port #panel .move small{margin:0;line-height:15px!important}.port #panel .move u.ty{font-size:10px;line-height:14px}.port #panel .move em{line-height:14px}.port #panel:not(.root){grid-auto-rows:55px!important}.port #panel:has(.pic),.port #panel:has(.obj){grid-auto-rows:minmax(55px,auto)!important}
+/* Sans bouton Retour (changer de créature ?), la question reste visible au-dessus des choix */
+.port #panel:not(.root):not(:has(.back)){min-height:calc(126px + var(--sb));border-top:0;padding-top:12px!important}
+.port #panel:has(>.a3:first-child){grid-auto-rows:minmax(0,1fr)!important}.port #panel:not(.root) .a2,.port #panel:not(.root) .a3{font-size:17px}

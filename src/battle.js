@@ -8,8 +8,8 @@ function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7
 const side=c=>({c,atk:0,def:0,o:1,...NEUTRAL});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
  // Adversaire : créatures restantes du dresseur, ou « Sauvage » et une coche si l'espèce est déjà apprivoisée
- const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'',row=(l,h,k='')=>`<span class="gauge ${k}"><em>${l}</em>${h}</span>`,num=`<small class="num"><b>${Math.max(0,c.hp)}</b> / ${m} PV</small>`;
- el.innerHTML=`${top}<b class="nm">${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}${sexTag(c)}</span>${row('PV',`<i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>`)}${mine?row('XP','<i class="bar xp"><i class="exp"></i></i>','x')+num:''}<small class="ln">${!mine&&!name?'<u class="ty wild">Sauvage</u> ':''}${typeTags(c.id)} ${statusTag(c)}${!mine&&c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>${mine?'':num}`;
+ const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'',row=(l,h,k='')=>`<span class="gauge ${k}"><em>${l}</em>${h}</span>`,num=(v,m,u)=>`<small class="num"><b>${v}</b> / ${m}${u}</small>`,pv=num(Math.max(0,c.hp),m,' PV');
+ el.innerHTML=`${top}<b class="nm">${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}${sexTag(c)}</span>${row('PV',`<i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>`)}${mine?pv+row('XP','<i class="bar xp"><i class="exp"></i></i>','x')+num(c.xp,need(c.l),' XP'):''}<small class="ln">${!mine&&!name?'<u class="ty wild">Sauvage</u> ':''}${typeTags(c.id)} ${statusTag(c)}${!mine&&c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>${mine?'':pv}`;
  el.classList.toggle('low',!!mine&&p>0&&p<=.22);slide(el,c,p,c.xp/need(c.l))}
 // Fait glisser une jauge de son ancienne valeur vers la nouvelle ; la partie perdue s'efface avec un temps de retard
 function slide(el,c,p,q){const same=el.who===c,old=same?el.hpWas:p,xo=same&&q>=el.xpWas?el.xpWas:0;for(const[s,a,b]of[['.hp',old,p],['.lost',old,p],['.exp',xo,q]]){const i=el.querySelector(s);if(!i)continue;i.style.transition='none';i.style.width=a*100+'%';void i.offsetWidth;i.style.transition='';i.style.width=b*100+'%'}el.who=c;el.hpWas=p;el.xpWas=q}
@@ -105,7 +105,7 @@ async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expéri
   c.xp-=n;const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,1250)}cards()}
 // La barre d'expérience se remplit à vitesse régulière ; le son monte avec elle, puis tinte quand elle est pleine
 const XPRISE=1.7;
-async function fillXp(a,b){const e=$('me').querySelector('.exp');if(!e||window.FAST||b<=a)return;const ms=Math.max(260,(b-a)*1500),part=Math.max(.12,(b-a)*XPRISE);e.style.transition=`width ${ms*pace()}ms linear`;void e.offsetWidth;e.style.width=b*100+'%';$('me').xpWas=b;
+async function fillXp(a,b){const e=$('me').querySelector('.exp');if(!e||window.FAST||b<=a)return;const ms=Math.max(260,(b-a)*1500),part=Math.max(.12,(b-a)*XPRISE);e.style.transition=`width ${ms*pace()}ms linear`;void e.offsetWidth;e.style.width=b*100+'%';$('me').xpWas=b;const n=$('me').querySelectorAll('.num b')[1];if(n)n.textContent=B.me.c.xp;
  sfx('xp',{from:Math.min(a*XPRISE,XPRISE-.12),dur:part,rate:Math.min(2,part*1000/(ms*pace()))});await sleep(ms+40);if(b>=1){sfx('plein');await sleep(260)}}
 // Ignore les appuis un court instant : à force de tapoter, on répondait sans avoir lu la question
 function holdPanel(ms=450){const p=$('panel');p.style.pointerEvents='none';setTimeout(()=>p.style.pointerEvents='',ms)}
@@ -125,16 +125,12 @@ async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${
  sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend dans le PC.')}return true}
 
-function drawBattle(x,W,H,t){const wide=W>H,low=wide?0:Math.min(22,Math.max(0,($('foe').offsetTop-12)*.4))|0,hz=(H*.46|0)+low,split=wide&&W/H<1.7,fx=W*(split?.7:wide?.5:.71),fy=hz+(wide?18:34),mx=W*(split?.25:wide?.17:.27),my=wide?H-46:Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my],B.floor);
- const[qx,qy]=shakeXY();if(scene){x.drawImage(scene,0,0);if(qx||qy)x.drawImage(scene,qx,qy);drawTint(x,W,H,.75)}else{
- const sky=['#f6c9a0','#f3b79c','#dfa3a6','#b994b4'];sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,hz-(i+1)*hz/4,W,hz/4+1)});
- x.fillStyle='#fff0c9';x.beginPath();x.arc(W*.3,hz-14,24,0,7);x.fill();
- x.fillStyle='#4d8ea6';x.fillRect(0,hz-14,W,14);x.fillStyle='#ffe3b0';for(let i=0;i<9;i++)x.fillRect(W*.3-20+((i*17+t/90|0)%40),hz-13+i*1.4,9,1);
- x.fillStyle='#5b7f72';for(let i=0;i<W;i+=4)x.fillRect(i,hz-6-Math.abs(Math.sin(i*.021+1)*16),4,30);
- x.fillStyle='#7da873';x.fillRect(0,hz,W,H);for(let j=0;j<40;j++){x.fillStyle=j%2?'#8dbb78':'#6f9a68';x.fillRect(j*73%W,hz+4+j*37%(H-hz),14,2)}
- for(let i=0;i<W/28;i++)x.drawImage(HEATH[i%3],i*30-6,hz-16);
+// Places des créatures. En portrait, la plaque de la nôtre est en bas à droite : ses pieds restent au-dessus
+let plateTop=0;const spots=(W,H)=>{const wide=W>H,split=wide&&W/H<1.7;if(wide){const hz=H*.46|0;return{wide,hz,fx:W*(split?.7:.5),fy:hz+18,mx:W*(split?.25:.17),my:H-46}}
+ const px=(cv.offsetWidth||W)/W,me=$('me').offsetTop;if(me)plateTop=me/px;const my=Math.min(H*.82,(plateTop||H*.84)-4)|0;return{wide,hz:H*.34|0,fx:W*.7,fy:Math.min(H*.58,my-88)|0,mx:W*.28,my}};
+function drawBattle(x,W,H,t){const{wide,hz,fx,fy,mx,my}=spots(W,H),[qx,qy]=shakeXY(),bg=arena(W,H,hz,B.floor);x.drawImage(bg,0,0);if(qx||qy)x.drawImage(bg,qx,qy);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
- if(!putFloor(x,B.floor,H,[fx,fy],[mx,my])){disc(fx,fy,60);disc(mx,my,74)}drawTint(x,W,H,.75)}
+ if(!putFloor(x,B.floor,H,[fx+qx,fy+qy],[mx+qx,my+qy])){disc(fx,fy,60);disc(mx,my,74)}drawTint(x,W,H,.75);
  const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;const im=creature(s.c.id,bk,s.c.shiny);z=spread(im,z,H);const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,im,a,b,z,bob);if(s.c.st==='frz'&&s.o===1){const ice=spr(FRAMES.ice[0]);if(ice){x.globalAlpha=.55;x.drawImage(ice,a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
  x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);drawDuo(x,[fx,fy+4],[mx,my+6],H>=300?128:64,wide?96:128,H);
