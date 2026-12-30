@@ -13,6 +13,7 @@ const TILE_SHEETS={
  gens:     {src:'assets/black_sprite/habitants-carte.png'},
  heros:    {src:'assets/black_sprite/heros-carte.png',clear:['#389058','#589058']},
  dos:      {src:'assets/black_sprite/dresseurs-dos.png'}, // héros de dos, découpe dans poses.js
+ pied:     {src:'assets/black_sprite/dresseurs-pied.png'}, // dresseurs en pied détaillés, découpe dans poses.js
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
  walk:     {src:'assets/black_sprite/creatures-carte.png'}, // les 151 créatures sur la carte, découpe dans betes.js
