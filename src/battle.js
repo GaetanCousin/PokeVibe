@@ -7,15 +7,15 @@ const mult=(m,foe)=>effect(m.t,foe.id);
 function damage(a,b,m,crit){const at=stat(a.c,1)*(1+.3*a.atk)*(a.c.st==='brn'?.7:1),df=stat(b.c,2)*(1+.3*b.def);return Math.max(1,Math.floor((m.p*at/df*(a.c.l+4)/62+2)*(dex(a.c.id).ts.includes(m.t)?1.2:1)*mult(m,b.c)*skyBoost(m.t)*heldPower(a.c,b.c,m)*(crit?1.5:1)*(.88+Math.random()*.12)))}
 const side=c=>({c,atk:0,def:0,o:1,...NEUTRAL});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
- // Adversaire : créatures restantes du dresseur, ou coche si l'espèce est déjà apprivoisée
- const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'';
- el.innerHTML=`${top}<b>${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}</span><i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>${mine?`<small class="num"><b>${Math.max(0,c.hp)}</b> / ${m} PV ${statusTag(c)}</small><i class="bar xp"><i class="exp"></i></i>`:`<small>${typeTags(c.id)} ${statusTag(c)}${c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>`}`;
+ // Adversaire : créatures restantes du dresseur, ou « Sauvage » et une coche si l'espèce est déjà apprivoisée
+ const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'',row=(l,h,k='')=>`<span class="gauge ${k}"><em>${l}</em>${h}</span>`,num=`<small class="num"><b>${Math.max(0,c.hp)}</b> / ${m} PV</small>`;
+ el.innerHTML=`${top}<b class="nm">${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}${sexTag(c)}</span>${row('PV',`<i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>`)}${mine?row('XP','<i class="bar xp"><i class="exp"></i></i>','x')+num:''}<small class="ln">${!mine&&!name?'<u class="ty wild">Sauvage</u> ':''}${typeTags(c.id)} ${statusTag(c)}${!mine&&c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>${mine?'':num}`;
  el.classList.toggle('low',!!mine&&p>0&&p<=.22);slide(el,c,p,c.xp/need(c.l))}
 // Fait glisser une jauge de son ancienne valeur vers la nouvelle ; la partie perdue s'efface avec un temps de retard
 function slide(el,c,p,q){const same=el.who===c,old=same?el.hpWas:p,xo=same&&q>=el.xpWas?el.xpWas:0;for(const[s,a,b]of[['.hp',old,p],['.lost',old,p],['.exp',xo,q]]){const i=el.querySelector(s);if(!i)continue;i.style.transition='none';i.style.width=a*100+'%';void i.offsetWidth;i.style.transition='';i.style.width=b*100+'%'}el.who=c;el.hpWas=p;el.xpWas=q}
 function cards(){card($('foe'),B.foe,0);card($('me'),B.me,1)}
 const say=async(t,ms=1050)=>{$('msg').textContent=t;$('msg').hidden=false;await sleep(ms)};
-function choose(list,back){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500||list[0]?.cls?.includes('pic')?38:48}px`:'';list.forEach(o=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{son('ok',520,.04);p.innerHTML='';B.back=null;r(o.v)};p.append(b)});
+function choose(list,back,quick){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.classList.toggle('root',!!quick);p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500||list[0]?.cls?.includes('pic')?38:48}px`:'';const add=(o,to)=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{son('ok',520,.04);p.innerHTML='';B.back=null;r(o.v)};to.append(b)};list.forEach(o=>add(o,p));if(quick){const q=document.createElement('div');q.className='quick';quick.forEach(o=>add(o,q));p.append(q)}
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{sfx('retour');p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
 async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
@@ -33,22 +33,24 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   if(B.me.c.hp>0)return false;await faint(B.me);await say(`${dex(B.me.c.id).n} n’en peut plus.`);
   if(S.nuz){B.me.c.dead=true;save();await say(`Règle Nuzlocke : ${dex(B.me.c.id).n} rejoint le Mémorial.`,1500)}
   if(S.team.some(c=>c.hp>0))await enter(await swap(0));else end='lose';return true};
+ const moveOpts=c=>c.mv.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv move',tone:TYPES[m.t][1],h:`<b>${typeIcon(m.t)}<span>${m.n}</span></b><small>${typeTag(m.t)}<span class="pp${c.pp[i]<=m.u/4?' few':''}">PP ${c.pp[i]}/${m.u}</span></small><small class="more">${m.p?`Puis. ${m.p}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:(AID[m.fx]||INFLICT[m.st]).replace(' adverse','').replace(' la cible','')}${m.p&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}});
  while(!end){
-  await say(`Que fait ${dex(B.me.c.id).n} ?`,0);
-  const act=await choose([{h:'Attaque',v:'atk',cls:'a1'},{h:'Sac',v:'bag',cls:'a2'},{h:'Équipe',v:'team',cls:'a3'},{h:'Fuite',v:'run',cls:'a4'}]);
+  $('bturn').textContent=B.turn=(B.turn||0)+1;await say(`Que doit faire ${dex(B.me.c.id).n} ?`,0);
+  // en paysage, les capacités sont déjà sous le menu : un seul appui suffit
+  let act=await choose([['Attaque','atk','a1'],['Sac','bag','a2'],['Équipe','team','a3'],['Fuite','run','a4']].map(([n,v,cls])=>({h:`${uiIcon(v)}${n}`,v,cls})),0,moveOpts(B.me.c).map((o,i)=>({...o,v:{q:i}}))),fast=null;if(act?.q!==undefined){fast=act.q;act='atk'}
   let mv=null;
   if(act==='atk'){const c=B.me.c,ms=c.mv;
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
-   else{const i=await choose(ms.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv move',tone:TYPES[m.t][1],h:`<b>${m.n}</b><small>${typeTag(m.t)}<span class="pp${c.pp[i]<=m.u/4?' few':''}">${c.pp[i]}/${m.u} PP</span></small><small>${m.p?`Puis. ${m.p}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:(AID[m.fx]||INFLICT[m.st]).replace(' adverse','').replace(' la cible','')}${m.p&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}}),1);if(i===null)continue;c.pp[i]--;mv=MOVES[ms[i]]}
+   else{const i=await(fast??choose(moveOpts(c),1));if(i===null){B.turn--;continue}c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
    // les objets de base sont toujours affichés, les autres seulement si on en a
    const row=(k,off,d)=>({v:k,off,cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),own=k=>S.bag[k]>0||k==='lanterne'||k==='baume';
-   const it=await choose([...(opt.name?[]:BALLS.filter(own)).map(k=>row(k,!S.bag[k]||opt.name||opt.locked,opt.locked?'Zone verrouillée':ITEM[k].ball>=100?'À coup sûr':ITEM[k].ball>1?`Capture ×${String(ITEM[k].ball).replace('.',',')}`:'Capture une créature')),...POTIONS.filter(own).map(k=>row(k,!S.bag[k]||B.me.c.hp>=maxHp(B.me.c),`Rend ${ITEM[k].heal} PV`)),row('soin',!S.bag.soin||!B.me.c.st,'Guérit un statut')],1);if(!it)continue;
+   const it=await choose([...(opt.name?[]:BALLS.filter(own)).map(k=>row(k,!S.bag[k]||opt.name||opt.locked,opt.locked?'Zone verrouillée':ITEM[k].ball>=100?'À coup sûr':ITEM[k].ball>1?`Capture ×${String(ITEM[k].ball).replace('.',',')}`:'Capture une créature')),...POTIONS.filter(own).map(k=>row(k,!S.bag[k]||B.me.c.hp>=maxHp(B.me.c),`Rend ${ITEM[k].heal} PV`)),row('soin',!S.bag.soin||!B.me.c.st,'Guérit un statut')],1);if(!it){B.turn--;continue}
    S.bag[it]--;if(ITEM[it].heal){B.me.c.hp=Math.min(maxHp(B.me.c),B.me.c.hp+ITEM[it].heal);cards();lowHp();son('soin',700,.12);await playFx('rise','star','',B.me,B.me);await say(`${ITEM[it].n} : ${dex(B.me.c.id).n} récupère des PV.`)}
    else if(it==='soin'){B.me.c.st=null;cards();lowHp();son('soin',700,.12);await playFx('rise','star','',B.me,B.me);await say(`${dex(B.me.c.id).n} est guéri.`)}
    else if(await lantern(it)){end='catch';break}
-  }else if(act==='team'){const c=await swap(1);if(!c)continue;await enter(c)}
-  else{if(opt.name){await say('Pas question de fuir une épreuve !');continue}
+  }else if(act==='team'){const c=await swap(1);if(!c){B.turn--;continue}await enter(c)}
+  else{if(opt.name){await say('Pas question de fuir une épreuve !');B.turn--;continue}
    if(Math.random()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}
   const fm=foeMove(),rush=(mv?.first||0)-(fm.first||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
   for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else await strike(B.foe,B.me,fm);
@@ -56,7 +58,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   if(!end)for(const s of[B.me,B.foe]){await suffer(s);if(await ko())break;await nibble(s);await crumbs(s)}
  }
  if(end==='win'&&opt.name)await salute(opt.name);
- document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;B=null;mode='world';size();if(end==='win'||end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
+ document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;$('bopt').hidden=true;B=null;mode='world';size();if(end==='win'||end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
 function foeMove(){const ms=B.foe.c.mv.map(k=>MOVES[k]);const w=ms.map(m=>m.p?m.p*m.a/100*mult(m,B.me.c):m.st?(B.me.c.st?0:22):(B.foe.atk||B.foe.def||B.me.def?4:18));let r=Math.random()*w.reduce((a,b)=>a+b);return ms[w.findIndex(v=>(r-=v)<0)]||ms[0]}
 const speed=s=>stat(s.c,3)*(s.c.held==='plume'?1.15:1)*(s.c.st==='par'?.5:1);
 // Statuts : peut-elle agir ce tour-ci ?
@@ -123,7 +125,7 @@ async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${
  sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend dans le PC.')}return true}
 
-function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+(wide?18:34),mx=W*(wide?.17:.27),my=wide?H-46:Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my],B.floor);
+function drawBattle(x,W,H,t){const wide=W>H,low=wide?0:Math.min(22,Math.max(0,($('foe').offsetTop-12)*.4))|0,hz=(H*.46|0)+low,split=wide&&W/H<1.7,fx=W*(split?.7:wide?.5:.71),fy=hz+(wide?18:34),mx=W*(split?.25:wide?.17:.27),my=wide?H-46:Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my],B.floor);
  const[qx,qy]=shakeXY();if(scene){x.drawImage(scene,0,0);if(qx||qy)x.drawImage(scene,qx,qy);drawTint(x,W,H,.75)}else{
  const sky=['#f6c9a0','#f3b79c','#dfa3a6','#b994b4'];sky.forEach((c,i)=>{x.fillStyle=c;x.fillRect(0,hz-(i+1)*hz/4,W,hz/4+1)});
  x.fillStyle='#fff0c9';x.beginPath();x.arc(W*.3,hz-14,24,0,7);x.fill();

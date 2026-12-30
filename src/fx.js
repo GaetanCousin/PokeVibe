@@ -53,7 +53,9 @@ const FAIRY=[['11111','10000','11110','10000','10000','10000','10000'],['01110',
 let fairyURL='';
 const fairyTag=()=>fairyURL||=layer(32,12,x=>{x.fillStyle='#e89ac4';x.fillRect(1,0,30,12);x.fillRect(0,1,32,10);x.fillStyle='#c8649a';x.fillRect(1,11,30,1);
  for(const[c,d]of[['#6b2f50',1],['#ffffff',0]]){x.fillStyle=c;let X=3;for(const g of FAIRY){g.forEach((r,j)=>[...r].forEach((v,i)=>v==='1'&&x.fillRect(X+i+d,2+j+d,1,1)));X+=g[0].length+1}}}).toDataURL();
-function typeTag(t){const p=TYPE_ICON[t],[n,c]=TYPES[t],u=p?imgURL({img:'types',sx:p[0],sy:p[1],sw:32,sh:12}):SHEET.types&&fairyTag();return u?`<img class="ty" alt="${n}" title="${n}" src="${u}">`:`<u class="ty" style="background:${c}">${n}</u>`}
+// Étiquettes dessinées en CSS : même langue et même taille partout
+const TYPE_SHORT={foudre:'Élec'};
+function typeTag(t){const[n,c]=TYPES[t]||['—','#7a7468'];return`<u class="ty" style="background:${c}" title="${n}">${TYPE_SHORT[t]||n}</u>`}
 const typeTags=id=>dex(id).ts.map(typeTag).join(' ');
 // by : types d'attaque qui l'infligent, p : probabilité. Une créature de ce type, ou du type safe, y est insensible.
 const STATUS={
@@ -63,7 +65,8 @@ const STATUS={
  frz:{n:'Gelé',    by:['glace'],p:.12,at:[102,80],got:'est gelé !'},
  slp:{n:'Endormi', by:['brume','psy'],p:.12,at:[70,80], got:'s’endort !'}
 };
-function statusTag(c){const s=STATUS[c.st];if(!s)return'';const u=imgURL({img:'types',sx:s.at[0],sy:s.at[1],sw:20,sh:8});return u?`<img class="st" alt="${s.n}" title="${s.n}" src="${u}">`:`<u class="ty" style="background:#7a5aa0">${s.n}</u>`}
+const STATUS_TONE={brn:'#C8512F',par:'#A87A0E',psn:'#8A4A9C',frz:'#3E8E9A',slp:'#66627E'};
+function statusTag(c){const s=STATUS[c.st];return s?`<u class="ty st" style="background:${STATUS_TONE[c.st]}">${s.n}</u>`:''}
 
 /* ---------- Effets d'attaque ---------- */
 const FRAMES={

@@ -1,0 +1,13 @@
+/* Valeurs communes à toute l'interface */
+:root{color-scheme:light;
+ --bg:#F6EFE0;--card:#FFFDF7;--line:#D8CCB6;--chrome:#1E5B53;--deep:#164741;--mint:#7FB5A6;
+ --gold:#F0C24B;--gold2:#B8861B;--coral:#E2604F;--ink:#23312E;--soft:#5B6A64;
+ --hp:#3F9F62;--hp-mid:#E0A21D;--hp-low:#D8483D;--xp:#3B86C8;--track:#CFC6B2;
+ --cream:var(--bg);--deck:var(--chrome);
+ --glass:rgba(22,71,65,.38);--edge:rgba(255,253,247,.6);
+ --ui:"Atkinson Hyperlegible",system-ui,sans-serif;--px:"Pixelify Sans",system-ui,sans-serif}
+/* Bords sûrs, vus depuis le jeu : ils tournent avec lui quand l'orientation est forcée */
+body{--st:env(safe-area-inset-top);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);font-variant-numeric:tabular-nums}
+body.rot{--st:env(safe-area-inset-right);--sr:env(safe-area-inset-bottom);--sb:env(safe-area-inset-left);--sl:env(safe-area-inset-top)}
+/* Pixels nets partout, sans étirer */
+canvas,img{image-rendering:pixelated}

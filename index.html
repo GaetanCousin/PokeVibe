@@ -2,23 +2,28 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Lueurs d’Estran</title>
 <meta name="claude:search" content="Un RPG 2D de créatures à apprivoiser, en français et en pixel art original, jouable au pouce sur mobile ou au clavier. On explore un village côtier et un sentier de bruyères, on combat au tour par tour et on capture 151 créatures. Genre : monster tamer, jeu de rôle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#241f3a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lueurs">
+<meta name="theme-color" content="#1E5B53"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lueurs">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261230m"></head><body>
+<link rel="stylesheet" href="tokens.css?v=20261230n"><link rel="stylesheet" href="style.css?v=20261230n"><link rel="stylesheet" href="ui.css?v=20261230n"></head><body class="port">
 <main>
  <section id="screen"><canvas id="cv" aria-label="Écran de jeu"></canvas>
   <div id="foe" class="card"></div><div id="me" class="card"></div><div id="field" hidden></div>
   <div id="saison" role="status"></div>
-  <div id="hud" hidden><button id="hudz" tabindex="-1" aria-label="Ouvrir la Carte Région"><img id="hudi" alt=""><span><b id="hudn"></b><small id="hudc"></small></span></button><button id="hudt" tabindex="-1" aria-label="Ouvrir l’équipe"><span id="hudp"></span><small id="hudm"></small></button><button id="hudg" tabindex="-1" aria-label="Voir l’objectif sur la carte"></button></div>
+  <div id="hud" hidden><button id="hudz" tabindex="-1" aria-label="Ouvrir la Carte Région"><img id="hudi" alt=""><b id="hudn"></b><span id="hudc"></span></button><button id="hudt" tabindex="-1" aria-label="Ouvrir l’équipe"><img id="hudo" alt=""><b id="hudm"></b><span id="hudp"></span></button><button id="hudg" tabindex="-1" aria-expanded="true" aria-label="Objectif, toucher pour replier"><img id="hudq" alt=""><span id="hudgt"></span><i></i></button></div>
   <p id="msg" role="status" hidden></p>
   <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button><button id="load" hidden></button><button id="restore">J’ai un code de sauvegarde</button><button id="install" hidden>Installer le jeu</button></div>
  </section>
+ <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
  <section id="deck">
+  <div id="zone"></div>
   <div id="pad" data-d="" role="group" aria-label="Croix directionnelle"><i class="nub"></i><svg class="u" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="d" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></div>
-  <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-  <div id="ab"><button id="b" aria-label="B, courir">B</button><button id="a" aria-label="A, agir">A</button><small id="aim"></small><small id="runs">Courir</small></div>
-  <button id="turbo" aria-label="Vitesse du jeu ×5" aria-pressed="false">×5</button>
+  <div id="ab"><button id="a" aria-label="Agir"><img id="aimi" alt=""><span><b id="aim"></b><small id="aimw"></small></span></button></div>
+  <button id="b" aria-pressed="false"><img alt=""><span>Sprint</span></button>
+  <button id="turbo" aria-label="Vitesse du jeu">×1</button>
+  <button id="bagb"><img alt=""><span>Sac</span></button>
+  <header id="bhead"><b>Combat <span>· Tour <span id="bturn">1</span></span></b><button id="gear" aria-label="Réglages du combat" aria-expanded="false"></button></header>
+  <div id="bopt" hidden></div>
   <div id="panel"></div>
  </section>
  <section id="sheet" hidden aria-labelledby="tabh"><header><h2 id="tabh"></h2><b id="tabp"></b><button id="close" aria-label="Fermer">✕</button></header><div id="body"></div><nav><button data-t="team"></button><button data-t="bag"></button><button data-t="dex"></button><button data-t="badges"></button><button data-t="opt"></button></nav></section>
@@ -37,6 +42,6 @@
    <div><button data-m="-1,0" aria-label="Décaler d’un pixel à gauche">←</button><button data-m="1,0" aria-label="Décaler d’un pixel à droite">→</button><button data-m="0,-1" aria-label="Décaler d’un pixel en haut">↑</button><button data-m="0,1" aria-label="Décaler d’un pixel en bas">↓</button><small>Décaler de 1 px</small></div></footer></section>
 </main>
 <!-- ?v= : à changer à chaque mise à jour, pour que les navigateurs rechargent les fichiers -->
-<script src="src/pokedex151.js?v=20261230m"></script>
-<script src="src/creatures.js?v=20261230m"></script><script src="src/sprites.js?v=20261230m"></script><script src="src/tilesetConfig.js?v=20261230m"></script><script src="src/starter.js?v=20261230m"></script><script src="src/map.js?v=20261230m"></script><script src="src/saisons.js?v=20261230m"></script><script src="src/trainers.js?v=20261230m"></script><script src="src/story.js?v=20261230m"></script><script src="src/quests.js?v=20261230m"></script><script src="src/apres.js?v=20261230m"></script><script src="src/gens.js?v=20261230m"></script><script src="src/betes.js?v=20261230m"></script><script src="src/world.js?v=20261230m"></script><script src="src/ambience.js?v=20261230m"></script><script src="src/fx.js?v=20261230m"></script><script src="src/held.js?v=20261230m"></script><script src="src/poses.js?v=20261230m"></script><script src="src/effets.js?v=20261230m"></script><script src="src/cris.js?v=20261230m"></script><script src="src/attaques.js?v=20261230m"></script><script src="src/anim.js?v=20261230m"></script><script src="src/battle.js?v=20261230m"></script><script src="src/slots.js?v=20261230m"></script><script src="src/main.js?v=20261230m"></script><script src="src/pc.js?v=20261230m"></script><script src="src/hud.js?v=20261230m"></script><script src="src/pwa.js?v=20261230m"></script>
+<script src="src/pokedex151.js?v=20261230n"></script>
+<script src="src/creatures.js?v=20261230n"></script><script src="src/sprites.js?v=20261230n"></script><script src="src/tilesetConfig.js?v=20261230n"></script><script src="src/starter.js?v=20261230n"></script><script src="src/map.js?v=20261230n"></script><script src="src/saisons.js?v=20261230n"></script><script src="src/trainers.js?v=20261230n"></script><script src="src/story.js?v=20261230n"></script><script src="src/quests.js?v=20261230n"></script><script src="src/apres.js?v=20261230n"></script><script src="src/gens.js?v=20261230n"></script><script src="src/betes.js?v=20261230n"></script><script src="src/world.js?v=20261230n"></script><script src="src/ambience.js?v=20261230n"></script><script src="src/fx.js?v=20261230n"></script><script src="src/held.js?v=20261230n"></script><script src="src/poses.js?v=20261230n"></script><script src="src/effets.js?v=20261230n"></script><script src="src/cris.js?v=20261230n"></script><script src="src/attaques.js?v=20261230n"></script><script src="src/anim.js?v=20261230n"></script><script src="src/battle.js?v=20261230n"></script><script src="src/slots.js?v=20261230n"></script><script src="src/icones.js?v=20261230n"></script><script src="src/sac.js?v=20261230n"></script><script src="src/orient.js?v=20261230n"></script><script src="src/main.js?v=20261230n"></script><script src="src/pc.js?v=20261230n"></script><script src="src/hud.js?v=20261230n"></script><script src="src/pwa.js?v=20261230n"></script>
 </body></html>

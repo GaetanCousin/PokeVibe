@@ -41,6 +41,9 @@ Puis ouvrir http://localhost:8000
 - `src/gens.js` : habitants et dresseurs sur la carte
 - `src/pc.js` : PC, pour gérer les créatures hors de l’équipe
 - `src/attaques.js` : sons des attaques, composés par code
+- `tokens.css`, `ui.css` : couleurs et mise en page mobile (classes `port`, `land`, `rot` sur la page)
+- `src/orient.js` : rotation automatique ou forcée
+- `src/icones.js`, `src/sac.js` : icônes de l’interface, onglets du sac
 - `src/cris.js` : cris des créatures
 - `src/effets.js` : effets sonores et jingles (`assets/sons/effets.bin`)
 - `src/saisons.js` : calendrier, décor des quatre saisons (`assets/saisons/decor.png`) et neige sur les toits
