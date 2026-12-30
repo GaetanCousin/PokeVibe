@@ -9,6 +9,8 @@ const TILE_SHEETS={
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
+ foule:    {src:'assets/black_sprite/dresseurs-carte.png'}, // personnages sur la carte, découpe dans gens.js
+ gens:     {src:'assets/black_sprite/habitants-carte.png'},
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
  walk:     {src:'assets/black_sprite/creatures-carte.png'}, // les 151 créatures sur la carte, découpe dans betes.js

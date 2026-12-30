@@ -430,7 +430,8 @@ function charSprite(k,d,f,running){let m=null;const col=[1,0,2][f];
  else if(Object.hasOwn(PERSOS,k)){const[y,n]=PERSOS[k];m={img:'chars',sx:9+17*(n===3?d*3+col:d),sy:y,sw:16,sh:24}}
  return m&&inSheet(m)?m:null}
 // Dessine un personnage dans la case X, Y (pixels), avec l'ancien dessin par code en repli
-function drawPerson(x,n,d,f,X,Y,running){const m=charSprite(n.s||n.k,d,f,running);x.imageSmoothingEnabled=false;
+function drawPerson(x,n,d,f,X,Y,running){const g=folk(n,d,f);if(g){x.imageSmoothingEnabled=false;x.drawImage(g,X-16,Y-32,64,64);return}
+ const m=charSprite(n.s||n.k,d,f,running);x.imageSmoothingEnabled=false;
  if(m)x.drawImage(cut(m),X,Y+T-2-m.sh*PX,m.sw*PX,m.sh*PX);else x.drawImage(person(n.k,LOOK[n.k],d,f),X,Y-10)}
 function person(k,o,d,f){return crowd[k+d+f]??=layer(32,42,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},K='#2a2438',skin='#f0c49c',side=d>1;
  if(d===3){x.translate(32,0);x.scale(-1,1)}
