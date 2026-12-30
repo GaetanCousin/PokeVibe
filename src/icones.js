@@ -14,7 +14,7 @@ const UI={
  male:['....xxxxx','......xxx','.....xx.x','..xxxx..x','.xx..xx..','xx....xx.','xx....xx.','.xx..xx..','..xxxx...'],femelle:['..xxxx..','.xx..xx.','xx....xx','.xx..xx.','..xxxx..','...xx...','.xxxxxx.','...xx...','...xx...'],
  quete:[['....y....','....y....','....y....','...yyy...','yyyyyyyyy','...yyy...','....y....','....y....','....y....'],0],
  reglage:['...xxxx...','.x.xxxx.x.','xxxxxxxxxx','.xxx..xxx.','xxx....xxx','xxx....xxx','.xxx..xxx.','xxxxxxxxxx','.x.xxxx.x.','...xxxx...']};
-const uiCache={},uiURL=(k,c='#1E5B53')=>uiCache[k+c]??=pixIcon(UI[k][1]===0?UI[k][0]:UI[k],c),uiIcon=k=>`<img class="ui" alt="" src="${uiURL(k)}">`;
+const uiCache={},uiURL=(k,c='#1E5B53')=>uiCache[k+c]??=pixIcon(UI[k][1]===0?UI[k][0]:UI[k],c),uiIcon=k=>{const u=k==='bag'?sacURL('sac'):k==='team'?sacURL('balle'):'';return`<img class="ui${u?' icc':''}" alt="" src="${u||uiURL(k)}">`};
 // Icône de chaque type, 9 x 9
 const TYPEPIX={
  normal:['..xxxxx..','.xx...xx.','xx.....xx','x.......x','x.......x','x.......x','xx.....xx','.xx...xx.','..xxxxx..'],
@@ -40,3 +40,14 @@ const typeIcon=t=>TYPEPIX[t]?`<img class="tico" alt="" src="${uiCache['t'+t]??=p
 const NOSEX=[81,82,100,101,120,121,132,137,144,145,146,150,151],GIRLS=[29,30,31,113,115,124],BOYS=[32,33,34,106,107,128];
 const sexOf=c=>NOSEX.includes(c.id)?'':GIRLS.includes(c.id)?'f':BOYS.includes(c.id)?'m':((c.ivs||[]).reduce((a,v,i)=>a+v*(i*2+3),0)+(+c.nature||0))%2?'m':'f';
 const sexTag=c=>{const s=sexOf(c);return s?`<i class="sex ${s}" role="img" aria-label="${s==='m'?'mâle':'femelle'}"><img alt="" src="${uiURL(s==='m'?'male':'femelle',s==='m'?'#2F78C2':'#C8487E')}"></i>`:''};
+// Icônes en couleur du sac : [colonne, largeur, hauteur] dans la première rangée de la planche « icosac », cases de 48 px
+const SACPIC={balle:[0,22,22],sac:[1,22,22],dex:[2,43,44],carte:[3,21,17],journal:[4,22,22],cle:[5,19,20],pc:[6,22,20]};
+// Badges, dans l'ordre des arènes : [colonne, largeur, hauteur], rangée du bas, 64 px de haut
+const BADGEPIC=[[6,28,57],[5,20,57],[3,24,57],[2,24,56],[1,12,58],[7,30,54],[0,15,53],[4,17,56]];
+const picCache={},cutPic=(x,y,w,h)=>picCache[x+'.'+y]??=layer(w,h,c=>c.drawImage(SHEET.icosac,x,y,w,h,0,0,w,h)).toDataURL();
+const sacURL=k=>{const p=SACPIC[k];return SHEET.icosac&&p?cutPic(p[0]*48+(48-p[1]>>1),48-p[2]>>1,p[1],p[2]):''};
+const badgeURL=i=>{const p=BADGEPIC[i];return SHEET.icosac&&p?cutPic(p[0]*48+(48-p[1]>>1),48+(64-p[2]>>1),p[1],p[2]):''};
+const sacImg=k=>sacURL(k)?`<img class="it" alt="" src="${sacURL(k)}">`:'';
+// Onglets, boutons de combat et bouton Sac : posés dès que la planche est chargée, sinon les icônes simples restent
+let sacDone=false;function sacIcons(){if(sacDone||!SHEET.icosac)return;sacDone=true;for(const[t,u]of[['team',sacURL('balle')],['bag',sacURL('sac')],['dex',sacURL('dex')],['badges',badgeURL(2)]]){const i=document.querySelector(`nav [data-t=${t}] img`);i.src=u;i.classList.add('icc')}
+ const b=$('bagb').querySelector('img');b.src=sacURL('sac');b.classList.add('icc')}

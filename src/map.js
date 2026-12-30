@@ -285,7 +285,7 @@ const deco=(pic,x,y,t,o)=>({k:'deco',pic,x,y,t,...o}),counter=(x,y,t,o)=>['L','M
 // hid : meuble déjà visible dans l'image de la pièce, on ne fait que l'examiner
 const hid=(xs,y,t,o)=>xs.map(x=>deco('',x,y,t,{hid:1,...o}));
 const HOME=[
- ['mamie','Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['garcon','Voisin','Appuie sur A devant l’eau : ça mord souvent.'],['voisine','Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
+ ['mamie','Mamie','La mer apporte de tout ici. Hier, une botte. Avant-hier, l’autre botte.'],['garcon','Voisin','Touche le bouton d’action devant l’eau : ça mord souvent.'],['voisine','Voisine','Solveig soigne ton équipe gratuitement, profites-en.'],
  ['costaud','Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['capitaine','Marin','Nérée ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['ouvrier','Électricien','Contre Ampère, évite surtout les créatures aquatiques.'],
  ['jardiniere','Jardinière','Fougère passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['ermite','Ermite','Le Parc, au nord-ouest, cache des espèces rares. Marche doucement.'],['reveuse','Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['forgeron','Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['ancien','Ancien','La Terre-Haute est la dernière arène. Après, il ne reste que la vue.']];
 const ROOM={

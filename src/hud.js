@@ -1,4 +1,4 @@
-// Affichage permanent : lieu, heure et météo à gauche, équipe et bourse à droite, action possible sous le bouton A
+// Affichage permanent : lieu, heure et météo à gauche, équipe et bourse à droite, action possible sur le bouton d'action
 // Petites icônes en pixels : une lettre par couleur, un point = vide
 const INK={k:'#241f3a',w:'#fff3d9',y:'#ffdc6a',o:'#e08a3c',b:'#5cb0c8',B:'#2f86b8',g:'#a9b6c4',G:'#7b8798',r:'#ee6b62',n:'#8d6549'};
 const pixIcon=(rows,tint)=>layer(rows[0].length,rows.length,x=>rows.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!=='.'){x.fillStyle=c==='x'?tint:INK[c];x.fillRect(i,j,1,1)}}))).toDataURL();
@@ -28,7 +28,7 @@ const clockHM=()=>{const h=hourOf();return`${String(Math.floor(h)).padStart(2,'0
 let hudKey='',hudToast=0,aimKey=null;
 function aimTick(){const i=mode==='world'&&S?aimInfo():mode==='talk'?['Suite','','parler']:null,k=i?.join('|')??'';if(k!==aimKey){aimKey=k;$('aim').textContent=i?.[0]||'';$('aimw').textContent=i?.[1]||'';$('aimi').src=uiURL(i?.[2]||'main');$('a').classList.toggle('ready',!!i);$('a').setAttribute('aria-label',i?i.slice(0,2).join(' ').trim():'Agir')}
  if(S){if(!shifted)run=!!S.sprint;const on=!!S.sprint,b=$('b');if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',on)}}
-function hudTick(){aimTick();const on=S&&S.hud!==false&&(mode==='world'||mode==='talk')&&!B&&!document.body.classList.contains('fight');$('hud').hidden=!on;if(!on)return;
+function hudTick(){aimTick();sacIcons();const on=S&&S.hud!==false&&(mode==='world'||mode==='talk')&&!B&&!document.body.classList.contains('fight');$('hud').hidden=!on;if(!on)return;
  const w=openAir()&&S.sky!==false?weatherOf(ZONE.id):null,ph=phase(),ic=ZONE.kind==='cave'?'grotte':!openAir()?'toit':w!=='clair'&&w?w:ph==='Nuit'?'nuit':ph==='Jour'?'jour':'aube',cap=S.nuz&&WILD[S.z]?S.zones[S.z]?' · capture faite':' · capture possible':'';
  const key=[ZONE.id,clockHM(),ic,cap,S.fold,S.money,goal().t,S.team.map(c=>[c.hp,maxHp(c),c.st])].join();if(key!==hudKey){hudKey=key;$('hudi').src=glyph(ic);$('hudn').textContent=ZONE.name.split(' · ')[0];$('hudc').textContent='· '+clockHM();$('hudp').innerHTML=pips();$('hudm').textContent=S.money.toLocaleString('fr-FR');$('hudgt').textContent='Objectif : '+goal().t+cap;$('hud').classList.toggle('fold',!!S.fold);$('hudg').setAttribute('aria-expanded',!S.fold)}
  if(toast!==hudToast){hudToast=toast;const z=$('hudz');z.classList.remove('new');void z.offsetWidth;z.classList.add('new')}}

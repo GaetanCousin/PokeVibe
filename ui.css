@@ -165,3 +165,13 @@ li.obj{min-height:58px}li.obj.on{border-bottom:0!important}li.who{display:block;
 .land #bopt{top:calc(var(--st) + 52px);right:calc(var(--sr) + 6px);width:calc(var(--dw) - 12px)}
 /* Titre aux couleurs de l'icône */
 #title h1{color:#FFD24A;text-shadow:0 2px 0 #C9791C,-3px 0 0 #17606A,3px 0 0 #17606A,0 -3px 0 #17606A,0 5px 0 #17606A,-2px -2px 0 #17606A,2px -2px 0 #17606A,-2px 4px 0 #17606A,2px 4px 0 #17606A}
+
+/* Icônes en couleur du sac */
+nav button img.icc{filter:none;width:26px;height:26px;object-fit:contain}.port nav button{padding:5px 2px;gap:5px}.port nav button img.icc{width:24px;height:24px}
+#bagb img.icc{width:24px;height:24px}#panel .ui.icc,.port #panel .ui.icc{width:28px;height:28px}.land #panel .ui.icc{width:22px;height:22px}
+#body .seg button{display:grid;justify-items:center;gap:2px;padding:5px 2px}.seg .it{width:24px;height:24px;margin:0}.topc{display:flex;align-items:center;justify-content:center;gap:8px}.topc .it{width:26px;height:24px;object-fit:contain;margin:0}
+li.obj>.it{object-fit:contain}
+.medal{flex:none;display:grid;place-items:center;width:58px;height:64px}.medal img{height:58px;width:auto}.medal.off img{filter:grayscale(1) brightness(.82);opacity:.5}
+.medals .medal{width:auto;margin:auto}
+@media(max-width:369px){.port nav button{display:grid;justify-items:center;gap:1px;font-size:13px;padding:4px 1px}.port nav button img.icc{display:block;width:22px;height:22px}}
+.port .card .ln{flex-wrap:wrap}.card u.ty{flex:none}

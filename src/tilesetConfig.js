@@ -15,6 +15,7 @@ const TILE_SHEETS={
  dos:      {src:'assets/black_sprite/dresseurs-dos.png'}, // héros de dos, découpe dans poses.js
  pied:     {src:'assets/black_sprite/dresseurs-pied.png'}, // dresseurs en pied détaillés, découpe dans poses.js
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
+ icosac:  {src:'assets/black_sprite/icones-sac.png'}, // icônes du sac et badges, découpe dans SACPIC (icones.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
  walk:     {src:'assets/black_sprite/creatures-carte.png'}, // les 151 créatures sur la carte, découpe dans betes.js
  front:    {src:'assets/black_sprite/creatures-face.png'}, // combat, découpe dans grand() (sprites.js)
