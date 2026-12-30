@@ -16,7 +16,7 @@ const WEATHER={clair:'temps clair',pluie:'pluie',orage:'orage',neige:'neige',bru
 const CLIMATE={plaine:{clair:66,pluie:20,brume:7,orage:7},foret:{clair:48,brume:30,pluie:17,orage:5},cote:{clair:58,pluie:24,orage:10,brume:8},mont:{clair:50,neige:38,brume:12},volcan:{clair:45,cendres:45,orage:10}};
 const climateOf=id=>({v2:'mont',r3:'mont',r4:'mont',sommet:'mont',foret:'foret',parc:'foret',v6:'foret',volcan:'volcan',village:'cote',v5:'cote',v7:'cote'})[id]||(ZONES[id].kind==='sea'?'cote':'plaine');
 const openAir=()=>['town','route','sea'].includes(ZONE?.kind);
-const weatherOf=(id,t=S.t)=>{if(t<START+240)return'clair';const c=climateOf(id),w=CLIMATE[c];let r=hash(Math.floor(t/180)*13+Object.keys(CLIMATE).indexOf(c)*101,(S.seed|0)%5000)*100;return Object.keys(w).find(k=>(r-=w[k])<0)||'clair'};
+const weatherOf=(id,t=S.t)=>{if(t<START+240)return'clair';const c=climateOf(id),w=seasonSky(CLIMATE[c],seasonAt(t));let r=hash(Math.floor(t/180)*13+Object.keys(CLIMATE).indexOf(c)*101,(S.seed|0)%5000)*100;return Object.keys(w).find(k=>(r-=w[k])<0)||'clair'};
 // out : 1 dehors, 0 à l'abri. mix : intensité de la météo affichée. Tout change en fondu
 const sky={out:1,kind:'clair',mix:0,last:0,flash:0,next:0},calmView=matchMedia('(prefers-reduced-motion:reduce)');
 function skyTick(t){const dt=Math.min(100,t-sky.last)/1000;sky.last=t;const on=S.sky!==false,go=(v,to,s)=>v<to?Math.min(to,v+dt/s):Math.max(to,v-dt/s),want=on&&openAir()?weatherOf(ZONE.id):'clair';

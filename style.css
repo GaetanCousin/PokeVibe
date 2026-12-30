@@ -53,7 +53,7 @@ img.it{width:48px!important;height:48px!important;flex:none;margin:0!important}.
 
 /* Affichage permanent en exploration */
 #hud{position:absolute;inset:max(8px,env(safe-area-inset-top)) 8px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#hud button{pointer-events:auto;background:rgba(36,31,58,.84);color:var(--cream);box-shadow:none;border-radius:10px;min-height:44px;padding:5px 10px;text-align:left}#hud button:active{translate:none;background:var(--ink)}
-#hudz{display:flex;align-items:center;gap:9px;max-width:69%}#hudz img{width:27px;height:27px;flex:none}#hudn{display:block;font:700 16px/1.15 "Pixelify Sans",system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hudc,#hudm{display:block;font:13px/1.25 "Atkinson Hyperlegible",system-ui;color:#e3d9c4;white-space:nowrap}#hudz span{min-width:0}
+#hudz{display:flex;align-items:center;gap:9px;max-width:69%}#hudz img{width:27px;height:27px;flex:none}#hudn{display:block;font:700 16px/1.15 "Pixelify Sans",system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hudc,#hudm{display:block;font:13px/1.25 "Atkinson Hyperlegible",system-ui;color:#e3d9c4;white-space:nowrap}#hudc{overflow:hidden;text-overflow:ellipsis}#hudz span{min-width:0}
 #hudz.new{animation:arrive 1.9s ease-out}@keyframes arrive{0%{transform:translateX(-14px);opacity:.2}12%{transform:none;opacity:1}0%{outline:3px solid #ffdc6a}70%{outline:3px solid #ffdc6a}100%{outline:3px solid transparent}}
 #hudt{flex:none}#hudp{display:flex;gap:4px;justify-content:flex-end}#hudp i{position:relative;width:9px;height:17px;border-radius:3px;background:#5b5577;overflow:hidden}#hudp i u{position:absolute;inset:auto 0 0;display:block}#hudp .none{background:none;border:1px solid #6d6789}#hudp .ko{background:#4a2c3c}#hudp .ko::after{content:"";position:absolute;left:1px;right:1px;top:8px;height:2px;background:#ee6b62;rotate:-50deg}#hudp .ill{outline:2px solid #b98be0}#hudm{text-align:right;margin-top:2px}
 /* Dialogue */
@@ -130,3 +130,7 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 #pick{overflow-y:auto;justify-content:safe center;align-content:safe center}
 @media(orientation:landscape) and (max-height:500px){#heroes{grid-template-columns:repeat(4,minmax(0,150px))}#heroes button{padding:10px 6px;font-size:19px}#heroes canvas{width:auto;height:min(180px,46vh)}#pick h2{margin:0 0 8px}}
 @media(max-height:600px) and (orientation:portrait){#heroes canvas{width:auto;height:140px}}
+
+/* Annonce de la nouvelle saison */
+#saison{position:absolute;left:50%;top:24%;transform:translateX(-50%);z-index:3;pointer-events:none;opacity:0;white-space:nowrap;padding:12px 22px;border-radius:14px;background:#241f3ae6;color:#fff3d9;border:3px solid #a5e3b4;font:700 24px/1.2 "Pixelify Sans",system-ui}
+#saison.s1{border-color:#ffdc6a}#saison.s2{border-color:#e8962f}#saison.s3{border-color:#cfe9ff}#saison.new{animation:saison 4s ease-out}@keyframes saison{0%{opacity:0}10%,75%{opacity:1}100%{opacity:0}}

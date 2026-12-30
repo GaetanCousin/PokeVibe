@@ -34,7 +34,7 @@ const hash=(i,j)=>((Math.imul(i+7,374761393)^Math.imul(j+3,668265263))>>>5)%997/
 const frameOf=(m,t)=>{const f=m.frames;if(!f||!t)return m;const n=Math.floor(t/(m.ms||260)),a={...m,sx:Array.isArray(f)?f[n%f.length]:m.sx+n%f*m.step};return inSheet(a)?a:m};
 function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(seasonTile(x,k,X,Y,w,part))return true;if(!tileOK(k))return false;let m=frameOf(TILE_MAP[k],t);
  if(m.variants)m={...m,sx:m.variants[Math.floor(hash(X/T,Y/T)*m.variants.length)]};
- const im=cut(m),h=Math.round(m.sh*part),W=m.sw*PX;x.imageSmoothingEnabled=false;
+ const im=snowTile(k,cut(m)),h=Math.round(m.sh*part),W=m.sw*PX;x.imageSmoothingEnabled=false;
  if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=W)x.drawImage(im,X+a,Y-T+b,W,m.sh*PX);return true}
  const l=Math.round(X+(w-W)/2+(m.dx||0)*PX),y=Math.round(Y-h*PX+(m.dy||0)*PX);
  if(flip){x.save();x.translate(2*l+W,0);x.scale(-1,1)}
