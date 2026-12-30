@@ -66,10 +66,10 @@ async function ready(a){const c=a.c,n=dex(c.id).n;
  if(c.st==='par'&&Math.random()<.25){await playFx('around','spark','',a,a);await say(`${n} est paralysé ! Il ne peut pas attaquer.`);return false}
  return true}
 async function afflict(b,m){if(b.c.st||b.c.hp<=0)return;const k=Object.keys(STATUS).find(k=>STATUS[k].by.includes(m.t));
- if(!k||dex(b.c.id).ts.some(t=>STATUS[k].by.includes(t)||STATUS[k].safe===t)||Math.random()>=STATUS[k].p)return;b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();beep(240,.2);await say(`${dex(b.c.id).n} ${STATUS[k].got}`)}
+ if(!k||dex(b.c.id).ts.some(t=>STATUS[k].by.includes(t)||STATUS[k].safe===t)||Math.random()>=STATUS[k].p)return;b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();son('statut',240,.2);await say(`${dex(b.c.id).n} ${STATUS[k].got}`)}
 // Attaque qui inflige un statut à coup sûr si elle touche, sauf type protégé ou statut déjà présent
 async function inflict(b,m){const k=m.st,s=STATUS[k],n=dex(b.c.id).n;if(b.c.st)return say(`${n} a déjà un statut.`);if(dex(b.c.id).ts.some(t=>s.by.includes(t)||s.safe===t)||!mult(m,b.c))return say(`Aucun effet sur ${n}…`);
- b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();beep(240,.2);await say(`${n} ${s.got}`)}
+ b.c.st=k;if(k==='slp')b.c.sn=1+(Math.random()*3|0);cards();son('statut',240,.2);await say(`${n} ${s.got}`)}
 // Fin de tour : poison et brûlure
 async function suffer(s){const c=s.c,d={psn:10,brn:14}[c.st];if(!d||c.hp<=0)return;c.hp=Math.max(0,c.hp-Math.max(1,Math.floor(maxHp(c)/d)));
  await playFx(c.st==='psn'?'rise':'around',c.st==='psn'?'toxic':'ember','',s,s);cards();beep(180,.12);await say(`${dex(c.id).n} souffre ${c.st==='psn'?'du poison':'de sa brûlure'}.`)}
@@ -98,7 +98,7 @@ const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
-async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);sfx('xp');c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau')){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
+async function gain(c,x){await say(`${dex(c.id).n} gagne ${x} points d’expérience.`);sfx('xp');c.xp+=x;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;sfx('plein');if(!sfx('niveau',{wait:.45})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`)}cards()}
 // Avant l'arrivée de l'adversaire suivant : sa carte est déjà visible, on peut changer sans perdre de tour
 async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c!==B.me.c&&c.hp>0))return;
  for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);if(await choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}])!==1)return;const c=await swap(1);if(c)return enter(c)}}
@@ -113,7 +113,7 @@ async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${
  for(let i=0;i<n;i++){B.lan.g=1;son('touche',360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){B.lan.o=2;sfx('sort');await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say(`Oh non ! ${dex(c.id).n} s’est libéré !`);return false}
  sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;
- if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend au laboratoire.')}return true}
+ if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend dans le PC.')}return true}
 
 function drawBattle(x,W,H,t){const hz=H*.46|0,wide=W>H,fx=W*(wide?.5:.71),fy=hz+(wide?18:34),mx=W*(wide?.17:.27),my=wide?H-46:Math.min(H-58,hz+128),scene=battleScene(B.scene,W,H,[fx|0,fy],[mx|0,my],B.floor);
  const[qx,qy]=shakeXY();if(scene){x.drawImage(scene,0,0);if(qx||qy)x.drawImage(scene,qx,qy);drawTint(x,W,H,.75)}else{

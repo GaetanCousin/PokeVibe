@@ -39,6 +39,7 @@ Puis ouvrir http://localhost:8000
 - `src/poses.js` : dresseurs en pied au début et à la fin des combats
 - `src/betes.js` : créatures visibles sur la carte
 - `src/gens.js` : habitants et dresseurs sur la carte
+- `src/pc.js` : PC, pour gérer les créatures hors de l’équipe
 - `src/cris.js` : cris des créatures
 - `src/effets.js` : effets sonores et jingles (`assets/sons/effets.bin`)
 - `src/saisons.js` : calendrier, décor des quatre saisons (`assets/saisons/decor.png`) et neige sur les toits
