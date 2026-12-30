@@ -205,7 +205,7 @@ function walkTick(dt,t){if(held!==dir0){if(held===null){cruise=walked&&t-press0>
  if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
   if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)son('saut',520,.08)};
    if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y);else thud()}}}
-// under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. La caméra se centre au-dessus
+// under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. Le héros est au centre de l'écran ; en bas de carte, on défile assez pour qu'il ne passe pas sous les commandes
 let under=0;
 // Largeur vue sur la carte, en pixels du jeu (32 par case). Les combats gardent la vue rapprochée
 const VIEWS=[['proche',320,384],['normale',400,480],['large',480,576]],viewW=w=>document.body.classList.contains('fight')?orient.land?340:w>460?384:320:orient.land?Math.round(VIEWS[S?.view??1][1]*w/Math.max(300,$('screen').offsetHeight)):VIEWS[S?.view??1][w>460?2:1]; // en paysage, même échelle qu'en portrait : on voit plus large, pas plus gros
@@ -216,7 +216,7 @@ function size(){const box=$('screen'),d=$('deck'),W=box.offsetWidth,H=box.offset
 function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  if(B&&(document.body.classList.contains('fight'))){drawBattle(cx,W,H,t);return}
  const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=L(mv?mv.x:S.x,S.x)*T,py=L(mv?mv.y:S.y,S.y)*T;
- const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+16-V/2;
+ const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+8-H/2; // +8 : milieu du corps, plus haut que la case
  if(mode==='title')X+=Math.sin(t/5000)*20;
  const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,V); // carte plus petite que l'écran : centrée
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);drawGround(cx,X,Y,W,H);

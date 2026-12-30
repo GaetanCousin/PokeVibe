@@ -34,14 +34,15 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   if(S.nuz){B.me.c.dead=true;save();await say(`Règle Nuzlocke : ${dex(B.me.c.id).n} rejoint le Mémorial.`,1500)}
   if(S.team.some(c=>c.hp>0))await enter(await swap(0));else end='lose';return true};
  const moveOpts=c=>c.mv.map((k,i)=>{const m=MOVES[k],e=m.p?mult(m,B.foe.c):1;return{v:i,off:!c.pp[i],cls:'mv move',tone:TYPES[m.t][1],h:`<b>${typeIcon(m.t)}<span>${m.n}</span></b><small>${typeTag(m.t)}<span class="pp${c.pp[i]<=m.u/4?' few':''}">PP ${c.pp[i]}/${m.u}</span></small><small class="more">${m.p?`Puis. ${m.p}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:(AID[m.fx]||INFLICT[m.st]).replace(' adverse','').replace(' la cible','')}${m.p&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}});
+ let again=false; // le tour d'avant était une attaque : on rouvre directement les capacités (« Retour » ramène au menu)
  while(!end){
   $('bturn').textContent=B.turn=(B.turn||0)+1;await say(`Que doit faire ${dex(B.me.c.id).n} ?`,0);
   // en paysage, les capacités sont déjà sous le menu : un seul appui suffit
-  let act=await choose([['Attaque','atk','a1'],['Sac','bag','a2'],['Équipe','team','a3'],['Fuite','run','a4']].map(([n,v,cls])=>({h:`${uiIcon(v)}${n}`,v,cls})),0,moveOpts(B.me.c).map((o,i)=>({...o,v:{q:i}}))),fast=null;if(act?.q!==undefined){fast=act.q;act='atk'}
+  const open=again&&!orient.land&&B.me.c.pp.some(p=>p);let act=open?'atk':await choose([['Attaque','atk','a1'],['Sac','bag','a2'],['Équipe','team','a3'],['Fuite','run','a4']].map(([n,v,cls])=>({h:`${uiIcon(v)}${n}`,v,cls})),0,moveOpts(B.me.c).map((o,i)=>({...o,v:{q:i}}))),fast=null;if(act?.q!==undefined){fast=act.q;act='atk'}
   let mv=null;
   if(act==='atk'){const c=B.me.c,ms=c.mv;
    if(c.pp.every(p=>!p))mv={n:'Coup d’épaule',t:'x',p:28,a:100};
-   else{const i=await(fast??choose(moveOpts(c),1));if(i===null){B.turn--;continue}c.pp[i]--;mv=MOVES[ms[i]]}
+   else{const asked=fast??choose(moveOpts(c),1);if(open)holdPanel(250);const i=await asked;if(i===null){again=false;B.turn--;continue}c.pp[i]--;mv=MOVES[ms[i]]}
   }else if(act==='bag'){
    // les objets de base sont toujours affichés, les autres seulement si on en a
    const row=(k,off,d)=>({v:k,off,cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),own=k=>S.bag[k]>0||k==='lanterne'||k==='baume';
@@ -52,6 +53,7 @@ async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
   }else if(act==='team'){const c=await swap(1);if(!c){B.turn--;continue}await enter(c)}
   else{if(opt.name){await say('Pas question de fuir une épreuve !');B.turn--;continue}
    if(Math.random()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}
+  again=act==='atk';
   const fm=foeMove(),rush=(mv?.first||0)-(fm.first||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
   for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else await strike(B.foe,B.me,fm);
    if(await ko())break}
