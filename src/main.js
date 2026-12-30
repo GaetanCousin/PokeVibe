@@ -199,8 +199,9 @@ function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*b
  for(let i=boost();i--;)walkTick(dt,t);
  draw(t);requestAnimationFrame(tick)}
 // En vitesse ×5, un appui bref n'avance que d'une case : il faut maintenir pour filer
-let press0=0,dir0=null,walked=false;
-function walkTick(dt,t){if(held!==dir0){dir0=held;press0=held===null?0:t;walked=false}
+// Une fois lancé, on change de direction sans pause, même si le pouce passe un instant par le centre du joystick
+let press0=0,dir0=null,walked=false,free0=-1e9,cruise=false;
+function walkTick(dt,t){if(held!==dir0){if(held===null){cruise=walked&&t-press0>=180;free0=t}else if(dir0===null){if(!cruise||t-free0>350)press0=t}else if(walked&&press0>t-180)press0=t-180;dir0=held;walked=false}
  if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
   if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)son('saut',520,.08)};
    if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y))go(x,y);else thud()}}}
@@ -324,8 +325,10 @@ function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.ran
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
  <h3>Comment l’obtenir</h3><ul class="zones">${S.rand?`<li><span><b>${RANDOM_TEXT}</b><small>Zone sauvage · au niveau prévu dans chaque zone</small></span></li>`:''}${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where}${z.when?', <b>'+z.when+'</b>':''} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
 let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
-function sheet(tab,sel=null){if(tab==='pc')return pcSheet();ficheHome='team';const s=$('body'),row=(c,i,k)=>`<li class="mon${c.hp<=0?' ko':''}"><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)} <em>Niv. ${c.l}</em></b>${bar(c.hp,maxHp(c),hpTone(c.hp/maxHp(c)))}<small>${c.hp<=0?'K.O.':`${c.hp}/${maxHp(c)} PV`} ${statusTag(c)} ${typeTags(c.id)}</small></span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':''}</button></li>`;
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));$('tabh').textContent=TABS[tab][0];$('tabp').textContent=tab==='bag'?coins(S.money):tab==='team'?`${S.team.length} sur 6`:tab==='dex'?`${DEX.filter(c=>known(c.id)===2).length} sur ${DEX.length}`:tab==='badges'?`${S.badges.length} sur ${GYMS.length}`:'';
+// Dernier onglet ouvert : le bouton Sac y revient
+let bagLast='bag';
+function sheet(tab,sel=null){if(tab==='pc')return pcSheet();if(tab!=='opt')bagLast=tab;$('sheet').classList.toggle('solo',tab==='opt');ficheHome='team';const s=$('body'),row=(c,i,k)=>`<li class="mon${c.hp<=0?' ko':''}"><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)} <em>Niv. ${c.l}</em></b>${bar(c.hp,maxHp(c),hpTone(c.hp/maxHp(c)))}<small>${c.hp<=0?'K.O.':`${c.hp}/${maxHp(c)} PV`} ${statusTag(c)} ${typeTags(c.id)}</small></span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':''}</button></li>`;
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));$('tabh').textContent=tab==='opt'?'Options':'Sac';$('tabp').textContent=tab==='bag'?coins(S.money):tab==='team'?`${S.team.length} sur 6`:tab==='dex'?`${DEX.filter(c=>known(c.id)===2).length} sur ${DEX.length}`:tab==='badges'?`${S.badges.length} sur ${GYMS.length}`:'';
  if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul><button data-k="pc" class="topc"><b>PC</b> <small>${S.box.length} sur ${BOX_MAX}</small></button>${S.grave.length?`<h3>Mémorial</h3><p>Tombées au combat. Elles ne peuvent plus être soignées.</p><ul class="grave">${S.grave.map((c,i)=>`<li><button class="open" data-k="mon" data-from="grave" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.lieu}</small>${typeTags(c.id)}</span></button></li>`).join('')}</ul>`:''}`;
  if(tab==='bag')s.innerHTML=bagHTML(sel);
  if(tab==='dex')s.innerHTML=`<ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
@@ -369,7 +372,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const[u,v]=inside(e.target,e),i
  if(k==='full'){S.full=!S.full;sheet(S.full?'dex':'opt')}
  if(k==='hero')return void pickHero().then(h=>{S.hero=h;save();sheet('opt')});
  save()};
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{sfx('onglet');sheet(b.dataset.t)});$('close').onclick=closeMenu;$('menu').onclick=()=>{$('menu').blur();menu()};$('bagb').onclick=()=>{$('bagb').blur();menu('bag')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{sfx('onglet');sheet(b.dataset.t)});$('close').onclick=closeMenu;$('menu').onclick=()=>{$('menu').blur();menu('opt')};$('bagb').onclick=()=>{$('bagb').blur();menu(bagLast)};
 const turboView=()=>{const on=!!S?.turbo;$('turbo').setAttribute('aria-pressed',on);$('turbo').textContent='×'+boost();document.body.classList.toggle('turbo',on);turboView.at=S?.turbo};
 // ×1, ×2, ×5
 $('turbo').onclick=()=>{S.turbo=!S.turbo?2:S.turbo===2?5:false;turboView();if(!S.turbo||!sfx('sonnette'))beep(S.turbo?660+S.turbo*44:440,.08);save();$('turbo').blur()};
@@ -430,7 +433,7 @@ addEventListener('keydown',e=>{if($('prof').hidden&&$('pick').hidden&&!($('modes
  if(!$('tiles').hidden){if(e.code==='Escape')$('tiles').hidden=true;return}KB=true;const d=KM[e.code];
  if(d!==undefined){e.preventDefault();if(mode==='world')held=d;else if(mode==='talk'&&$('msg').querySelector('button')){const b=[...$('msg').querySelectorAll('button')],i=b.indexOf(document.activeElement);b[(i+(d===0||d===3?1:-1)+b.length)%b.length].focus()}else if(mode==='battle'){const b=[...$('panel').querySelectorAll('button:not(:disabled)')].filter(x=>x.offsetParent),i=b.indexOf(document.activeElement);b[(i+[2,-2,-1,1][d]+b.length*2)%b.length]?.focus()}}
  if(e.shiftKey)run=shifted=true;if(e.repeat)return;
- if(e.code==='Escape'||e.code==='Backspace'){if(mode==='menu')closeMenu();else if(B?.back)B.back();else menu()}
+ if(e.code==='Escape'||e.code==='Backspace'){if(mode==='menu')closeMenu();else if(B?.back)B.back();else menu(bagLast)}
  if((e.code==='Enter'||e.code==='Space')&&(mode==='world'||mode==='talk')){e.preventDefault();press()}});
 addEventListener('keyup',e=>{if(KM[e.code]===held)held=null;if(e.key==='Shift'){shifted=false;run=!!S.sprint}});addEventListener('blur',()=>{off();shifted=false;run=!!S?.sprint});
 

@@ -26,7 +26,7 @@ u.ty.wild{background:none;color:#2F7F4E;box-shadow:inset 0 0 0 1.5px #2F7F4E}
 #hud.fold #hudg{justify-self:start;flex:0 0 auto;margin:0;width:44px;padding:0;justify-content:center;border-radius:22px}#hud.fold #hudg span,#hud.fold #hudg i{display:none}
 .land #hud{display:flex;flex-wrap:nowrap;inset:calc(var(--st) + 8px) calc(max(var(--sr),12px) + 54px) auto max(var(--sl),12px)}.land #hudz{margin:0}.land #hud #hudg{order:1;flex:0 1 auto;margin:0 auto 0 0;font-size:14px}.land #hudt{order:2}
 #menu{left:auto;bottom:auto;right:calc(var(--sr) + 12px);top:calc(var(--st) + 10px);transform:none;width:44px;height:44px;z-index:1;background:var(--chrome);border:2px solid var(--card);box-shadow:0 2px 6px rgba(22,71,65,.35)}#menu:active{background:var(--deep)}.land #menu{right:max(var(--sr),12px);top:calc(var(--st) + 8px)}
-.fight #menu,main:has(#title:not([hidden])) #menu{display:none}
+.fight #menu,main:has(#title:not([hidden])) :is(#menu,#turbo){display:none!important}
 #sheet,#store,#learn,#code,#over,#modes,#pick,#prof,#tiles,#slots,#ioshelp{z-index:2}#slots{z-index:3}
 
 /* ---------- Exploration : commandes ---------- */
@@ -104,3 +104,30 @@ li.obj{min-height:58px}li.obj.on{border-bottom:0!important}li.who{display:block;
 @media(prefers-reduced-motion:reduce){.turning main{transition:none}}
 .topc{display:block;width:100%;margin-top:12px}.topc small{font-weight:400}.land #body>.topc{max-width:340px}
 .land #sheet{padding-right:0}.land #sheet header{padding-right:calc(var(--sr) + 12px)}.land #body{padding-right:calc(var(--sr) + 14px)}
+
+/* ---------- Sac : tous les onglets en haut ---------- */
+.port nav{background:var(--chrome);grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 10px 10px}.port nav button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 4px;font-size:14px;border-radius:12px;background:rgba(255,253,247,.12)}.port nav button img{width:18px;height:18px}.port nav [aria-pressed=true]{background:var(--gold)}
+#sheet.solo nav{display:none}.land #sheet.solo{grid-template-columns:0 minmax(0,1fr);background:var(--bg)}.land nav{grid-template-columns:1fr}
+@media(max-width:369px){.port nav button img{display:none}}
+#menu img{width:22px;height:22px}
+/* ---------- Combat : la scène d'abord, des commandes compactes ---------- */
+#bhead,.fight #bhead{position:absolute;border:0;height:auto;padding:0;pointer-events:none}#bhead>*{pointer-events:auto}
+.port.fight main{--dh:calc(126px + var(--sb))}.port.fight #deck{border-top-width:3px;overflow:visible}
+.port.fight #panel{inset:auto 0 0!important;padding:10px 10px calc(var(--sb) + 10px);gap:9px;max-height:56vh;grid-auto-rows:auto}
+.port #panel.root{height:100%;grid-auto-rows:minmax(0,1fr)}.port #panel:not(.root){border-top:3px solid var(--chrome);bottom:0!important}
+.port #panel .a1,.port #panel .a2,.port #panel .a3,.port #panel .a4{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:4px 10px;font-size:16px}.port #panel .ui{width:22px;height:22px}
+.port #panel .move{min-height:54px;padding:5px 9px}.port #panel .move .more{display:flex!important}.port #panel .back{min-height:36px;padding:4px}.port #panel .mv.obj,.port #panel .pic{min-height:54px}
+.port.fight #bhead{inset:calc(var(--st) + 10px) 12px auto auto;width:100px;display:block}.port #gear,.port.fight #turbo,.port.fight #turbo[aria-pressed=true]{top:0;right:0;width:44px;height:44px;min-height:44px;border-radius:50%;background:rgba(255,253,247,.93);border:2px solid var(--chrome);box-shadow:none}.port.fight #turbo,.port.fight #turbo[aria-pressed=true]{top:calc(var(--st) + 10px);right:64px}.port.fight #turbo[aria-pressed=true],.port #gear[aria-expanded=true]{background:var(--gold)}
+.port.fight #bhead b{position:absolute;top:50px;right:0;font-size:13px;color:var(--card);background:rgba(22,71,65,.78);border-radius:10px;padding:5px 10px}
+.port.fight #field:not([hidden]){top:calc(var(--st) + 92px);right:12px;padding:4px 9px}.port #bopt{top:calc(var(--st) + 60px);bottom:auto;right:12px}
+.port.fight #foe{width:58%}.port.fight #msg{inset:auto 10px 9px;min-height:40px;padding:8px 12px}.port.fight #me{bottom:60px}
+/* Paysage : volet étroit, capacités en liste */
+.land{--dw:clamp(214px,27%,270px)}
+.land.fight #bhead{display:flex;right:max(var(--sr),10px);top:calc(var(--st) + 8px);left:auto;width:var(--dw);height:42px;align-items:center;padding:0 92px 0 10px;border-bottom:2px solid var(--line);font-size:13px;inset-inline-end:max(var(--sr),10px);bottom:auto}.land.fight #bhead b{font-size:15px}
+.land #gear{right:6px;top:3px;width:38px;min-height:36px}.land.fight #turbo,.land.fight #turbo[aria-pressed=true]{right:calc(max(var(--sr),10px) + 50px);top:calc(var(--st) + 11px);width:40px;height:36px;min-height:36px;font-size:14px}
+.land.fight #panel{inset:42px 0 0!important;padding:8px;gap:7px}
+.land #panel.root{grid-template-rows:40px 40px minmax(0,1fr)}.land #panel .a1,.land #panel .a2,.land #panel .a3,.land #panel .a4{display:flex;align-items:center;justify-content:center;gap:6px;min-height:0;padding:2px 4px;font-size:13px}.land #panel .ui{width:18px;height:18px}
+.land .quick{grid-template-columns:1fr;gap:6px;padding:6px 5px 8px}.land .quick .move{display:flex;align-items:center;gap:6px;min-height:0!important;padding:3px 8px!important}.land .quick .move b{flex:1;font-size:14px}.land .quick .move small{margin:0;flex-direction:column-reverse;align-items:flex-end!important;gap:1px;line-height:1.15!important}.land .quick .pp{margin:0}
+.land.fight #panel:not(.root){grid-template-columns:1fr;grid-auto-rows:max-content}.land #panel:not(.root) .a2,.land #panel:not(.root) .a3{min-height:48px;font-size:16px}
+.land #bopt{top:calc(var(--st) + 54px);right:max(var(--sr),10px);width:var(--dw);max-height:calc(100% - 70px)}
+#panel .a1:focus-visible{background:var(--chrome);outline:3px solid var(--gold);outline-offset:1px}

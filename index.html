@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#1E5B53"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Lueurs">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=20261230n"><link rel="stylesheet" href="style.css?v=20261230n"><link rel="stylesheet" href="ui.css?v=20261230n"></head><body class="port">
+<link rel="stylesheet" href="tokens.css?v=20261230p"><link rel="stylesheet" href="style.css?v=20261230p"><link rel="stylesheet" href="ui.css?v=20261230p"></head><body class="port">
 <main>
  <section id="screen"><canvas id="cv" aria-label="Écran de jeu"></canvas>
   <div id="foe" class="card"></div><div id="me" class="card"></div><div id="field" hidden></div>
@@ -14,19 +14,19 @@
   <p id="msg" role="status" hidden></p>
   <div id="title"><h1>Lueurs d’Estran</h1><button id="go">Commencer</button><button id="load" hidden></button><button id="restore">J’ai un code de sauvegarde</button><button id="install" hidden>Installer le jeu</button></div>
  </section>
- <button id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+ <button id="menu" aria-label="Options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
  <section id="deck">
   <div id="zone"></div>
   <div id="pad" data-d="" role="group" aria-label="Croix directionnelle"><i class="nub"></i><svg class="u" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="d" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="l" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg><svg class="r" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5 12 8.5l7 7"/></svg></div>
   <div id="ab"><button id="a" aria-label="Agir"><img id="aimi" alt=""><span><b id="aim"></b><small id="aimw"></small></span></button></div>
   <button id="b" aria-pressed="false"><img alt=""><span>Sprint</span></button>
-  <button id="turbo" aria-label="Vitesse du jeu">×1</button>
   <button id="bagb"><img alt=""><span>Sac</span></button>
-  <header id="bhead"><b>Combat <span>· Tour <span id="bturn">1</span></span></b><button id="gear" aria-label="Réglages du combat" aria-expanded="false"></button></header>
-  <div id="bopt" hidden></div>
   <div id="panel"></div>
  </section>
- <section id="sheet" hidden aria-labelledby="tabh"><header><h2 id="tabh"></h2><b id="tabp"></b><button id="close" aria-label="Fermer">✕</button></header><div id="body"></div><nav><button data-t="team"></button><button data-t="bag"></button><button data-t="dex"></button><button data-t="badges"></button><button data-t="opt"></button></nav></section>
+ <button id="turbo" aria-label="Vitesse du jeu">×1</button>
+ <header id="bhead"><b>Tour <span id="bturn">1</span></b><button id="gear" aria-label="Réglages du combat" aria-expanded="false"></button></header>
+ <div id="bopt" hidden></div>
+ <section id="sheet" hidden aria-labelledby="tabh"><header><h2 id="tabh"></h2><b id="tabp"></b><button id="close" aria-label="Fermer">✕</button></header><nav aria-label="Sac"><button data-t="team"></button><button data-t="bag"></button><button data-t="dex"></button><button data-t="badges"></button></nav><div id="body"></div></section>
  <section id="over" hidden aria-labelledby="overt"><h2 id="overt">Fin du défi Nuzlocke</h2><div id="overb"></div><button id="again">Nouvelle partie</button></section>
  <section id="prof" hidden aria-label="Introduction"><canvas id="profc" width="240" height="160"></canvas><p id="proft" role="status"></p><button>Suite</button></section>
  <section id="pick" hidden aria-labelledby="pickt"><h2 id="pickt">Qui es-tu ?</h2><div id="heroes"></div></section>
@@ -42,6 +42,6 @@
    <div><button data-m="-1,0" aria-label="Décaler d’un pixel à gauche">←</button><button data-m="1,0" aria-label="Décaler d’un pixel à droite">→</button><button data-m="0,-1" aria-label="Décaler d’un pixel en haut">↑</button><button data-m="0,1" aria-label="Décaler d’un pixel en bas">↓</button><small>Décaler de 1 px</small></div></footer></section>
 </main>
 <!-- ?v= : à changer à chaque mise à jour, pour que les navigateurs rechargent les fichiers -->
-<script src="src/pokedex151.js?v=20261230n"></script>
-<script src="src/creatures.js?v=20261230n"></script><script src="src/sprites.js?v=20261230n"></script><script src="src/tilesetConfig.js?v=20261230n"></script><script src="src/starter.js?v=20261230n"></script><script src="src/map.js?v=20261230n"></script><script src="src/saisons.js?v=20261230n"></script><script src="src/trainers.js?v=20261230n"></script><script src="src/story.js?v=20261230n"></script><script src="src/quests.js?v=20261230n"></script><script src="src/apres.js?v=20261230n"></script><script src="src/gens.js?v=20261230n"></script><script src="src/betes.js?v=20261230n"></script><script src="src/world.js?v=20261230n"></script><script src="src/ambience.js?v=20261230n"></script><script src="src/fx.js?v=20261230n"></script><script src="src/held.js?v=20261230n"></script><script src="src/poses.js?v=20261230n"></script><script src="src/effets.js?v=20261230n"></script><script src="src/cris.js?v=20261230n"></script><script src="src/attaques.js?v=20261230n"></script><script src="src/anim.js?v=20261230n"></script><script src="src/battle.js?v=20261230n"></script><script src="src/slots.js?v=20261230n"></script><script src="src/icones.js?v=20261230n"></script><script src="src/sac.js?v=20261230n"></script><script src="src/orient.js?v=20261230n"></script><script src="src/main.js?v=20261230n"></script><script src="src/pc.js?v=20261230n"></script><script src="src/hud.js?v=20261230n"></script><script src="src/pwa.js?v=20261230n"></script>
+<script src="src/pokedex151.js?v=20261230p"></script>
+<script src="src/creatures.js?v=20261230p"></script><script src="src/sprites.js?v=20261230p"></script><script src="src/tilesetConfig.js?v=20261230p"></script><script src="src/starter.js?v=20261230p"></script><script src="src/map.js?v=20261230p"></script><script src="src/saisons.js?v=20261230p"></script><script src="src/trainers.js?v=20261230p"></script><script src="src/story.js?v=20261230p"></script><script src="src/quests.js?v=20261230p"></script><script src="src/apres.js?v=20261230p"></script><script src="src/gens.js?v=20261230p"></script><script src="src/betes.js?v=20261230p"></script><script src="src/world.js?v=20261230p"></script><script src="src/ambience.js?v=20261230p"></script><script src="src/fx.js?v=20261230p"></script><script src="src/held.js?v=20261230p"></script><script src="src/poses.js?v=20261230p"></script><script src="src/effets.js?v=20261230p"></script><script src="src/cris.js?v=20261230p"></script><script src="src/attaques.js?v=20261230p"></script><script src="src/anim.js?v=20261230p"></script><script src="src/battle.js?v=20261230p"></script><script src="src/slots.js?v=20261230p"></script><script src="src/icones.js?v=20261230p"></script><script src="src/sac.js?v=20261230p"></script><script src="src/orient.js?v=20261230p"></script><script src="src/main.js?v=20261230p"></script><script src="src/pc.js?v=20261230p"></script><script src="src/hud.js?v=20261230p"></script><script src="src/pwa.js?v=20261230p"></script>
 </body></html>

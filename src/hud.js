@@ -13,7 +13,7 @@ const GLYPH={
  cendres:['...GGG...','.GGGGGGG.','GGGGGGGGG','.........','.G..o..G.','.........','.o.G..G..','...G.o...','.........'],
  toit:['....r....','...rrr...','..rrrrr..','.rrrrrrr.','rrrrrrrrr','.wwwwwww.','.wwnnnww.','.wwnnnww.','.wwnnnww.'],
  grotte:['...GGG...','..GGGGG..','.GGGGGGG.','.GGkkkGG.','GGkkkkkGG','GGkkkkkGG','GGkkkkkGG','GGkkkkkGG','.........']};
-const TABS={team:['Équipe',['..xx.xx..','..xx.xx..','xx.....xx','xx.xxx.xx','..xxxxx..','.xxxxxxx.','.xxxxxxx.','..xx.xx..']],bag:['Sac',['...xxx...','..x...x..','.xxxxxxx.','.xxxxxxx.','xxx.x.xxx','xxxxxxxxx','xxxxxxxxx','.xxxxxxx.']],dex:['Carnet',['.xxxxxxx.','.x.....x.','.x.xxx.x.','.x.....x.','.x.xxx.x.','.x.....x.','.xxxxxxx.','.xxxxxxx.']],badges:['Badges',['...xxx...','..xxxxx..','.xxx.xxx.','.xx...xx.','.xxx.xxx.','..xxxxx..','...xxx...','....x....']],opt:['Options',['.xx......','xxxxxxxxx','.xx......','......xx.','xxxxxxxxx','......xx.','..xx.....','xxxxxxxxx']]};
+const TABS={team:['Équipe',['..xx.xx..','..xx.xx..','xx.....xx','xx.xxx.xx','..xxxxx..','.xxxxxxx.','.xxxxxxx.','..xx.xx..']],bag:['Objets',['...xxx...','..x...x..','.xxxxxxx.','.xxxxxxx.','xxx.x.xxx','xxxxxxxxx','xxxxxxxxx','.xxxxxxx.']],dex:['Pokédex',['.xxxxxxx.','.x.....x.','.x.xxx.x.','.x.....x.','.x.xxx.x.','.x.....x.','.xxxxxxx.','.xxxxxxx.']],badges:['Badges',['...xxx...','..xxxxx..','.xxx.xxx.','.xx...xx.','.xxx.xxx.','..xxxxx..','...xxx...','....x....']],opt:['Options',['.xx......','xxxxxxxxx','.xx......','......xx.','xxxxxxxxx','......xx.','..xx.....','xxxxxxxxx']]};
 const glyphURL={},glyph=k=>glyphURL[k]??=pixIcon(GLYPH[k]);
 const hpTone=p=>p>.5?'#3f9f62':p>.22?'#e0a21d':'#d8483d';
 // Jauge de l'équipe : une barre par place, remplie selon les PV
@@ -35,14 +35,14 @@ function hudTick(){aimTick();const on=S&&S.hud!==false&&(mode==='world'||mode===
 setInterval(()=>{if(S){hudTick();if(turboView.at!==S.turbo)turboView()}},120);
 // Objectif : un appui le replie en pastille, un autre le rouvre
 $('hudg').onclick=()=>{$('hudg').blur();S.fold=!S.fold;sfx('onglet');hudTick()};
-$('hudo').src=uiURL('piece');$('hudq').src=uiURL('quete');$('b').querySelector('img').src=uiURL('sprint');$('bagb').querySelector('img').src=uiURL('bag');$('gear').innerHTML=`<img alt="" src="${uiURL('reglage')}">`;
+$('menu').innerHTML=`<img alt="" src="${uiURL('reglage','#FFFDF7')}">`;$('hudo').src=uiURL('piece');$('hudq').src=uiURL('quete');$('b').querySelector('img').src=uiURL('sprint');$('bagb').querySelector('img').src=uiURL('bag');$('gear').innerHTML=`<img alt="" src="${uiURL('reglage')}">`;
 // Réglages accessibles pendant un combat
 const BOPT=[['snd','Son',['coupé','activé']],['music','Musique',['coupée','activée']],['quick','Combats',['normaux','rapides']],['shift','Changer après un K.O.',['non proposé','proposé']]];
 function battleOpts(){$('bopt').innerHTML=BOPT.map(([k,n,v])=>`<button data-k="${k}" aria-pressed="${!!S[k]}">${n} : ${v[+!!S[k]]}</button>`).join('')+`<button data-k="orient">Orientation : ${ORIENTS[S.orient||'auto']}</button>`}
 $('gear').onclick=()=>{const o=$('bopt');o.hidden=!o.hidden;$('gear').setAttribute('aria-expanded',!o.hidden);sfx('onglet');if(!o.hidden)battleOpts()};
 $('bopt').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(k==='orient')nextOrient();else S[k]=!S[k];sfx('onglet');save();battleOpts()};
 // Raccourcis : le lieu ouvre la Carte Région, l'équipe ouvre l'onglet Équipe
-$('hudz').onclick=()=>{$('hudz').blur();if(mode!=='world'||mv)return;menu('bag');mapSheet()};
+$('hudz').onclick=()=>{$('hudz').blur();if(mode!=='world'||mv)return;bagTab='cles';menu('bag');mapSheet()};
 $('hudt').onclick=()=>{$('hudt').blur();menu('team')};
 // Onglets du menu : icône et nom
 document.querySelectorAll('nav [data-t]').forEach(b=>{const[n,g]=TABS[b.dataset.t];b.innerHTML=`<img alt="" src="${pixIcon(g,'#1E5B53')}">${n}`;b.removeAttribute('style')});
