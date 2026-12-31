@@ -21,7 +21,7 @@ const REMATCH=[
 const wonAgain=i=>S.f['re'+i]||0,rematches=()=>GYMS.filter((g,i)=>wonAgain(i)).length;
 const canRematch=i=>!!S.f.ligue&&S.badges.includes(i)&&S.f['rd'+i]!==today();
 async function rematch(i){const g=GYMS[i],r=REMATCH[i],k=wonAgain(i),l=capped(64+i+k*4);
- if(!canRematch(i))return dialog([`${g.n} : Quel combat ! Laisse-moi souffler. Reviens demain, je serai encore plus fort${/^Championne/.test(g.n)?'e':''}.`]);
+ if(!canRematch(i))return dialog([`${g.n} : Quel combat ! Laisse-moi souffler. Reviens demain, je serai encore plus fort${[1,3,5].includes(i)?'e':''}.`]);
  if(!await ask(`${g.n} : ${k?'Encore une revanche ?':r.say} (niveau ${l})`,[['Combattre',1],['Plus tard',0]]))return;
  const out=await fight(arm(trainerTeam('revanche'+i,squad(r.ids,l)),['plume','baie','plastron','prune','bandeau'].slice(0,r.ids.length-1).concat(r.gift)),{name:g.n,gym:1});
  if(out==='lose')return lost();if(out!=='win')return;
@@ -50,17 +50,17 @@ function crown(){const w=leagueWins()+1;S.f.ligue=1;S.f.lw=w;(S.hall??=[]).unshi
 /* ---------- Le Phare Sans Fin ---------- */
 const PRIZES={10:{pain:1,hyperp:3},20:{fanal:1},30:{noire:1},40:{fanal:1,rappel:5},50:{flamme:1}},prizeOf=n=>PRIZES[n]||{fanal:1,rappel:3};
 const KEEPERS=[
- {n:'Capitaine Corvane',s:'voisine',ids:[53,89,110,142,94,131],say:'Un phare qui ne s’éteint jamais. J’en ai rêvé toute ma vie. Voyons si tu mérites sa lumière.'},
+ {n:'Giovanni',s:'boss',ids:[53,51,112,31,34,115],say:'Je reprends tout depuis le début, étage par étage. Voyons si tu as progressé, toi aussi.'},
  ...[0,1,2,3,4].map(i=>({i})),
- {n:'Brise-Lame',s:'costaud',ids:[62,57,107,106,76,68],say:'J’ai trouvé un vrai travail : je casse les gens qui montent trop haut.'},
- {n:'Fanal',s:'dandy',ids:[101,82,26,135,89,125],say:'Ici, au moins, le courant est gratuit.'}
+ {n:'Ariane',s:'voisine',ids:[24,45,110,94,78,89],say:'La Team Rocket, c’est fini. Alors je m’occupe comme je peux.'},
+ {n:'Amos',s:'dandy',ids:[101,82,26,135,89,125],say:'Ici, au moins, le courant est gratuit.'}
 ];
 const FOLK=['Je monte depuis ce matin. Toi aussi ?','On m’a dit que la vue était belle, plus haut.','Personne ne passe sans combattre. C’est la règle du Phare.','Je vis à cet étage. Enfin, presque.','Compter les marches, j’ai arrêté à mille.','Tu entends la mer ? Moi, je n’entends que ton équipe qui tremble.'];
 const RARE=[144,145,146,150,151],FINALS=()=>DEX.map(c=>c.id).filter(id=>!EVO[id]&&!RARE.includes(id)&&id!==132);
 const KIT_UP=['baie','bandeau','plume','plastron','prune','griffe2','focus','pain'];
 // Adversaire d'un étage : tiré au sort au départ, le même si on recharge la page
 function floorFoe(n){const r=seeded(`phare${S.tw?.k||0}-${n}`),l=55+Math.round(n*.6),take=a=>a.splice(r()*a.length|0,1)[0];
- if(n%10===0){const b=KEEPERS[(n/10-1)%KEEPERS.length],m=b.i===undefined?b:{...LIGUE[b.i],ids:[MASTERS[b.i].more,...LIGUE[b.i].team.map(t=>t[0])],say:MASTERS[b.i].say};return{boss:1,n:m.n,s:m.s,k:m.k||'don',say:m.say,key:(m.n==='Timéa'?'riv':'')+'phare'+n,team:squad(m.ids,l),items:['plume','baie','plastron','bandeau','griffe2','focus'],pay:60}}
+ if(n%10===0){const b=KEEPERS[(n/10-1)%KEEPERS.length],m=b.i===undefined?b:{...LIGUE[b.i],ids:[MASTERS[b.i].more,...LIGUE[b.i].team.map(t=>t[0])],say:MASTERS[b.i].say};return{boss:1,n:m.n,s:m.s,k:m.k||'don',say:m.say,key:(m.n==='Blue'?'riv':'')+'phare'+n,team:squad(m.ids,l),items:['plume','baie','plastron','bandeau','griffe2','focus'],pay:60}}
  const t=TRAINERS[r()*TRAINERS.length|0],five=n%5===0,pool=FINALS(),ids=Array.from({length:five?4:3},()=>take(pool)),kit=[...KIT_UP],has=five?4:n>25?3:n>10?2:0;if(n>30&&n%5===4)ids[2]=RARE[r()*4|0];
  return{n:t.n,s:t.s,k:'don',say:FOLK[r()*FOLK.length|0],key:'phare'+n,team:squad(ids,l),items:Array.from({length:has},()=>take(kit)),pay:five?35:20}}
 const floorNpc=()=>{const n=S?.tw?.n||1,f=floorFoe(n);return{k:f.k,s:f.s,x:5,y:3,d:0,n:f.n,act:'etage'}};

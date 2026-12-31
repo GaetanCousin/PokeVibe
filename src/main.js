@@ -4,10 +4,11 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1'; // clé des sauvegardes : 
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=3; // WORLD : version du monde, à changer si les zones bougent
+const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=4; // WORLD : version du monde, à changer si les zones bougent
 const fresh=()=>({iv31:1,...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,shift:true,shiftOk:1,fine:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
+ if(s.w===3){const o=OLD_AT[s.z];if(o){const[a,b]=AT[s.z],dx=a-o[0]-WX,dy=b-o[1]-WY;s.x+=dx;s.fx+=dx;s.y+=dy;s.fy+=dy}s.w=WORLD} // le sud a été refait : on reste au même endroit de la même zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
  if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero='hero';
@@ -101,17 +102,16 @@ async function speak(n){
  if(n.t)return dialog([`${n.n} : ${n.t}`]);
  if(n.shop){beep(660,.2);return openStore(n.shop)}
  if(n.k==='soin'){S.team.forEach(heal);S.box.forEach(heal);S.heal={z:S.z,x:S.x,y:S.y,d:S.d};save();son('repos',660,.2);return dialog(['Soigneuse : Voilà, toute ton équipe est en pleine forme.','Reviens quand tu veux.'])}
- if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Solveig : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Solveig',gift:151,gl:30})}
- if(n.k==='solveig'&&!S.team.length)return dialog(['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Solveig : Entre donc. Trois créatures t’attendent sur la grande table, et tu peux en emmener une.']);
+ if(n.k==='solveig'&&!S.f.don151&&DEX.every(c=>c.id===151||S.seen[c.id]===2)){await dialog(['Prof. Chen : Les 150 créatures de la région… tu les as toutes apprivoisées !','Il en existe une dernière. Je la garde ici depuis des années, et elle t’attendait.']);return offer({n:'Prof. Chen',gift:151,gl:30})}
+ if(n.k==='solveig'&&!S.team.length)return dialog(['Prof. Chen : Ah, te voilà ! Je suis le Professeur Chen, je dirige ce laboratoire.','Prof. Chen : Entre donc. Trois créatures t’attendent sur la grande table, et tu peux en emmener une.']);
  if(n.k==='solveig'){S.team.forEach(heal);S.box.forEach(heal);if(S.bag.lanterne<3)S.bag.lanterne=6;S.heal=null;save();son('repos',660,.2);
-  return dialog(S.f.met?['Solveig : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Solveig : Ah, te voilà ! Je suis Solveig, je dirige ce laboratoire.','Ton équipe a l’air en forme. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
- if(n.k==='pecheur')return dialog(S.f.n4?['Goulven : Les phares sont tous allumés, ce soir. On dit que c’est grâce à toi.']:S.f.n1&&!S.f.n4?['Goulven : Des Naufrageurs ? Mon grand-père en parlait. Ils allumaient de faux phares pour attirer les bateaux.','Il disait aussi que ces gens-là ont toujours perdu leur propre lumière.']:['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
+  return dialog(S.f.met?['Prof. Chen : Toute ton équipe est requinquée. Et tu as de quoi faire en Poké Balls.']:(S.f.met=1,['Prof. Chen : Ah, te voilà ! Je suis le Professeur Chen, je dirige ce laboratoire.','Ton équipe a l’air en forme. Prends-en soin.','Au nord, des créatures vivent dans les hautes herbes. Affaiblis-les, puis lance une Poké Ball.','Reviens me voir quand ton équipe est fatiguée : je la soigne.']))}
+ if(n.k==='pecheur')return dialog(S.f.n4?['Goulven : La Team Rocket est dissoute ! On en parle jusque sur les bateaux.']:S.f.n1?['Goulven : La Team Rocket ? Ils volent des Pokémon pour les revendre. Ne laisse jamais ton sac sans surveillance.']:['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
- if(S.f.ligue)return dialog(['Timéa : Alors, on s’habitue au titre ? Moi, je m’entraîne. La Ligue sera plus dure la prochaine fois !']);
- if(S.f.win)return dialog(['Timéa : Traverse Jadielle, puis la forêt. La première arène est à Argenta. On se reverra tout en haut !']);
- await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
- const r=await fight(trainerTeam('timea',[[16,5],[4,6]]),{name:'Timéa'});
- if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Jadielle est au nord, puis la Forêt de Jade. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
+ if(S.f.win)return dialog(['Blue : Je m’entraîne. Toi aussi, tu devrais.']);
+ await dialog(['Blue : Hé ! Tu croyais m’échapper ? On n’a toujours pas fait notre premier combat.','Blue : Montre-moi ce que ton équipe a dans le ventre !']);
+ const r=await fight(trainerTeam('timea',[[16,5],[4,6]]),{name:'Blue'});
+ if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Blue : Quoi ? Incroyable ! J’ai pris le mauvais Pokémon !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Blue : Jadielle est au nord, puis la Forêt de Jade. Je serai à Argenta bien avant toi. À plus !']);refreshNpc()}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
 // Les créatures tombées quittent l'équipe pour le Mémorial. S'il ne reste personne, le défi est perdu
@@ -151,8 +151,8 @@ async function challenge(i){const g=GYMS[i];
  await dialog([`${g.n} : ${g.say}`]);
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n,gym:1});
  if(r==='lose')return lost();if(r!=='win')return;
- S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();refreshNpc();son('badge',880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
+ S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;const boss=i===7&&!S.f.n4;if(boss)S.f.n4=1;save();refreshNpc();son('badge',880,.3);
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,...(boss?['Giovanni : Après une telle défaite, je ne peux plus faire face à mes hommes. La Team Rocket est dissoute, à jamais.','Giovanni : Je vais reprendre l’entraînement depuis le début. Nous nous reverrons.']:[]),'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
@@ -161,12 +161,15 @@ async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  return dialog([`${n.n} : ${/^[AEÉIOUY]/.test(c)?"Cet":"Ce"} ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend dans le PC.'])}
 // Personnages qui confient un objet clé
 const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),son('cle',780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
-const KEYS={secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Flûte','Réveille les créatures endormies.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
+const KEYS={passe:['Passe Bateau','Pour monter à bord de L’Océane, à Carmin sur Mer.'],scope:['Scope Sylphe','Révèle la vraie forme des spectres.'],secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Poké Flûte','Réveille les Pokémon endormis.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
 const ACT={
- secateur:n=>give(n,'secateur',['Encore cette haie devant l’arène ? Tiens, prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, touche le bouton d’action.'),
- flute:n=>S.badges.includes(3)?give(n,'flute',['Ce badge… Fougère t’a laissé gagner ? Non, tu l’as mérité.','Voici ma flûte. Même les plus gros dormeurs ouvrent un œil.','Tu reçois la Flûte !'],'Deux gros dormeurs bloquent des routes : la Route 16 et la Route 12.'):dialog([`${n.n} : Je donnerais bien ma flûte à qui saurait impressionner Fougère, la championne d’ici.`]),
+ secateur:n=>give(n,'secateur',['Ooooh… ça tangue… Tu me frottes le dos ? Ah… ça va mieux. Merci, moussaillon !','Tu veux entrer dans l’arène ? Prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, touche le bouton d’action.'),
+ fuji:n=>S.f.flute?dialog([`${n.n} : La flûte est entre de bonnes mains. Reviens nous voir quand tu veux.`]):give(n,'flute',['Tu as le cœur sur la main. Prends donc ma Poké Flûte.','Tu reçois la Poké Flûte !'],''),
+ flute:n=>dialog([`${n.n} : Ma flûte ? Je l’ai offerte à M. Fuji, à Lavanville. Il la joue aux Pokémon qui n’arrivent pas à dormir. Ou à se réveiller.`]),
  planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Parmanie, le chenal mène à l’île volcanique.'),
- collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),son('cle',780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
+ collection:async n=>{if(!S.f.collection){S.f.collection=1;S.bag.lanterne+=10;save();son('cle',780,.2);await dialog([`${n.n} : Salut ! Moi, c’est Léo. Je collectionne les Pokémon les plus rares.`,`${n.n} : On dit que trois oiseaux légendaires se cachent : dans la Centrale, aux Îles Écume et au sommet du Mont Sélénite.`,`${n.n} : Et dans la Caverne Azurée, sur la Route 4, il y aurait un Pokémon… sans pareil.`,'Tu reçois 10 Poké Balls !'])}
+  if(!S.f.passe)return give(n,'passe',['On m’a invité sur L’Océane, à Carmin sur Mer. Les soirées mondaines, très peu pour moi. Vas-y à ma place !','Tu reçois le Passe Bateau !'],'');
+  return dialog([`${n.n} : Mon Pokédex compte 151 cases. Et le tien ?`])},
  dojo:async n=>{const has=[106,107].filter(i=>S.f['don'+i]);if(has.length===2)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
   if(has.length)return S.f.ligue?offer({...n,gift:213-has[0],gl:30}):dialog([`${n.n} : Tu as fait ton choix. Deviens maître de la Ligue, et je te confierai aussi l’autre.`]);
   if(!S.f.dojo){await dialog([`${n.n} : Tu veux apprendre ? Tiens-moi tête.`]);const r=await fight(trainerTeam('dojo',[[106,37],[107,37]]),{name:n.n});if(r==='lose')return lost();if(r!=='win')return;S.f.dojo=1;await dialog([pay([[107,37]],60)])}
@@ -175,10 +178,12 @@ const ACT={
 };
 // Créature unique posée sur la carte. Vaincue, une créature endormie libère le passage ; les autres reviennent
 async function wake(o){const c=dex(o.sp).n;
+ if(o.ghost&&!S.f.scope)return dialog(['Un spectre se dresse devant toi… « Va-t’en… Va-t’en d’ici… »','Tes Pokémon tremblent. Impossible de voir ce que c’est. Il faudrait un appareil spécial, un Scope Sylphe.']);
+ if(o.ghost)await dialog(['Le Scope Sylphe révèle l’identité du spectre !']);
  if(o.sleep&&!S.f.flute)return dialog([`${c} dort profondément et bloque tout le passage.`,'Il faudrait de la musique pour le réveiller.']);
  await dialog(o.sleep?['Tu joues un air de flûte…',`${c} se réveille, de très mauvaise humeur !`]:[`${c} te fixe sans bouger…`]);
  const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':ZONE.kind==='sea'?'eau':'herbe',arrive:'se dresse devant toi',unique:1});if(r==='lose')return lost();
- if(r==='catch'||r==='win'&&o.sleep&&!o.si){S.f[o.id]=1;save();if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
+ if(r==='catch'||r==='win'&&(o.sleep&&!o.si||o.ghost)){S.f[o.id]=1;save();if(o.ghost)await dialog(['L’esprit de la mère Ossatueur s’apaise. Il s’élève et disparaît.']);if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
  else if(r==='win')await dialog([`${c} disparaît. Il reviendra sûrement ici.`])}
 // Ligue : cinq combats d'affilée, la progression repart de zéro si on sort ou si on perd
 async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
@@ -192,7 +197,7 @@ function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return
 function travel(e){const from=ZONE?.kind;if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();if(!e.mute)doorSound(from,ZONE.kind);save()}
 async function fish(){son('peche',300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
  const c=rollWild('water');if(await fight([c],{lieu:'peche'})==='lose')await lost()}
-async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Solveig'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
+async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Prof. Chen'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
 async function step(){save();const c=map[S.y][S.x],sea=c==='w',foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe'})==='lose')await lost()}
@@ -237,11 +242,11 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
  const seen=(o,m=1)=>o.x+(o.w||1)+m>=x0&&o.x-m<=x1&&o.y+(o.h||1)>=y0&&o.y<=y1+7; // seulement ce qui peut être à l'écran
  for(let r=Math.max(0,y0);r<=y1+2&&r<MH;r++)for(const[i,j,w,k]of TREES[r])if(i+w>=x0&&i<=x1+1)E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T,w*T)||cx.drawImage(snowArt(PINE[(i*3+j)%2]),i*T-4,j*T-28)]);
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
- for(const b of BUILD)if(seen(b))E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(snowArt(GYMPIC[b.col]),b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='big'?cx.drawImage(snowArt(bigArt(b.w,b.h,b.art)),b.x*T,b.y*T-16):b.k==='lab'?cx.drawImage(snowArt(LAB),(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(snowArt(HOUSE[b.c]),(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
+ for(const b of BUILD)if(seen(b))E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(snowArt(GYMPIC[b.col]),b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='ship'?cx.drawImage(SHIP,b.x*T,b.y*T-18):b.k==='big'?cx.drawImage(snowArt(bigArt(b.w,b.h,b.art)),b.x*T,b.y*T-16):b.k==='lab'?cx.drawImage(snowArt(LAB),(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(snowArt(HOUSE[b.c]),(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
  for(const[i,j,d]of POSTS){if(!seen({x:i,y:j},3))continue;for(const k of[-1,2]){const X=(d==='v'?i+k:i)*T,Y=(d==='v'?j:j+k)*T;E.push([Y+T,()=>{cx.fillStyle='#2b2838';cx.fillRect(X+1,Y-22,30,52);cx.fillStyle='#e8e2d2';cx.fillRect(X+4,Y-10,24,37);cx.fillStyle='#4f6fa8';cx.fillRect(X-1,Y-26,34,14);cx.fillStyle='#8fd0e8';cx.fillRect(X+9,Y-4,14,12)}])}
   if(d==='v')E.push([j*T+T+.4,()=>{cx.fillStyle='#2b2838';cx.fillRect(i*T-4,j*T-42,T*2+8,18);cx.fillStyle='#4f6fa8';cx.fillRect(i*T-4,j*T-40,T*2+8,13);cx.fillStyle='#ffdc6a';cx.fillRect(i*T+T-10,j*T-37,20,7)}])}
  for(const o of THING)if(!seen(o))continue;else if(o.k==='starter'){if(S.f.start!==o.i+1)E.push([o.y*T+T+.5,()=>{if(!picOK())cx.drawImage(BOX,o.x*T,o.y*T);const Y=o.y*T-(picOK()?12:14)+(S.f.start?0:Math.max(0,Math.sin(t/260-o.i*.9))*-3|0);tile(cx,'ball',o.x*T,Y+T)||cx.drawImage(STARTBALL,o.x*T+6,Y+8)}])}else if(o.k==='barrier'&&!taken(o))E.push([o.y*T+T,()=>{for(let n=0;n<8;n++){cx.fillStyle=n%2?'#fff3d9':'#d8483d';cx.fillRect(o.x*T+n*8,o.y*T+10,8,9)}cx.fillStyle='#2b2838';cx.fillRect(o.x*T,o.y*T+19,T*2,2);cx.fillRect(o.x*T,o.y*T+6,5,22);cx.fillRect(o.x*T+T*2-5,o.y*T+6,5,22)}]);
-  else if(o.k==='boss'&&!taken(o))E.push([o.y*T+T,()=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(o.x*T+T,o.y*T+27,26,7,0,0,7);cx.fill();if(!drawWild(cx,o,t))cx.drawImage(creature(o.sp,false),o.x*T,o.y*T-34+(o.sleep?0:Math.sin(t/400)*2|0),64,64)}]);
+  else if(o.k==='boss'&&!taken(o))E.push([o.y*T+T,()=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(o.x*T+T,o.y*T+27,26,7,0,0,7);cx.fill();if(o.ghost&&!S.f.scope)return void drawGhost(cx,o.x*T,o.y*T,t);if(!drawWild(cx,o,t))cx.drawImage(creature(o.sp,false),o.x*T,o.y*T-34+(o.sleep?0:Math.sin(t/400)*2|0),64,64)}]);
  for(const o of THING)if(seen(o)&&!taken(o)&&!['barrier','boss','starter'].includes(o.k)&&!(o.hid&&picOK()))E.push([o.y*T+T+(o.k==='chest'?.6:0),()=>tile(cx,o.pic||(o.k==='sign'?'sign':'ball'),o.x*T,o.y*T+T,(o.w||1)*T)||cx.drawImage(o.k==='deco'||o.k==='cut'?BOX:o.k==='sign'?SIGN:CHEST[0],o.x*T,o.y*T)]); // objets devant les hautes herbes
  for(const n of NPC)if(seen(n)){let nx=n.x*T,ny=n.y*T,step=0;const m=n.from;if(m){const q=m.ms?(performance.now()-m.t)/m.ms:1;if(q>=1)n.from=null;else{nx=((m.x+(n.x-m.x)*q)*T)|0;ny=((m.y+(n.y-m.y)*q)*T)|0;step=[1,0,2,0][(t/95|0)%4]}}
   E.push([ny+T,()=>{sh(nx,ny);if(n.k==='bete')return drawPet(cx,n,nx,ny,performance.now());drawPerson(cx,n,n.d,step,nx,ny);if(n.alert){const u=Math.min(1,(performance.now()-n.alert)/120),Y=ny-44-u*6|0;cx.fillStyle='#241f3a';cx.fillRect(nx+5,Y,22,26);cx.fillStyle='#fff3d9';cx.fillRect(nx+7,Y+2,18,22);cx.fillStyle='#d8483d';cx.fillRect(nx+14,Y+5,4,10);cx.fillRect(nx+14,Y+17,4,4)}
@@ -274,7 +279,9 @@ $('again').onclick=()=>newGame();
 function resume(s,n,over){if(mode!=='title')save();if(over)store(l=>{const now=l.getItem(slotKey(n));if(now){l.setItem(OLD,now);l.setItem(OLD+'-n',n)}});
  setSlot(n);HAS=true;closeSlots();S=s;place();$('code').hidden=$('title').hidden=$('sheet').hidden=$('over').hidden=true;mv=null;held=null;mode='world';document.activeElement?.blur();save();beep(780,.2);if(S.over)gameOver()}
 // Prépare la carte de la partie S, et revient au village si la position n'est plus valable
-function place(){loadZone(S.z);if(S.nuz)bury();if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}else if(bg===null){S.z=regionAt(S.x,S.y);ZONE=ZONES[S.z];ZONE.id=S.z}}
+// Position devenue impossible (carte modifiée) : la case libre la plus proche, dans la même zone
+function unstick(){if(!outdoor(S.z))return;for(let r=1;r<20;r++)for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const x=S.x+a,y=S.y+b;if(Math.max(Math.abs(a),Math.abs(b))===r&&map[y]?.[x]&&'gpsd'.includes(map[y][x])&&regionAt(x,y)===S.z&&!blocked(x,y))return Object.assign(S,{x,y,fx:x,fy:y})}}
+function place(){loadZone(S.z);if(S.nuz)bury();if(blocked(S.x,S.y))unstick();if(blocked(S.x,S.y)){loadZone('village');Object.assign(S,HOMEPOS)}else if(bg===null){S.z=regionAt(S.x,S.y);ZONE=ZONES[S.z];ZONE.id=S.z}}
 async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('codego'),tell=t=>msg.textContent=t;$('codeh').textContent=importing?'Restaurer une partie':'Ton code de sauvegarde';box.readOnly=!importing;box.value='';box.placeholder=importing?'Colle ton code ici':'';let ready=null;
  const idle=()=>{ready=null;go.textContent=importing?'Vérifier le code':'Copier le code'};idle();tell(importing?'Colle le code en entier, il commence par PV.':'Garde-le dans une note ou envoie-le-toi. Il contient ta partie telle qu’elle est maintenant.');
  $('codep').hidden=!importing||!navigator.clipboard?.readText;$('code').hidden=false;box.oninput=idle;$('codex').onclick=()=>$('code').hidden=true;
