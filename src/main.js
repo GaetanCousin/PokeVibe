@@ -213,7 +213,8 @@ const VIEWS=[['proche',320,384],['normale',400,480],['large',480,576]],viewW=w=>
 function size(){const box=$('screen'),d=$('deck'),W=box.offsetWidth,H=box.offsetHeight;if(!W)return;const want=viewW(W),dpr=devicePixelRatio||1,n=Math.max(1,Math.round(W*dpr/want)),snap=Math.abs(W*dpr/n-want)/want<=.16,px=snap?n/dpr:W/want,w=Math.ceil(W/px-.01),h=Math.max(160,Math.ceil(H/px-.01));
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.style.width=w*px+'px';cv.style.height=h*px+'px';
  under=!orient.land&&!document.body.classList.contains('fight')&&d.offsetHeight?Math.max(0,Math.round((box.offsetTop+H-d.offsetTop-24)/px)):0;if(S&&map)draw(last)}
-function draw(t){const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
+function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration animée couvre tout (accueil.js)
+ const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  if(B&&(document.body.classList.contains('fight'))){drawBattle(cx,W,H,t);return}
  const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=L(mv?mv.x:S.x,S.x)*T,py=L(mv?mv.y:S.y,S.y)*T;
  const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+8-H/2; // +8 : milieu du corps, plus haut que la case
