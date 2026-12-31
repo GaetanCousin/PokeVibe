@@ -3,8 +3,8 @@
 /* Position du coin haut-gauche de chaque zone, en cases. Deux zones voisines se touchent, sauf si un chemin les relie */
 const AT={cap:[6,-138],r25:[34,-138],
  v2:[-138,-110],r3:[-110,-108],mont1:[-74,-110],mont2:[-50,-110],r4:[-26,-108],v3:[4,-110],r9:[34,-108],r10:[64,-100],
- plateau:[-164,-70],foret:[-139,-84],r5:[6,-84],
- finale:[-164,-48],r2:[-136,-52],r16:[-83,-57],v6:[-59,-60],r7:[-23,-57],v4:[1,-62],r8:[35,-57],lav:[61,-60],
+ plateau:[-164,-116],foret:[-139,-84],r5:[6,-84],
+ finale:[-164,-94],r23:[-165,-68],r2:[-136,-52],r16:[-83,-57],v6:[-59,-60],r7:[-23,-57],v4:[1,-62],r8:[35,-57],lav:[61,-60],
  r22:[-166,-22],v1:[-138,-24],piste:[-81,-35],r6:[6,-30],cote:[63,-32],
  r1:[-136,2],v5:[3,0],r11:[36,4],r13:[64,12],parc:[-34,8],
  village:[-139,32],r14:[60,34],r15:[28,44],v7:[-14,40],r18:[-56,42],
@@ -17,6 +17,8 @@ let WORLDMAP=null;
 const bump=(x,y,s,k=0)=>{const u=x/s,v=y/s,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,q=t=>t*t*(3-2*t),h=(a,b)=>hash(a+k*31,b+k*17);
  return(h(i,j)*(1-q(f))+h(i+1,j)*q(f))*(1-q(g))+(h(i,j+1)*(1-q(f))+h(i+1,j+1)*q(f))*q(g)};
 // Anciennes places, pour retrouver sa position dans une partie d'avant le nouveau sud (version 3 du monde)
+// Avant la Route 23 (version 5), la Route Victoire et le Plateau étaient 46 cases plus bas
+const R23_UP=46;
 const OLD_AT={r10:[64,-86],v5:[61,-60],v7:[0,0],parc:[-30,-31]};
 // Terres du sud, de la Route 18 à la Route 13. Entre Carmin sur Mer et Parmanie s'ouvre une baie
 const south=(x,y,n)=>x>-58+n&&x<94+n&&y>6+n*.5&&y<66+n*.6&&!(x>-3+n*.4&&x<57+n*.4&&y>23+n*.3&&y<41+n*.3);

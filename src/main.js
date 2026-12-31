@@ -4,12 +4,13 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1'; // clé des sauvegardes : 
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=240,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=5; // WORLD : version du monde, à changer si les zones bougent
+const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=6; // WORLD : version du monde, à changer si les zones bougent
 const fresh=()=>({iv31:1,...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},pen:[],eggs:[],nid:0,play:0,f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,shift:true,shiftOk:1,fine:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
- if(s.w===3){const o=OLD_AT[s.z];if(o){const[a,b]=AT[s.z],dx=a-o[0]-WX,dy=b-o[1]-WY;s.x+=dx;s.fx+=dx;s.y+=dy;s.fy+=dy}s.w=WORLD} // le sud a été refait : on reste au même endroit de la même zone
+ if(s.w===3){const o=OLD_AT[s.z];if(o){const[a,b]=AT[s.z],dx=a-o[0]-WX,dy=b-o[1]-WY;s.x+=dx;s.fx+=dx;s.y+=dy;s.fy+=dy}s.w=5} // le sud a été refait : on reste au même endroit de la même zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
+ if(s.w===5){if(['finale','plateau'].includes(s.z)){s.y-=R23_UP;s.fy-=R23_UP}s.w=WORLD}
  if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
  if(!HEROES[s.hero])s.hero=s.hero==='maud'?'leaf':'hero';
  s.hud??=true;s.quick??=false;s.turbo=s.turbo===true?5:[2,5].includes(s.turbo)?s.turbo:false;s.shift??=true;if(!s.shiftOk){s.shift=true;s.shiftOk=1} // remis en route une fois : il a pu être coupé par mégarde

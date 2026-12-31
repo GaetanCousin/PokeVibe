@@ -161,11 +161,17 @@ const ZONES={
   plan(){frame();P([13,0,2,26],[0,12,15,2],[13,10,9,2],[20,9,1,1],[13,15,7,1],[6,20,8,1]);rect(17,18,7,4,'w');scatter(40,()=>'f')},
   build:[soinB(4,17),shopB(17,12),gymB(8,17,4,{lock:7}),homeB('grise',4,5,2)],
   npc:[npc('petite','blond',10,15,3,'Habitant','L’arène d’ici n’ouvre qu’aux porteurs de sept badges. Commence par la Forêt, au nord.')]},
- r22:{name:'Route 22',g:[1,7],kind:'route',size:[28,22],links:{e:'v1',n:'finale'},
+ r22:{name:'Route 22',g:[1,7],kind:'route',size:[28,22],links:{e:'v1',n:'r23'},
   plan(){frame();rect(2,4,24,1,'t');road([[26,10],[13,10],[13,0]]);rect(4,6,7,5,'h','g');rect(17,12,7,5,'h','g');rect(4,13,8,1,'l','g');rect(18,7,6,1,'l','g');scatter(25,()=>'f')},
-  posts:[[13,4,'v']],npc:[guard(16,6,'Seuls les porteurs des huit badges passent. Derrière, c’est la Route Victoire.')],
-  thing:[barrier(13,4,8,'Barrière fermée. Il faut les huit badges pour aller à la Ligue.'),sign(20,9,'ROUTE 22. Au nord : la Route Victoire et le Plateau Indigo.'),chest('w4',4,18,'baume',3)]},
- finale:{name:'Route Victoire',g:[1,4],kind:'cave',set:'Green',links:{s:'r22',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
+  posts:[[13,4,'v']],npc:[guard(16,6,'Le Badge Roche suffit pour passer ici. Plus haut, sur la Route 23, chaque garde en demande un de plus.')],
+  thing:[barrier(13,4,1,'Barrière fermée. Il faut un badge pour entrer sur la Route 23.'),sign(20,9,'ROUTE 22. Au nord : la Route 23, la Route Victoire et le Plateau Indigo.'),chest('w4',4,18,'baume',3)]},
+ // Sept contrôles de badges, du deuxième au huitième, dont deux sur l'eau
+ r23:{name:'Route 23',g:[1,6],kind:'route',rock:1,size:[26,46],links:{s:'r22',n:'finale'},
+  plan(){frame();for(const y of[42,38,34,15,6])rect(2,y,22,1,'t');rect(2,21,22,11,'w');rect(2,20,22,1,'s');rect(2,32,22,1,'s');for(const y of[24,28])rect(2,y,22,1,'r');rect(12,24,2,1,'w');rect(12,28,2,1,'w');P([12,0,2,21],[12,32,2,14]);
+   rect(3,16,8,4,'h');rect(15,16,8,4,'h');rect(3,8,7,6,'h');rect(16,8,7,6,'h');rect(4,35,6,3,'h');scatter(30,()=>'f')},
+  npc:[[42,2],[38,3],[34,4],[28,5],[24,6],[15,7],[6,8]].map(([y,n],i)=>npc('don',i===3||i===4?'nageur':'police',i===3||i===4?11:14,y+1,i===3||i===4?3:2,'Garde',`${n} badges pour passer ici. ${['Les règles de la Ligue sont les mêmes pour tout le monde.','Tu avances bien. Continue !','Après moi, il faudra nager.','Je garde ce passage à la nage. Oui, toute la journée.','Encore un effort, la rive est toute proche.','Plus que deux contrôles, celui-ci compris.','Derrière moi, la Route Victoire. Bonne chance !'][i]}`)),
+  thing:[...[[42,2],[38,3],[34,4],[28,5],[24,6],[15,7],[6,8]].map(([y,n])=>barrier(12,y,n,`Contrôle des badges. Il en faut ${n} pour passer.`)),sign(15,4,'ROUTE 23. Au nord, la Route Victoire, puis le Plateau Indigo.'),chest('r23a',22,10,'guerison',1),chest('r23b',3,18,'hyperb',2),chest('r23c',22,36,'huilemax',1)]},
+ finale:{name:'Route Victoire',g:[1,4],kind:'cave',set:'Green',links:{s:'r23',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
  plateau:{name:'Plateau Indigo',g:[1,1],kind:'town',size:[24,22],links:{s:'finale'},
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},
   build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2',v:'plateau'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
@@ -348,7 +354,7 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';
  for(const b of BUILD){const m=TILE_MAP[buildingTile(b)];if(m?.door!==undefined){b.x=b.door[0]-m.door;b.w=Math.ceil(m.sw*PX/T)} // l'emprise suit le modèle
   rect(b.x,b.y,b.w,b.h,b.sea?'w':'g');const[x,y]=b.door;if(!b.sea)map[y+1][x]=floor(map[y+1][x])}
- for(const o of[...NPC,...THING]){if(/^nageu/.test(o.s))continue; // les nageurs restent dans l'eau
+ for(const o of[...NPC,...THING]){if(/^nageu/.test(o.s)||o.k==='barrier'&&map[o.y][o.x]==='w')continue; // les nageurs restent dans l'eau, les barrières flottantes aussi
   map[o.y][o.x]=o.k==='pecheur'&&!o.tr?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
  if(ZONE.kind==='cave')for(const w of ZONE.warps||[])for(const k of[-1,0,1])map[w.y][w.x+k]='c';
 }
