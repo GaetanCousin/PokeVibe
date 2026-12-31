@@ -213,3 +213,4 @@ li.obj>.it{object-fit:contain}
 .land #sheet.solo #body{grid-column:1/-1;padding-left:max(var(--sl),16px)}.land #body .opts{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .seg{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#body .seg button{font-size:13px;letter-spacing:-.01em}
 #body ul.where{margin:0;padding:0 14px 8px;list-style:none}#body ul.where li{display:block;padding:8px 0}#body ul.where small{display:block}
+.land.fight #panel:not(.root){grid-template-rows:none!important;grid-auto-rows:max-content}

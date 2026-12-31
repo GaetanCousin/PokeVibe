@@ -9,77 +9,20 @@ for(const k in CHART){const o=EFF[TYPE_KEY[k]]={};CHART[k].forEach((l,i)=>{for(c
 // Efficacité d'un type d'attaque sur une espèce : les deux types se multiplient (de 0 à 4)
 const effect=(t,id)=>dex(id).ts.reduce((p,d)=>p*(EFF[t]?.[d]??1),1);
 
-// Attaques
-const MOVES={
- bec:{n:'Vive-Attaque',t:'normal',p:40,a:100,u:25,first:1},arc:{n:'Éclair',t:'foudre',p:45,a:100,u:20},herisse:{n:'Rugissement',t:'normal',p:0,a:100,u:15,fx:'atk+'},eclat:{n:'Tonnerre',t:'foudre',p:70,a:85,u:10},
- roulade:{n:'Charge',t:'normal',p:40,a:100,u:25},vrille:{n:'Fouet Lianes',t:'seve',p:45,a:100,u:20},ecorce:{n:'Armure',t:'normal',p:0,a:100,u:15,fx:'def+'},rosee:{n:'Synthèse',t:'seve',p:0,a:100,u:5,fx:'heal'},
- griffe:{n:'Griffe',t:'normal',p:40,a:100,u:25},tison:{n:'Flammèche',t:'braise',p:45,a:100,u:20},cendre:{n:'Brouillard',t:'normal',p:0,a:100,u:15,fx:'def-'},brasier:{n:'Lance-Flammes',t:'braise',p:70,a:85,u:10},
- clapot:{n:'Pistolet à O',t:'maree',p:45,a:100,u:20},corail:{n:'Morsure',t:'tenebres',p:45,a:95,u:18},plonge:{n:'Hydrocanon',t:'maree',p:70,a:82,u:8},lustre:{n:'Repli',t:'maree',p:0,a:100,u:15,fx:'def+'},
- pince:{n:'Jet-Pierres',t:'roche',p:45,a:95,u:20},eboulis:{n:'Éboulement',t:'roche',p:65,a:85,u:10},carapace:{n:'Boul’Armure',t:'normal',p:0,a:100,u:15,fx:'def+'},
- souffle:{n:'Tornade',t:'vent',p:40,a:100,u:25},graines:{n:'Tranch’Herbe',t:'seve',p:45,a:95,u:18},essor:{n:'Hâte',t:'psy',p:0,a:100,u:15,fx:'atk+'},
- lueur:{n:'Écras’Face',t:'normal',p:40,a:100,u:25},bave:{n:'Charme',t:'brume',p:0,a:100,u:15,fx:'def-'},songe:{n:'Métronome',t:'normal',p:65,a:85,u:10},
- poudre:{n:'Danse Flammes',t:'braise',p:45,a:95,u:18},
- massif:{n:'Coup Massif',t:'normal',p:70,a:85,u:10},solaire:{n:'Rayon Solaire',t:'seve',p:70,a:85,u:10},lameair:{n:'Lame d’Air',t:'vent',p:65,a:88,u:12},
- givre:{n:'Poudreuse',t:'glace',p:45,a:100,u:20},glacial:{n:'Rayon Glacé',t:'glace',p:70,a:85,u:10},paume:{n:'Coup de Paume',t:'combat',p:45,a:100,u:20},pied:{n:'Pied Tournant',t:'combat',p:70,a:85,u:10},
- dard:{n:'Dard Toxique',t:'poison',p:45,a:100,u:20},acide:{n:'Jet d’Acide',t:'poison',p:70,a:85,u:10},boue:{n:'Jet de Boue',t:'sol',p:45,a:95,u:20},secousse:{n:'Secousse',t:'sol',p:70,a:88,u:10},
- onde:{n:'Onde Mentale',t:'psy',p:45,a:100,u:20},choc:{n:'Choc Psychique',t:'psy',p:70,a:85,u:10},piqure:{n:'Piqûre',t:'insecte',p:45,a:100,u:20},elytre:{n:'Élytres Croisés',t:'insecte',p:70,a:85,u:10},
- hantise:{n:'Souffle Spectral',t:'spectre',p:45,a:100,u:20},ombre:{n:'Sphère d’Ombre',t:'spectre',p:70,a:85,u:10},drake:{n:'Souffle de Dragon',t:'dragon',p:45,a:100,u:20},serre:{n:'Serres de Dragon',t:'dragon',p:70,a:85,u:10},
- machoire:{n:'Mâchoire Sombre',t:'tenebres',p:70,a:85,u:10},fer:{n:'Griffe de Fer',t:'acier',p:45,a:100,u:20},metal:{n:'Rayon Métal',t:'acier',p:70,a:85,u:10},feerie:{n:'Brise Féerique',t:'brume',p:45,a:100,u:20},lunaire:{n:'Éclat Lunaire',t:'brume',p:70,a:85,u:10},
- /* Apprises en montant de niveau. crit : critiques fréquents, drain : rend la moitié des dégâts, recoil : blesse le lanceur, first : frappe en premier, st : inflige un statut */
- tranche:{n:'Tranche',t:'normal',p:58,a:95,u:15,crit:1},assaut:{n:'Assaut Final',t:'normal',p:100,a:85,u:5,recoil:1},
- roue:{n:'Roue de Feu',t:'braise',p:58,a:95,u:15},deflag:{n:'Déflagration',t:'braise',p:95,a:75,u:5},
- vague:{n:'Vague Vive',t:'maree',p:58,a:95,u:15},raz:{n:'Raz-de-Marée',t:'maree',p:95,a:75,u:5},
- racine:{n:'Racines Voraces',t:'seve',p:52,a:95,u:12,drain:1},tempete:{n:'Tempête de Feuilles',t:'seve',p:95,a:75,u:5},
- decharge:{n:'Décharge',t:'foudre',p:58,a:95,u:15},ciel:{n:'Colère du Ciel',t:'foudre',p:95,a:75,u:5},
- crocgel:{n:'Crocs Gelés',t:'glace',p:58,a:95,u:15},blizzard:{n:'Grand Blizzard',t:'glace',p:95,a:75,u:5},
- duo:{n:'Double Poing',t:'combat',p:58,a:95,u:15},poing:{n:'Poing Ultime',t:'combat',p:100,a:85,u:5,recoil:1},
- croc:{n:'Morsure Acide',t:'poison',p:58,a:95,u:15},nappe:{n:'Nappe Toxique',t:'poison',p:95,a:75,u:5},
- tunnel:{n:'Tunnel',t:'sol',p:58,a:95,u:15},seisme:{n:'Grand Séisme',t:'sol',p:95,a:75,u:5},
- pique:{n:'Piqué',t:'vent',p:52,a:95,u:12,first:1},ouragan:{n:'Ouragan',t:'vent',p:95,a:75,u:5},
- reve:{n:'Rêve Perçant',t:'psy',p:52,a:95,u:12,drain:1},esprit:{n:'Tempête Mentale',t:'psy',p:95,a:75,u:5},
- dard2:{n:'Suce-Sève',t:'insecte',p:52,a:95,u:12,drain:1},essaim:{n:'Essaim Royal',t:'insecte',p:95,a:75,u:5},
- lame:{n:'Roc Tranchant',t:'roche',p:58,a:92,u:15,crit:1},roc:{n:'Chute de Montagne',t:'roche',p:95,a:75,u:5},
- griffombre:{n:'Griffe d’Ombre',t:'spectre',p:58,a:95,u:15,crit:1},nuit:{n:'Nuit sans Fin',t:'spectre',p:95,a:75,u:5},
- queue:{n:'Queue de Dragon',t:'dragon',p:58,a:95,u:15},colere:{n:'Colère du Dragon',t:'dragon',p:95,a:75,u:5},
- basse:{n:'Coup Bas',t:'tenebres',p:52,a:95,u:12,first:1},eclipse:{n:'Éclipse',t:'tenebres',p:95,a:75,u:5},
- acier:{n:'Poing d’Acier',t:'acier',p:58,a:95,u:15},titan:{n:'Marteau Titan',t:'acier',p:100,a:85,u:5,recoil:1},
- baiser:{n:'Baiser Voleur',t:'brume',p:52,a:95,u:12,drain:1},aurore:{n:'Aurore Féerique',t:'brume',p:95,a:75,u:5},
- spore:{n:'Poudre Dodo',t:'seve',p:0,a:70,u:10,st:'slp'},toxine:{n:'Toxine',t:'poison',p:0,a:90,u:10,st:'psn'},fige:{n:'Onde Statique',t:'foudre',p:0,a:90,u:10,st:'par'},follet:{n:'Feu Follet',t:'braise',p:0,a:85,u:10,st:'brn'},
- /* Seulement par CT ou CS */
- tombero:{n:'Tomberoche',t:'roche',p:50,a:95,u:15},vibraqua:{n:'Vibraqua',t:'maree',p:60,a:100,u:15},gigasang:{n:'Giga-Sangsue',t:'seve',p:62,a:100,u:10,drain:1},bombe:{n:'Bomb-Beurk',t:'poison',p:76,a:95,u:10},psyko:{n:'Psyko',t:'psy',p:78,a:95,u:10},
- meteores:{n:'Météores',t:'normal',p:52,a:100,u:20},casse:{n:'Casse-Brique',t:'combat',p:62,a:100,u:15},aeropik:{n:'Aéropique',t:'vent',p:60,a:100,u:20},laser:{n:'Ultralaser',t:'normal',p:115,a:75,u:5},
- coupe:{n:'Coupe',t:'normal',p:50,a:95,u:30},vol:{n:'Vol',t:'vent',p:70,a:95,u:15},surf:{n:'Surf',t:'maree',p:74,a:100,u:15},force:{n:'Force',t:'normal',p:68,a:100,u:15},flash:{n:'Flash',t:'normal',p:0,a:95,u:20,fx:'def-'}
-};
-// Pour chaque type : attaque légère, attaque puissante, attaque de soutien
-const KIT={normal:['corail','massif','herisse'],braise:['tison','brasier','cendre'],maree:['clapot','plonge','lustre'],seve:['vrille','solaire','rosee'],foudre:['arc','eclat','herisse'],glace:['givre','glacial','ecorce'],combat:['paume','pied','essor'],poison:['dard','acide','cendre'],sol:['boue','secousse','ecorce'],vent:['souffle','lameair','essor'],psy:['onde','choc','essor'],insecte:['piqure','elytre','ecorce'],roche:['pince','eboulis','carapace'],spectre:['hantise','ombre','cendre'],dragon:['drake','serre','essor'],tenebres:['corail','machoire','cendre'],acier:['fer','metal','carapace'],brume:['feerie','lunaire','bave']};
-
-// Moyenne et ultime de chaque type, et type de complément des espèces à type unique
-const KIT2={normal:['tranche','assaut'],braise:['roue','deflag'],maree:['vague','raz'],seve:['racine','tempete'],foudre:['decharge','ciel'],glace:['crocgel','blizzard'],combat:['duo','poing'],poison:['croc','nappe'],sol:['tunnel','seisme'],vent:['pique','ouragan'],psy:['reve','esprit'],insecte:['dard2','essaim'],roche:['lame','roc'],spectre:['griffombre','nuit'],dragon:['queue','colere'],tenebres:['basse','eclipse'],acier:['acier','titan'],brume:['baiser','aurore']};
-const COVER={normal:'sol',braise:'combat',maree:'glace',seve:'poison',foudre:'normal',glace:'maree',combat:'roche',poison:'tenebres',sol:'roche',vent:'normal',psy:'brume',insecte:'poison',roche:'sol',spectre:'tenebres',dragon:'braise',tenebres:'spectre',acier:'roche',brume:'psy'},AFFLICT={seve:'spore',poison:'toxine',foudre:'fige',braise:'follet',spectre:'follet',psy:'spore'};
-
 // Compatibilité avec les 8 noms de départ de la carte
 const ALIAS={voltuette:25,tatousse:1,cendrynx:4,loutrail:7,crabaroc:74,aigrelou:16,limelune:35,phalumine:37};
 
 const DEX = typeof POKEDEX_151 !== 'undefined' ? POKEDEX_151 : [];
 // Types de chaque espèce, dans l'ordre des numéros (une ou deux lettres de TYPE_KEY)
 const SPECIES_TYPES = 'GP GP GP F F FV W W W B B BV BP BP BP NV NV NV N N NV NV P P E E S S P P PS P P PS M M F F NM NM PV PV GP GP GP BG BG BP BP S S N N W W C C F F W W WC Y Y Y C C C GP GP GP WP WP RS RS RS F F WY WY EA EA NV NV NV W WI P P W WI HP HP HP RS Y Y W W E E GY GY S S C C N P P SR SR N G N W W W W W WY YM BV IY E F B N W WV WI N N W E F N RW RW RW RW RV N IV EV FV D D DV Y Y'.split(' ');
-// Attaques : une normale, une légère du type principal, une du second type (ou de soutien), une puissante
 for (const c of DEX) {
   c.ts = [...(SPECIES_TYPES[c.id - 1] || 'N')].map(l => TYPE_KEY[l]);
   c.t = c.ts[0];
-  const main = c.t === 'normal' && c.ts[1] ? c.ts[1] : c.t, other = c.ts.find(t => t !== main), kit = KIT[main];
-  const basic = ['roulade', 'griffe', 'bec', 'lueur'][c.id % 4];
-  c.m = [basic, kit[0], other && other !== 'normal' ? KIT[other][0] : kit[2], kit[1]]; // attaques d'avant l'apprentissage : sert à relire les anciennes parties
-  // Attaques apprises : [niveau, attaque]. Le décalage évite que toutes les espèces apprennent aux mêmes niveaux
-  const second = other || COVER[main], k2 = KIT[second], shift = c.id % 3, aid = AFFLICT[main] || AFFLICT[other] || ['essor', 'herisse', 'ecorce', 'cendre'].filter(k => k !== kit[2])[c.id % 3];
-  const at = [[1, basic], [3, kit[0]], [6, kit[2]], [10, k2[0]], [15, KIT2[main][0]], [20, aid], [25, KIT2[second][0]], [31, kit[1]], [38, k2[1]], [46, KIT2[main][1]], [54, KIT2[second][1]]], got = new Set();
-  c.learn = at.filter(([, k]) => !got.has(k) && got.add(k)).map(([l, k]) => [l > 6 ? l + shift : l, k]);
+  c.s = [...c.s.slice(0, 4), ...SPECIAL[c.id - 1]];
+  c.learn = LEARN[c.id - 1];
 }
-// Attaques d'une créature rencontrée à ce niveau : les trois offensives les plus récentes et le dernier soutien
-const movesAt = (id, l) => {
-  const all = dex(id).learn.filter(e => e[0] <= l).map(e => e[1]), hit = all.filter(k => MOVES[k].p), aid = all.filter(k => !MOVES[k].p).slice(-1);
-  return [...hit.slice(aid.length ? -3 : -4), ...aid];
-};
+// Attaques d'une créature rencontrée à ce niveau : les quatre dernières apprises
+const movesAt = (id, l) => dex(id).learn.filter(e => e[0] <= l).map(e => e[1]).slice(-4);
 const fullPP = c => { c.pp = c.mv.map(k => MOVES[k].u); delete c.left; }; // left : PP des attaques mises de côté
 const dex = id => {
   const num = ALIAS[id] || Number(id) || 25;
@@ -87,29 +30,47 @@ const dex = id => {
 };
 
 // Statistiques, dans l'ordre des tableaux s (espèce) et ivs (individu)
-const STATS = ['PV', 'Attaque', 'Défense', 'Vitesse'];
+const STATS = ['PV', 'Attaque', 'Défense', 'Vitesse', 'Att. Spé.', 'Déf. Spé.'];
+const STAT_ORDER = [0, 1, 2, 4, 5, 3]; // ordre d'affichage
 const IV_MAX = 31; // potentiel de naissance, tiré une fois pour toutes
 // EV : l'entraînement. 4 EV valent 1 point au niveau 100, 252 au plus par statistique et 510 en tout
 const EV_MAX = 252, EV_ALL = 510;
 const SHINY_RATE = 1 / 64; // chance qu'une créature sauvage soit chromatique
 // Natures : up gagne 10 %, down perd 10 % (indices de STATS). Sans up ni down : neutre
 const NATURES = {
-  rigide: { n: 'Rigide', up: 1, down: 2 },
+  robuste: { n: 'Hardi' },
+  solo: { n: 'Solo', up: 1, down: 2 },
   brave: { n: 'Brave', up: 1, down: 3 },
+  rigide: { n: 'Rigide', up: 1, down: 4 },
+  mauvais: { n: 'Mauvais', up: 1, down: 5 },
   assure: { n: 'Assuré', up: 2, down: 1 },
-  placide: { n: 'Placide', up: 2, down: 3 },
+  docile: { n: 'Docile' },
+  placide: { n: 'Relax', up: 2, down: 3 },
+  malin: { n: 'Malin', up: 2, down: 4 },
+  lache: { n: 'Lâche', up: 2, down: 5 },
   timide: { n: 'Timide', up: 3, down: 1 },
-  jovial: { n: 'Jovial', up: 3, down: 2 },
-  robuste: { n: 'Robuste' },
-  serieux: { n: 'Sérieux' }
+  presse: { n: 'Pressé', up: 3, down: 2 },
+  serieux: { n: 'Sérieux' },
+  jovial: { n: 'Jovial', up: 3, down: 4 },
+  naif: { n: 'Naïf', up: 3, down: 5 },
+  modeste: { n: 'Modeste', up: 4, down: 1 },
+  doux: { n: 'Doux', up: 4, down: 2 },
+  discret: { n: 'Discret', up: 4, down: 3 },
+  pudique: { n: 'Pudique' },
+  foufou: { n: 'Foufou', up: 4, down: 5 },
+  calme: { n: 'Calme', up: 5, down: 1 },
+  gentil: { n: 'Gentil', up: 5, down: 2 },
+  malpoli: { n: 'Malpoli', up: 5, down: 3 },
+  prudent: { n: 'Prudent', up: 5, down: 4 },
+  bizarre: { n: 'Bizarre' }
 };
 const natureMult = (c, i) => { const n = NATURES[c.nature]; return n?.up === i ? 1.1 : n?.down === i ? .9 : 1; };
 const rollIvs = () => STATS.map(() => Math.floor(Math.random() * (IV_MAX + 1)));
 const rollNature = () => { const k = Object.keys(NATURES); return k[Math.floor(Math.random() * k.length)]; };
-// Au niveau 100, un IV vaut un point et quatre EV aussi. Les statistiques d'espèce sont notées sur une échelle 2,5 fois plus petite
-const potential = (c, i) => (dex(c.id).s[i] * 2.5 + (c.ivs?.[i] ?? 0) + Math.floor((c.evs?.[i] ?? 0) / 4)) * c.l / 100;
+// Formules officielles : au niveau 100, un IV vaut un point et quatre EV aussi
+const potential = (c, i) => (dex(c.id).s[i] * 2 + (c.ivs?.[i] ?? 0) + Math.floor((c.evs?.[i] ?? 0) / 4)) * c.l / 100;
 // Non arrondi : sinon, à bas niveau, deux individus différents finiraient avec les mêmes valeurs
-const stat = (c, i) => (4 + potential(c, i)) * natureMult(c, i);
+const stat = (c, i) => (5 + potential(c, i)) * natureMult(c, i);
 
 // Nom affiché dans les menus (HTML). Étoile dorée = version chromatique
 const STAR = '<i class="star" role="img" aria-label="chromatique">★</i>';
@@ -120,7 +81,7 @@ const evYield = id => { const s = dex(id).s, from = EVO_FROM[id]; return [s.inde
 // Ajoute les EV dans la limite des plafonds, et les PV gagnés avec. Renvoie ce qui a vraiment été gagné
 function train(c, id) { const [i, n] = evYield(id), e = c.evs ??= STATS.map(() => 0), got = Math.max(0, Math.min(n, EV_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))), h = maxHp(c); e[i] += got; if (c.hp > 0) c.hp += maxHp(c) - h; return [i, got]; }
 // EV qu'une vitamine peut encore donner à cette créature dans la statistique i
-const VIT_MAX = 100, vitGain = (c, i) => { const e = c.evs ?? [0, 0, 0, 0]; return Math.max(0, Math.min(10, VIT_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))); };
+const VIT_MAX = 100, vitGain = (c, i) => { const e = c.evs ?? STATS.map(() => 0); return Math.max(0, Math.min(10, VIT_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))); };
 const need = l => Math.round(14 * l * (1 + Math.max(0, l - 34) / 20)); // la montée ralentit après le niveau 34
 /* Données officielles, dans l'ordre des numéros : expérience de base, taux de capture (3 à 255), courbe de croissance (r rapide, m moyenne, n parabolique, l lente) */
 const BASE_XP='64 142 236 62 142 240 63 142 239 39 72 178 39 72 178 50 122 216 51 145 52 155 58 157 112 218 60 158 55 128 227 55 128 227 113 217 60 177 95 196 49 159 64 138 221 57 142 61 158 53 149 58 154 64 175 61 159 70 194 60 135 230 62 140 225 61 142 227 60 137 221 67 180 60 137 223 82 175 63 172 65 163 132 62 165 65 166 65 175 61 184 62 142 225 77 66 169 65 166 66 172 65 186 64 149 159 159 77 68 172 69 170 395 87 172 59 154 64 158 68 182 161 100 159 172 173 175 172 40 189 187 101 65 184 184 184 79 71 173 71 173 180 189 261 261 261 60 147 270 306 270'.split(' ').map(Number);

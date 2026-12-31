@@ -34,6 +34,8 @@ const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegarde
  // Vitamines : vit = rang de la statistique. +10 EV, jusqu'à 100 par statistique ; au-delà, seuls les combats comptent
  vitpv:{n:'PV Plus',p:'PV Plus',d:'+10 EV en PV, jusqu’à 100.',price:2500,big:1,vit:0,art:['flask','#4f9a4a','#c7ecb8']},
  vitatk:{n:'Protéine',p:'Protéines',d:'+10 EV en Attaque, jusqu’à 100.',price:2500,big:1,vit:1,art:['flask','#d8483d','#ffc9b8']},
+ vitats:{n:'Calcium',p:'Calciums',d:'+10 EV en Attaque Spéciale, jusqu’à 100.',price:2500,big:1,vit:4,art:['flask','#5a7fd0','#ffc9b8']},
+ vitdfs:{n:'Zinc',p:'Zincs',d:'+10 EV en Défense Spéciale, jusqu’à 100.',price:2500,big:1,vit:5,art:['flask','#5f9a4a','#ffc9b8']},
  vitdef:{n:'Fer',p:'Fers',d:'+10 EV en Défense, jusqu’à 100.',price:2500,big:1,vit:2,art:['flask','#b98a12','#ffe9a8']},
  vitspd:{n:'Carbone',p:'Carbones',d:'+10 EV en Vitesse, jusqu’à 100.',price:2500,big:1,vit:3,art:['flask','#2f86b8','#bfe6f7']}
 };
@@ -64,13 +66,13 @@ const fairyTag=()=>fairyURL||=layer(32,12,x=>{x.fillStyle='#e89ac4';x.fillRect(1
 const TYPE_SHORT={foudre:'Élec'};
 function typeTag(t){const[n,c]=TYPES[t]||['—','#7a7468'];return`<u class="ty" style="background:${c}" title="${n}">${TYPE_SHORT[t]||n}</u>`}
 const typeTags=id=>dex(id).ts.map(typeTag).join(' ');
-// by : types d'attaque qui l'infligent, p : probabilité. Une créature de ce type, ou du type safe, y est insensible.
+// safe : types insensibles
 const STATUS={
- brn:{n:'Brûlé',   by:['braise'],p:.15,at:[6,88],  got:'est brûlé !'},
- par:{n:'Paralysé',by:['foudre'],p:.2, at:[38,80], got:'est paralysé !'},
- psn:{n:'Poison',  by:['poison'],safe:'acier',p:.2,at:[6,80],  got:'est empoisonné !'},
- frz:{n:'Gelé',    by:['glace'],p:.12,at:[102,80],got:'est gelé !'},
- slp:{n:'Endormi', by:['brume','psy'],p:.12,at:[70,80], got:'s’endort !'}
+ brn:{n:'Brûlé',safe:['braise'],at:[6,88],got:'est brûlé !'},
+ par:{n:'Paralysé',safe:['foudre'],at:[38,80],got:'est paralysé !'},
+ psn:{n:'Poison',safe:['poison','acier'],at:[6,80],got:'est empoisonné !'},
+ frz:{n:'Gelé',safe:['glace'],at:[102,80],got:'est gelé !'},
+ slp:{n:'Endormi',safe:[],at:[70,80],got:'s’endort !'}
 };
 const STATUS_TONE={brn:'#C8512F',par:'#A87A0E',psn:'#8A4A9C',frz:'#3E8E9A',slp:'#66627E'};
 function statusTag(c){const s=STATUS[c.st];return s?`<u class="ty st" style="background:${STATUS_TONE[c.st]}">${s.n}</u>`:''}
@@ -106,22 +108,18 @@ const FRAMES={
  ice:cells('fx',[[227,7,59,86]])
 };
 // Pour chaque attaque : mouvement, images, images à l'arrivée
-const FX={tombero:['fall','rock','impact'],vibraqua:['shot','bubble','pop'],gigasang:['swirl','leaf'],bombe:['shot','toxic','boom'],psyko:['swirl','ring'],meteores:['shot','star','impact'],casse:['hit','impact'],aeropik:['hit','slash'],laser:['stream','star','boom'],coupe:['hit','slash'],vol:['whirl','tornado'],surf:['stream','splash','splash'],force:['hit','impact'],flash:['around','shine'],
- bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],griffe:['hit','slash'],corail:['bite'],vrille:['hit','whip'],
- arc:['around','spark'],eclat:['bolt','bolt'],herisse:['rise','note'],essor:['aura','ring'],ecorce:['aura','shield'],lustre:['aura','shield'],carapace:['aura','shield'],rosee:['rise','star'],
- tison:['shot','ember','boom'],brasier:['pillars','flame'],poudre:['swirl','blaze'],cendre:['fog','cloud'],
- clapot:['shot','bubble','pop'],plonge:['stream','jet','splash'],bave:['shot','heart'],
- pince:['shot','rock','impact'],eboulis:['fall','rock','impact'],graines:['shot','leaf','slash'],souffle:['whirl','tornado'],songe:['magic','finger','shine'],
- massif:['hit','impact'],solaire:['stream','star','boom'],lameair:['whirl','tornado'],givre:['around','shine'],glacial:['shot','shine','shine'],paume:['hit','impact'],pied:['hit','impact'],
- dard:['shot','toxic','pop'],acide:['stream','toxic','pop'],boue:['shot','rock','impact'],secousse:['fall','rock','impact'],onde:['around','ring'],choc:['swirl','ring'],piqure:['hit','slash'],elytre:['hit','slash'],
- hantise:['fog','cloud'],ombre:['shot','toxic','boom'],drake:['shot','blaze','boom'],serre:['hit','slash'],machoire:['bite'],fer:['hit','slash'],metal:['shot','star','shine'],feerie:['shot','heart','star'],lunaire:['magic','star','shine'],
- tranche:['hit','slash'],assaut:['hit','impact'],roue:['swirl','blaze'],deflag:['pillars','flame'],vague:['shot','splash','pop'],raz:['stream','jet','splash'],racine:['hit','whip'],tempete:['stream','leaf','slash'],decharge:['around','spark'],ciel:['bolt','bolt'],
- crocgel:['bite'],blizzard:['fog','shine'],duo:['hit','impact'],poing:['hit','impact'],croc:['bite'],nappe:['pillars','toxic'],tunnel:['fall','rock','impact'],seisme:['fall','rock','boom'],pique:['hit','impact'],ouragan:['whirl','tornado'],
- reve:['magic','finger','shine'],esprit:['swirl','ring'],dard2:['bite'],essaim:['swirl','leaf'],lame:['hit','slash'],roc:['fall','rock','boom'],griffombre:['hit','slash'],nuit:['fog','cloud'],queue:['hit','whip'],colere:['pillars','blaze'],
- basse:['hit','impact'],eclipse:['fog','cloud'],acier:['hit','impact'],titan:['hit','impact'],baiser:['shot','heart','star'],aurore:['magic','star','shine'],spore:['fog','leaf'],toxine:['shot','toxic','pop'],fige:['around','spark'],follet:['shot','ember','boom']};
+// Par défaut, selon le type : [physique, spéciale]. Quelques attaques ont leur propre effet
+const FXT={normal:['hit impact','shot star impact'],braise:['swirl blaze','shot ember boom'],maree:['hit impact splash','shot bubble pop'],seve:['hit whip','shot leaf slash'],foudre:['around spark','around spark'],glace:['around shine','shot shine shine'],combat:['hit impact','hit impact'],poison:['shot toxic pop','stream toxic pop'],sol:['shot rock impact','shot rock impact'],vent:['hit slash','whirl tornado'],psy:['swirl ring','swirl ring'],insecte:['hit slash','swirl leaf'],roche:['fall rock impact','fall rock impact'],spectre:['fog cloud','shot toxic boom'],dragon:['shot blaze boom','shot blaze boom'],tenebres:['bite','fog cloud'],acier:['hit slash','shot star shine'],brume:['shot heart star','magic star shine']};
+const FXM=Object.fromEntries(Object.entries({'hit slash':'scratch slash fury-swipes cut karate-chop guillotine aerial-ace crabhammer vice-grip clamp sky-attack drill-peck','bite':'bite hyper-fang super-fang leech-life','hit whip':'vine-whip wrap bind constrict slam body-slam','shot leaf slash':'razor-leaf','swirl leaf':'absorb mega-drain petal-dance leech-seed','stream star boom':'solar-beam hyper-beam laser','pillars flame':'flamethrower fire-blast','swirl blaze':'fire-spin','stream jet splash':'hydro-pump','stream splash splash':'surf waterfall','bolt bolt':'thunder thunderbolt','fog shine':'blizzard','fall rock boom':'earthquake self-destruct explosion rock-slide','fall rock impact':'dig','whirl tornado':'gust fly whirlwind','shot star impact':'swift tri-attack spike-cannon barrage pay-day','around ring':'supersonic sonic-boom','around note':'growl screech roar','rise note':'sing','fog leaf':'sleep-powder spore stun-spore','fog cloud':'smokescreen haze mist poison-gas smog sand-attack night-shade','swirl ring':'hypnosis confuse-ray disable psychic psybeam','around spark':'thunder-wave','shot toxic pop':'toxic poison-powder','shot ember pop':'will-o-wisp','around shine':'flash glare leer','shot heart star':'lovely-kiss','aura shield':'light-screen reflect substitute','rise star':'recover rest','magic finger shine':'metronome mirror-move transform conversion'}).flatMap(([k,l])=>l.split(' ').map(m=>[m,k.split(' ')])));
+const fxOf=k=>{const m=MOVES[k];if(!m)return['hit','impact'];return FXM[k]||(m.c==='x'?m.dn?['around','star']:['aura',/def|spd/.test(m.up)?'shield':'ring']:FXT[m.t][m.c==='s'?1:0].split(' '))};
 // Résumé d'une attaque, pour les fiches et l'apprentissage
-const AID={'atk+':'Monte l’attaque','def+':'Monte la défense','def-':'Baisse la défense adverse',heal:'Rend 40 % des PV'},INFLICT={slp:'Endort la cible',psn:'Empoisonne la cible',par:'Paralyse la cible',brn:'Brûle la cible'};
-const moveInfo=k=>{const m=MOVES[k];return[m.p?`Puissance ${m.p}`:AID[m.fx]||INFLICT[m.st],`précision ${m.a}`,m.crit&&'critiques fréquents',m.drain&&'rend des PV',m.recoil&&'blesse le lanceur',m.first&&'frappe en premier'].filter(Boolean).join(' · ')};
+const CAT={p:'Physique',s:'Spéciale',x:'Statut'},STAGE={atk:'Attaque',def:'Défense',spa:'Att. Spé.',spd:'Déf. Spé.',spe:'Vitesse',acc:'Précision',eva:'Esquive'},cran=s=>[s.slice(0,3),+s.slice(3)];
+const INFLICT={slp:'Endort la cible',psn:'Empoisonne la cible',tox:'Empoisonne de plus en plus fort',par:'Paralyse la cible',brn:'Brûle la cible',cnf:'Rend la cible confuse'},MAYBE={fl:'d’apeurer',brn:'de brûler',frz:'de geler',par:'de paralyser',psn:'d’empoisonner',cnf:'de rendre confus',tri:'de brûler, geler ou paralyser'};
+const SPECIALFX={leech:'Vole des PV à chaque tour',roar:'Chasse l’adversaire',focus:'Critiques plus fréquents',mirror:'Copie la dernière attaque adverse',ls:'Divise par 2 les attaques spéciales, 5 tours',rf:'Divise par 2 les attaques physiques, 5 tours',metro:'Lance une attaque au hasard',disable:'Bloque la dernière attaque adverse',rest:'Dort et rend tous les PV',haze:'Annule tous les changements de statistiques',flee:'Quitte un combat sauvage',heal:'Rend la moitié des PV',sub:'Crée un clone avec un quart des PV',splash:'Ne fait rien du tout',mist:'Empêche les baisses de statistiques',form:'Prend la forme de l’adversaire',conv:'Prend le type de sa première attaque',counter:'Rend au double un coup physique'};
+const moveFx=k=>{const m=MOVES[k],l=[];if(m.up)l.push(m.up.split(' ').map(s=>{const[a,n]=cran(s);return`${STAGE[a]} +${n}`}).join(', '));if(m.dn){const[a,n]=cran(m.dn);l.push(`${STAGE[a]} adverse −${n}`)}if(m.st)l.push(INFLICT[m.st]);if(m.f)l.push(SPECIALFX[m.f]);
+ if(m.fix)l.push({ohko:'K.O. en un coup',lvl:'dégâts égaux au niveau',half:'enlève la moitié des PV'}[m.fix]||`toujours ${m.fix} dégâts`);if(m.hits)l.push(m.hits[0]===m.hits[1]?'frappe 2 fois':'frappe 2 à 5 fois');if(m.crit)l.push('critiques fréquents');if(m.pr===1)l.push('frappe en premier');if(m.ch)l.push('se prépare un tour');if(m.tired)l.push('repos au tour suivant');if(m.ramp)l.push('dure 2 ou 3 tours, puis confusion');if(m.trap)l.push('blesse 4 ou 5 tours');if(m.asleep)l.push('cible endormie seulement');if(m.drain)l.push('rend des PV');if(m.recoil)l.push('blesse le lanceur');if(m.crash)l.push('blesse le lanceur si elle rate');if(m.boom)l.push('met le lanceur K.O.');if(m.rage)l.push('l’Attaque monte à chaque coup reçu');if(m.pay)l.push('rapporte des coins');
+ if(m.se){const[c,w]=m.se;l.push(MAYBE[w]?`${c} % ${MAYBE[w]}`:`${c===100?'':c+' % : '}${STAGE[w.slice(0,3)]} adverse −1`)}return l};
+const moveInfo=k=>{const m=MOVES[k];return[CAT[m.c],m.p&&`puissance ${m.p}`,m.a?`précision ${m.a}`:m.c==='x'?0:'ne rate jamais',...moveFx(k)].filter(Boolean).join(' · ')};
 const moveRow=(k,pp)=>`<b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${pp===undefined?MOVES[k].u:pp+'/'+MOVES[k].u} PP</small><small>${moveInfo(k)}</small>`;
 // Joue l'effet : a = lanceur, b = cible. Renvoie false si la planche n'est pas prête
 async function playFx(kind,k,k2,a,b){const F=FRAMES[k]||FRAMES.jawT,G=FRAMES[k2];if(!B||!spr(F[0]))return false;

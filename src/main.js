@@ -19,11 +19,11 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
- for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();else if(!s.iv31)c.ivs=c.ivs.map(v=>Math.min(IV_MAX,v*2+(Math.random()*2|0))); // l'ancienne échelle allait de 0 à 15
-  let left=EV_ALL;c.evs=STATS.map((_,i)=>{const v=Math.max(0,Math.min(EV_MAX,left,Math.floor(+c.evs?.[i])||0));left-=v;return v});c.hp=Math.min(c.hp,maxHp(c));if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.mv=[...new Set(Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):dex(c.id).m)].slice(0,4);if(!c.mv.length)c.mv=movesAt(c.id,c.l); // les créatures d'avant gardent leurs attaques
+ for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length<4)c.ivs=rollIvs();else if(c.ivs.length!==STATS.length)c.ivs=rollIvs().map((v,i)=>c.ivs[i]??v);else if(!s.iv31)c.ivs=c.ivs.map(v=>Math.min(IV_MAX,v*2+(Math.random()*2|0))); // l'ancienne échelle allait de 0 à 15
+  let left=EV_ALL;c.evs=STATS.map((_,i)=>{const v=Math.max(0,Math.min(EV_MAX,left,Math.floor(+c.evs?.[i])||0));left-=v;return v});c.hp=Math.min(c.hp,maxHp(c));if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.mv=[...new Set(Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):[])].slice(0,4);if(!c.mv.length)c.mv=movesAt(c.id,c.l); // les créatures d'avant gardent leurs attaques
   c.pp=c.mv.map((m,j)=>Math.max(0,Math.min(Number.isFinite(c.pp?.[j])?c.pp[j]:MOVES[m].u,MOVES[m].u)));if(c.up===1&&c.l>2)c.up=c.l-1;if(!ITEM[c.held]?.hold)c.held=null}
  if(!s.iv31)for(const c of s.grave)c.ivs=c.ivs?.map(v=>v*2);s.iv31=1;
- for(const c of s.grave)c.mv=Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):[...dex(c.id).m]
+ for(const c of s.grave)c.mv=Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):movesAt(c.id,c.l)
  const all=[...s.team,...s.box,...s.grave],first=all.find(c=>c.id===25);if(first&&!all.some(c=>c.dep))first.dep=1; // dep : créature de départ, elle refuse la Pierre Foudre
  s.shiny??={};for(const c of[...s.team,...s.box])if(c.shiny)s.shiny[c.id]=2; // carnet : 1 = aperçue chromatique, 2 = capturée
  return s}
@@ -118,7 +118,7 @@ async function speak(n){
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.win)return dialog(['Blue : Je m’entraîne. Toi aussi, tu devrais.']);
  await dialog(['Blue : Hé ! Tu croyais m’échapper ? On n’a toujours pas fait notre premier combat.','Blue : Montre-moi ce que ton équipe a dans le ventre !']);
- const r=await fight(trainerTeam('timea',[[16,5],[4,6]]),{name:'Blue'});
+ const r=await fight(trainerTeam('timea',[[16,4],[4,5]]),{name:'Blue'});
  if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Blue : Quoi ? Incroyable ! J’ai pris le mauvais Pokémon !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Blue : Jadielle est au nord, puis la Forêt de Jade. Je serai à Argenta bien avant toi. À plus !']);refreshNpc()}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
@@ -143,7 +143,7 @@ function swapMove(c,j,k){(c.left??={})[c.mv[j]]=c.pp[j];c.mv[j]=k;c.pp[j]=c.left
 function learnScene(c,k){if(window.FAST)return Promise.resolve(autoLearn(c,k));return new Promise(done=>{const was=mode;mode='talk';talk=null;held=null;
  $('learnh').textContent=`${dex(c.id).n} peut apprendre ${MOVES[k].n}`;$('learnb').innerHTML=`<div class="new">${moveRow(k)}</div><p>Quelle attaque remplacer ?</p>${c.mv.map((m,j)=>`<button class="mode" data-j="${j}">${moveRow(m,c.pp[j])}</button>`).join('')}<button class="mode keep" data-j="">Garder mes attaques</button><p>Tu pourras changer d’avis depuis sa fiche.</p>`;
  $('learnb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('learn').hidden=true;mode=was;done(b.dataset.j===''?null:+b.dataset.j)};$('learn').hidden=false;$('learn').scrollTop=0;beep(620,.12);if(KB)$('learnb').querySelector('button').focus()})}
-const autoLearn=(c,k)=>{const v=m=>MOVES[m].p*MOVES[m].a*(dex(c.id).ts.includes(MOVES[m].t)?1.2:1),w=c.mv.map((m,j)=>[MOVES[m].p?v(m):5500,j]).sort((a,b)=>a[0]-b[0])[0];return MOVES[k].p&&v(k)>w[0]?w[1]:null};
+const autoLearn=(c,k)=>{const v=q=>might(c,q),w=c.mv.map((q,j)=>[v(q)||26,j]).sort((a,b)=>a[0]-b[0])[0];return v(k)>w[0]?w[1]:null};
 async function useStone(i,k){const c=S.team[i],e=EVO[c.id]?.find(e=>e.stone===k);if(!e||!S.bag[k])return;
  if(c.dep&&c.id===25&&k==='pfoudre'){son('refuse',160,.2);return sheet('bag',`${dex(c.id).n} repousse la Pierre Foudre et se colle à toi. Il refuse d’évoluer !`)}
  S.bag[k]--;await evolve(c,e.to);sheet('bag',`${dex(c.id).n} te regarde fièrement.`)}
@@ -329,7 +329,7 @@ function monSheet(c){tuned=c;greet(c.id);const n=NATURES[c.nature],num=v=>v.toFi
  <h3>Attaques</h3><ul>${c.mv.map((k,j)=>`<li><span>${moveRow(k,c.pp[j])}</span><button data-k="hear" data-m="${k}" aria-label="Écouter ${MOVES[k].n}">♪</button></li>`).join('')}</ul>${c.dead?'':'<button data-k="moves">Changer les attaques</button>'}
  <h3>Objet tenu</h3>${c.held?`<ul><li class="obj">${itemImg(c.held)}<span><b>${ITEM[c.held].n}</b><small>${ITEM[c.held].d}</small></span></li></ul>`:'<p>Rien pour l’instant.</p>'}${c.dead?'':`<button data-k="holds">${c.held?'Changer d’objet':'Donner un objet'}</button>`}
  <h3>Nature : ${n.n}</h3><p>${n.up?`+10 % ${STATS[n.up]}, −10 % ${STATS[n.down]}`:'Neutre : aucun bonus, aucun malus'}</p>
- <h3>Statistiques</h3><table><tr><th>Stat</th><th>Valeur</th><th>IV</th><th>EV</th></tr>${STATS.map((s,i)=>`<tr><th>${s}${n.up===i?' <b class="up">▲</b>':n.down===i&&i?' <b class="down">▼</b>':''}</th><td>${val(i)}</td><td>${c.ivs[i]}/${IV_MAX}${bar(c.ivs[i],IV_MAX,c.ivs[i]===IV_MAX?'#e0a21d':'#35948a')}</td><td>${c.evs?.[i]??0}/${EV_MAX}${bar(c.evs?.[i]??0,EV_MAX,c.evs?.[i]===EV_MAX?'#e0a21d':'#6b7ff0')}</td></tr>`).join('')}<tr><th>Total</th><td></td><td>${c.ivs.reduce((a,b)=>a+b)}/${IV_MAX*STATS.length}</td><td>${(c.evs||[]).reduce((a,b)=>a+b,0)}/${EV_ALL}</td></tr></table><p class="hint"><b>IV</b> : le potentiel de naissance, il ne change jamais. <b>EV</b> : l’entraînement, gagné à chaque victoire selon la créature battue. 4 EV valent 1 point au niveau 100.</p>`)}
+ <h3>Statistiques</h3><table><tr><th>Stat</th><th>Valeur</th><th>IV</th><th>EV</th></tr>${STAT_ORDER.map(i=>[STATS[i],i]).map(([s,i])=>`<tr><th>${s}${n.up===i?' <b class="up">▲</b>':n.down===i&&i?' <b class="down">▼</b>':''}</th><td>${val(i)}</td><td>${c.ivs[i]}/${IV_MAX}${bar(c.ivs[i],IV_MAX,c.ivs[i]===IV_MAX?'#e0a21d':'#35948a')}</td><td>${c.evs?.[i]??0}/${EV_MAX}${bar(c.evs?.[i]??0,EV_MAX,c.evs?.[i]===EV_MAX?'#e0a21d':'#6b7ff0')}</td></tr>`).join('')}<tr><th>Total</th><td></td><td>${c.ivs.reduce((a,b)=>a+b)}/${IV_MAX*STATS.length}</td><td>${(c.evs||[]).reduce((a,b)=>a+b,0)}/${EV_ALL}</td></tr></table><p class="hint"><b>IV</b> : le potentiel de naissance, il ne change jamais. <b>EV</b> : l’entraînement, gagné à chaque victoire selon la créature battue. 4 EV valent 1 point au niveau 100.</p>`)}
 // Choix des 4 attaques parmi toutes celles déjà apprises
 const pool=c=>[...new Set([...dex(c.id).learn.filter(e=>e[0]<=c.l).map(e=>e[1]),...c.mv,...Object.keys(c.left||{}).filter(k=>Object.hasOwn(MOVES,k))])];
 let tuned=null;
@@ -341,7 +341,7 @@ const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'
 // Fiche d'une espèce dans le carnet
 function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.rand===true?[]:habitats(id);
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${cryButton(id)}${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
- <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
+ <p>${c.d}</p><h3>Statistiques de base</h3><table>${STAT_ORDER.map(i=>[STATS[i],i]).map(([s,i])=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
  <p><b>Expérience donnée</b> : ${yieldName(id)}<br><b>EV donnés</b> : ${(([i,n])=>`${n} en ${STATS[i]}`)(evYield(id))}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
  <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul><h3>Par CT et CS</h3><p>${[...CT_KEYS,...CS_KEYS].filter(k=>canLearn(c.id,k)).map(k=>MOVES[ITEM[k].ct].n).join(', ')||'Aucune.'}</p>
