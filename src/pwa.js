@@ -24,3 +24,9 @@ $('install').onclick=()=>install();refreshInstall();
 {const el=$('boot'),all=Object.keys(TILE_SHEETS).filter(k=>!TILE_SHEETS[k].lazy),t0=performance.now();
  const step=()=>{const n=all.filter(k=>SHEET[k]||SHEET_ERR[k]).length,t=performance.now()-t0;el.style.setProperty('--p',6+94*n/all.length+'%');
   if(n<all.length&&t<8000||t<700)return setTimeout(step,60);el.classList.add('fin');setTimeout(()=>el.remove(),400)};step()}
+// iPhone, jeu installé : l'heure et la batterie ont leur bande, qu'on ne peut ni cacher ni recouvrir sans que iOS la floute. Elle prend la couleur du haut de l'image, pour se fondre dans le décor
+const edgeMix=layer(8,1,()=>{}).getContext('2d',{willReadFrequently:true});let edgeWas='';
+function edgeColor(){if(!$('store').hidden||!$('boot')?.classList.contains('fin')&&$('boot'))return'#1e5b53';const c=mode==='title'?$('homecv'):cv;if(!c.width||!c.height)return'#1e5b53';
+ edgeMix.imageSmoothingEnabled=true;edgeMix.fillStyle='#1e5b53';edgeMix.fillRect(0,0,8,1);edgeMix.drawImage(c,0,0,c.width,Math.max(1,c.height*.02|0),0,0,8,1);const d=edgeMix.getImageData(0,0,8,1).data,m=[0,0,0];for(let i=0;i<32;i++)if(i%4<3)m[i%4]+=d[i]/8;return'#'+m.map(v=>(v&248|4).toString(16).padStart(2,'0')).join('')}
+function tintEdge(){try{const k=edgeColor();if(k!==edgeWas){edgeWas=k;$('topfix').style.backgroundColor=k;document.querySelector('meta[name=theme-color]').content=k}}catch{}}
+if(pwa.app)setInterval(()=>{if(!document.hidden)tintEdge()},700);

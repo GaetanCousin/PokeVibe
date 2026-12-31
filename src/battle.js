@@ -67,7 +67,10 @@ async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.i
  if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
 // Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
-const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*growth(c.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
+// Rythme : au-delà du niveau du prochain champion, l'expérience ralentit ; avec les huit badges et jusqu'au titre, elle accélère pour ceux qui sont sous le niveau du maître de la Ligue
+const goalLevel=()=>{const g=GYMS.find((_,i)=>!S.badges.includes(i));return g?Math.max(...g.team.map(t=>t[1])):S.f.ligue?null:Math.max(...LIGUE.at(-1).team.map(t=>t[1]))};
+const tempo=c=>{const top=goalLevel();if(top===null)return 1;const d=c.l-top;return d>0?Math.max(.15,1/(1+d*.5)):S.badges.length===GYMS.length?1+Math.min(2,-d*.2):1};
+const worth=(f,c)=>tempo(c)*(18+f.l*5)*yieldOf(f.id)*growth(c.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
 async function reward(f){if(B.me.c.hp>0)await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))),train(B.me.c,f.id));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;train(c,f.id);c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)sfx('niveau');if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
