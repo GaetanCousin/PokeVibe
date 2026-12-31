@@ -9,7 +9,6 @@ const TILE_SHEETS={
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
- foule:    {src:'assets/black_sprite/dresseurs-carte.png'}, // sbires de la bande sur la carte, découpe dans gens.js
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
  icosac:  {src:'assets/black_sprite/icones-sac.png'}, // icônes du sac et badges, découpe dans SACPIC (icones.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
@@ -160,14 +159,16 @@ const HEROES={
 };
 const PERSOS={
  // Rôles
- soin:[342,1],vendeur:[417,1],assistant:[242,3],solveig:[2159,3],petite:[192,3],pecheur:[875,3],timea:[492,3],mamie:[775,3],
+ soin:[342,1],vendeur:[417,1],assistant:[242,3],solveig:[117,3],petite:[192,3],pecheur:[875,3],timea:[492,3],mamie:[775,3],
  // Donneurs de créatures
  garde:[1659,3],randonneur:[317,3],matelot:[1334,3],
  // Champions, dans l'ordre des arènes
  champ0:[1709,1],champ1:[1734,1],champ2:[1759,1],champ3:[1784,1],champ4:[1809,1],champ5:[1834,1],champ6:[1859,1],champ7:[1159,3],
+ // Histoire et Conseil 4
+ blue:[92,3],boss:[1159,3],rocket:[1109,3],rockette:[1134,3],olga:[1884,3],aldo:[1909,1],agatha:[1934,1],peter:[1959,1],
  // Habitants
  garcon:[292,3],voisine:[667,3],costaud:[900,3],capitaine:[1384,3],ouvrier:[1184,3],jardiniere:[800,3],ermite:[725,3],reveuse:[567,3],forgeron:[642,3],ancien:[750,3],
- blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],campeuse:[517,3],boss:[1159,3],client:[959,3]
+ blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],campeuse:[517,3],client:[959,3]
 };
 
 /* Créatures : 151 blocs de 130 x 165 px, 15 par ligne, dans l'ordre des numéros. Le premier commence en x, y.

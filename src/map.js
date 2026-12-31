@@ -123,11 +123,11 @@ const GYMS=[
 const blueTeam=k=>BLUE[k][rivalPick(4)];
 /* Ligue : quatre maîtres puis la rivale, à battre d'affilée */
 const LIGUE=[
- {k:'petite',s:'rousse',  n:'Olga',type:'Glace',  team:TEAMS.lorelei,say:'Le froid ne pardonne pas les gestes brusques.'},
- {k:'pecheur',s:'costaud',n:'Aldo', type:'Combat', team:TEAMS.bruno,say:'Pas de ruse ici. Seulement la force !'},
- {k:'mamie',s:'mamie',    n:'Agatha',type:'Spectre',team:TEAMS.agatha,say:'Tu entends ces murmures ? Ils parient contre toi.'},
- {k:'don',s:'elegant',    n:'Peter', type:'Dragon', team:TEAMS.lance,say:'Peu de gens sont arrivés jusqu’aux dragons.'},
- {k:'timea',              n:'Blue',    type:'Rival', get team(){return blueTeam('champion')},say:'Salut ! J’ai battu le Conseil 4 avant toi. Le maître de la Ligue, le dresseur le plus fort du monde, c’est moi !'}
+ {k:'petite',s:'olga',  n:'Olga',type:'Glace',  team:TEAMS.lorelei,say:'Le froid ne pardonne pas les gestes brusques.'},
+ {k:'pecheur',s:'aldo',n:'Aldo', type:'Combat', team:TEAMS.bruno,say:'Pas de ruse ici. Seulement la force !'},
+ {k:'mamie',s:'agatha',    n:'Agatha',type:'Spectre',team:TEAMS.agatha,say:'Tu entends ces murmures ? Ils parient contre toi.'},
+ {k:'don',s:'peter',    n:'Peter', type:'Dragon', team:TEAMS.lance,say:'Peu de gens sont arrivés jusqu’aux dragons.'},
+ {k:'timea',s:'blue',     n:'Blue',    type:'Rival', get team(){return blueTeam('champion')},say:'Salut ! J’ai battu le Conseil 4 avant toi. Le maître de la Ligue, le dresseur le plus fort du monde, c’est moi !'}
 ];
 
 const GRASS=['#8dbb78','#7fae6e','#a1ca86'],DEEP=['#6da169','#5f945e','#82b57a'],ROCKY=['#b3a58c','#a19379','#c6b99f'],ASH=['#a99a94','#988883','#bcafa8'],GOLD=['#b9bb72','#a9ab62','#cbcd88'],CLAY=['#c4a274','#b39164','#d6b689'];
@@ -155,7 +155,7 @@ const ZONES={
  r1:{name:'Route 1',g:[4,9],kind:'route',size:[24,30],links:{s:'village',n:'v1'},
   plan(){frame();road([[11,28],[11,24],[17,24],[17,17],[5,17],[5,11],[11,11],[11,0]]);for(const y of[20,14,8])rect(2,y,20,1,'l','g');
    rect(3,22,7,3,'h','g');rect(14,26,7,2,'h','g');rect(9,15,7,2,'h','g');rect(14,9,7,4,'h','g');rect(3,3,6,4,'h','g');rect(15,3,6,4,'h','g');scatter(25,()=>'f')},
-  npc:[{...npc('timea','timea',13,6,2,'Blue'),si:()=>S.f.met&&!S.f.win}],
+  npc:[{...npc('timea','blue',13,6,2,'Blue'),si:()=>S.f.met&&!S.f.win}],
   thing:[sign(13,27,'ROUTE 1. Au nord, Jadielle. Les rebords se sautent vers le sud, jamais dans l’autre sens.'),chest('w1',20,18,'baume',2),chest('w2',3,12,'lanterne',4),chest('w3',20,2,'baume',3)]},
  v1:{name:'Jadielle',g:[4,7],kind:'town',size:[28,26],links:{s:'r1',n:'r2',w:'r22'},
   plan(){frame();P([13,0,2,26],[0,12,15,2],[13,10,9,2],[20,9,1,1],[13,15,7,1],[6,20,8,1]);scatter(40,()=>'f')},
@@ -442,8 +442,7 @@ function charSprite(k,d,f,running){let m=null;const col=[1,0,2][f];
  else if(Object.hasOwn(PERSOS,k)){const[y,n]=PERSOS[k];m={img:'chars',sx:9+17*(n===3?d*3+col:d),sy:y,sw:16,sh:24}}
  return m&&inSheet(m)?m:null}
 // Dessine un personnage dans la case X, Y (pixels), avec l'ancien dessin par code en repli
-function drawPerson(x,n,d,f,X,Y,running){const g=folk(n,d,f);if(g){x.imageSmoothingEnabled=false;x.drawImage(g,X-16,Y-32,64,64);return}
- const m=charSprite(n.s||n.k,d,f,running);x.imageSmoothingEnabled=false;
+function drawPerson(x,n,d,f,X,Y,running){ const m=charSprite(n.s||n.k,d,f,running);x.imageSmoothingEnabled=false;
  if(m)x.drawImage(cut(m),X+(32-m.sw*PX)/2,Y+T-2-m.sh*PX,m.sw*PX,m.sh*PX);else x.drawImage(person(n.k,LOOK[n.k],d,f),X,Y-10)}
 function person(k,o,d,f){return crowd[k+d+f]??=layer(32,42,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},K='#2a2438',skin='#f0c49c',side=d>1;
  if(d===3){x.translate(32,0);x.scale(-1,1)}

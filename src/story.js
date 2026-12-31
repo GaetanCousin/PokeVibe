@@ -62,7 +62,7 @@ async function storyCheck(){for(const c of CHAPTERS){if(S.f[c.f]||!c.open()||!c.
 // Blue surgit devant le joueur, le défie, puis repart
 const rivalHere=()=>RIVAL.find(r=>{if(S.z!==r.zone||S.f[r.id]||S.badges.length<r.from||S.badges.length>=r.to&&r.to<8||!walk(map[S.y][S.x]))return false;const[x,y]=toWorld(r.zone,r.at[0],r.at[1]);return S.x>=x&&S.y>=y&&S.x<x+r.at[2]&&S.y<y+r.at[3]});
 function runway(){let best=null;for(const d of[S.d,...[0,1,2,3].filter(d=>d!==S.d)]){const[a,b]=DIR[d];let k=0;while(k<5&&walk(map[S.y+b*(k+1)]?.[S.x+a*(k+1)])&&!blocked(S.x+a*(k+1),S.y+b*(k+1)))k++;if(k&&(!best||k>best.k+1))best={d,k,a,b}}return best}
-async function meet(r){const w=runway();if(!w)return;mode='talk';talk=null;held=null;const n={k:'timea',n:'Blue',x:S.x+w.a*w.k,y:S.y+w.b*w.k,d:[1,0,3,2][w.d]};NPC=[...NPC,n];const hop=async(a,b)=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:gait()};n.x+=a;n.y+=b;await sleep(190)};
+async function meet(r){const w=runway();if(!w)return;mode='talk';talk=null;held=null;const n={k:'timea',s:'blue',n:'Blue',x:S.x+w.a*w.k,y:S.y+w.b*w.k,d:[1,0,3,2][w.d]};NPC=[...NPC,n];const hop=async(a,b)=>{n.from={x:n.x,y:n.y,t:performance.now(),ms:gait()};n.x+=a;n.y+=b;await sleep(190)};
  n.alert=performance.now();beep(1040,.12);await sleep(600);n.alert=0;for(let i=1;i<w.k;i++)await hop(-w.a,-w.b);S.d=w.d;await dialog(r.say.map(t=>'Blue : '+t));
  const out=await fight(trainerTeam(r.id,r.team),{name:'Blue',gym:1}),gone=()=>NPC=NPC.filter(q=>q!==n);if(out!=='win'){gone();return out==='lose'?lost():undefined}
  S.f[r.id]=1;save();await dialog([...r.after.map(t=>'Blue : '+t),pay(r.team,40)]);mode='talk';n.d=w.d;for(let i=1;i<w.k;i++)await hop(w.a,w.b);gone();mode='world'}

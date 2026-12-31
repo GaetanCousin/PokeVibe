@@ -38,7 +38,6 @@ Puis ouvrir http://localhost:8000
 - `src/slots.js` : trois emplacements de sauvegarde et écran « Mes parties »
 - `src/poses.js` : dresseurs en pied au début et à la fin des combats
 - `src/betes.js` : créatures visibles sur la carte
-- `src/gens.js` : habitants et dresseurs sur la carte
 - `src/pc.js` : PC, pour gérer les créatures hors de l’équipe
 - `src/attaques.js` : sons des attaques, composés par code
 - `tokens.css`, `ui.css` : couleurs et mise en page mobile (classes `port`, `land`, `rot` sur la page)
