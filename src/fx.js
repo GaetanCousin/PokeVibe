@@ -12,7 +12,7 @@ function lift(img,sx,sy,w,h){const x0=SHEET[img]?.getContext('2d');if(!x0)return
 
 /* ---------- Objets ---------- */
 /* Icônes de la planche « objets », grille de 41 px : [ligne, colonne]. Sans la planche, on garde les dessins par code */
-const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],fanal:[0,10],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],
+const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],fanal:[0,10],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],vitpv:[4,3],vitatk:[4,4],vitdef:[4,5],vitspd:[4,6],
  baie:[8,4],prune:[8,10],bandeau:[15,11],plastron:[13,7],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],fiole:[4,10],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8]};
 const objCache={},objURL=k=>{const o=OBJ[k];if(!o||!SHEET.objets)return'';return objCache[k]??=lift('objets',5+41*o[1],5+41*o[0],25,25).toDataURL()};
 /* Objets. price : prix en écus, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
@@ -29,7 +29,12 @@ const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegarde
  pfeu:{n:'Pierre Feu',p:'Pierres Feu',d:'Fait évoluer certaines créatures.',price:2500,gem:['#d2553a','#ff9a5c','#ffe08a']},
  peau:{n:'Pierre Eau',p:'Pierres Eau',d:'Fait évoluer certaines créatures.',price:2500,gem:['#2f86b8','#7cc8ea','#e2f6ff']},
  pfoudre:{n:'Pierre Foudre',p:'Pierres Foudre',d:'Fait évoluer certaines créatures.',price:2500,gem:['#b98a12','#ffdc6a','#fffbe0']},
- pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',price:2500,gem:['#3d8249','#8fcf7e','#e4f7c8']}
+ pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',price:2500,gem:['#3d8249','#8fcf7e','#e4f7c8']},
+ // Vitamines : vit = rang de la statistique. +10 EV, jusqu'à 100 par statistique ; au-delà, seuls les combats comptent
+ vitpv:{n:'PV Plus',p:'PV Plus',d:'+10 EV en PV, jusqu’à 100.',price:2500,big:1,vit:0,art:['flask','#4f9a4a','#c7ecb8']},
+ vitatk:{n:'Protéine',p:'Protéines',d:'+10 EV en Attaque, jusqu’à 100.',price:2500,big:1,vit:1,art:['flask','#d8483d','#ffc9b8']},
+ vitdef:{n:'Fer',p:'Fers',d:'+10 EV en Défense, jusqu’à 100.',price:2500,big:1,vit:2,art:['flask','#b98a12','#ffe9a8']},
+ vitspd:{n:'Carbone',p:'Carbones',d:'+10 EV en Vitesse, jusqu’à 100.',price:2500,big:1,vit:3,art:['flask','#2f86b8','#bfe6f7']}
 };
 const STONE_KEYS=Object.values(STONES);
 // Pierres dessinées par code : un cristal taillé

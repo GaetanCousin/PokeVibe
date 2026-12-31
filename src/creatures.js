@@ -115,6 +115,8 @@ const maxHp = c => 10 + c.l + Math.floor(potential(c, 0));
 const evYield = id => { const s = dex(id).s, from = EVO_FROM[id]; return [s.indexOf(Math.max(...s)), id >= 144 && id <= 146 || id >= 150 ? 3 : !from ? 1 : EVO_FROM[from.from] ? 3 : 2]; };
 // Ajoute les EV dans la limite des plafonds, et les PV gagnés avec. Renvoie ce qui a vraiment été gagné
 function train(c, id) { const [i, n] = evYield(id), e = c.evs ??= STATS.map(() => 0), got = Math.max(0, Math.min(n, EV_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))), h = maxHp(c); e[i] += got; if (c.hp > 0) c.hp += maxHp(c) - h; return [i, got]; }
+// EV qu'une vitamine peut encore donner à cette créature dans la statistique i
+const VIT_MAX = 100, vitGain = (c, i) => { const e = c.evs ?? [0, 0, 0, 0]; return Math.max(0, Math.min(10, VIT_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))); };
 const need = l => Math.round(14 * l * (1 + Math.max(0, l - 34) / 20)); // la montée ralentit après le niveau 34
 // Expérience donnée par une espèce, d'après ses statistiques de base : 1 = moyenne. Une forme évoluée ou rare rapporte bien plus
 const YIELD_REF = 245;
