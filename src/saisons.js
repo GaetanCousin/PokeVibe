@@ -23,7 +23,6 @@ const seasonSky=(w,s)=>{if(s<0||w.cendres)return w;const{clair:c=0,pluie:p=0,ora
 let toldSeason=null;
 function seasonTick(){if(mode!=='world')return;const s=seasonAt(),k=SLOT+'/'+(S.season??'auto');if(toldSeason?.k===k&&toldSeason.s!==s&&s>=0){const e=$('saison');e.textContent=['Le printemps est là','L’été est là','L’automne est là','L’hiver est là'][s];e.className='s'+s;void e.offsetWidth;e.classList.add('new')}toldSeason={k,s}}
 const seasonText=()=>{const s=S.season??'auto';return s==='auto'?`calendrier du jeu (${SEASONS[gameSeason()].toLowerCase()})`:s==='date'?`date du téléphone (${SEASONS[dateSeason()].toLowerCase()})`:s==='off'?'décor d’origine':SEASONS[s].toLowerCase()};
-const nextSeason=()=>{S.season=SEASON_LIST[(SEASON_LIST.indexOf(S.season??'auto')+1)%SEASON_LIST.length]};
 // Découpes, en pixels de la planche : x, y dans la bande de la saison, largeur, hauteur
 const SEA={bigTree:[64,0,64,64],pine:[128,0,32,64],cone:[160,0,32,64],road:[192,0,16,16],petal:[208,0,16,16],edge:[192,16,32,16],flowers:[192,32,32,32],plant:[224,0,32,32],accent:[224,32,32,32]};
 const seaDraw=(x,s,k,X,Y,z=1)=>{const[a,b,w,h]=SEA[k];x.imageSmoothingEnabled=false;x.drawImage(SHEET.saisons,a,b+s*64,w,h,X,Y,w*z,h*z)};

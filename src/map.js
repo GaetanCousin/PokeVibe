@@ -547,6 +547,8 @@ const LAND={'.':['#8fcf7e','#7fc070'],f:['#4f9a5a','#3d8249'],'^':['#b59a72','#9
 const TRACKS=[[4,11,4,2,13,2,13,8],[13,0,13,2],[13,0,15,0],[13,2,17,2,17,11,16,11],[16,12,16,11],[7,5,17,5],[13,8,17,8],[7,5,7,12,16,12],[11,12,11,11],[12,12,12,14,4,14,4,11],[4,7,1,7,1,1]];
 // Lieu affiché pour une zone : elle-même, ou celle où mène sa sortie
 const spotOf=(id,n=0)=>{const z=ZONES[id];if(!z||n>4)return null;if(z.at)return z.at;if(z.g)return id;const l=[...Object.values(z.links||{}),...(z.warps||[])];for(const e of l){const r=spotOf(typeof e==='string'?e:e.z,n+1);if(r)return r}return null};
+// Ville (rouge), route ou chenal (jaune), autre lieu (violet)
+const placeKind=id=>ZONES[id].kind==='town'?'town':ZONES[id].kind==='cave'||id==='parc'||id==='foret'?'cave':'route';
 const regionMap=()=>layer(320,256,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},at=(i,j)=>REGION[Math.max(0,Math.min(15,j))][Math.max(0,Math.min(19,i))],
   noise=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5;return v-Math.floor(v)};
  // côtes arrondies : la terre est interpolée entre les cases, puis coupée par pas de 4 px
@@ -565,7 +567,7 @@ const regionMap=()=>layer(320,256,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fill
   for(let k=0;k<=len;k++){const X=a*16+8+dx*k*4,Y=b*16+8+dy*k*4;if(ground(X>>2,Y>>2))R('#fff3d9',X-2,Y-2,4,4);else if(a===17||b===11&&c===12&&a===17)R('#8d6549',X-2,Y-2,4,4);else if(k%2)R('#e2f6ff',X-1,Y-1,3,3)}}
  for(const id in ZONES){const z=ZONES[id];if(!z.g)continue;const X=z.g[0]*16,Y=z.g[1]*16;
   if(z.kind==='town'){R('#2b2838',X+2,Y+2,12,12);R('#ee6b62',X+3,Y+3,10,10);R('#ffb3a6',X+3,Y+3,10,3)}
-  else if(z.kind==='cave'||['r25','parc','foret'].includes(id)){R('#2b2838',X+4,Y+4,8,8);R('#ffdc6a',X+5,Y+5,6,6)}}});
+  else{const c=placeKind(id)==='cave'?['#a77bd6','#d9c2f0']:['#ffcf3f','#fff0b0'];R('#2b2838',X+3,Y+3,10,10);R(c[0],X+4,Y+4,8,8);R(c[1],X+4,Y+4,8,2)}}});
 let regionBase=null;
 const drawRegion=(cv,pick)=>{regionBase||=regionMap();const x=cv.getContext('2d'),box=(id,c)=>{const g=ZONES[id]?.g;if(!g)return;const X=g[0]*16,Y=g[1]*16;x.strokeStyle='#2b2838';x.lineWidth=4;x.strokeRect(X,Y,16,16);x.strokeStyle=c;x.lineWidth=2;x.strokeRect(X,Y,16,16)};
  x.drawImage(regionBase,0,0);if(pick)box(pick,'#fff');const me=spotOf(S.z),g=ZONES[me]?.g;if(g){box(me,'#ffdc6a');x.imageSmoothingEnabled=false;x.drawImage(person(S.hero,LOOK[S.hero],0,0),0,0,16,14,g[0]*16+1,g[1]*16-1,14,13)}};

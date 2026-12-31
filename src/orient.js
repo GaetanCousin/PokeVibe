@@ -1,6 +1,5 @@
 /* Orientation : classes « port » ou « land » sur la page, et « rot » quand on tourne le jeu soi-même (iPhone ne permet pas de verrouiller l'écran).
    Rien n'est recréé : l'état du jeu, le combat, les menus et la boucle continuent. */
-const ORIENTS={auto:'automatique',port:'portrait forcé',land:'paysage forcé'};
 const orient={rot:false,land:false,timer:0};
 // Dimensions du jeu et vecteurs du doigt, dans le repère du jeu
 const turned=(dx,dy)=>orient.rot?[dy,-dx]:[dx,dy];
@@ -16,6 +15,6 @@ function applyOrient(){const w=innerWidth,h=innerHeight,want=S?.orient||'auto',w
 let orientWait=0;const orientSoon=()=>{clearTimeout(orientWait);orientWait=setTimeout(()=>{fitH();applyOrient();notchSide();size()},120)};
 addEventListener('resize',orientSoon);matchMedia('(orientation:landscape)').addEventListener?.('change',orientSoon);screen.orientation?.addEventListener?.('change',orientSoon);
 // Option : automatique, portrait ou paysage
-function nextOrient(){const l=Object.keys(ORIENTS);S.orient=l[(l.indexOf(S.orient||'auto')+1)%3];save();try{S.orient==='auto'?screen.orientation?.unlock?.():screen.orientation?.lock?.(S.orient==='land'?'landscape':'portrait')?.catch?.(()=>{})}catch{}applyOrient()}
+function lockOrient(){try{S.orient==='auto'?screen.orientation?.unlock?.():screen.orientation?.lock?.(S.orient==='land'?'landscape':'portrait')?.catch?.(()=>{})}catch{}applyOrient()}
 // La bande du bas (voir fitH dans index.html) peut revenir sans aucun signal du navigateur : on vérifie au retour dans le jeu, puis chaque seconde
 const refit=()=>{if(!document.hidden&&fitH())size()};for(const k of['visibilitychange','pageshow','focus'])addEventListener(k,()=>{refit();setTimeout(refit,300)});setInterval(refit,1000);addEventListener('scroll',refit);

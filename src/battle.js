@@ -90,7 +90,7 @@ async function strike(a,b,m){const n=dex(a.c.id).n;if(!await ready(a))return;con
  await windup(a,contact);heard();if(!contact)settle(a);
  const shown=fx[0]==='bite'?await playFx('bite','','',a,b):await playFx(fx[0],fx[1],fx[2]||'',a,b);
  const crit=Math.random()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0),e=mult(m,b.c);let dm=damage(a,b,m,crit),kept=false;if(b.c.held==='focus'&&!b.c.kept&&b.c.hp===maxHp(b.c)&&dm>=b.c.hp){dm=b.c.hp-1;kept=b.c.kept=true}b.c.hp=Math.max(0,b.c.hp-dm);if(!shown)burst(b,m.t);cards();const last=b.c.hp<=0,blow=impact(b,dm,{e,crit,t:m.t,last});if(contact)settle(a);await blow;
- if(crit)await say('En plein dans le mille !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
+ if(crit)await say('Coup critique !',800);if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800);
  if(kept)await say(`${dex(b.c.id).n} s’accroche à son Ruban Tenace !`);
  if(m.drain&&a.c.hp<maxHp(a.c)){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.max(1,dm>>1));cards();await say(`${n} récupère des PV.`,800)}
  if(m.recoil&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.max(1,dm>>2));cards();await say(`${n} se blesse dans l’élan.`,800)}if(a.c.held==='noire'&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.ceil(maxHp(a.c)/12));cards();await say(`La Lanterne Noire puise dans les forces de ${n}.`,700)}await afflict(b,m);await nibble(b)}
