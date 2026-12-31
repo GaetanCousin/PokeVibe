@@ -1,6 +1,6 @@
 /* Sons des attaques, composés par code : chaque attaque mélange la matière de son type (feu, eau, glace…) et un geste (griffe, morsure, coup, rayon, chute, tempête).
    Rien sous 140 Hz : un haut-parleur de téléphone ne le rendrait pas. Calculés une fois par partie, ramenés au même volume, puis rejoués. */
-const GESTURE={slash:'griffe tranche graines lameair serre fer elytre lame griffombre piqure',bite:'corail machoire crocgel croc dard2',punch:'bec roulade lueur paume pied duo poing titan assaut queue basse acier massif',beam:'eclat brasier plonge solaire glacial metal drake arc decharge clapot',fall:'pince eboulis roc secousse tunnel boue'};
+const GESTURE={slash:'coupe aeropik griffe tranche graines lameair serre fer elytre lame griffombre piqure',bite:'corail machoire crocgel croc dard2',punch:'casse force vol bec roulade lueur paume pied duo poing titan assaut queue basse acier massif',beam:'laser surf vibraqua eclat brasier plonge solaire glacial metal drake arc decharge clapot',fall:'tombero meteores pince eboulis roc secousse tunnel boue'};
 const gestureOf=k=>Object.keys(GESTURE).find(g=>GESTURE[g].split(' ').includes(k))||(MOVES[k].p>=95?'storm':'shot');
 const MOVEKEY=new Map(Object.entries(MOVES).map(([k,m])=>[m,k])),moveKey=m=>MOVEKEY.get(m)||Object.keys(MOVES).find(k=>MOVES[k].n===m?.n);
 // Partition d'une attaque dans le contexte c. T = note, N = souffle filtré. Temps en secondes

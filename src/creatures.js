@@ -44,7 +44,11 @@ const MOVES={
  basse:{n:'Coup Bas',t:'tenebres',p:52,a:95,u:12,first:1},eclipse:{n:'Éclipse',t:'tenebres',p:95,a:75,u:5},
  acier:{n:'Poing d’Acier',t:'acier',p:58,a:95,u:15},titan:{n:'Marteau Titan',t:'acier',p:100,a:85,u:5,recoil:1},
  baiser:{n:'Baiser Voleur',t:'brume',p:52,a:95,u:12,drain:1},aurore:{n:'Aurore Féerique',t:'brume',p:95,a:75,u:5},
- spore:{n:'Poudre Dodo',t:'seve',p:0,a:70,u:10,st:'slp'},toxine:{n:'Toxine',t:'poison',p:0,a:90,u:10,st:'psn'},fige:{n:'Onde Statique',t:'foudre',p:0,a:90,u:10,st:'par'},follet:{n:'Feu Follet',t:'braise',p:0,a:85,u:10,st:'brn'}
+ spore:{n:'Poudre Dodo',t:'seve',p:0,a:70,u:10,st:'slp'},toxine:{n:'Toxine',t:'poison',p:0,a:90,u:10,st:'psn'},fige:{n:'Onde Statique',t:'foudre',p:0,a:90,u:10,st:'par'},follet:{n:'Feu Follet',t:'braise',p:0,a:85,u:10,st:'brn'},
+ /* Seulement par CT ou CS */
+ tombero:{n:'Tomberoche',t:'roche',p:50,a:95,u:15},vibraqua:{n:'Vibraqua',t:'maree',p:60,a:100,u:15},gigasang:{n:'Giga-Sangsue',t:'seve',p:62,a:100,u:10,drain:1},bombe:{n:'Bomb-Beurk',t:'poison',p:76,a:95,u:10},psyko:{n:'Psyko',t:'psy',p:78,a:95,u:10},
+ meteores:{n:'Météores',t:'normal',p:52,a:100,u:20},casse:{n:'Casse-Brique',t:'combat',p:62,a:100,u:15},aeropik:{n:'Aéropique',t:'vent',p:60,a:100,u:20},laser:{n:'Ultralaser',t:'normal',p:115,a:75,u:5},
+ coupe:{n:'Coupe',t:'normal',p:50,a:95,u:30},vol:{n:'Vol',t:'vent',p:70,a:95,u:15},surf:{n:'Surf',t:'maree',p:74,a:100,u:15},force:{n:'Force',t:'normal',p:68,a:100,u:15}
 };
 // Pour chaque type : attaque légère, attaque puissante, attaque de soutien
 const KIT={normal:['corail','massif','herisse'],braise:['tison','brasier','cendre'],maree:['clapot','plonge','lustre'],seve:['vrille','solaire','rosee'],foudre:['arc','eclat','herisse'],glace:['givre','glacial','ecorce'],combat:['paume','pied','essor'],poison:['dard','acide','cendre'],sol:['boue','secousse','ecorce'],vent:['souffle','lameair','essor'],psy:['onde','choc','essor'],insecte:['piqure','elytre','ecorce'],roche:['pince','eboulis','carapace'],spectre:['hantise','ombre','cendre'],dragon:['drake','serre','essor'],tenebres:['corail','machoire','cendre'],acier:['fer','metal','carapace'],brume:['feerie','lunaire','bave']};

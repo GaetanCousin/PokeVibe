@@ -15,7 +15,7 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
  s.hud??=true;s.quick??=false;s.turbo=s.turbo===true?5:[2,5].includes(s.turbo)?s.turbo:false;s.shift??=true;if(!s.shiftOk){s.shift=true;s.shiftOk=1} // remis en route une fois : il a pu être coupé par mégarde
  s.fine??=true;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
  s.rand=s.rand==='zones'?s.rand:!!s.rand;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
- s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
+ s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.badges.forEach(i=>s.bag[CT_KEYS[i]]=1);seenTowns(s);s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
@@ -71,11 +71,11 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(o?.safari)return safariGate();
  if(o?.k==='fossil')return takeFossil(o);
  if(o?.k==='barrier')return dialog([o.t]);
- if(o?.k==='cut'){if(!S.f.secateur)return dialog(['Un arbuste barre le passage. Avec un sécateur, il ne ferait pas long feu.']);S.f[o.id]=1;son('coupe',320,.12,'square');save();return dialog(['Tu tailles l’arbuste. Le passage est libre !'])}
+ if(o?.k==='cut'){if(!S.f.secateur)return dialog(['Un arbuste barre le passage. Avec la CS Coupe, il ne ferait pas long feu.']);S.f[o.id]=1;son('coupe',320,.12,'square');save();return dialog(['Tu tailles l’arbuste. Le passage est libre !'])}
  if(o?.k==='starter')return lookStarter(o);
  if(o?.k==='boss')return wake(o);
  if(o?.k==='lost'){S.f[o.id]=1;son('objet',700,.15);save();return dialog([o.t])}
- if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;son('objet',700,.15);save();return dialog([`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
+ if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;son('objet',700,.15);save();return dialog(ITEM[o.it].ct?[`Tu trouves la ${ITEM[o.it].n} !`,'Elle est dans ton sac, au rayon CT/CS.']:[`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
  if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
  if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);
@@ -92,7 +92,7 @@ async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d
  if(r!=='win'){Object.assign(n,home,{from:null});return r==='lose'?lost():undefined}
  S.f[n.tr]=1;save();await dialog([`${n.n} : ${n.after}`,pay(n.team,n.lead?60:20)]);back();if(n.band)await storyCheck()}
 // Argent : récompense d'un dresseur, selon le niveau de sa créature la plus forte
-const coins=n=>`${n.toLocaleString('fr-FR')} écu${n>1?'s':''}`;
+const coins=n=>`${n.toLocaleString('fr-FR')} coin${n>1?'s':''}`;
 const pay=(team,k)=>{const n=Math.round(Math.max(...team.map(t=>t[1]))*k*(S.team.some(c=>c.held==='piece')?1.5:1));S.money+=n;save();return`Tu gagnes ${coins(n)}.`};
 async function speak(n){
  if(n.tr){if(!S.f[n.tr])return defy(n);await dialog([`${n.n} : ${n.after}`]);return}
@@ -154,8 +154,8 @@ async function challenge(i){const g=GYMS[i];
  await dialog([`${g.n} : ${g.say}`]);
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n,gym:1});
  if(r==='lose')return lost();if(r!=='win')return;
- S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;const boss=i===7&&!S.f.n4;if(boss)S.f.n4=1;save();refreshNpc();son('badge',880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,...(boss?['Giovanni : Après une telle défaite, je ne peux plus faire face à mes hommes. La Team Rocket est dissoute, à jamais.','Giovanni : Je vais reprendre l’entraînement depuis le début. Nous nous reverrons.']:[]),'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
+ S.badges.push(i);const ct=gymCT(i);S.bag.lanterne+=5;S.bag.baume+=3;const boss=i===7&&!S.f.n4;if(boss)S.f.n4=1;save();refreshNpc();son('badge',880,.3);
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,ct,...(boss?['Giovanni : Après une telle défaite, je ne peux plus faire face à mes hommes. La Team Rocket est dissoute, à jamais.','Giovanni : Je vais reprendre l’entraînement depuis le début. Nous nous reverrons.']:[]),'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
@@ -164,14 +164,15 @@ async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  return dialog([`${n.n} : ${/^[AEÉIOUY]/.test(c)?"Cet":"Ce"} ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend dans le PC.'])}
 // Personnages qui confient un objet clé
 const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),son('cle',780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
-const KEYS={dome:['Fossile Dôme','À réveiller au laboratoire de Cramois’Île.'],nautile:['Fossile Nautile','À réveiller au laboratoire de Cramois’Île.'],ambre:['Vieil Ambre','À réveiller au laboratoire de Cramois’Île.'],passe:['Passe Bateau','Pour monter à bord de L’Océane, à Carmin sur Mer.'],scope:['Scope Sylphe','Révèle la vraie forme des spectres.'],secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Poké Flûte','Réveille les Pokémon endormis.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
+const KEYS={dome:['Fossile Dôme','À réveiller au laboratoire de Cramois’Île.'],nautile:['Fossile Nautile','À réveiller au laboratoire de Cramois’Île.'],ambre:['Vieil Ambre','À réveiller au laboratoire de Cramois’Île.'],passe:['Passe Bateau','Pour monter à bord de L’Océane, à Carmin sur Mer.'],scope:['Scope Sylphe','Révèle la vraie forme des spectres.'],flute:['Poké Flûte','Réveille les Pokémon endormis.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
 const ACT={
  safari:()=>safariGate(),revive:n=>reviveTalk(n),
  ambre:n=>S.f.ambre||S.f.fos142||S.f.reviv===142?dialog([`${n.n} : Le Vieil Ambre contient de l’ADN de Pokémon. À Cramois’Île, on saurait quoi en faire.`]):give(n,'ambre',['Tu aimes les fossiles ? Regarde ce morceau d’ambre. Personne ici ne me croit, mais il renferme de l’ADN de Pokémon !','Prends-le. Fais-le examiner au laboratoire de Cramois’Île.','Tu reçois le Vieil Ambre !'],''),
- secateur:n=>give(n,'secateur',['Ooooh… ça tangue… Tu me frottes le dos ? Ah… ça va mieux. Merci, moussaillon !','Tu veux entrer dans l’arène ? Prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, touche le bouton d’action.'),
+ secateur:n=>give(n,'secateur',['Ooooh… ça tangue… Tu me frottes le dos ? Ah… ça va mieux. Merci, moussaillon !','Tu veux entrer dans l’arène ? Prends cette CS, elle coupe tout.','Tu reçois la CS01 · Coupe !'],'Face à un arbuste, touche le bouton d’action.'),
  fuji:n=>S.f.flute?dialog([`${n.n} : La flûte est entre de bonnes mains. Reviens nous voir quand tu veux.`]):give(n,'flute',['Tu as le cœur sur la main. Prends donc ma Poké Flûte.','Tu reçois la Poké Flûte !'],''),
  flute:n=>dialog([`${n.n} : Ma flûte ? Je l’ai offerte à M. Fuji, à Lavanville. Il la joue aux Pokémon qui n’arrivent pas à dormir. Ou à se réveiller.`]),
- planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Parmanie, le chenal mène à l’île volcanique.'),
+ vol:n=>give(n,'vol',['Tu as trouvé ma cachette ! Garde le secret, et je te donne ma plus belle CS.','Ouvre la carte, touche une ville que tu connais, et envole-toi.','Tu reçois la CS02 · Vol !'],'Le vent est bon, aujourd’hui. Ouvre ta carte !'),
+ planche:n=>S.f.surf?give(n,'force',['Déjà de retour ? Tu as bien mérité une seconde CS, alors.','Tu reçois la CS04 · Force !'],'Au sud de Parmanie, le chenal mène à l’île volcanique.'):give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette CS. Avance vers l’eau, et tu partiras en mer.','Tu reçois la CS03 · Surf !'],'Au sud de Parmanie, le chenal mène à l’île volcanique.'),
  collection:async n=>{if(!S.f.collection){S.f.collection=1;S.bag.lanterne+=10;save();son('cle',780,.2);await dialog([`${n.n} : Salut ! Moi, c’est Léo. Je collectionne les Pokémon les plus rares.`,`${n.n} : On dit que trois oiseaux légendaires se cachent : dans la Centrale, aux Îles Écume et au sommet du Mont Sélénite.`,`${n.n} : Et dans la Caverne Azurée, sur la Route 4, il y aurait un Pokémon… sans pareil.`,'Tu reçois 10 Poké Balls !'])}
   if(!S.f.passe)return give(n,'passe',['On m’a invité sur L’Océane, à Carmin sur Mer. Les soirées mondaines, très peu pour moi. Vas-y à ma place !','Tu reçois le Passe Bateau !'],'');
   return dialog([`${n.n} : Mon Pokédex compte 151 cases. Et le tien ?`])},
@@ -204,7 +205,7 @@ async function fish(){son('peche',300,.1);await dialog(['Tu lances ta ligne…']
  const c=rollWild('water');if(await fight([c],{lieu:'peche',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
 async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Prof. Chen'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
-async function step(){save();const c=map[S.y][S.x],sea=c==='w';if((S.saf||S.z==='parc')&&await safariStep())return;const foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
+async function step(){if(ZONE.kind==='town'&&outdoor(S.z))(S.vis??={village:1})[S.z]=1;save();const c=map[S.y][S.x],sea=c==='w';if((S.saf||S.z==='parc')&&await safariStep())return;const foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
  const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
 
 function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*boost()/1000;skyTick(t);seasonTick();
@@ -297,11 +298,11 @@ async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('co
  if(!importing){box.value=await exportCode()}else if(KB)box.focus()}
 $('restore').onclick=()=>codePanel(true);$('load').onclick=()=>{sfx('ouvre');slotPanel()};$('slotx').onclick=()=>{sfx('ferme');closeSlots()};$('slotl').onclick=slotClick;
 /* Boutique : le rayon s'agrandit avec les badges. rate : 0,9 au grand magasin */
-let storeRate=1;
-function openStore(rate){storeRate=rate;mode='menu';held=null;$('store').hidden=false;$('storem').textContent=rate<1?'Bienvenue ! Ici, tout est à −10 %.':'Bienvenue ! Que te faut-il ?';shelves();$('stored').scrollTop=0;if(KB)$('storex').focus()}
-function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).filter(k=>ITEM[k].price&&(!ITEM[k].big||storeRate<1)).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length;
- return`<li class="obj${shut?' shut':''}">${itemImg(k)}<span><b>${m.n}</b><small>${shut?`En rayon à partir de ${m.need} badges.`:m.d}</small><small><b>${coins(p)}</b> · tu en as ${S.bag[k]}</small></span>${shut?'':[1,...(m.gem||m.big&&!(m.vit>=0)?[]:[5])].map(q=>`<button data-b="${k}" data-q="${q}" aria-label="Acheter ${q} ${itemName(k,q)}" ${S.money<p*q?'disabled':''}>×${q}</button>`).join('')}</li>`}).join('')}</ul>`}
-$('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if(!p||(ITEM[k].need||0)>S.badges.length||S.money<p)return;
+let storeRate=1,storeCT=false; // storeCT : le comptoir des CT
+function openStore(rate){storeCT=rate==='ct';storeRate=rate=storeCT?1:rate;mode='menu';held=null;$('store').hidden=false;$('storem').textContent=storeCT?'Des CT toutes neuves ! Laquelle te tente ?':rate<1?'Bienvenue ! Ici, tout est à −10 %.':'Bienvenue ! Que te faut-il ?';shelves();$('stored').scrollTop=0;if(KB)$('storex').focus()}
+function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).filter(k=>ITEM[k].price&&(storeCT?ITEM[k].ct:!ITEM[k].ct&&(!ITEM[k].big||storeRate<1))).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length,got=m.ct&&S.bag[k]>0;
+ return`<li class="obj${shut?' shut':''}">${itemImg(k)}<span><b>${m.n}</b><small>${shut?`En rayon à partir de ${m.need} badges.`:(m.ct?typeTag(MOVES[m.ct].t)+' ':'')+m.d}</small><small><b>${coins(p)}</b>${m.ct?got?' · déjà dans ton sac':'':` · tu en as ${S.bag[k]}`}</small></span>${shut||got?'':[1,...(m.gem||m.big&&!(m.vit>=0)?[]:[5])].map(q=>`<button data-b="${k}" data-q="${q}" aria-label="Acheter ${q} ${itemName(k,q)}" ${S.money<p*q?'disabled':''}>×${q}</button>`).join('')}</li>`}).join('')}</ul>`}
+$('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if(!p||(ITEM[k].need||0)>S.badges.length||S.money<p||ITEM[k].ct&&S.bag[k])return;
  S.money-=p;S.bag[k]+=q;save();son('achat',740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
 function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
@@ -336,7 +337,7 @@ function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.ran
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
  <p><b>Expérience donnée</b> : ${yieldName(id)}<br><b>EV donnés</b> : ${(([i,n])=>`${n} en ${STATS[i]}`)(evYield(id))}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
- <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul>
+ <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul><h3>Par CT et CS</h3><p>${[...CT_KEYS,...CS_KEYS].filter(k=>canLearn(c.id,k)).map(k=>MOVES[ITEM[k].ct].n).join(', ')||'Aucune.'}</p>
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
  <h3>Comment l’obtenir</h3><ul class="zones">${S.rand===true?`<li><span><b>${RANDOM_TEXT}</b><small>Zone sauvage · au niveau prévu dans chaque zone</small></span></li>`:''}${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where}${z.when?', <b>'+z.when+'</b>':''} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
 let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
@@ -354,7 +355,7 @@ function sheet(tab,sel=null){if(tab==='pc')return pcSheet();if(tab!=='opt')bagLa
 function mapSheet(){const here=spotOf(S.z);detail('bag',`<canvas id="region" width="320" height="256" aria-label="Carte de la région"></canvas><p class="sky"><b>${clockText()}</b> · ${phase()}, ${dateText()}${openAir()&&S.sky?', '+WEATHER[weatherOf(ZONE.id)]:''}</p><p class="goal">${goal().t}</p><p id="where"></p>${[['town','Villes'],['route','Routes'],['cave','Autres lieux']].map(([t,n])=>`<h3><i class="key ${t}"></i>${n}</h3><ul class="zones">${Object.keys(ZONES).filter(z=>ZONES[z].g&&placeKind(z)===t).sort((a,b)=>ZONES[a].name.localeCompare(ZONES[b].name,'fr',{numeric:true})).map(z=>`<li><button class="open" data-k="spot" data-z="${z}"><span><b>${ZONES[z].name}</b>${GYMS.some(g=>g.town===z)?`<small>${(i=>`Arène ${i+1}, type ${GYMS[i].type}${S.badges.includes(i)?' · badge obtenu':''}`)(GYMS.findIndex(g=>g.town===z))}</small>`:''}</span></button></li>`).join('')}</ul>`).join('')}`,1);spot(here)}
 // Créatures d'une zone : en couleur si déjà vues, en ombre sinon. Rien en aléatoire « partout », où la liste n'existe pas
 const zoneList=z=>{const w=S.rand!==true&&wildTable()[z];if(!w)return'';const l=[...new Set(Object.values(w).flat().map(e=>e[0]))],n=l.filter(i=>S.seen[i]).length;return`<br>Créatures : ${n} sur ${l.length} découverte${n>1?'s':''}${n?`<br><small>EV à gagner ici (espèces vues) : ${STATS.map((s,i)=>[s,l.filter(id=>S.seen[id]&&evYield(id)[0]===i).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([s,k])=>`${s} ×${k}`).join(', ')}</small>`:''}<span class="local">${l.map(i=>`<img alt="${S.seen[i]?dex(i).n:'Inconnue'}" class="${S.seen[i]===2?'got':S.seen[i]?'':'unk'}" src="${(c=>c?c.url??=c.toDataURL():iconURL(i))(roam(i))}">`).join('')}</span>`};
-function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;$('where').innerHTML+=zoneList(id);const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`}
+function spot(id){const here=spotOf(S.z);drawRegion($('region'),id===here?null:id);$('where').innerHTML=id===here?`Tu es ici : <b>${ZONES[id]?.name??'lieu inconnu'}</b>. Touche un lieu pour voir son nom.`:`<b>${ZONES[id].name}</b>`;if(S.nuz&&WILD[id])$('where').innerHTML+=`<br>Capture : ${S.zones[id]?'zone verrouillée':'encore possible'}`;$('where').innerHTML+=zoneList(id);const tr=TRAINERS.filter(q=>q.zone===id);if(tr.length)$('where').innerHTML+=`<br>Dresseurs battus : ${tr.filter(q=>S.f[q.tr]).length} sur ${tr.length}`;if(canFly(id))$('where').innerHTML+=`<br><button data-k="fly" data-z="${id}">S’y envoler</button>`}
 $('body').onclick=e=>{if(e.target.id==='region'){const[u,v]=inside(e.target,e),i=u*20-.5,j=v*16-.5;let best=null,m=1.6;for(const z in ZONES){const g=ZONES[z].g;if(!g)continue;const d=Math.hypot(g[0]-i,g[1]-j);if(d<m)m=d,best=z}if(best)spot(best);return}
  const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.k;
  if(k==='mon'){backTo=$('body').scrollTop;return monSheet(({team:S.team,box:S.box,grave:S.grave})[b.dataset.from][i])}
@@ -373,6 +374,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const[u,v]=inside(e.target,e),i
  if(k==='tune')return tune(b.dataset.m);
  if(k==='stone')return void useStone(i,b.dataset.s);
  if(k==='map'){backTo=$('body').scrollTop;return mapSheet()}
+ if(k==='fly')return fly(b.dataset.z);
  if(k==='spot'){$('body').scrollTop=0;return spot(b.dataset.z)}
  if(k==='install')return void install();
  if(k==='export')return void codePanel(false);

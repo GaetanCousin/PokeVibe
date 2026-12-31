@@ -15,7 +15,7 @@ function lift(img,sx,sy,w,h){const x0=SHEET[img]?.getContext('2d');if(!x0)return
 const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],fanal:[0,10],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],vitpv:[4,3],vitatk:[4,4],vitdef:[4,5],vitspd:[4,6],
  baie:[8,4],prune:[8,10],bandeau:[15,11],plastron:[13,7],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],fiole:[4,10],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8]};
 const objCache={},objURL=k=>{const o=OBJ[k];if(!o||!SHEET.objets)return'';return objCache[k]??=lift('objets',5+41*o[1],5+41*o[0],25,25).toDataURL()};
-/* Objets. price : prix en écus, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
+/* Objets. price : prix en coins, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
 const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
  lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',price:200,ball:1,ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
  superb:{n:'Super Ball',p:'Super Balls',d:'Capture mieux qu’une Poké Ball.',price:600,need:2,ball:1.5,art:['ball','#3f7fc4','#d8483d']},
@@ -44,6 +44,7 @@ const itemName=(k,q)=>q>1?ITEM[k].p:ITEM[k].n;
 // Balles, flacons et étoiles dessinés par code
 const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=pixIcon(c,l);return m.url??=layer(24,24,x=>{const R=(q,a,b,w,h)=>{x.fillStyle=q;x.fillRect(a,b,w,h)},O=(q,a,b,r)=>{x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
  if(kind==='ball'){O('#241f3a',12,12,11);O('#f4f0e6',12,12,9);x.save();x.beginPath();x.rect(0,0,24,12);x.clip();O(c,12,12,9);R(l,4,5,4,5);R(l,16,5,4,5);x.restore();R('#241f3a',3,11,18,2);O('#241f3a',12,12,4);O('#fff',12,12,2)}
+ else if(kind==='ct'){O('#241f3a',12,12,11);O(c,12,12,9.5);x.globalAlpha=.45;x.fillStyle='#fff';x.beginPath();x.moveTo(12,12);x.arc(12,12,9.5,-2.2,-1.2);x.fill();x.beginPath();x.moveTo(12,12);x.arc(12,12,9.5,.95,1.95);x.fill();x.globalAlpha=1;O(l,12,12,4.6);O('#241f3a',12,12,2)}
  else if(kind==='flask'){R('#241f3a',8,1,8,6);R('#e8e2d2',10,2,4,4);R('#241f3a',4,6,16,17);R(c,6,8,12,13);R(l,7,9,3,8);R('#fff',12,12,2,6);R('#fff',10,14,6,2)}
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
 const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
@@ -104,7 +105,8 @@ const FRAMES={
  ice:cells('fx',[[227,7,59,86]])
 };
 // Pour chaque attaque : mouvement, images, images à l'arrivée
-const FX={bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],griffe:['hit','slash'],corail:['bite'],vrille:['hit','whip'],
+const FX={tombero:['fall','rock','impact'],vibraqua:['shot','bubble','pop'],gigasang:['swirl','leaf'],bombe:['shot','toxic','boom'],psyko:['swirl','ring'],meteores:['shot','star','impact'],casse:['hit','impact'],aeropik:['hit','slash'],laser:['stream','star','boom'],coupe:['hit','slash'],vol:['whirl','tornado'],surf:['stream','splash','splash'],force:['hit','impact'],
+ bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],griffe:['hit','slash'],corail:['bite'],vrille:['hit','whip'],
  arc:['around','spark'],eclat:['bolt','bolt'],herisse:['rise','note'],essor:['aura','ring'],ecorce:['aura','shield'],lustre:['aura','shield'],carapace:['aura','shield'],rosee:['rise','star'],
  tison:['shot','ember','boom'],brasier:['pillars','flame'],poudre:['swirl','blaze'],cendre:['fog','cloud'],
  clapot:['shot','bubble','pop'],plonge:['stream','jet','splash'],bave:['shot','heart'],

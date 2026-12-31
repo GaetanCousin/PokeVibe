@@ -1,4 +1,4 @@
-// Machines à sous du Casino. Les jetons s'achètent en écus et s'échangent contre des Pokémon, jamais contre des écus
+// Machines à sous du Casino. Les jetons s'achètent en coins et s'échangent contre des Pokémon, jamais contre des écus
 /* S.coins : jetons. Chaque lancer est un vrai tirage : la position de chaque rouleau est choisie au hasard au départ, le bouton ne fait que l'arrêter */
 const REELS=['7SDRMPCSD7MPRSDMCPSMD','7CDMSPRCDMSPCDR7SMPDS','7PSMDRPSMD7RPDSMPSDMR'],PAYS={7:300,R:100,P:15,D:15,M:8,S:8};
 // Lignes : rangée visée sur chaque rouleau. 1 jeton : le milieu. 2 : les trois rangées. 3 : les diagonales en plus
@@ -45,7 +45,8 @@ ACT.jetons=async n=>{if(!S.f.jetons){S.f.jetons=1;S.coins=50;save();son('cle',78
  const l=[[50,1000],[250,4500],[1000,16000]],q=await ask(`${n.n} : Tu as ${S.coins|0} jetons. Il t’en faut d’autres ?`,[...l.map(([c,p])=>[`${c} · ${coins(p)}`,c]),['Non merci',0]]);if(!q)return;const p=l.find(x=>x[0]===q)[1];
  if(S.money<p)return dialog([`${n.n} : Il te manque ${coins(p-S.money)}.`]);if((S.coins|0)+q>COINS_MAX)return dialog([`${n.n} : Ta boîte est pleine !`]);
  S.money-=p;S.coins=(S.coins|0)+q;save();son('achat',740,.08);return dialog([`Tu reçois ${q} jetons. Il t’en reste ${S.coins}.`])};
-ACT.lots=async n=>{const k=await ask(`${n.n} : Échange tes jetons contre un Pokémon ! Tu en as ${S.coins|0}.`,[...LOTS.map(([id,l,p])=>[`${dex(id).n} · ${p}`,id]),['Plus tard',0]]);if(!k)return;const[id,l,p]=LOTS.find(x=>x[0]===k),c=dex(id).n;
+ACT.lots=async n=>{const cts=CT_KEYS.filter(k=>ITEM[k].jet&&!S.bag[k]);if(cts.length){const w=await ask(`${n.n} : Bienvenue au comptoir des lots ! Tu as ${S.coins|0} jetons. Que veux-tu voir ?`,[['Les Pokémon',1],['Les CT',2],['Plus tard',0]]);if(!w)return;if(w===2){const k=await ask(`${n.n} : Voici nos CT.`,[...cts.map(k=>[`${ITEM[k].n} · ${ITEM[k].jet}`,k]),['Plus tard',0]]);if(!k)return;const p=ITEM[k].jet;if((S.coins|0)<p)return dialog([`${n.n} : Elle coûte ${p} jetons. Il t’en manque ${p-(S.coins|0)}.`]);S.coins-=p;S.bag[k]=1;save();son('objet',780,.2);return dialog([`Tu reçois la ${ITEM[k].n} !`])}}
+ const k=await ask(`${n.n} : Échange tes jetons contre un Pokémon ! Tu en as ${S.coins|0}.`,[...LOTS.map(([id,l,p])=>[`${dex(id).n} · ${p}`,id]),['Plus tard',0]]);if(!k)return;const[id,l,p]=LOTS.find(x=>x[0]===k),c=dex(id).n;
  if((S.coins|0)<p)return dialog([`${n.n} : ${c} coûte ${p} jetons. Il t’en manque ${p-(S.coins|0)}.`]);if(S.team.length>5&&S.box.length>=BOX_MAX)return dialog([`${n.n} : Tu n’as plus de place, ni dans l’équipe ni dans le PC.`]);
  if(!await ask(`${n.n} : ${c}, niveau ${l}, pour ${p} jetons. C’est bien ça ?`,[['Oui',1],['Non',0]]))return;const team=S.team.length<6;S.coins-=p;(team?S.team:S.box).push(make(id,l));S.seen[id]=2;save();son('capture',780,.2);
  return dialog([`Tu reçois ${c}, niveau ${l} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend dans le PC.'])};

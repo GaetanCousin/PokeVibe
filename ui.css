@@ -211,3 +211,5 @@ li.obj>.it{object-fit:contain}
 #bopt{max-height:70vh;overflow-y:auto}.key{display:inline-block;width:12px;height:12px;border:2px solid #2b2838;margin-right:8px;background:#ffcf3f}.key.town{background:#ee6b62}.key.cave{background:#a77bd6}
 :is(#body,#bopt,#modeb) .marks button{min-width:0;width:auto;justify-content:center;text-align:center}:is(#body,#bopt,#modeb) .marks button:first-child{text-align:left;justify-content:flex-start}:is(#body,#bopt,#modeb) .marks button:last-child{text-align:right;justify-content:flex-end}#bopt .marks button{font-size:13px}
 .land #sheet.solo #body{grid-column:1/-1;padding-left:max(var(--sl),16px)}.land #body .opts{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.seg{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#body .seg button{font-size:13px;letter-spacing:-.01em}
+#body ul.where{margin:0;padding:0 14px 8px;list-style:none}#body ul.where li{display:block;padding:8px 0}#body ul.where small{display:block}

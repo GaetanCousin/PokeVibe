@@ -41,7 +41,7 @@ function battleOpts(){$('bopt').innerHTML=switches('snd','music','quick','shift'
 $('gear').onclick=()=>{const o=$('bopt');o.hidden=!o.hidden;$('gear').setAttribute('aria-expanded',!o.hidden);sfx('onglet');if(!o.hidden)battleOpts()};
 $('bopt').onclick=e=>{const b=e.target.closest('button');if(b)flip(b)};
 // Raccourcis : le lieu ouvre la Carte Région, l'équipe ouvre l'onglet Équipe
-$('hudz').onclick=()=>{$('hudz').blur();if(mode!=='world'||mv)return;bagTab='cles';menu('bag');mapSheet()};
+$('hudz').onclick=()=>{$('hudz').blur();if(mode!=='world'||mv)return;bagTab='rares';menu('bag');mapSheet()};
 $('hudt').onclick=()=>{$('hudt').blur();menu('team')};
 // Onglets du menu : icône et nom
 document.querySelectorAll('nav [data-t]').forEach(b=>{const[n,g]=TABS[b.dataset.t];b.innerHTML=`<img alt="" src="${pixIcon(g,'#1E5B53')}">${n}`;b.removeAttribute('style')});
