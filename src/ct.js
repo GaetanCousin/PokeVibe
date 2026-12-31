@@ -32,3 +32,5 @@ const landing=z=>{const b=ZONES[z].build?.find(b=>b.soin);return b?{z,x:b.door[0
 const canFly=z=>S.f.vol&&ZONES[z].kind==='town'&&S.vis?.[z]&&S.z!==z&&outdoor(S.z)&&S.z!=='parc'&&!S.saf;
 function fly(z){if(!canFly(z))return;closeMenu();if(!sfx('fuite'))beep(700,.2);travel({...landing(z),mute:1})}
 for(const[z,id,x,y]of[['foret','ct09',4,24],['r3','ct10',2,19],['mont2','ct11',3,20],['r25','ct12',33,19],['r9','ct13',2,18],['tunnel','ct14',20,21],['r6','ct15',6,25],['r11','ct16',2,2],['r8','ct17',2,19],['r15','ct18',2,2],['ruine','ct19',20,17],['grottes','ct20',3,21],['centrale','ct21',20,21],['finale','ct22',3,4]])(ZONES[z].thing??=[]).push(chest('w'+id,x,y,id,1));
+// Pierres Lune au Mont Sélénite
+ZONES.mont1.thing.push(chest('wlune1',4,20,'plune',1));ZONES.mont2.thing.push(chest('wlune2',3,4,'plune',1));

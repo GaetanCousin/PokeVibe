@@ -122,14 +122,19 @@ function train(c, id) { const [i, n] = evYield(id), e = c.evs ??= STATS.map(() =
 // EV qu'une vitamine peut encore donner à cette créature dans la statistique i
 const VIT_MAX = 100, vitGain = (c, i) => { const e = c.evs ?? [0, 0, 0, 0]; return Math.max(0, Math.min(10, VIT_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))); };
 const need = l => Math.round(14 * l * (1 + Math.max(0, l - 34) / 20)); // la montée ralentit après le niveau 34
-// Expérience donnée par une espèce, d'après ses statistiques de base : 1 = moyenne. Une forme évoluée ou rare rapporte bien plus
-const YIELD_REF = 245;
-const yieldOf = id => Math.max((dex(id).s.reduce((a, b) => a + b) / YIELD_REF) ** 1.5, EVO_FROM[id] ? 1.15 * yieldOf(EVO_FROM[id].from) : 0); // une évolution rapporte toujours plus
+/* Données officielles, dans l'ordre des numéros : expérience de base, taux de capture (3 à 255), courbe de croissance (r rapide, m moyenne, n parabolique, l lente) */
+const BASE_XP='64 142 236 62 142 240 63 142 239 39 72 178 39 72 178 50 122 216 51 145 52 155 58 157 112 218 60 158 55 128 227 55 128 227 113 217 60 177 95 196 49 159 64 138 221 57 142 61 158 53 149 58 154 64 175 61 159 70 194 60 135 230 62 140 225 61 142 227 60 137 221 67 180 60 137 223 82 175 63 172 65 163 132 62 165 65 166 65 175 61 184 62 142 225 77 66 169 65 166 66 172 65 186 64 149 159 159 77 68 172 69 170 395 87 172 59 154 64 158 68 182 161 100 159 172 173 175 172 40 189 187 101 65 184 184 184 79 71 173 71 173 180 189 261 261 261 60 147 270 306 270'.split(' ').map(Number);
+const CATCH='45 45 45 45 45 45 45 45 45 255 120 45 255 120 45 255 120 45 255 127 255 90 255 90 190 75 255 90 235 120 45 235 120 45 150 25 190 75 170 50 255 90 255 120 45 190 75 190 75 255 50 255 90 190 75 190 75 190 75 255 120 45 200 100 50 180 90 45 255 120 45 190 60 255 120 45 190 60 190 75 190 60 45 190 45 190 75 190 75 190 60 190 90 45 45 190 75 225 60 190 60 90 45 190 75 45 45 45 190 60 120 60 30 45 45 225 75 225 60 225 60 45 45 45 45 45 45 45 255 45 45 35 45 45 45 45 45 45 45 45 45 45 25 3 3 3 45 45 45 3 45'.split(' ').map(Number);
+const GROWTH='nnnnnnnnnmmmmmmnnnmmmmmmmmmmnnnnnnrrmmrrmmnnnmmmmmmmmmmmmllnnnnnnnnnnnnllnnnmmmmmmmmmmmmmllnnnmmmmmmmllmmmmmmmllrmmmmmmllmmmmmlllllmmmmmmmmmmllllllllln';
+// Expérience donnée par une espèce : 1 = moyenne. L'écart est resserré, pour que les combats du début ne rapportent pas trois fois rien
+const yieldOf = id => .0361 * BASE_XP[dex(id).id - 1] ** .731;
+// Vitesse de progression de l'espèce qui reçoit l'expérience
+const growth = id => ({ r: 1.2, m: 1, n: 1, l: .85 })[GROWTH[dex(id).id - 1]];
 const yieldName = id => { const y = yieldOf(id); return y < .7 ? 'faible' : y < 1.1 ? 'moyenne' : y < 1.6 ? 'forte' : 'très forte'; };
-/* Évolutions : départ>arrivée:palier. Un nombre est un niveau, une lettre une Pierre (f feu, e eau, d foudre, p plante) */
-const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante'},EVO={};
-`1>2:16 2>3:32 4>5:16 5>6:36 7>8:16 8>9:36 10>11:7 11>12:10 13>14:7 14>15:10 16>17:18 17>18:36 19>20:20 21>22:20 23>24:22 25>26:d 27>28:22 29>30:16 30>31:p 32>33:16 33>34:p
-35>36:e 37>38:f 39>40:e 41>42:22 43>44:21 44>45:p 46>47:24 48>49:31 50>51:26 52>53:28 54>55:33 56>57:28 58>59:f 60>61:25 61>62:e 63>64:16 64>65:40 66>67:28 67>68:40 69>70:21 70>71:p
+/* Évolutions : départ>arrivée:palier. Un nombre est un niveau, une lettre une Pierre (f feu, e eau, d foudre, p plante, l lune). Les évolutions par échange se font au niveau 40 */
+const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante',l:'plune'},EVO={};
+`1>2:16 2>3:32 4>5:16 5>6:36 7>8:16 8>9:36 10>11:7 11>12:10 13>14:7 14>15:10 16>17:18 17>18:36 19>20:20 21>22:20 23>24:22 25>26:d 27>28:22 29>30:16 30>31:l 32>33:16 33>34:l
+35>36:l 37>38:f 39>40:l 41>42:22 43>44:21 44>45:p 46>47:24 48>49:31 50>51:26 52>53:28 54>55:33 56>57:28 58>59:f 60>61:25 61>62:e 63>64:16 64>65:40 66>67:28 67>68:40 69>70:21 70>71:p
 72>73:30 74>75:25 75>76:40 77>78:40 79>80:37 81>82:30 84>85:31 86>87:34 88>89:38 90>91:e 92>93:25 93>94:40 96>97:26 98>99:28 100>101:30 102>103:p 104>105:28 109>110:35 111>112:42
 116>117:32 118>119:33 120>121:e 129>130:20 133>134:e 133>135:d 133>136:f 138>139:40 140>141:40 147>148:30 148>149:55`
  .split(/\s+/).forEach(e=>{const[a,to,p]=e.split(/[>:]/);(EVO[a]??=[]).push(STONES[p]?{to:+to,stone:STONES[p]}:{to:+to,lv:+p})});

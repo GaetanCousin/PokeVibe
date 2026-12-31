@@ -99,7 +99,7 @@ async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.i
  if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
 // Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
-const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
+const worth=(f,c)=>(18+f.l*5)*yieldOf(f.id)*growth(c.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
 async function reward(f){await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))),train(B.me.c,f.id));const ups=[];
  for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;train(c,f.id);c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
  if(ups.length)sfx('niveau');if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
@@ -118,7 +118,7 @@ async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c
 function swap(back){return choose(S.team.map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><small>${typeTags(c.id)}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
 async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;warmMoves(c);cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
-const tame=id=>{const t=dex(id).s.reduce((a,b)=>a+b);return id>=144&&id<=146||id>=150?.4:t>=350?.6:t>=290?.8:1};
+const tame=id=>Math.min(1.1,(CATCH[dex(id).id-1]/190)**.35); // 190 = 1 ; 45 = 0,6 ; 3 = 0,23
 const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
 async function lantern(k='lanterne',o){const c=B.foe.c;await say(`Tu lances une ${o?.n||ITEM[k].n}…`,500);sfx('lance');
  for(let i=0;i<=14;i++){B.lan={t:i/14,g:0,o:0};await sleep(28)}B.lan.o=1;await sleep(80);B.lan.o=2;son('rappel',900,.08);for(let i=0;i<10;i++){B.foe.s=1-i/10;await sleep(28)}B.foe.o=0;B.lan.o=1;await sleep(80);B.lan.o=0;for(let i=0;i<=8;i++){B.lan.y=i/8;await sleep(24)}

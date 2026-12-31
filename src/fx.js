@@ -29,6 +29,7 @@ const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegarde
  pfeu:{n:'Pierre Feu',p:'Pierres Feu',d:'Fait évoluer certaines créatures.',price:2500,gem:['#d2553a','#ff9a5c','#ffe08a']},
  peau:{n:'Pierre Eau',p:'Pierres Eau',d:'Fait évoluer certaines créatures.',price:2500,gem:['#2f86b8','#7cc8ea','#e2f6ff']},
  pfoudre:{n:'Pierre Foudre',p:'Pierres Foudre',d:'Fait évoluer certaines créatures.',price:2500,gem:['#b98a12','#ffdc6a','#fffbe0']},
+ plune:{n:'Pierre Lune',p:'Pierres Lune',d:'Fait évoluer certaines créatures.',price:2500,gem:['#4a4a78','#a9a9dc','#f4f1ff']},
  pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',price:2500,gem:['#3d8249','#8fcf7e','#e4f7c8']},
  // Vitamines : vit = rang de la statistique. +10 EV, jusqu'à 100 par statistique ; au-delà, seuls les combats comptent
  vitpv:{n:'PV Plus',p:'PV Plus',d:'+10 EV en PV, jusqu’à 100.',price:2500,big:1,vit:0,art:['flask','#4f9a4a','#c7ecb8']},
