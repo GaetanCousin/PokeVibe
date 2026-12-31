@@ -18,7 +18,8 @@ const say=async(t,ms=1050)=>{$('msg').textContent=t;$('msg').hidden=false;await 
 function choose(list,back,quick){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.classList.toggle('root',!!quick);p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500||list[0]?.cls?.includes('pic')?38:48}px`:'';const add=(o,to)=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{son('ok',520,.04);p.innerHTML='';B.back=null;r(o.v)};to.append(b)};list.forEach(o=>add(o,p));if(quick){const q=document.createElement('div');q.className='quick';quick.forEach(o=>add(o,q));p.append(q)}
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{sfx('retour');p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
-async function battle(foes,opt={}){ // renvoie 'win' | 'lose' | 'run' | 'catch'
+async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt); // safari.js
+ // renvoie 'win' | 'lose' | 'run' | 'catch'
  mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');size();cards();skyChip();warmMoves(lead,...foes);beep(330,.08);
@@ -119,9 +120,9 @@ async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
 const tame=id=>{const t=dex(id).s.reduce((a,b)=>a+b);return id>=144&&id<=146||id>=150?.4:t>=350?.6:t>=290?.8:1};
 const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
-async function lantern(k='lanterne'){const c=B.foe.c;await say(`Tu lances une ${ITEM[k].n}…`,500);sfx('lance');
+async function lantern(k='lanterne',o){const c=B.foe.c;await say(`Tu lances une ${o?.n||ITEM[k].n}…`,500);sfx('lance');
  for(let i=0;i<=14;i++){B.lan={t:i/14,g:0,o:0};await sleep(28)}B.lan.o=1;await sleep(80);B.lan.o=2;son('rappel',900,.08);for(let i=0;i<10;i++){B.foe.s=1-i/10;await sleep(28)}B.foe.o=0;B.lan.o=1;await sleep(80);B.lan.o=0;for(let i=0;i<=8;i++){B.lan.y=i/8;await sleep(24)}
- const ok=Math.random()<catchRate(c,k);const n=ok?3:1+(Math.random()*2|0);
+ const ok=Math.random()<(o?o.rate:catchRate(c,k));const n=ok?3:1+(Math.random()*2|0);
  for(let i=0;i<n;i++){B.lan.g=1;son('touche',360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){B.lan.o=2;sfx('sort');await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say(`Oh non ! ${dex(c.id).n} s’est libéré !`);return false}
  sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;

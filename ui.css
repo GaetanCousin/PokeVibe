@@ -190,3 +190,5 @@ li.obj>.it{object-fit:contain}
 #title h1{opacity:0;pointer-events:none}
 .land #title{gap:8px}.land #title button{margin:0;font-size:13px;padding:7px 12px;min-height:38px}.land #title #go{font-size:17px;padding:7px 20px}
 #hudn.long{font-size:13px;letter-spacing:-.2px}
+.safari #me{display:none!important}.safari #panel button span{display:grid;line-height:1.1}.safari #panel button small{font-size:12px;font-weight:600}
+#panel .a1 .ui.icc{filter:none}

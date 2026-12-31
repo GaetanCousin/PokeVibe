@@ -45,8 +45,6 @@ r6|17,26,2|garcon|Ruben|48:21 12:20|Regarde la poudre sur ses ailes !|Atchoum !
 cote|14,10,2|matelot|Erwan|73:33 119:34|Halte ! Qui va là, sur mon ponton ?|Passe, camarade. Bon vent !
 cote|15,26,2|pecheur|Alphonse|98:33 99:34|Ça mord, aujourd’hui ! Et ça pince.|Je remets tout ce petit monde à l’eau.
 cote|9,28,3|capitaine|Honorine|130:36|Mon équipage tient en une seule créature.|Quel abordage !
-parc|16,15,2|cuisinier|Barnabé|128:36 111:35|Je cherche des herbes. J’ai trouvé un adversaire.|Reviens goûter ma soupe.
-parc|24,5,2|visiteuse|Ophélie|123:36 127:36|Les plus rares sont ici, et je les ai trouvés avant toi !|Il en reste sûrement d’autres.
 ch21|6,8,0|matelot|Malo-Yann|73:38 121:39|Un naufragé ? Non, un challenger !|Prends des forces avant Cramois’Île.
 chenal|28,14,1|pecheur|Gwendal|87:40 91:40|Tu m’as fait peur, j’ai failli tomber à l’eau !|La mer est calme, au moins.
 chenal|18,9,0|voyageur|Isidore|117:40 55:41|J’ai fait le tour de la région à la nage !|Encore un tour, et je m’arrête.
@@ -57,6 +55,7 @@ finale|13,19,2|costaud|Hector|68:50 76:50|Huit badges ? Montre-moi que tu ne les
 finale|8,9,3|reveuse|Marine|94:51 65:51|La Ligue se mérite dans l’ombre.|La lumière est toute proche.
 finale|13,3,2|elegant|Lysandre|105:50 112:51 142:52|Dernier combat avant le sommet. Savourons-le.|Va. Ils t’attendent, là-haut.
 r10|9,34,3|randonneur|Fernand|74:25 66:25|Je sors du tunnel. Que la lumière est belle !|J’y retourne, tiens. Il y fait frais.
+mont2|18,10,0|jeune|Miguel|88:15 81:15 109:16|Hé, stop ! Ces deux fossiles, c’est moi qui les ai trouvés !|D’accord, d’accord. On partage : un chacun.
 r25|8,12,1|fillette|Camille|43:14 16:14|Tu as traversé tout le pont pour venir ici ?|Le collectionneur est au bout. Il parle beaucoup.
 r25|15,14,1|randonneur|Edmond|74:15 95:15|Les collines, c’est mon terrain !|Je m’assois. Cinq minutes.
 r25|25,10,1|jeune|Achille|20:15 23:16|Léo ne reçoit que les bons dresseurs. Moi, il m’a mis dehors.|Bon. Toi, il te recevra.
