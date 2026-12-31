@@ -36,9 +36,9 @@ r7|11,12,1|dandy|Philéas|52:22 77:22|Céladopole n’accepte que les gens de go
 r7|21,7,0|jardiniere|Aliénor|102:22 70:23|Erika m’a tout appris !|Elle, elle ne perdra pas si vite.
 r16|15,12,0|voyageur|Côme|84:27 22:28|Je cours plus vite que mon ombre !|Essoufflé, je suis essoufflé.
 r16|9,17,3|blond|Joris|108:29 20:28|Le gros dormeur ? Je le connais. Il ronfle.|Il faudrait quelqu’un avec une flûte.
-piste|6,14,3|costaud|Greg|109:28 88:28|Cette piste est à nous !|D’accord, on partage.
-piste|6,28,3|jeune|Malo|57:29 66:29|Pas de freins, pas de pitié !|J’aurais dû freiner.
-piste|6,43,3|dandy|Rodrigue|84:30 22:29|Le dernier au bout paie sa tournée !|J’ai oublié ma bourse… Bon, tiens, voilà.
+piste|6,14,3|motard|Greg|109:28 88:28|Cette piste est à nous !|D’accord, on partage.
+piste|6,28,3|motard|Malo|57:29 66:29|Pas de freins, pas de pitié !|J’aurais dû freiner.
+piste|6,43,3|motard|Rodrigue|84:30 22:29|Le dernier au bout paie sa tournée !|J’ai oublié ma bourse… Bon, tiens, voilà.
 r6|14,8,0|rousse|Clémence|16:17 21:16|Le ciel appartient à mes oiseaux !|Ils redescendent sur terre. Moi aussi.
 r6|11,21,3|jardiniere|Mélisande|43:17 69:17|Reste donc un peu, mes plantes ont faim.|Elles se contenteront d’eau.
 r6|17,26,2|garcon|Ruben|48:18 12:17|Regarde la poudre sur ses ailes !|Atchoum !
@@ -46,8 +46,12 @@ cote|14,10,2|matelot|Erwan|72:26 118:27|Halte ! Qui va là, sur mon ponton ?|Pas
 cote|15,26,2|pecheur|Alphonse|98:26 98:27|Ça mord, aujourd’hui ! Et ça pince.|Je remets tout ce petit monde à l’eau.
 cote|9,28,3|capitaine|Honorine|130:29|Mon équipage tient en une seule créature.|Quel abordage !
 ch21|6,8,0|matelot|Malo-Yann|73:33 121:34|Un naufragé ? Non, un challenger !|Prends des forces avant Cramois’Île.
+ch21|12,6,0|nageur|Bastian|116:31 117:34|On voit Bourg Palette d’ici. J’y habite !|Je rentre à la nage, du coup.
+ch21|11,18,3|nageuse|Perle|98:27 99:33 119:34|Cramois’Île fume encore. J’adore.|Je replonge me consoler.
 chenal|28,14,1|pecheur|Gwendal|86:33 91:33|Tu m’as fait peur, j’ai failli tomber à l’eau !|La mer est calme, au moins.
-chenal|18,9,0|voyageur|Isidore|117:33 55:34|J’ai fait le tour de la région à la nage !|Encore un tour, et je m’arrête.
+chenal|18,9,0|baigneur|Isidore|117:33 55:34|J’ai fait le tour de la région à la nage !|Encore un tour, et je m’arrête.
+chenal|37,11,3|nageur|Titouan|72:29 73:33|Des Îles Écume jusqu’ici sans m’arrêter !|Une crampe… Ça tombe mal.
+chenal|13,13,2|nageuse|Marina|61:33 90:33|Attention, il y a du courant par ici.|C’est toi, le courant !
 grottes|11,16,0|ermite|Théodule|42:34 124:35|Le froid conserve. Regarde-moi !|Au fond, quelque chose de plus froid encore t’attend.
 ruine|18,18,0|ancien|Edgar|109:34 88:34|Je suis venu voir ce qu’il reste du laboratoire.|Il reste surtout des courants d’air.
 ruine|7,5,0|forgeron|Vulcain|126:35 59:36|Ici, le feu n’est jamais vraiment éteint.|Une braise suffit pour repartir.
@@ -76,13 +80,15 @@ tourpk2|6,3,0|reveuse|Hortense|92:23 92:23|Va-t’en, esprit malin !|Ma tête…
 tourpk2|11,7,2|mamie|Célestine|93:25|Ils sont partout. Tu ne les vois pas ?|Le silence est revenu.
 r13|11,9,0|rousse|Agathe|17:28 21:28|La mer d’un côté, les oiseaux de l’autre !|Ils reviennent toujours vers moi.
 r13|18,9,0|voyageur|Gustave|84:29 48:28|Trois jours que je tourne dans ce labyrinthe de haies.|La sortie est au sud ? Merci !
-r14|10,8,3|dandy|Damien|109:29 109:30|On roule, ici. Descends du chemin !|Panne sèche.
+r14|10,8,3|motard|Damien|109:29 109:30|On roule, ici. Descends du chemin !|Panne sèche.
 r14|10,15,0|blond|Félix|22:29 84:30|Mes oiseaux chassent en bande.|La bande est dispersée.
 r15|9,10,1|jardiniere|Violette|70:29 45:29|Parmanie est tout près. Respire ces fleurs !|Elles manquent d’eau, ce n’est pas ma faute.
 r15|18,6,0|jeune|Gabriel|77:29 77:30|Une dernière course avant la ville ?|Tu as une longueur d’avance.
 r18|11,8,1|blond|Octavio|22:29 17:29|Les cyclistes font peur à mes oiseaux.|Toi aussi, tu leur fais peur.
 r18|20,6,0|costaud|Raoul|57:30 67:30|La ville est à moi. Enfin, l’entrée.|Entre, entre.
-ch19|27,10,2|pecheur|Yann|118:31 73:32|Une île rien que pour moi. Ou presque.|Elle est assez grande pour deux.`.trim().split('\n').map(l=>{const[zone,at,s,n,team,say,after]=l.split('|'),[x,y,d]=at.split(',').map(Number);return{zone,s,n,x,y,d,say,after,team:team.split(' ').map(t=>t.split(':').map(Number))}});
+ch19|27,10,2|pecheur|Yann|118:31 73:32|Une île rien que pour moi. Ou presque.|Elle est assez grande pour deux.
+ch19|17,7,0|nageur|Nérée|72:29 90:31|Tu surfes ? Moi, je nage. Tout le temps.|Je bois la tasse.
+ch19|11,10,3|nageuse|Coralie|118:31 120:31|L’eau est bonne, et mon équipe aussi !|Bon, je retourne faire la planche.`.trim().split('\n').map(l=>{const[zone,at,s,n,team,say,after]=l.split('|'),[x,y,d]=at.split(',').map(Number);return{zone,s,n,x,y,d,say,after,team:team.split(' ').map(t=>t.split(':').map(Number))}});
 const SIGHT=4; // nombre de cases devant lui qu'un dresseur surveille
 // tr : drapeau de victoire, gardé dans S.f. La clé suit l'ordre des lignes d'une zone : ajouter un dresseur à la fin de sa zone
 {const count={};for(const t of TRAINERS){const i=count[t.zone]=(count[t.zone]||0)+1;t.tr='tr_'+t.zone+i;(ZONES[t.zone].npc??=[]).push({k:{fillette:'petite',rousse:'petite',visiteuse:'petite',reveuse:'petite',jardiniere:'mamie',ancien:'mamie',ermite:'mamie',capitaine:'mamie',costaud:'pecheur',forgeron:'pecheur',cuisinier:'pecheur',assistant:'assistant'}[t.s]||(['garcon','jeune','blond'].includes(t.s)?'timea':'don'),...t,d0:t.d})}}

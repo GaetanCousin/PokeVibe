@@ -39,7 +39,7 @@ ZONES.tour3={...TOWER,name:'Tour Sylphe · Bureau du président',links:{},warps:
 
 NF('n1','mont1','nf1',6,9,0,'rocket','Sbire Rocket','19:11 41:12','On cherche des fossiles, et on n’aime pas les curieux. Team Rocket, tu connais ?','Le chef va me passer un de ces savons…');
 NF('n1','mont1','nf2',18,18,0,'rockette','Sbire Rocket','23:12 109:13','Des Pokémon rares, des fossiles… Tout ce qui se vend nous intéresse. Le tien aussi !','Garde-le, va. Il mord.');
-NF('n2','casino','nf3',12,6,0,'rocket','Sbire Rocket','19:20 109:21','Je surveille cette affiche ! Euh… je veux dire, je la regarde. Circule !','L’escalier est derrière. Oups.');
+NF('n2','casino','nf3',11,2,0,'rocket','Sbire Rocket','19:20 109:21','Je surveille cette affiche ! Euh… je veux dire, je la regarde. Circule !','L’escalier est derrière. Oups.');
 NF('n2','repaire1','nf4',5,6,1,'rockette','Sbire Rocket','23:21 41:21','Un intrus au sous-sol ! Qui t’a laissé descendre ?','Le chef est en bas. Il n’aime pas être dérangé.');
 NF('n2','repaire2','nfa',7,8,1,'dandy','Amos','109:22 48:22 88:24','Amos, bras droit du chef. La Team Rocket vole, revend et recommence. Et tu gênes.','… Passe. Le chef s’occupera de toi.',{lead:1});
 NF('n2','repaire2','ng1',10,4,0,'boss','Giovanni','95:25 111:24 115:29','Je suis impressionné. Jusqu’ici, personne n’était arrivé dans ce bureau. Je suis Giovanni, chef de la Team Rocket.','Je vois que tu élèves tes Pokémon avec beaucoup de soin. Un enfant ne comprendrait pas ce que je veux accomplir.',{lead:1});

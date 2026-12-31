@@ -51,3 +51,7 @@ const sacImg=k=>sacURL(k)?`<img class="it" alt="" src="${sacURL(k)}">`:'';
 // Onglets, boutons de combat et bouton Sac : posés dès que la planche est chargée, sinon les icônes simples restent
 let sacDone=false;function sacIcons(){if(sacDone||!SHEET.icosac)return;sacDone=true;for(const[t,u]of[['team',sacURL('balle')],['bag',sacURL('sac')],['dex',sacURL('dex')],['badges',badgeURL(2)]]){const i=document.querySelector(`nav [data-t=${t}] img`);i.src=u;i.classList.add('icc')}
  const b=$('bagb').querySelector('img');b.src=sacURL('sac');b.classList.add('icc')}
+
+// Icônes des objets rares, sur la planche « items » : numéro dans la rangée des objets clés (cases de 24 px, une tous les 25 px)
+const KEYPIC={canne1:23,canne2:24,canne3:25,bon:12,velo:13,dome:6,nautile:5,ambre:7,passe:10,scope:16,flute:20,jetons:17},keyPics={};
+const keyImg=k=>{const n=KEYPIC[k];if(n===undefined||!SHEET.items)return sacImg('cle');keyPics[k]??=cut({img:'items',sx:8+25*n,sy:337,sw:24,sh:24}).toDataURL();return`<img class="it" alt="" src="${keyPics[k]}">`};

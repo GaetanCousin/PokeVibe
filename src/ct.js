@@ -33,7 +33,11 @@ const gymCT=i=>{S.bag[GYM_CT[i]]=1;return`Tu reçois la ${ITEM[GYM_CT[i]].n} !`}
 const seenTowns=s=>{const v=s.vis??={village:1},add=z=>{const t=ZONES[z]&&(ZONES[z].kind==='town'?z:null);if(t)v[t]=1};s.badges.forEach(i=>add(GYMS[i].town));if(s.badges.length){add('v1');add('v2')}add(s.z);if(s.heal)add(spotOf(s.heal.z));if(s.f.flute)add('lav');if(s.f.ligue)add('plateau')};
 const landing=z=>{const b=ZONES[z].build?.find(b=>b.soin);return b?{z,x:b.door[0],y:b.door[1]+1,d:0}:{z,x:18,y:17,d:0}};
 const canFly=z=>S.f.vol&&ZONES[z].kind==='town'&&S.vis?.[z]&&S.z!==z&&outdoor(S.z)&&S.z!=='parc'&&!S.saf;
-function fly(z){if(!canFly(z))return;closeMenu();if(!sfx('fuite'))beep(700,.2);travel({...landing(z),mute:1})}
+// Vol : l'oiseau emporte le héros, puis le dépose. FLYING : { t : début, down : atterrissage }
+let FLYING=null;
+const birdPic=()=>{const m=OISEAU[S.hero];return m&&inSheet(m)?cut({...m,clear:'#ff7f27'}):null};
+function drawBird(px,py){const im=birdPic();if(!im)return;const u=Math.min(1,(performance.now()-FLYING.t)/650),k=FLYING.down?1-u:u,e=k*k;cx.imageSmoothingEnabled=false;cx.fillStyle=`rgba(30,40,50,${.25*(1-k)})`;cx.beginPath();cx.ellipse(px+16,py+28,16*(1-k*.5),5,0,0,7);cx.fill();cx.save();cx.translate(px+16,py-16-e*420);if(FLYING.down)cx.scale(-1,1);cx.drawImage(im,-64-e*60,-64+Math.sin(performance.now()/70)*3,128,128);cx.restore()}
+async function fly(z){if(!canFly(z))return;closeMenu();if(!sfx('fuite'))beep(700,.2);const show=!still()&&!window.FAST&&birdPic()&&openAir();mode='talk';held=null;if(show){FLYING={t:performance.now()};await sleep(650)}travel({...landing(z),mute:1});if(show){FLYING={t:performance.now(),down:1};await sleep(650)}FLYING=null;mode='world'}
 for(const k of CT_KEYS)if(CT_FROM[k].at){const[z,x,y]=CT_FROM[k].at;(ZONES[z].thing??=[]).push(chest('w'+k,x,y,k,1))}
 // Objets rares : bonbons, PP, soins de statut
 for(const[z,x,y,it,q]of[['foret',4,24,'antidote',2],['foret',25,27,'antipara',2],['mont1',20,17,'bonbon',1],['mont2',20,17,'corde',1],['r11',2,2,'huile',1],['tunnel',20,21,'elixir',1],['r8',3,19,'reveil',2],['tourpk1',1,3,'corde',1],['tourpk2',1,5,'bonbon',1],['repaire2',13,7,'bonbon',1],['r13',23,6,'ppplus',1],['r14',19,2,'elixir',1],['centrale',3,21,'bonbon',1],['grottes',3,21,'huilemax',1],['ruine',4,6,'bonbon',1],['ch21',4,8,'ppplus',1],['finale',3,21,'elixirmax',1],['finale',20,20,'bonbon',1],['secrete',3,4,'ppplus',1],['secrete',20,17,'potionmax',2],['tour1',13,10,'guerison',1]])if(ZONES[z])ZONES[z].thing=[...(ZONES[z].thing||[]),chest(`o${z}${x}`,x,y,it,q)];

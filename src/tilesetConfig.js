@@ -7,6 +7,12 @@ const TILE_SHEETS={
  terrain:  {src:'assets/tiles/terrain.png',clear:'#9933cc'},
  buildings:{src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6}}, // fond déjà transparent
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
+ // make : recompose la planche une fois nettoyée. grands : bâtiments trop hauts ou trop larges, raccourcis de quelques étages. salles : les cinq pièces de la Ligue, de bas en haut
+ grands:   {src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6},make:im=>layer(544,190,x=>{const p=(sx,sy,w,h,X,Y)=>x.drawImage(im,sx,sy,w,h,X,Y,w,h);
+  p(208,8,112,104,0,0);p(208,160,112,86,0,104);p(768,8,144,92,112,0);p(768,196,144,50,112,92);p(560,514,144,26,256,0);p(560,620,144,104,256,26);p(224,254,16,118,400,0);p(256,254,96,118,416,0);p(368,254,32,118,512,0)})},
+ ville:    {src:'assets/planches/ville-tour.png'},
+ jeux:     {src:'assets/planches/salle-de-jeux.png'},
+ salles:   {src:'assets/planches/plateau-ligue.png',make:im=>layer(208,69*16,x=>{const p=(sx,sy,h,Y)=>x.drawImage(im,sx,sy,208,h*16,0,Y*16,208,h*16);p(464,600,17,0);[[8,648],[440,368],[224,368],[8,368]].forEach(([a,b],i)=>{const Y=17+i*13;p(a,b,13,Y);x.drawImage(im,a+96,b+176,16,16,96,(Y+10)*16,16,16)})})}, // le sol passe sous la poutre, devant la porte du bas
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
@@ -130,6 +136,18 @@ const TILE_MAP={
  gym:       {img:'terrain',  sx:89, sy:231,sw:112,sh:79},
  lab:       {img:'buildings',sx:16, sy:382,sw:112,sh:72,door:3},
 
+ // Grands bâtiments : le champ v de leur dessin (bigB, map.js) choisit le modèle
+ tour:      {img:'grands',sx:0,  sy:0,sw:112,sh:190,door:3},
+ sylphe:    {img:'grands',sx:112,sy:0,sw:144,sh:142,door:4},
+ plateau:   {img:'grands',sx:256,sy:0,sw:144,sh:130,door:4},
+ musee:     {img:'grands',sx:400,sy:0,sw:144,sh:118,door:4},
+ magasin:   {img:'buildings',sx:256,sy:390,sw:144,sh:164,door:2},
+ manoir:    {img:'buildings',sx:208,sy:798,sw:112,sh:119,door:3},
+ casino:    {img:'buildings',sx:576,sy:214,sw:80, sh:63, door:2},
+ centrale:  {img:'buildings',sx:640,sy:316,sw:112,sh:73, door:3},
+ ruine:     {img:'buildings',sx:432,sy:760,sw:112,sh:85, door:3},
+ dojo:      {img:'buildings',sx:544,sy:126,sw:80, sh:72, door:2},
+
  // Maisons : le champ v d'un bâtiment dans map.js choisit le modèle (house par défaut)
  house:     {img:'buildings',sx:544,sy:126,sw:80,sh:72,door:2},
  rouge:     {img:'buildings',sx:16, sy:158,sw:80,sh:72,door:1},
@@ -150,16 +168,18 @@ const TILE_MAP={
 };
 
 /* Personnages. Une case fait 16 px de large, tous les 17 px. Directions dans l'ordre bas, haut, gauche, droite.
-   HEROES : une ligne par direction (tous les 33 px), 3 images (pas, arrêt, pas). run = décalage des images de course. face = portrait du choix de départ.
+   HEROES : une ligne par direction (tous les 33 px), 3 images (pas, arrêt, pas). run = décalage des images de course. velo, peche, surf : x des poses de 32 px, une tous les 33 px. face = portrait du choix de départ.
    PERSOS : [y de la ligne dans characters.png, images par direction : 3 = pas, arrêt, pas ; 1 = arrêt seul].
    Le champ s d'un habitant dans map.js choisit son sprite (sinon son champ k). Nom absent : ancien dessin par code. */
 const HEROES={
- hero:{n:'Red', img:'player',sx:8,sy:42, sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:183,sw:64,sh:96}},
- leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:448,sw:64,sh:96}}
+ hero:{n:'Red', img:'player',sx:8,sy:42, sw:16,sh:32,run:60,velo:128,peche:236,surf:377,face:{img:'player',sx:601,sy:183,sw:64,sh:96}},
+ leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,velo:128,peche:236,surf:377,face:{img:'player',sx:601,sy:448,sw:64,sh:96}}
 };
 const PERSOS={
  // Rôles
  soin:[342,1],vendeur:[417,1],assistant:[242,3],solveig:[117,3],petite:[192,3],pecheur:[875,3],timea:[492,3],mamie:[775,3],
+ // Routes maritimes et poste de garde. nageur et nageuse : dans l'eau. baigneur : sur la plage
+ nageur:[1234,3],nageuse:[1284,3],baigneur:[1209,3],police:[1084,3],
  // Donneurs de créatures
  garde:[1659,3],randonneur:[317,3],matelot:[1334,3],
  // Champions, dans l'ordre des arènes
@@ -170,6 +190,11 @@ const PERSOS={
  garcon:[292,3],voisine:[667,3],costaud:[900,3],capitaine:[1384,3],ouvrier:[1184,3],jardiniere:[800,3],ermite:[725,3],reveuse:[567,3],forgeron:[642,3],ancien:[750,3],
  blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],campeuse:[517,3],client:[959,3]
 };
+
+// Motard : cases de 32 px, face et dos puis gauche et droite, 3 images par sens
+const MOTARD={img:'chars',sx:9,sy:1560,s:32};
+// Oiseau du Vol, tourné vers la gauche
+const OISEAU={hero:{img:'player',sx:567,sy:42,sw:64,sh:64},leaf:{img:'player',sx:567,sy:309,sw:64,sh:64}};
 
 /* Créatures : 151 blocs de 130 x 165 px, 15 par ligne, dans l'ordre des numéros. Le premier commence en x, y.
    Dans un bloc : dx, dy = position, s = côté de l'image, shiny = décalage en x de la version chromatique.
@@ -187,5 +212,10 @@ const PLANS={
  maison: {pic:{img:'rooms',sx:400,sy:208},entry:[4,8],exits:[3,4,5],grid:['#############','#############','####.#.....##','.............','.....####....','.....####....','.............','#...........#','#...........#']},
  famille:{pic:{img:'rooms',sx:400,sy:24}, entry:[4,8],exits:[3,4,5],grid:['#############','#############','#####.#....##','#..........##','#....####....','#....####....','##..........#','##..........#','#............']},
  chambre:{pic:{img:'rooms',sx:616,sy:24}, entry:[10,2],exits:[],grid:['############','############','######..##..','#.......##..','#.....#.....','#.##..#.....','#.##..#.....','#...........','#...........']},
+ // planche « ville » : centre, boutique et maison de M. Fuji ; planche « jeux » : casino
+ centre: {pic:{img:'ville',sx:400,sy:24}, entry:[7,8],exits:[6,7,8],grid:['###############','###############','############..#','....#######....','...............','##.........##..','##.........##.#','##.........##.#','#.............#']},
+ magasin:{pic:{img:'ville',sx:400,sy:208},entry:[4,7],exits:[4],grid:['###########','###########','####...####','####.......','####...##.#','.......##.#','.##....##.#','#.........#']},
+ fuji:   {pic:{img:'ville',sx:648,sy:24}, entry:[4,7],exits:[4],grid:['############','############','######..####','........####','#...####...#','#...####...#','#..........#','#..........#']},
+ casino: {pic:{img:'jeux',sx:2,sy:4},entry:[9,13],exits:[9],grid:['##################','##################','##########........','##########....####','#.............####','#....##....##....#','#....##....##....#','#....##....##....#','#....##....##....#','#....##....##....#','#....##....##....#','#................#','#................#','#................#']},
  labo:   {pic:{img:'rooms',sx:816,sy:24}, entry:[6,12],exits:[5,6,7],grid:['#############','#############','######...####','#............','###.....###..','.##.....###..','.............','.............','#####...#####','#####...#####','.............','#...........#','#...........#']}
 };

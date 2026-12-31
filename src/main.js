@@ -4,7 +4,7 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1'; // clé des sauvegardes : 
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=4; // WORLD : version du monde, à changer si les zones bougent
+const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=5; // WORLD : version du monde, à changer si les zones bougent
 const fresh=()=>({iv31:1,...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,shift:true,shiftOk:1,fine:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
@@ -87,8 +87,9 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(h?.to)return travel(exitAt(x,y));
  if(x===S.fx&&y===S.fy&&S.team[0]){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
 // Dresseur qui voit le joueur : droit devant lui, à SIGHT cases au plus, sans obstacle entre les deux
-const spotter=()=>NPC.find(n=>{if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>SIGHT||!walk(map[S.y][S.x]))return false;const[a,b]=DIR[n.d];
- for(let k=1;k<=SIGHT;k++){const x=n.x+a*k,y=n.y+b*k;if(x===S.x&&y===S.y)return true;if(!walk(map[y]?.[x])||blocked(x,y))return false}return false});
+// Un nageur ne surveille que l'eau, les autres que la terre
+const spotter=()=>NPC.find(n=>{const free=/^nageu/.test(n.s)?c=>c==='w':walk;if(!n.tr||S.f[n.tr]||Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>SIGHT||!free(map[S.y][S.x]))return false;const[a,b]=DIR[n.d];
+ for(let k=1;k<=SIGHT;k++){const x=n.x+a*k,y=n.y+b*k;if(x===S.x&&y===S.y)return true;if(!free(map[y]?.[x])||blocked(x,y))return false}return false});
 // Défi : il s'avance jusqu'au joueur, combat, puis reprend sa place
 async function defy(n){mode='talk';talk=null;held=null;const home={x:n.x,y:n.y,d:n.d0};n.alert=performance.now();beep(900,.12);await sleep(650);n.alert=0;
  const[a,b]=DIR[n.d];while(Math.abs(n.x-S.x)+Math.abs(n.y-S.y)>1){n.x+=a;n.y+=b;n.from={x:n.x-a,y:n.y-b,t:performance.now(),ms:gait()};await sleep(190)}
@@ -200,15 +201,17 @@ async function wake(o){const c=dex(o.sp).n;
 // Ligue : cinq combats d'affilée, la progression repart de zéro si on sort ou si on perd
 async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
  await dialog([`${m.n} : ${leagueWins()?MASTERS[n.l4].say:m.say}`]);const foes=leagueTeam(n.l4),top=[[0,Math.max(...foes.map(c=>c.l))]],r=await fight(foes,{name:m.n,gym:1});if(r==='lose')return lost();if(r!=='win')return;
- S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);save();son('quete',880,.3);
+ S.run=n.l4+1;NPC=NPC.filter(q=>q!==n);openDoors();repaint();save();son('quete',880,.3);
  if(!last)return dialog([`${m.n} : Bien joué. La porte suivante t’attend.`,pay(top,60)]);
  const news=crown();S.team.forEach(heal);S.run=0;refreshNpc();await dialog([`${m.n} : ${S.f.lw>1?'Encore battue ! Je vais finir par y prendre goût. À la prochaine, maître de la Ligue.':'Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !'}`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.',pay(top,150),...news]);travel({z:'plateau',x:12,y:11,d:0})}
 let toast=0;
 // En marchant dans le monde : change de région sans rien recharger, et affiche son nom
 function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return;if(mv)goingIn(S.z,z,mv.x,mv.y);S.z=z;ZONE=ZONES[z];ZONE.id=z;toast=performance.now()}
 function travel(e){const from=ZONE?.kind;if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';goingIn(S.z,e.z,S.x,S.y);loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();if(!e.mute)doorSound(from,ZONE.kind);save()}
+// Pose de pêche : heure du lancer, 0 sinon
+let FISHING=0;
 async function fish(){const own=ROD.filter(([t,f])=>S.f[f]);if(!own.length)return dialog(['L’eau est calme. Avec une canne à pêche, on pourrait attraper quelque chose.','On dit qu’un maître pêcheur en donne une, à Carmin sur Mer.']);
- const t=own.length>1?await ask('Quelle canne lancer ?',[...own.map(([t,,n])=>[n,t]).reverse(),['Aucune',0]]):own[0][0];if(!t)return;son('peche',300,.1);await dialog(['Tu lances ta ligne…']);const c=Math.random()<.3?null:rollWild(t);if(!c)return dialog(['Rien ne mord cette fois.']);
+ const t=own.length>1?await ask('Quelle canne lancer ?',[...own.map(([t,,n])=>[n,t]).reverse(),['Aucune',0]]):own[0][0];if(!t)return;son('peche',300,.1);FISHING=performance.now();await dialog(['Tu lances ta ligne…']);const c=Math.random()<.3?null:rollWild(t);if(!c)await dialog(['Rien ne mord cette fois.']);else if(!window.FAST)await dialog(['Oh ! Ça mord !']);FISHING=0;if(!c)return;
  if(await fight([c],{lieu:'peche',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
 async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Prof. Chen'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
@@ -257,7 +260,7 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
  const seen=(o,m=1)=>o.x+(o.w||1)+m>=x0&&o.x-m<=x1&&o.y+(o.h||1)>=y0&&o.y<=y1+7; // seulement ce qui peut être à l'écran
  for(let r=Math.max(0,y0);r<=y1+2&&r<MH;r++)for(const[i,j,w,k]of TREES[r])if(i+w>=x0&&i<=x1+1)E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T,w*T)||cx.drawImage(snowArt(PINE[(i*3+j)%2]),i*T-4,j*T-28)]);
  const sh=(a,b)=>{cx.fillStyle='rgba(30,40,50,.25)';cx.beginPath();cx.ellipse(a+16,b+28,10,4,0,0,7);cx.fill()};
- for(const b of BUILD)if(seen(b))E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(snowArt(GYMPIC[b.col]),b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='ship'?cx.drawImage(SHIP,b.x*T,b.y*T-18):b.k==='big'?cx.drawImage(snowArt(bigArt(b.w,b.h,b.art)),b.x*T,b.y*T-16):b.k==='lab'?cx.drawImage(snowArt(LAB),(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(snowArt(HOUSE[b.c]),(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
+ for(const b of BUILD)if(seen(b,b.k==='big'?7:0))E.push([(b.y+b.h)*T,()=>tile(cx,buildingTile(b),b.x*T,(b.y+b.h)*T,b.w*T)?0:b.k==='gym'?cx.drawImage(snowArt(GYMPIC[b.col]),b.x*T+(b.w*T-160)/2,(b.y+b.h)*T-190):b.k==='ship'?cx.drawImage(SHIP,b.x*T,b.y*T-18):b.k==='big'?cx.drawImage(snowArt(bigArt(b.w,b.h,b.art)),b.x*T,b.y*T-16):b.k==='lab'?cx.drawImage(snowArt(LAB),(b.door[0]-2)*T,(b.y+b.h)*T-208):cx.drawImage(snowArt(HOUSE[b.c]),(b.door[0]-2)*T,(b.y+b.h)*T-128)]);
  for(const[i,j,d]of POSTS){if(!seen({x:i,y:j},3))continue;for(const k of[-1,2]){const X=(d==='v'?i+k:i)*T,Y=(d==='v'?j:j+k)*T;E.push([Y+T,()=>{cx.fillStyle='#2b2838';cx.fillRect(X+1,Y-22,30,52);cx.fillStyle='#e8e2d2';cx.fillRect(X+4,Y-10,24,37);cx.fillStyle='#4f6fa8';cx.fillRect(X-1,Y-26,34,14);cx.fillStyle='#8fd0e8';cx.fillRect(X+9,Y-4,14,12)}])}
   if(d==='v')E.push([j*T+T+.4,()=>{cx.fillStyle='#2b2838';cx.fillRect(i*T-4,j*T-42,T*2+8,18);cx.fillStyle='#4f6fa8';cx.fillRect(i*T-4,j*T-40,T*2+8,13);cx.fillStyle='#ffdc6a';cx.fillRect(i*T+T-10,j*T-37,20,7)}])}
  for(const o of THING)if(!seen(o))continue;else if(o.k==='starter'){if(S.f.start!==o.i+1)E.push([o.y*T+T+.5,()=>{if(!picOK())cx.drawImage(BOX,o.x*T,o.y*T);const Y=o.y*T-(picOK()?12:14)+(S.f.start?0:Math.max(0,Math.sin(t/260-o.i*.9))*-3|0);tile(cx,'ball',o.x*T,Y+T)||cx.drawImage(STARTBALL,o.x*T+6,Y+8)}])}else if(o.k==='barrier'&&!taken(o))E.push([o.y*T+T,()=>{for(let n=0;n<8;n++){cx.fillStyle=n%2?'#fff3d9':'#d8483d';cx.fillRect(o.x*T+n*8,o.y*T+10,8,9)}cx.fillStyle='#2b2838';cx.fillRect(o.x*T,o.y*T+19,T*2,2);cx.fillRect(o.x*T,o.y*T+6,5,22);cx.fillRect(o.x*T+T*2-5,o.y*T+6,5,22)}]);
@@ -269,8 +272,10 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
    const q=!n.alert&&questMark(n);if(q){const Y=ny-40+(Math.sin(t/260)*2|0);cx.fillStyle='#241f3a';cx.fillRect(nx+7,Y,18,20);cx.fillStyle=q==='!'?'#ffdc6a':'#a9dcc4';cx.fillRect(nx+9,Y+2,14,16);cx.fillStyle='#241f3a';if(q==='!'){cx.fillRect(nx+14,Y+4,4,7);cx.fillRect(nx+14,Y+13,4,3)}else{cx.fillRect(nx+12,Y+4,8,3);cx.fillRect(nx+17,Y+6,3,4);cx.fillRect(nx+14,Y+8,4,3);cx.fillRect(nx+14,Y+13,4,3)}}}])}
  if(mode!=='title'){const fr=mv?[0,1,0,2][(mv.t*2+(S.x+S.y)%2*2|0)%4]:0,ld=S.team[0];
   const up=mv?.jump?Math.sin(mv.t*Math.PI)*18|0:0,sea=map[S.y]?.[S.x]==='w';
-  E.push([py+T+.2,()=>{if(sea){cx.fillStyle='rgba(230,247,238,.8)';cx.beginPath();cx.ellipse(px+16,py+28,20+Math.sin(t/200),8,0,0,7);cx.fill();cx.fillStyle='#8d6549';cx.beginPath();cx.ellipse(px+16,py+26,15,6,0,0,7);cx.fill();cx.fillStyle='#ffdc6a';cx.beginPath();cx.ellipse(px+16,py+24,14,5,0,0,7);cx.fill()}else sh(px,py);drawPerson(cx,{k:S.hero},S.d,sea?0:fr,px|0,(py|0)-up-(sea?3:0),!!mv&&(run||!!ZONE.fast)&&!sea)}]);
-  if(ld&&!sea&&map[S.fy]?.[S.fx]!=='w')
+  const h=HEROES[S.hero],posed=!!h&&!!SHEET[h.img],ride=biking()||!!ZONE.fast&&!!S.f.velo&&bg===null&&!sea,pose=!posed?null:FISHING?'peche':sea?'surf':ride?'velo':null;
+  if(!FLYING)E.push([py+T+.2,()=>{if(sea&&!posed){cx.fillStyle='rgba(230,247,238,.8)';cx.beginPath();cx.ellipse(px+16,py+28,20+Math.sin(t/200),8,0,0,7);cx.fill();cx.fillStyle='#8d6549';cx.beginPath();cx.ellipse(px+16,py+26,15,6,0,0,7);cx.fill();cx.fillStyle='#ffdc6a';cx.beginPath();cx.ellipse(px+16,py+24,14,5,0,0,7);cx.fill()}else if(!sea)sh(px,py);const by=FISHING?Math.min(3,(performance.now()-FISHING)/110|0):sea?(t/420|0)%2:fr;drawPerson(cx,{k:S.hero},S.d,pose||!sea?by:0,px|0,(py|0)-up-(sea&&!pose?3:0)+(pose==='surf'?4:0),!!mv&&(run||!!ZONE.fast)&&!sea,pose)}]);
+  else E.push([1e9,()=>drawBird(px,py)]);
+  if(ld&&!sea&&!ride&&!FLYING&&map[S.fy]?.[S.fx]!=='w')
   E.push([fy+T+.1,()=>{sh(fx,fy);if(drawTail(cx,ld.id,fx|0,fy|0,t,!!mv))return;const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,ld.shiny);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
  E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());drawDust(cx);cx.setTransform(1,0,0,1,0,0);drawTint(cx,W,H);if(ZONE.dark&&mode!=='title')drawDark(cx,W,H,px+16-X,py+8-Y,t);
  if(bg===null&&nightness()>0){cx.setTransform(1,0,0,1,-X,-Y);const L=[[px+16,py+10,74,.3]];for(const b of BUILD)if(seen(b,3)){const a=b.door[0]*T+16,c=b.door[1]*T+6;L.push([a,c,64,.75]);if(b.w>=6)L.push([a-b.w*9,c-34,46,.45],[a+b.w*9,c-34,46,.45])}for(const[i,j]of POSTS)if(seen({x:i,y:j},3))L.push([i*T+T,j*T-6,56,.6]);drawLights(cx,L,t);cx.setTransform(1,0,0,1,0,0)}

@@ -19,9 +19,9 @@ const clearColor=(x,hex)=>{if(Array.isArray(hex))return hex.forEach(h=>clearColo
  for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=8)p[i+3]=0;x.putImageData(d,0,0)};
 // Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
 const colorAt=(x,[a,b])=>'#'+[...x.getImageData(a,b,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
-function cleanSheet(im,{gap,clear,clearAt}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
+function cleanSheet(im,{gap,clear,clearAt,make}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
   xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
- return layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)})} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
+ const done=layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)});return make?make(done):done} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
 const SHEET_ERR={};
 function loadSheet(k){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
  im.onerror=()=>fail('Planche introuvable : '+c.src);
@@ -93,7 +93,7 @@ const seaRock=(i,j)=>bg===null&&j===REEF_Y&&i>WX+50&&map[j]?.[i]==='w'||hash(i,j
 const rockTile=z=>z.kind==='cave'?tileOK('rock'+z.set)&&tileOK('floor'+z.set)?'rock'+z.set:'rockCave':z.kind==='gym'||z.kind==='hall'?'statue':z.rock?'rockCliff':'rock';
 const pathTile=z=>z.kind==='town'?'pathTown':z.rock&&z.pal===ROCKY&&tileOK('pathMount')?'pathMount':z.rock&&z.pal===ROCKY||z.pal===CLAY?'pathEarth':'path';
 const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
-const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
+const buildingTile=b=>b.soin?'center':TILE_MAP[b.v]?b.v:b.k;
 
 // Rareté : poids dans le tirage d'une zone, et nom affiché dans le carnet
 const RARITY={common:50,uncommon:30,rare:15,veryRare:5},RARITY_NAME={common:'Commune',uncommon:'Peu commune',rare:'Rare',veryRare:'Très rare'};
@@ -137,8 +137,8 @@ const sign=(x,y,t)=>({k:'sign',x,y,t}),chest=(id,x,y,it,q)=>({k:'chest',id,x,y,i
 const soinB=(x,y)=>({k:'house',soin:1,x,y,w:5,h:3,c:1,door:[x+2,y+2]}),shopB=(x,y)=>({k:'shop',x,y,w:4,h:3,c:0,door:[x+2,y+2]});
 const homeB=(v,x,y,who)=>({k:'house',v,x,y,w:5,h:3,c:who%3,door:[x+TILE_MAP[v].door,y+2],who});
 const gymB=(i,x,y,o)=>({k:'gym',x,y,w:7,h:5,door:[x+3,y+4],to:'arene'+i,col:GYMS[i-1].c,...o});
-const bigB=(room,x,y,w,h,art,o)=>({k:'big',room,x,y,w,h,art,door:[x+(w>>1),y+h-1],...o});
-const npc=(k,s,x,y,d,n,t,o)=>({k,s,x,y,d,n,t,...o}),guard=(x,y,t)=>npc('don','garde',x,y,0,'Garde',t);
+const bigB=(room,x,y,w,h,art,o)=>({k:'big',room,x,y,w,h,art,v:art.v,door:[x+(w>>1),y+h-1],...o});
+const npc=(k,s,x,y,d,n,t,o)=>({k,s,x,y,d,n,t,...o}),guard=(x,y,t)=>npc('don','police',x,y,0,'Garde',t);
 /* Obstacles. cut = arbuste, boss = créature unique, barrier = barrière ouverte à partir de need badges */
 const shrub=(id,x,y)=>({k:'cut',id,x,y,pic:'cutTree'}),boss=(id,x,y,sp,l,o)=>({k:'boss',id,x,y,w:2,sp,l,...o}),barrier=(x,y,need,t)=>({k:'barrier',x,y,w:2,need,t});
 
@@ -168,9 +168,11 @@ const ZONES={
  finale:{name:'Route Victoire',g:[1,4],kind:'cave',set:'Green',links:{s:'r22',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
  plateau:{name:'Plateau Indigo',g:[1,1],kind:'town',size:[24,22],links:{s:'finale'},
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},
-  build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
+  build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2',v:'plateau'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
   npc:[npc('petite','dandy',9,13,3,'Fan','Cinq combats de suite, sans repasser au centre ! Fais le plein avant d’entrer.')]},
- ligue:{name:'Salle de la Ligue',kind:'hall',size:[13,36],col:'#5a48a8',entry:[6,34],exits:[5,6,7],links:{s:{z:'plateau',x:12,y:11}},npc:LIGUE.map(({k,s,n,type,say},i)=>({k,s,n,type,say,x:6,y:29-i*6,d:0,l4:i}))},
+ // Une pièce par adversaire, de bas en haut. Leur porte s'ouvre après la victoire (openDoors)
+ ligue:{name:'Salle de la Ligue',kind:'hall',col:'#5a48a8',pic:{img:'salles',sx:0,sy:0},entry:[6,68],exits:[6],links:{s:{z:'plateau',x:12,y:11}},npc:LIGUE.map(({k,s,n,type,say},i)=>({k,s,n,type,say,x:6,y:i<4?60-i*13:8,d:0,l4:i})),
+  grid:[...Array(5).fill('#'.repeat(13)),'###.......###',...Array(5).fill('##.........##'),'###.......###','###.......###','####.....####',...Array(3).fill('######.######'),...Array(4).fill([...Array(3).fill('#'.repeat(13)),...Array(7).fill('###.......###'),...Array(3).fill('######.######')]).flat()]},
  r2:{name:'Route 2',g:[4,5],kind:'route',size:[24,28],links:{s:'v1',n:'foret'},hub:[7,14],hg:[[12,4,8,5],[12,12,8,5],[12,20,8,4]],led:[[10,10,12],[10,18,12]],warps:[{x:18,y:4,z:'taupe',tx:5,ty:6,d:0,cave:1}],after(){rect(16,2,6,3,'r');rect(15,2,1,7,'y');rect(15,8,7,1,'y');rect(16,5,6,3,'g');P([18,5,1,4]);rect(18,9,1,1,'g')},thing:[shrub('haie2',18,8),sign(9,24,'ROUTE 2. Au nord, la Forêt de Jade.'),chest('w7',20,22,'baume',2)],npc:[npc('petite','assistant',9,12,2,'Assistant','',{act:'flash'})]},
  foret:{name:'Forêt de Jade',g:[4,4],kind:'route',pal:DEEP,size:[30,32],links:{s:'r2',n:'v2'},
   plan(){rect(0,0,30,32,'t');for(const a of[[4,25,22,4],[4,17,4,9],[4,16,22,4],[22,8,4,10],[4,7,22,4],[12,2,6,6]])rect(...a,'g');rect(12,17,6,2,'t');rect(10,26,3,2,'t');rect(18,8,3,2,'t');
@@ -179,7 +181,7 @@ const ZONES={
   thing:[sign(16,29,'FORÊT DE JADE. Argenta est au nord.'),chest('w8',25,28,'lanterne',4),chest('w9',4,8,'soin',2)]},
  v2:{name:'Argenta',g:[4,2],kind:'town',pal:ROCKY,size:[28,26],links:{s:'foret',e:'r3'},
   plan(){frame();P([13,8,2,18],[13,12,15,2],[6,14,8,2],[7,13,1,1],[13,9,6,1],[18,8,1,1],[13,20,8,1],[7,21,7,1]);scatter(40,()=>'f')},
-  build:[gymB(1,4,8),bigB('musee',14,3,9,5,{roof:'#6b7f96',wall:'#efe8da'}),soinB(18,17),shopB(5,18),homeB('brune',4,3,3)],
+  build:[gymB(1,4,8),bigB('musee',14,3,9,5,{roof:'#6b7f96',wall:'#efe8da',v:'musee'}),soinB(18,17),shopB(5,18),homeB('brune',4,3,3)],
   npc:[npc('don','garde',11,17,0,'Éleveur','',{gift:1}),npc('petite','rousse',21,10,0,'Habitante','Pierre ? Ses créatures de pierre détestent la Plante, l’Eau et le Combat. Cherche dans la forêt ! La Route 3 commence à l’est, vers la montagne.')]},
  r3:{name:'Route 3',g:[7,2],kind:'route',pal:ROCKY,rock:1,size:[36,22],links:{w:'v2',e:'mont1'},hub:[17,14],hg:[[6,4,8,5],[22,4,9,5],[24,14,7,4],[5,15,8,4]],led:[[8,10,8],[21,11,10],[4,13,9]],thing:[sign(6,9,'ROUTE 3. À l’est, la montagne et ses deux étages.'),chest('w10',31,4,'baume',3)]},
  mont1:{name:'Mont Sélénite · 1er étage',g:[9,2],kind:'cave',set:'Red',links:{w:'r3'},warps:[{x:18,y:20,z:'mont2',tx:6,ty:19,d:3}],thing:[chest('w11',19,9,'lanterne',5)]},
@@ -205,18 +207,18 @@ const ZONES={
  v4:{name:'Safrania',g:[13,5],kind:'town',size:[34,32],links:{n:'r5',w:'r7',e:'r8',s:'r6'},
   plan(){frame();P([16,0,2,32],[0,15,34,2],[18,10,12,2],[28,9,1,1],[21,9,1,1],[4,9,13,1],[10,22,13,1]);scatter(50,()=>'f')},
   posts:[[16,3,'v'],[16,28,'v'],[3,15,'h'],[30,15,'h']],
-  build:[gymB(6,25,4),bigB('dojo',19,5,5,4,{roof:'#a8402f',wall:'#e8d8b0'}),soinB(8,19),shopB(20,19),homeB('violette',4,5,8),homeB('mauve',10,5,10),bigB('',24,18,7,7,{roof:'#7390ab',wall:'#d8dfe8'},{t:'Tour Sylphe. Bureaux fermés au public.'})],
+  build:[gymB(6,25,4),bigB('dojo',19,5,5,4,{roof:'#a8402f',wall:'#e8d8b0',v:'dojo'}),soinB(8,19),shopB(20,19),homeB('violette',4,5,8),homeB('mauve',10,5,10),bigB('',24,18,7,7,{roof:'#7390ab',wall:'#d8dfe8',v:'sylphe'},{t:'Tour Sylphe. Bureaux fermés au public.'})],
   npc:[guard(19,4,'Poste nord. La Route 5 mène à Azuria.'),guard(19,27,'Poste sud. La Route 6 descend vers Carmin sur Mer.'),guard(4,18,'Poste ouest. La Route 7 mène à Céladopole.'),guard(29,13,'Poste est. La Route 8 mène à Lavanville.'),npc('petite','rousse',13,13,0,'Éleveuse','',{gift:133,gl:25,key:'don133v4'}),npc('petite','elegant',13,17,3,'Habitant','Quatre routes, quatre postes de garde. Ici, on finit toujours par repasser.')]},
  r8:{name:'Route 8',g:[15,5],kind:'route',pal:GOLD,size:[26,22],links:{w:'v4',e:'lav'},hub:[12,15],hg:[[4,4,8,5],[15,4,7,7],[15,17,7,3]],led:[[3,13,8]],thing:[sign(5,9,'ROUTE 8. À l’est, Lavanville.'),chest('w17',22,18,'lanterne',5)]},
  lav:{name:'Lavanville',g:[17,5],kind:'town',size:[30,28],links:{w:'r8',n:'r10',s:'cote'},
   plan(){frame();P([14,0,2,28],[0,13,16,2],[6,9,9,1],[16,12,7,1],[16,20,6,1],[5,21,10,1]);rect(3,11,8,1,'f','g');scatter(45,()=>'f')},
-  build:[soinB(4,6),bigB('',19,3,7,9,{roof:'#6d5a8c',wall:'#b9aec9'},{to:'tourpk1'}),shopB(19,17),{...homeB('mauve',4,18,10),room:'fuji'}],
+  build:[soinB(4,6),bigB('',19,3,7,9,{roof:'#6d5a8c',wall:'#b9aec9',v:'tour'},{to:'tourpk1'}),shopB(19,17),{...homeB('mauve',4,18,10),room:'fuji'}],
   npc:[npc('petite','fillette',11,16,3,'Habitante','Dans la Tour, on vient saluer les Pokémon qui nous ont quittés. En ce moment, plus personne n’ose monter.'),npc('mamie','ancien',24,14,2,'Ancien','M. Fuji recueille les petits abandonnés. Un cœur d’or, cet homme-là.')],
   thing:[deco0('statue',16,10,'« Reposez en paix. »')]},
  r10:{name:'Route 10',g:[17,4],kind:'route',pal:ROCKY,rock:1,size:[24,40],links:{w:'r9',s:'lav'},ex:{w:5},
   // deux moitiés séparées par la montagne : au nord le Centre, la Centrale et l'entrée de la Grotte ; au sud, sa sortie vers Lavanville
   plan(){frame('r');P([0,5,18,2],[11,6,2,11],[5,15,13,2],[6,12,1,3],[17,13,2,3]);rect(13,2,9,3,'r');rect(2,19,20,5,'r');P([11,24,2,16]);for(const a of[[2,8,3,6],[2,17,9,2],[13,17,9,2],[3,27,7,6],[14,29,7,6]])rect(...a,'h','g');rect(3,34,7,1,'l','g');rect(14,26,7,1,'l','g');scatter(25,()=>'f')},
-  build:[bigB('',13,8,8,5,{roof:'#7a7f4a',wall:'#c9c4a8'},{to:'centrale'}),soinB(4,9)],
+  build:[bigB('',13,8,8,5,{roof:'#7a7f4a',wall:'#c9c4a8',v:'centrale'},{to:'centrale'}),soinB(4,9)],
   warps:[{x:16,y:4,z:'tunnel',tx:5,ty:6,d:0,cave:1},{x:11,y:23,z:'tunnel',tx:18,ty:19,d:1,cave:1}],
   thing:[sign(20,14,'CENTRALE. Danger : installations encore sous tension.'),sign(18,6,'GROTTE. Un long passage sous la montagne, jusqu’à Lavanville.'),sign(14,37,'ROUTE 10. Au sud, Lavanville.')]},
  tunnel:{name:'Grotte',kind:'cave',set:'Red',at:'r10',links:{},warps:[{x:5,y:5,z:'r10',tx:16,ty:5,d:0},{x:18,y:20,z:'r10',tx:11,ty:24,d:0}],thing:[chest('w43',19,9,'superp',3),chest('w44',4,20,'soin',3)]},
@@ -231,7 +233,7 @@ const ZONES={
  r7:{name:'Route 7',g:[11,5],kind:'route',size:[24,22],links:{w:'v6',e:'v4'},hub:[11,14],hg:[[4,4,7,5],[13,4,7,6],[14,16,6,3]],led:[[3,12,7]],thing:[sign(5,9,'ROUTE 7. À l’ouest, Céladopole.'),chest('w21',20,18,'lanterne',5)]},
  v6:{name:'Céladopole',g:[8,5],kind:'town',pal:DEEP,size:[36,28],links:{e:'r7',w:'r16'},
   plan(){frame();P([0,13,36,2],[8,10,1,3],[18,10,1,3],[28,11,1,2],[14,15,2,9],[7,23,8,1],[7,22,1,1],[24,15,1,6],[24,20,5,1],[27,20,1,6],[27,25,6,1]);rect(20,22,7,4,'s');rect(21,23,5,2,'w');scatter(50,()=>'f')},
-  build:[gymB(4,4,17),bigB('magasin',4,3,8,7,{roof:'#c8649a',wall:'#f3ecdd'}),bigB('manoir',15,4,7,6,{roof:'#5d4334',wall:'#dcc9a4'}),soinB(26,8),shopB(26,17),homeB('jaune',18,17,6),bigB('',28,21,6,4,{roof:'#c9402f',wall:'#f0d9a8'},{to:'casino'})],
+  build:[gymB(4,4,17),bigB('magasin',4,3,8,7,{roof:'#c8649a',wall:'#f3ecdd',v:'magasin'}),bigB('manoir',15,4,7,6,{roof:'#5d4334',wall:'#dcc9a4',v:'manoir'}),soinB(26,8),shopB(26,17),homeB('jaune',18,17,6),bigB('',28,21,6,4,{roof:'#c9402f',wall:'#f0d9a8',v:'casino'},{to:'casino'})],
   npc:[npc('mamie','ancien',22,11,0,'Musicien','',{act:'flute'}),npc('petite','rousse',26,23,3,'Joueuse','Le Casino ? On y gagne rarement. Et ces types en noir qui montent la garde devant une affiche, c’est louche.'),npc('petite','fillette',11,16,3,'Habitante','Le grand magasin est au nord-ouest. Le manoir, juste à côté, a une petite créature à confier.')]},
  r16:{name:'Route 16',g:[7,5],kind:'route',size:[24,22],links:{e:'v6',s:'piste'},
   plan(){frame();rect(2,15,20,1,'t');road([[22,10],[11,10],[11,20]]);rect(4,4,8,5,'h','g');rect(14,4,6,4,'h','g');scatter(20,()=>'f')},
@@ -263,7 +265,7 @@ const ZONES={
  grottes:{name:'Îles Écume',g:[10,14],kind:'cave',set:'Grey',links:{s:{z:'chenal',x:22,y:11}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
  volcan:{name:'Cramois’Île',g:[4,14],kind:'town',pal:ASH,size:[28,26],links:{e:'chenal',n:'ch21'},
   plan(){rect(0,0,28,26,'w');rect(2,3,24,20,'s');rect(3,4,22,18,'g');P([4,12,21,2],[20,11,1,1],[8,11,1,1],[13,3,2,10],[12,13,2,7],[8,19,9,1]);scatter(35,()=>'f')},
-  build:[gymB(7,17,6),bigB('',4,6,8,5,{roof:'#4a4456',wall:'#8d8172'},{to:'ruine'}),soinB(6,16),shopB(14,16),{...homeB('brique',19,16,9),room:'genese'}],
+  build:[gymB(7,17,6),bigB('',4,6,8,5,{roof:'#4a4456',wall:'#8d8172',v:'ruine'},{to:'ruine'}),soinB(6,16),shopB(14,16),{...homeB('brique',19,16,9),room:'genese'}],
   npc:[npc('pecheur','forgeron',10,14,0,'Habitant','Le sol est tiède toute l’année. Le manoir à l’ouest a brûlé, et il y a encore du monde dedans.')]},
  ruine:{name:'Manoir Pokémon',kind:'cave',set:'Red',entry:[12,24],links:{s:{z:'volcan',x:8,y:11}},thing:[sign(9,7,'Journal, 5 juillet. « Au fond de la jungle, en Guyane, nous avons découvert un Pokémon inconnu. »'),sign(17,10,'Journal, 6 février. « Mew a donné naissance à un petit. Nous l’avons baptisé Mewtwo. »'),sign(6,19,'Journal, 1er septembre. « Mewtwo est trop puissant. Nous avons échoué… Personne n’a pu l’arrêter. »'),chest('w29',5,6,'baume',8),chest('w30',19,20,'lanterne',8)]},
  ch21:{name:'Chenal 21',g:[4,13],kind:'sea',size:[24,24],links:{n:'village',s:'volcan'},
@@ -287,10 +289,10 @@ const HOME=[
  ['costaud','Tailleur de pierre','Notre champion aime la Roche. Viens avec de l’Eau ou de la Plante.'],['capitaine','Marin','Ondine ne jure que par l’Eau. Un peu d’électricité devrait la réveiller.'],['ouvrier','Électricien','Contre Major Bob, évite surtout les créatures aquatiques.'],
  ['jardiniere','Jardinière','Erika passe voir mes plantes tous les matins. Elle leur parle, et elles répondent.'],['ermite','Ermite','Le Parc, au nord-ouest, cache des espèces rares. Marche doucement.'],['reveuse','Rêveuse','J’ai rêvé que tu entrais ici sans frapper.'],['forgeron','Forgeron','Ici, je n’ai jamais eu besoin d’allumer ma forge.'],['ancien','Ancien','Jadielle est la dernière arène. Après, il ne reste que la vue.']];
 const ROOM={
- center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
-  thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
- shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Chaque ville a son propre stock, et de nouveaux articles arrivent avec tes badges. Tu peux aussi y vendre tes objets.'}],
-  thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de potions.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de Poké Balls.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
+ center:()=>({title:'Centre de soins',...PLANS.centre,floor:'floorCenter',wall:'wallCenter',npc:[{k:'soin',x:7,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:10,y:6,d:3,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
+  thing:[...hid([6,7,8],3,'',{over:1}),...hid([2,3],2,'Des dossiers de soins, classés par espèce.'),...hid([4,5,9,10],3,'Des fleurs fraîches, sur le comptoir.'),...hid([11],2,'Un distributeur de boissons.'),...hid([11,12],6,'Des magazines, un peu datés.'),...hid([1],6,'L’escalier est réservé au personnel.')]}),
+ shop:()=>({title:'Boutique',...PLANS.magasin,floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:3,d:3,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:6,y:5,d:3,n:'Client',t:'Chaque ville a son propre stock, et de nouveaux articles arrivent avec tes badges. Tu peux aussi y vendre tes objets.'}],
+  thing:[...hid([3],3,'',{over:1}),...hid([1,2],4,'',{over:1}),...hid([7,8,9],2,'Des boissons fraîches.'),...hid([7,8],4,'Des Potions, bien alignées.'),...hid([7,8],5,'Des Potions, bien alignées.'),...hid([7,8],6,'Des Poké Balls par cartons.'),...hid([1,2],6,'Une vitrine. Les articles y sont hors de prix.')]}),
  musee:()=>({title:'Musée',floor:'floorLab',wall:'wallLab',win:[['porthole',3],['porthole',5]],npc:[{k:'assistant',x:8,y:4,d:0,n:'Conservatrice',s:'visiteuse',act:'ambre'},{k:'petite',s:'client',x:4,y:6,d:1,n:'Visiteur',t:'Ces pierres étaient vivantes, il y a très longtemps. Ça donne le tournis.'}],
   thing:[deco('rockRed',2,3,'Une coquille en spirale, prise dans la pierre.'),deco('rockGrey',4,3,'Une empreinte de carapace. Très ancienne.'),deco('rockCliff',6,3,'Un éclat de roche tombé du ciel, dit l’étiquette.'),deco('machine',8,2,'Un appareil qui date les fossiles.',{w:2}),deco('vase',1,7),deco('vase',9,7)]}),
  magasin:()=>({title:'Grand magasin',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:.9},{k:'vendeur',x:8,y:2,d:0,n:'Vendeur de CT',shop:'ct'},{k:'mamie',x:5,y:5,d:0,n:'Cliente',t:'Dix pour cent de moins que partout ailleurs ! Je viens pour un article et je repars avec douze.'}],
@@ -301,7 +303,7 @@ const ROOM={
   thing:[deco('statue',1,3,'« La force sans calme n’est que du bruit. »'),deco('statue',9,3,'« Tombe sept fois, relève-toi huit. »')]}),
  genese:()=>({title:'Laboratoire',floor:'floorLab',wall:'wallLab',npc:[{k:'assistant',s:'assistant',x:5,y:4,d:0,n:'Savant',act:'revive'},{k:'don',s:'forgeron',x:2,y:6,d:3,n:'Technicien',t:'On réveille des Pokémon endormis depuis des millions d’années. Le café est un peu moins vieux.'}],
   thing:[deco('machine',7,2,'La machine à réveiller les fossiles. Elle bourdonne.',{w:2}),deco('screenPC',3,2,'« Séquence ADN : 98 % ».'),deco('drawers',1,2,'Des éclats de roche étiquetés.'),deco('rockGrey',9,6,'Une empreinte de coquille.'),deco('vase',1,7)]}),
- fuji:()=>({title:'Maison de M. Fuji',...PLANS.maison,npc:[{k:'mamie',s:'ancien',x:3,y:5,d:0,n:'M. Fuji',act:'fuji',si:()=>S.f.nt},{k:'petite',s:'fillette',x:10,y:5,d:0,n:'Petite fille',t:'M. Fuji s’occupe des Pokémon abandonnés. Il est monté prier à la Tour, et la Team Rocket l’a suivi…',si:()=>!S.f.nt},{k:'petite',s:'fillette',x:10,y:5,d:0,n:'Petite fille',t:'M. Fuji est rentré ! Merci, merci !',si:()=>S.f.nt}],thing:[...hid([6,7],4,'Des gamelles pour toutes les tailles.'),...hid([6,7],5,'Des gamelles pour toutes les tailles.'),...hid([11,12],2,'Des lettres de remerciement.')]}),
+ fuji:()=>({title:'Maison de M. Fuji',...PLANS.fuji,npc:[{k:'mamie',s:'ancien',x:3,y:5,d:0,n:'M. Fuji',act:'fuji',si:()=>S.f.nt},{k:'petite',s:'fillette',x:10,y:5,d:0,n:'Petite fille',t:'M. Fuji s’occupe des Pokémon abandonnés. Il est monté prier à la Tour, et la Team Rocket l’a suivi…',si:()=>!S.f.nt},{k:'petite',s:'fillette',x:10,y:5,d:0,n:'Petite fille',t:'M. Fuji est rentré ! Merci, merci !',si:()=>S.f.nt}],thing:[...hid([5,6],4,'Des gamelles pour toutes les tailles.'),...hid([5,6],5,'Des gamelles pour toutes les tailles.'),...hid([3,4],2,'Des lettres de remerciement.')]}),
  collection:()=>({title:'Maison de Léo',...PLANS.maison,npc:[{k:'don',s:'elegant',x:3,y:5,d:0,n:'Léo',act:'collection'}],thing:[...hid([2,3],2,'Des boîtes étiquetées, rangées par numéro.'),...hid([11,12],2,'Trois exemplaires de chaque livre. Au cas où.'),...hid([6,7],4,'Des dessins de créatures partout.'),...hid([6,7],5,'Des dessins de créatures partout.')]}),
  lab:()=>({title:'Laboratoire',...PLANS.labo,npc:[{k:'assistant',x:4,y:6,d:0,n:'Assistant',t:'Le Prof. Chen travaille dehors aujourd’hui. Il dit que les Pokémon s’étudient mieux au grand air.'}],
   thing:[...hid([0,1],2,'Des appareils de mesure. Ça clignote.'),...hid([2,3],2,'L’écran affiche : « Capture, essai n° 151 ».'),...hid([4,5],2,'Un bureau couvert de notes.'),...hid([9,10,11,12],2,'Des encyclopédies de créatures.'),...hid([1,2],5,'Une machine à analyser les Poké Balls.'),...starterBalls(),...hid([0,1,2,3,4,8,9,10,11,12],8,'Des rayonnages entiers de recherches.'),...hid([0,1,2,3,4,8,9,10,11,12],9,'Des rayonnages entiers de recherches.')]}),
@@ -329,9 +331,11 @@ const KIND={town:out,route:out,sea:out,
  cave(){roads([11,12],'c',3);rect(3,4,8,6,'c');rect(14,8,7,6,'c');rect(3,16,7,6,'c');rect(14,17,7,5,'c');rect(6,8,3,10,'c');rect(9,18,7,2,'c');rect(16,12,3,7,'c');
   for(let i=0;i<18;i++){const x=3+rnd()*18|0,y=4+rnd()*18|0;if(map[y][x]==='c'&&![-1,0,1].some(a=>[-1,0,1].some(b=>map[y+b][x+a]!=='c')))map[y][x]='k'}},
  room(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'i'));rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
- hall(){rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
+ hall(){if(ZONE.grid){KIND.room();return openDoors()}rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
  gym(){rect(1,2,MW-2,MH-2,'i');for(const y of[4,6,8])for(const x of[2,3,8,9])map[y][x]='k'}
 };
+// Ligue : porte du haut de chaque pièce déjà gagnée
+const doorRow=i=>56-i*13,openDoors=()=>{for(let i=0;i<Math.min(4,S.run||0);i++)rect(6,doorRow(i),1,3,'i')};
 const DIMS={gym:[12,12],room:[11,9]},BASE={cave:'x',sea:'w',gym:'x',room:'x',hall:'x'};
 const dims=z=>z.size||z.grid?z.size||[z.grid[0].length,z.grid.length]:DIMS[z.kind]||[24,26],picOK=()=>!!ZONE.pic&&!!SHEET[ZONE.pic.img];
 // Dessine le plan d'une zone dans map, à partir de sa description
@@ -344,7 +348,8 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';
  for(const b of BUILD){const m=TILE_MAP[buildingTile(b)];if(m?.door!==undefined){b.x=b.door[0]-m.door;b.w=Math.ceil(m.sw*PX/T)} // l'emprise suit le modèle
   rect(b.x,b.y,b.w,b.h,b.sea?'w':'g');const[x,y]=b.door;if(!b.sea)map[y+1][x]=floor(map[y+1][x])}
- for(const o of[...NPC,...THING]){map[o.y][o.x]=o.k==='pecheur'&&!o.tr?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
+ for(const o of[...NPC,...THING]){if(/^nageu/.test(o.s))continue; // les nageurs restent dans l'eau
+  map[o.y][o.x]=o.k==='pecheur'&&!o.tr?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
  if(ZONE.kind==='cave')for(const w of ZONE.warps||[])for(const k of[-1,0,1])map[w.y][w.x+k]='c';
 }
 // Prépare une carte : le monde entier pour une zone extérieure, sinon l'intérieur demandé
@@ -391,7 +396,9 @@ function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)ret
 const lookOf=z=>{const[G,G1,G2]=z.pal||GRASS,cave=z.kind==='cave',room=z.kind==='room',hall=z.kind==='hall',gym=z.kind==='gym'||room||hall,inside=cave||gym,base=floorTile(z);
  return{z,G,G1,G2,cave,room,hall,gym,col:z.col||'#7390ab',base,floored:inside&&tileOK(base),tint:cave?base==='floor'&&'#75697a':z.pal?.[0],walled:gym&&tileOK(z.wall||'wallGym')}};
 const paint=()=>layer(MW*T,MH*T,x=>{
- if(picOK()){x.imageSmoothingEnabled=false;x.drawImage(SHEET[ZONE.pic.img],ZONE.pic.sx,ZONE.pic.sy,MW*16,MH*16,0,0,MW*T,MH*T);x.fillStyle='#17141f';x.fillRect(0,0,MW*T,10);return} // la bande blanche du haut est la marge de la planche
+ if(picOK()){x.imageSmoothingEnabled=false;x.drawImage(SHEET[ZONE.pic.img],ZONE.pic.sx,ZONE.pic.sy,MW*16,MH*16,0,0,MW*T,MH*T);x.fillStyle='#17141f';x.fillRect(0,0,MW*T,10);
+  // portes ouvertes de la Ligue : le sol de la pièce passe dessous
+  if(ZONE.id==='ligue')for(let i=0;i<Math.min(4,S.run||0);i++)for(let k=0;k<3;k++)x.drawImage(SHEET.salles,96,(doorRow(i)+11)*16,16,16,6*T,(doorRow(i)+k)*T,T,T);return} // la bande blanche du haut est la marge de la planche
  paintCells(x,0,0,MW,MH)});
 function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},get=(i,j)=>map[j]?.[i]??'t',looks=new Map(),look=(i,j)=>{const z=zoneOf(i,j);return looks.get(z)||looks.set(z,lookOf(z)).get(z)};
  // 1. sol de base sous toutes les cases, légèrement teinté pour garder l'ambiance de chaque zone
@@ -436,13 +443,15 @@ const LOOK={hero:{h:'#5b3b2e',t:'#ee6b62',b:'#33456b',c:'#ffdc6a'},leaf:{h:'#8d6
 GYMS.forEach((g,i)=>LOOK['champ'+i]={h:['#2a2c40','#7390ab','#f0c94c','#3d6b64','#5b4a78','#c793cf','#8c3f3b','#5d4334'][i],t:g.c,b:'#2f2b45',cape:'#fff3d9'});
 const crowd={};
 // Sprite d'un personnage : k = nom dans HEROES ou PERSOS, d = direction, f = 0 arrêt, 1 et 2 = pas. null si la planche n'est pas prête.
-function charSprite(k,d,f,running){let m=null;const col=[1,0,2][f];
+function charSprite(k,d,f,running,pose){let m=null;const col=[1,0,2][f];
+ if(k==='motard'){const p=MOTARD;m={img:p.img,sx:p.sx+33*(col+(d%2?3:0)),sy:p.sy+(d>1?33:0),sw:p.s,sh:p.s};return inSheet(m)?m:null}
  const h=Object.hasOwn(HEROES,k)&&HEROES[k];
+ if(h&&pose){m={img:h.img,sx:h[pose]+33*(pose==='velo'?col:f),sy:h.sy+d*33,sw:32,sh:32};if(inSheet(m))return m}
  if(h)m={img:h.img,sx:h.sx+(running?h.run:0)+col*17,sy:h.sy+d*33,sw:h.sw,sh:h.sh};
  else if(Object.hasOwn(PERSOS,k)){const[y,n]=PERSOS[k];m={img:'chars',sx:9+17*(n===3?d*3+col:d),sy:y,sw:16,sh:24}}
  return m&&inSheet(m)?m:null}
 // Dessine un personnage dans la case X, Y (pixels), avec l'ancien dessin par code en repli
-function drawPerson(x,n,d,f,X,Y,running){ const m=charSprite(n.s||n.k,d,f,running);x.imageSmoothingEnabled=false;
+function drawPerson(x,n,d,f,X,Y,running,pose){ const m=charSprite(n.s||n.k,d,f,running,pose);x.imageSmoothingEnabled=false;
  if(m)x.drawImage(cut(m),X+(32-m.sw*PX)/2,Y+T-2-m.sh*PX,m.sw*PX,m.sh*PX);else x.drawImage(person(n.k,LOOK[n.k],d,f),X,Y-10)}
 function person(k,o,d,f){return crowd[k+d+f]??=layer(32,42,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},K='#2a2438',skin='#f0c49c',side=d>1;
  if(d===3){x.translate(32,0);x.scale(-1,1)}

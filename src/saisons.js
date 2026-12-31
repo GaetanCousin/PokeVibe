@@ -62,7 +62,7 @@ function snowed(im,thick,dust=0,cap=true){const got=SNOWED.get(im);if(got)return
  x.putImageData(d,0,0)});SNOWED.set(im,c);return c}
 // Réglages par élément : [épaisseur, part saupoudrée, bord haut enneigé]
 const SNOWY={hedgeH:[4,1],hedgeEndR:[4,1],hedgeEndT:[4,1],hedgeTL:[4,1],hedgeTR:[4,1],hedgeV:[4,1,false],hedgeEndB:[4,1,false],hedgeBL:[4,1,false],hedgeBR:[4,1,false],rock:[3,.5],rockCliff:[3,.5],cutTree:[3,.7],tallGrass:[2,.6],sign:[2],signTown:[2],signGym:[2]};
-const isRoof=k=>TILE_MAP[k]?.img==='buildings'&&TILE_MAP[k].sw>=64||k==='gym';
+const isRoof=k=>['buildings','grands'].includes(TILE_MAP[k]?.img)&&TILE_MAP[k].sw>=64||k==='gym';
 const inSnow=()=>season()===3&&openAir();
 const snowTile=(k,im)=>{if(!inSnow())return im;const o=SNOWY[k]||isRoof(k)&&[6,.42];return o?snowed(im,...o):im};
 const snowArt=im=>inSnow()?snowed(im,12,.46):im;
