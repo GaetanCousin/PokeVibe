@@ -1,0 +1,223 @@
+{
+ "note": "Équipes officielles (Rouge et Bleu, source : pokered) des dresseurs d'arène, du premier rencontré au dernier, et des sbires de la Team Rocket présents dans le jeu. Noms, répliques et places : src/arenes.js et src/story.js.",
+ "arenes": {
+  "arene1": [
+   {
+    "classe": "jrtrainerm",
+    "equipe": [[50, 11], [27, 11]]
+   }
+  ],
+  "arene2": [
+   {
+    "classe": "jrtrainerf",
+    "equipe": [[118, 19]]
+   },
+   {
+    "classe": "swimmer",
+    "equipe": [[116, 16], [90, 16]]
+   }
+  ],
+  "arene3": [
+   {
+    "classe": "gentleman",
+    "equipe": [[25, 23]]
+   },
+   {
+    "classe": "rocker",
+    "equipe": [[100, 20], [81, 20], [100, 20]]
+   },
+   {
+    "classe": "sailor",
+    "equipe": [[25, 21], [25, 21]]
+   }
+  ],
+  "arene4": [
+   {
+    "classe": "lass",
+    "equipe": [[69, 23], [70, 23]]
+   },
+   {
+    "classe": "beauty",
+    "equipe": [[43, 21], [69, 21], [43, 21], [69, 21]]
+   },
+   {
+    "classe": "jrtrainerf",
+    "equipe": [[1, 24], [2, 24]]
+   },
+   {
+    "classe": "beauty",
+    "equipe": [[69, 24], [69, 24]]
+   },
+   {
+    "classe": "lass",
+    "equipe": [[43, 23], [44, 23]]
+   },
+   {
+    "classe": "beauty",
+    "equipe": [[102, 26]]
+   },
+   {
+    "classe": "cooltrainerf",
+    "equipe": [[70, 24], [44, 24], [2, 24]]
+   }
+  ],
+  "arene5": [
+   {
+    "classe": "juggler",
+    "equipe": [[97, 38]]
+   },
+   {
+    "classe": "juggler",
+    "equipe": [[96, 31], [96, 31], [64, 31], [96, 31]]
+   },
+   {
+    "classe": "juggler",
+    "equipe": [[96, 34], [64, 34]]
+   },
+   {
+    "classe": "tamer",
+    "equipe": [[28, 34], [24, 34]]
+   },
+   {
+    "classe": "tamer",
+    "equipe": [[24, 33], [28, 33], [24, 33]]
+   },
+   {
+    "classe": "juggler",
+    "equipe": [[96, 34], [97, 34]]
+   }
+  ],
+  "arene6": [
+   {
+    "classe": "channeler",
+    "equipe": [[92, 34], [93, 34]]
+   },
+   {
+    "classe": "psychic",
+    "equipe": [[64, 31], [79, 31], [122, 31], [64, 31]]
+   },
+   {
+    "classe": "channeler",
+    "equipe": [[93, 38]]
+   },
+   {
+    "classe": "psychic",
+    "equipe": [[122, 34], [64, 34]]
+   },
+   {
+    "classe": "channeler",
+    "equipe": [[92, 33], [92, 33], [93, 33]]
+   },
+   {
+    "classe": "psychic",
+    "equipe": [[79, 33], [79, 33], [80, 33]]
+   },
+   {
+    "classe": "psychic",
+    "equipe": [[80, 38]]
+   }
+  ],
+  "arene7": [
+   {
+    "classe": "supernerd",
+    "equipe": [[37, 36], [37, 36], [38, 36]]
+   },
+   {
+    "classe": "burglar",
+    "equipe": [[58, 36], [37, 36], [38, 36]]
+   },
+   {
+    "classe": "supernerd",
+    "equipe": [[77, 34], [4, 34], [37, 34], [58, 34]]
+   },
+   {
+    "classe": "burglar",
+    "equipe": [[77, 41]]
+   },
+   {
+    "classe": "supernerd",
+    "equipe": [[78, 41]]
+   },
+   {
+    "classe": "burglar",
+    "equipe": [[37, 37], [58, 37]]
+   },
+   {
+    "classe": "supernerd",
+    "equipe": [[58, 37], [37, 37]]
+   }
+  ],
+  "arene8": [
+   {
+    "classe": "cooltrainerm",
+    "equipe": [[28, 39], [51, 39]]
+   },
+   {
+    "classe": "blackbelt",
+    "equipe": [[66, 40], [67, 40]]
+   },
+   {
+    "classe": "tamer",
+    "equipe": [[111, 43]]
+   },
+   {
+    "classe": "blackbelt",
+    "equipe": [[67, 43]]
+   },
+   {
+    "classe": "cooltrainerm",
+    "equipe": [[111, 43]]
+   },
+   {
+    "classe": "blackbelt",
+    "equipe": [[67, 38], [66, 38], [67, 38]]
+   },
+   {
+    "classe": "tamer",
+    "equipe": [[24, 39], [128, 39]]
+   },
+   {
+    "classe": "cooltrainerm",
+    "equipe": [[33, 39], [34, 39]]
+   }
+  ]
+ },
+ "team_rocket": {
+  "nf1": {
+   "lieu": "MtMoonB2F",
+   "equipe": [[19, 13], [41, 13]]
+  },
+  "nf2": {
+   "lieu": "MtMoonB2F",
+   "equipe": [[41, 12], [23, 12]]
+  },
+  "nf3": {
+   "lieu": "GameCorner",
+   "equipe": [[20, 20], [41, 20]]
+  },
+  "nf4": {
+   "lieu": "RocketHideoutB1F",
+   "equipe": [[96, 21], [66, 21]]
+  },
+  "nt1": {
+   "lieu": "PokemonTower7F",
+   "equipe": [[41, 25], [41, 25], [42, 25]]
+  },
+  "nt2": {
+   "lieu": "PokemonTower7F",
+   "equipe": [[109, 26], [96, 26]]
+  },
+  "nf5": {
+   "lieu": "SilphCo2F",
+   "equipe": [[104, 29], [41, 29]]
+  },
+  "nf6": {
+   "lieu": "SilphCo4F",
+   "equipe": [[66, 29], [96, 29]]
+  },
+  "nf8": {
+   "lieu": "SilphCo3F",
+   "equipe": [[20, 28], [97, 28], [20, 28]]
+  }
+ }
+}

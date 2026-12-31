@@ -9,9 +9,11 @@ const speed=s=>nowStat(s,'spe')*(s.c.held==='plume'?1.15:1)*(s.c.st==='par'?.5:1
 // Efficacité sur un camp, avec son type du moment
 const against=(m,s)=>typesOf(s).reduce((p,d)=>p*(EFF[m.t]?.[d]??1),1);
 const wallOf=s=>(B.walls??={me:{},foe:{}})[s===B.me?'me':'foe'];
+// Balayage : la puissance suit le poids de la cible (celui de la copie après Morphing)
+const kick=kg=>kg<10?20:kg<25?40:kg<50?60:kg<100?80:kg<200?100:120,powerOf=(m,s)=>m.kg?kick(WEIGHTS[(s.tf?.id??s.c.id)-1]):m.p;
 // Formule officielle. r : part de hasard, entre 0,85 et 1
 function damage(a,b,m,crit,r=.85+Math.random()*.15){const ph=m.c==='p',at=nowStat(a,ph?'atk':'spa')*(ph&&a.c.st==='brn'?.5:1),df=nowStat(b,ph?'def':'spd');
- return Math.max(1,Math.floor(((2*a.c.l/5+2)*m.p*at/df/50+2)*(typesOf(a).includes(m.t)?1.5:1)*against(m,b)*skyBoost(m.t)*heldPower(a.c,b.c,m)*(crit?1.5:!crit&&wallOf(b)[ph?'rf':'ls']>0?.5:1)*r))}
+ return Math.max(1,Math.floor(((2*a.c.l/5+2)*powerOf(m,b)*at/df/50+2)*(typesOf(a).includes(m.t)?1.5:1)*against(m,b)*skyBoost(m.t)*heldPower(a.c,b.c,m)*(crit?1.5:!crit&&wallOf(b)[ph?'rf':'ls']>0?.5:1)*r))}
 const fixed=(a,b,m)=>m.fix==='ohko'?b.c.hp:m.fix==='lvl'?a.c.l:m.fix==='psy'?Math.max(1,Math.floor(a.c.l*(.5+Math.random()))):m.fix==='half'?Math.max(1,b.c.hp>>1):m.fix;
 // Attaque imposée ce tour-ci : préparation, furie ou repos
 const forced=s=>s.tired?LUTTE:s.bide?MOVES.bide:s.charge?MOVES[s.charge]:s.ramp?MOVES[s.ramp.k]:null;

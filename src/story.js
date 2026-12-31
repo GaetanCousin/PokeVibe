@@ -1,4 +1,4 @@
-// Histoire : Blue, le rival, et la Team Rocket (équipes des sbires et de Giovanni : contenu propre au jeu, voir data/mods_and_overrides_gen1.json). Les arènes n'en dépendent pas, mais la Flûte vient de M. Fuji
+// Histoire : Blue, le rival, et la Team Rocket (équipes des sbires et de Giovanni : officielles ; Amos et Ariane : contenu propre au jeu, voir data/mods_and_overrides_gen1.json). Les arènes n'en dépendent pas, mais la Flûte vient de M. Fuji
 /* Drapeaux dans S.f : win et riv1 à riv6 pour Blue ; n1, n2, nt, n3 et n4 pour la Team Rocket ; passe, scope et flute pour les objets clés */
 const has=n=>S.badges.length>=n;
 /* ---------- Blue ---------- */
@@ -26,7 +26,7 @@ const CHAPTERS=[
 ];
 const chapter=()=>CHAPTERS.find(c=>!S.f[c.f]&&c.open());
 // Membres de la bande : visibles seulement pendant leur chapitre
-const NF=(f,zone,tr,x,y,d,s,n,team,say,after,o)=>{const c=CHAPTERS.find(c=>c.f===f);(ZONES[zone].npc??=[]).push({k:'don',s,x,y,d,d0:d,n,tr,team:team.split(' ').map(t=>t.split(':').map(Number)),say,after,band:1,si:()=>!S.f[c.f]&&c.open(),...o})};
+const NF=(f,zone,tr,x,y,d,s,n,team,say,after,o)=>{const c=CHAPTERS.find(c=>c.f===f);(ZONES[zone].npc??=[]).push({k:'don',s,x,y,d,d0:d,n,tr,team:typeof team==='string'?team.split(' ').map(t=>t.split(':').map(Number)):team,say,after,band:1,si:()=>!S.f[c.f]&&c.open(),...o})};
 /* La tour : trois étages, reliés par des escaliers. # = mur ou cloison */
 const FLOOR=(...l)=>['###############','###############',...l,'#######.#######'],TOWER={kind:'room',floor:'floorLab',wall:'wallLab',at:'v4',entry:[7,12],exits:[7]};
 ZONES.tour1={...TOWER,name:'Tour Sylphe · Accueil',links:{s:{z:'v4',x:27,y:25}},warps:[{x:12,y:2,z:'tour2',tx:11,ty:2,d:2,step:1}],npc:[{k:'petite',s:'visiteuse',x:10,y:10,d:2,n:'Employée',si:()=>!S.f.n3,t:'La Team Rocket est partout ! Leur chef est tout en haut, avec le président.'}],thing:[deco('screenPC',4,8,'« Sylphe SARL. Des Poké Balls, des potions, et de grandes idées. »'),deco('vase',1,11),deco('vase',13,11)],
@@ -37,19 +37,19 @@ ZONES.tour3={...TOWER,name:'Tour Sylphe · Bureau du président',links:{},warps:
  grid:FLOOR('#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#').map((l,i)=>i===12?'###############':l)};
 {const b=ZONES.v4.build.find(b=>b.t);b.to='tour1';delete b.t;b.shut=()=>S.f.n3||chapter()?.f==='n3'?null:'Tour Sylphe. Un écriteau : « Bureaux fermés au public. »'}
 
-NF('n1','mont1','nf1',6,9,0,'rocket','Sbire Rocket','19:11 41:12','On cherche des fossiles, et on n’aime pas les curieux. Team Rocket, tu connais ?','Le chef va me passer un de ces savons…');
-NF('n1','mont1','nf2',18,18,0,'rockette','Sbire Rocket','23:12 109:13','Des Pokémon rares, des fossiles… Tout ce qui se vend nous intéresse. Le tien aussi !','Garde-le, va. Il mord.');
-NF('n2','casino','nf3',11,2,0,'rocket','Sbire Rocket','19:20 109:21','Je surveille cette affiche ! Euh… je veux dire, je la regarde. Circule !','L’escalier est derrière. Oups.');
-NF('n2','repaire1','nf4',5,6,1,'rockette','Sbire Rocket','23:21 41:21','Un intrus au sous-sol ! Qui t’a laissé descendre ?','Le chef est en bas. Il n’aime pas être dérangé.');
+NF('n1','mont1','nf1',6,9,0,'rocket','Sbire Rocket',ROCKET_TEAMS.nf1,'On cherche des fossiles, et on n’aime pas les curieux. Team Rocket, tu connais ?','Le chef va me passer un de ces savons…');
+NF('n1','mont1','nf2',18,18,0,'rockette','Sbire Rocket',ROCKET_TEAMS.nf2,'Des Pokémon rares, des fossiles… Tout ce qui se vend nous intéresse. Le tien aussi !','Garde-le, va. Il mord.');
+NF('n2','casino','nf3',11,2,0,'rocket','Sbire Rocket',ROCKET_TEAMS.nf3,'Je surveille cette affiche ! Euh… je veux dire, je la regarde. Circule !','L’escalier est derrière. Oups.');
+NF('n2','repaire1','nf4',5,6,1,'rockette','Sbire Rocket',ROCKET_TEAMS.nf4,'Un intrus au sous-sol ! Qui t’a laissé descendre ?','Le chef est en bas. Il n’aime pas être dérangé.');
 NF('n2','repaire2','nfa',7,8,1,'dandy','Amos','109:22 48:22 88:24','Amos, bras droit du chef. La Team Rocket vole, revend et recommence. Et tu gênes.','… Passe. Le chef s’occupera de toi.',{lead:1});
 NF('n2','repaire2','ng1',10,4,0,'boss','Giovanni','95:25 111:24 115:29','Je suis impressionné. Jusqu’ici, personne n’était arrivé dans ce bureau. Je suis Giovanni, chef de la Team Rocket.','Je vois que tu élèves tes Pokémon avec beaucoup de soin. Un enfant ne comprendrait pas ce que je veux accomplir.',{lead:1});
-NF('nt','tourpk3','nt1',4,3,3,'rocket','Sbire Rocket','41:23 42:24','Qu’est-ce que tu veux ? Pourquoi es-tu là ?','Je m’en vais, je m’en vais.');
-NF('nt','tourpk3','nt2',7,7,3,'rockette','Sbire Rocket','109:24 96:24','Ce vieux gâteux refuse de travailler pour nous. On ne partira pas sans lui !','Il a une sacrée équipe, ce gamin…');
+NF('nt','tourpk3','nt1',4,3,3,'rocket','Sbire Rocket',ROCKET_TEAMS.nt1,'Qu’est-ce que tu veux ? Pourquoi es-tu là ?','Je m’en vais, je m’en vais.');
+NF('nt','tourpk3','nt2',7,7,3,'rockette','Sbire Rocket',ROCKET_TEAMS.nt2,'Ce vieux gâteux refuse de travailler pour nous. On ne partira pas sans lui !','Il a une sacrée équipe, ce gamin…');
 NF('nt','tourpk3','nt3',10,5,2,'voisine','Ariane','24:25 109:25 44:26','Ariane, de la Team Rocket. Ces crânes valent une fortune, et le vieux Fuji sait où en trouver d’autres.','Le chef avait raison sur toi. Garde ton vieillard.',{lead:1});
-NF('n3','tour1','nf5',7,5,0,'rocket','Sbire Rocket','42:28 109:28','La Tour Sylphe appartient à la Team Rocket. La sortie est derrière toi.','L’ascenseur est en panne. Prends l’escalier, au fond à droite.');
-NF('n3','tour1','nf6',12,6,1,'rockette','Sbire Rocket','24:29 88:29','Personne ne monte !','Bon, une personne monte.');
+NF('n3','tour1','nf5',7,5,0,'rocket','Sbire Rocket',ROCKET_TEAMS.nf5,'La Tour Sylphe appartient à la Team Rocket. La sortie est derrière toi.','L’ascenseur est en panne. Prends l’escalier, au fond à droite.');
+NF('n3','tour1','nf6',12,6,1,'rockette','Sbire Rocket',ROCKET_TEAMS.nf6,'Personne ne monte !','Bon, une personne monte.');
 NF('n3','tour2','nf7',9,7,3,'dandy','Amos','49:32 53:32 110:35','Encore toi ! Cette fois, pas de cadeau.','Le chef est juste au-dessus. Il t’attend, je crois.');
-NF('n3','tour2','nf8',4,3,2,'rockette','Sbire Rocket','93:31 97:31','Le chef est en réunion avec le président. Tu n’iras pas plus loin.','Il va être furieux. Contre moi.');
+NF('n3','tour2','nf8',4,3,2,'rockette','Sbire Rocket',ROCKET_TEAMS.nf8,'Le chef est en réunion avec le président. Tu n’iras pas plus loin.','Il va être furieux. Contre moi.');
 NF('n3','tour3','nfc',7,5,2,'boss','Giovanni','33:37 115:35 111:37 31:41','Ah, te voilà. Le président et moi parlions affaires. Reste en dehors de ça, ou tu vas le regretter.','Encore perdu ! Oublie la Sylphe pour l’instant. Mais la Team Rocket ne tombera jamais.',{lead:1});
 
 /* ---------- Déroulement ---------- */

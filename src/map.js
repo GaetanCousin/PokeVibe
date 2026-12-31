@@ -281,7 +281,7 @@ const OPP={n:'s',s:'n',e:'w',w:'e'},SIDE={n:'Au nord',s:'Au sud',e:'À l’est',
 GYMS.forEach((g,i)=>{const v=ZONES[g.town],b=v.build.find(b=>b.to==='arene'+(i+1)),[x,y]=b.door;
  v.thing=[...(v.thing||[]),{pic:'signGym',...sign(x+3,y+1,`Arène ${i+1}, type ${g.type}. ${g.n}.${b.lock?` Ouverte à partir de ${b.lock} badges.`:''}`)},
   ...[-2,2].map(d=>({k:'deco',pic:'statue',x:x+d,y:y+1,t:`Statue de l’arène. Badge ${g.b}.`}))];
- ZONES[b.to]={name:`Arène ${i+1} · ${g.type}`,kind:'gym',col:g.c,links:{s:{z:g.town,x,y:y+1}},npc:[{k:'champ'+i,x:5,y:3,d:0,n:g.n,gym:i}]}});
+ ZONES[b.to]={name:`Arène ${i+1} · ${g.type}`,kind:'gym',col:g.c,size:[12,Math.max(13,GYM_TEAMS[b.to].length*2+7)],links:{s:{z:g.town,x,y:y+1}},npc:[{k:'champ'+i,x:5,y:3,d:0,n:g.n,gym:i}]}});
 // Panneau de chaque ville, au bord du chemin principal, avec ses sorties
 for(const[id,x,y]of[['v1',12,22],['v2',12,23],['v3',12,18],['v4',15,24],['v5',13,16],['lav',13,17],['v6',32,12],['v7',16,12],['volcan',15,11],['plateau',10,18]]){const v=ZONES[id];
  (v.thing??=[]).push({pic:'signTown',...sign(x,y,`${v.name.toUpperCase()}. ${Object.entries(v.links).map(([d,z])=>`${SIDE[d]} : ${ZONES[z].name}`).join('. ')}.`)})}
@@ -338,7 +338,7 @@ const KIND={town:out,route:out,sea:out,
   for(let i=0;i<18;i++){const x=3+rnd()*18|0,y=4+rnd()*18|0;if(map[y][x]==='c'&&![-1,0,1].some(a=>[-1,0,1].some(b=>map[y+b][x+a]!=='c')))map[y][x]='k'}},
  room(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'i'));rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
  hall(){if(ZONE.grid){KIND.room();return ZONE.id==='ligue'&&openDoors()}rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
- gym(){rect(1,2,MW-2,MH-2,'i');for(const y of[4,6,8])for(const x of[2,3,8,9])map[y][x]='k'}
+ gym(){rect(1,2,MW-2,MH-2,'i');for(let y=4;y<MH-3;y+=4)for(const x of[2,3,8,9])map[y][x]='k'}
 };
 // Ligue : porte du haut de chaque pièce déjà gagnée
 const doorRow=i=>56-i*13,openDoors=()=>{for(let i=0;i<Math.min(4,S.run||0);i++)rect(6,doorRow(i),1,3,'i')};

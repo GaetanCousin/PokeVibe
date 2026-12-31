@@ -18,6 +18,7 @@
     "base_experience": 64,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 6.9,
     "evolutions": [
       {
         "to": "ivysaur",
@@ -146,6 +147,7 @@
     "base_experience": 142,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 13.0,
     "evolutions": [
       {
         "to": "venusaur",
@@ -278,6 +280,7 @@
     "base_experience": 236,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 100.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -410,6 +413,7 @@
     "base_experience": 62,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 8.5,
     "evolutions": [
       {
         "to": "charmeleon",
@@ -569,6 +573,7 @@
     "base_experience": 142,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 19.0,
     "evolutions": [
       {
         "to": "charizard",
@@ -733,6 +738,7 @@
     "base_experience": 240,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 90.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -905,6 +911,7 @@
     "base_experience": 63,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 9.0,
     "evolutions": [
       {
         "to": "wartortle",
@@ -1064,6 +1071,7 @@
     "base_experience": 142,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 22.5,
     "evolutions": [
       {
         "to": "blastoise",
@@ -1227,6 +1235,7 @@
     "base_experience": 239,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 85.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -1399,6 +1408,7 @@
     "base_experience": 39,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 2.9,
     "evolutions": [
       {
         "to": "metapod",
@@ -1437,6 +1447,7 @@
     "base_experience": 72,
     "capture_rate": 120,
     "growth_rate": "medium",
+    "weight_kg": 9.9,
     "evolutions": [
       {
         "to": "butterfree",
@@ -1472,6 +1483,7 @@
     "base_experience": 178,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 32.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -1605,6 +1617,7 @@
     "base_experience": 39,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 3.2,
     "evolutions": [
       {
         "to": "kakuna",
@@ -1644,6 +1657,7 @@
     "base_experience": 72,
     "capture_rate": 120,
     "growth_rate": "medium",
+    "weight_kg": 10.0,
     "evolutions": [
       {
         "to": "beedrill",
@@ -1679,6 +1693,7 @@
     "base_experience": 178,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 29.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -1796,6 +1811,7 @@
     "base_experience": 50,
     "capture_rate": 255,
     "growth_rate": "medium-slow",
+    "weight_kg": 1.8,
     "evolutions": [
       {
         "to": "pidgeotto",
@@ -1916,6 +1932,7 @@
     "base_experience": 122,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 30.0,
     "evolutions": [
       {
         "to": "pidgeot",
@@ -2040,6 +2057,7 @@
     "base_experience": 216,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 39.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -2164,6 +2182,7 @@
     "base_experience": 51,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 3.5,
     "evolutions": [
       {
         "to": "raticate",
@@ -2291,6 +2310,7 @@
     "base_experience": 145,
     "capture_rate": 127,
     "growth_rate": "medium",
+    "weight_kg": 18.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -2424,6 +2444,7 @@
     "base_experience": 52,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 2.0,
     "evolutions": [
       {
         "to": "fearow",
@@ -2540,6 +2561,7 @@
     "base_experience": 155,
     "capture_rate": 90,
     "growth_rate": "medium",
+    "weight_kg": 38.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -2656,6 +2678,7 @@
     "base_experience": 58,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 6.9,
     "evolutions": [
       {
         "to": "arbok",
@@ -2783,6 +2806,7 @@
     "base_experience": 157,
     "capture_rate": 90,
     "growth_rate": "medium",
+    "weight_kg": 65.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -2911,6 +2935,7 @@
     "base_experience": 112,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 6.0,
     "evolutions": [
       {
         "to": "raichu",
@@ -3058,6 +3083,7 @@
     "base_experience": 218,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 30.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -3186,6 +3212,7 @@
     "base_experience": 60,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 12.0,
     "evolutions": [
       {
         "to": "sandslash",
@@ -3325,6 +3352,7 @@
     "base_experience": 158,
     "capture_rate": 90,
     "growth_rate": "medium",
+    "weight_kg": 29.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -3465,6 +3493,7 @@
     "base_experience": 55,
     "capture_rate": 235,
     "growth_rate": "medium-slow",
+    "weight_kg": 7.0,
     "evolutions": [
       {
         "to": "nidorina",
@@ -3588,6 +3617,7 @@
     "base_experience": 128,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 20.0,
     "evolutions": [
       {
         "to": "nidoqueen",
@@ -3732,6 +3762,7 @@
     "base_experience": 227,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 60.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -3912,6 +3943,7 @@
     "base_experience": 55,
     "capture_rate": 235,
     "growth_rate": "medium-slow",
+    "weight_kg": 9.0,
     "evolutions": [
       {
         "to": "nidorino",
@@ -4039,6 +4071,7 @@
     "base_experience": 128,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 19.5,
     "evolutions": [
       {
         "to": "nidoking",
@@ -4183,6 +4216,7 @@
     "base_experience": 227,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 62.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -4363,6 +4397,7 @@
     "base_experience": 113,
     "capture_rate": 150,
     "growth_rate": "fast",
+    "weight_kg": 7.5,
     "evolutions": [
       {
         "to": "clefable",
@@ -4558,6 +4593,7 @@
     "base_experience": 217,
     "capture_rate": 25,
     "growth_rate": "fast",
+    "weight_kg": 40.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -4734,6 +4770,7 @@
     "base_experience": 60,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 9.9,
     "evolutions": [
       {
         "to": "ninetales",
@@ -4853,6 +4890,7 @@
     "base_experience": 177,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 19.9,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -4958,6 +4996,7 @@
     "base_experience": 95,
     "capture_rate": 170,
     "growth_rate": "fast",
+    "weight_kg": 5.5,
     "evolutions": [
       {
         "to": "wigglytuff",
@@ -5150,6 +5189,7 @@
     "base_experience": 196,
     "capture_rate": 50,
     "growth_rate": "fast",
+    "weight_kg": 12.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -5323,6 +5363,7 @@
     "base_experience": 49,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 7.5,
     "evolutions": [
       {
         "to": "golbat",
@@ -5431,6 +5472,7 @@
     "base_experience": 159,
     "capture_rate": 90,
     "growth_rate": "medium",
+    "weight_kg": 55.0,
     "evolutions": [
       {
         "to": "crobat",
@@ -5551,6 +5593,7 @@
     "base_experience": 64,
     "capture_rate": 255,
     "growth_rate": "medium-slow",
+    "weight_kg": 5.4,
     "evolutions": [
       {
         "to": "gloom",
@@ -5667,6 +5710,7 @@
     "base_experience": 138,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 8.6,
     "evolutions": [
       {
         "to": "vileplume",
@@ -5797,6 +5841,7 @@
     "base_experience": 221,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 18.6,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -5914,6 +5959,7 @@
     "base_experience": 57,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 5.4,
     "evolutions": [
       {
         "to": "parasect",
@@ -6038,6 +6084,7 @@
     "base_experience": 142,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 29.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -6167,6 +6214,7 @@
     "base_experience": 61,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 30.0,
     "evolutions": [
       {
         "to": "venomoth",
@@ -6287,6 +6335,7 @@
     "base_experience": 158,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 12.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -6427,6 +6476,7 @@
     "base_experience": 53,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 0.8,
     "evolutions": [
       {
         "to": "dugtrio",
@@ -6538,6 +6588,7 @@
     "base_experience": 149,
     "capture_rate": 50,
     "growth_rate": "medium",
+    "weight_kg": 33.3,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -6654,6 +6705,7 @@
     "base_experience": 58,
     "capture_rate": 255,
     "growth_rate": "medium",
+    "weight_kg": 4.2,
     "evolutions": [
       {
         "to": "persian",
@@ -6787,6 +6839,7 @@
     "base_experience": 154,
     "capture_rate": 90,
     "growth_rate": "medium",
+    "weight_kg": 32.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -6919,6 +6972,7 @@
     "base_experience": 64,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 19.6,
     "evolutions": [
       {
         "to": "golduck",
@@ -7074,6 +7128,7 @@
     "base_experience": 175,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 76.6,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -7234,6 +7289,7 @@
     "base_experience": 61,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 28.0,
     "evolutions": [
       {
         "to": "primeape",
@@ -7389,6 +7445,7 @@
     "base_experience": 159,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 32.0,
     "evolutions": [
       {
         "to": "annihilape",
@@ -7556,6 +7613,7 @@
     "base_experience": 70,
     "capture_rate": 190,
     "growth_rate": "slow",
+    "weight_kg": 19.0,
     "evolutions": [
       {
         "to": "arcanine",
@@ -7679,6 +7737,7 @@
     "base_experience": 194,
     "capture_rate": 75,
     "growth_rate": "slow",
+    "weight_kg": 155.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -7791,6 +7850,7 @@
     "base_experience": 60,
     "capture_rate": 255,
     "growth_rate": "medium-slow",
+    "weight_kg": 12.4,
     "evolutions": [
       {
         "to": "poliwhirl",
@@ -7922,6 +7982,7 @@
     "base_experience": 135,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 20.0,
     "evolutions": [
       {
         "to": "poliwrath",
@@ -8104,6 +8165,7 @@
     "base_experience": 230,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 54.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -8264,6 +8326,7 @@
     "base_experience": 62,
     "capture_rate": 200,
     "growth_rate": "medium-slow",
+    "weight_kg": 19.5,
     "evolutions": [
       {
         "to": "kadabra",
@@ -8395,6 +8458,7 @@
     "base_experience": 140,
     "capture_rate": 100,
     "growth_rate": "medium-slow",
+    "weight_kg": 56.5,
     "evolutions": [
       {
         "to": "alakazam",
@@ -8562,6 +8626,7 @@
     "base_experience": 225,
     "capture_rate": 50,
     "growth_rate": "medium-slow",
+    "weight_kg": 48.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -8726,6 +8791,7 @@
     "base_experience": 61,
     "capture_rate": 180,
     "growth_rate": "medium-slow",
+    "weight_kg": 19.5,
     "evolutions": [
       {
         "to": "machoke",
@@ -8873,6 +8939,7 @@
     "base_experience": 142,
     "capture_rate": 90,
     "growth_rate": "medium-slow",
+    "weight_kg": 70.5,
     "evolutions": [
       {
         "to": "machamp",
@@ -9028,6 +9095,7 @@
     "base_experience": 227,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 130.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -9181,6 +9249,7 @@
     "base_experience": 60,
     "capture_rate": 255,
     "growth_rate": "medium-slow",
+    "weight_kg": 4.0,
     "evolutions": [
       {
         "to": "weepinbell",
@@ -9305,6 +9374,7 @@
     "base_experience": 137,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 6.4,
     "evolutions": [
       {
         "to": "victreebel",
@@ -9433,6 +9503,7 @@
     "base_experience": 221,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 15.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -9550,6 +9621,7 @@
     "base_experience": 67,
     "capture_rate": 190,
     "growth_rate": "slow",
+    "weight_kg": 45.5,
     "evolutions": [
       {
         "to": "tentacruel",
@@ -9694,6 +9766,7 @@
     "base_experience": 180,
     "capture_rate": 60,
     "growth_rate": "slow",
+    "weight_kg": 55.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -9843,6 +9916,7 @@
     "base_experience": 60,
     "capture_rate": 255,
     "growth_rate": "medium-slow",
+    "weight_kg": 20.0,
     "evolutions": [
       {
         "to": "graveler",
@@ -9995,6 +10069,7 @@
     "base_experience": 137,
     "capture_rate": 120,
     "growth_rate": "medium-slow",
+    "weight_kg": 105.0,
     "evolutions": [
       {
         "to": "golem",
@@ -10151,6 +10226,7 @@
     "base_experience": 223,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 300.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -10307,6 +10383,7 @@
     "base_experience": 82,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 30.0,
     "evolutions": [
       {
         "to": "rapidash",
@@ -10426,6 +10503,7 @@
     "base_experience": 175,
     "capture_rate": 60,
     "growth_rate": "medium",
+    "weight_kg": 95.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -10555,6 +10633,7 @@
     "base_experience": 63,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 36.0,
     "evolutions": [
       {
         "to": "slowbro",
@@ -10741,6 +10820,7 @@
     "base_experience": 172,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 78.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -10950,6 +11030,7 @@
     "base_experience": 65,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 6.0,
     "evolutions": [
       {
         "to": "magneton",
@@ -11074,6 +11155,7 @@
     "base_experience": 163,
     "capture_rate": 60,
     "growth_rate": "medium",
+    "weight_kg": 60.0,
     "evolutions": [
       {
         "to": "magnezone",
@@ -11210,6 +11292,7 @@
     "base_experience": 132,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 15.0,
     "evolutions": [
       {
         "to": "sirfetchd",
@@ -11342,6 +11425,7 @@
     "base_experience": 62,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 39.2,
     "evolutions": [
       {
         "to": "dodrio",
@@ -11466,6 +11550,7 @@
     "base_experience": 165,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 85.2,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -11594,6 +11679,7 @@
     "base_experience": 65,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 90.0,
     "evolutions": [
       {
         "to": "dewgong",
@@ -11726,6 +11812,7 @@
     "base_experience": 166,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 120.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -11862,6 +11949,7 @@
     "base_experience": 65,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 30.0,
     "evolutions": [
       {
         "to": "muk",
@@ -11981,6 +12069,7 @@
     "base_experience": 175,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 30.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -12101,6 +12190,7 @@
     "base_experience": 61,
     "capture_rate": 190,
     "growth_rate": "slow",
+    "weight_kg": 4.0,
     "evolutions": [
       {
         "to": "cloyster",
@@ -12241,6 +12331,7 @@
     "base_experience": 184,
     "capture_rate": 60,
     "growth_rate": "slow",
+    "weight_kg": 132.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -12370,6 +12461,7 @@
     "base_experience": 62,
     "capture_rate": 190,
     "growth_rate": "medium-slow",
+    "weight_kg": 0.1,
     "evolutions": [
       {
         "to": "haunter",
@@ -12482,6 +12574,7 @@
     "base_experience": 142,
     "capture_rate": 90,
     "growth_rate": "medium-slow",
+    "weight_kg": 0.1,
     "evolutions": [
       {
         "to": "gengar",
@@ -12594,6 +12687,7 @@
     "base_experience": 225,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 40.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -12747,6 +12841,7 @@
     "base_experience": 77,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 210.0,
     "evolutions": [
       {
         "to": "steelix",
@@ -12878,6 +12973,7 @@
     "base_experience": 66,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 32.4,
     "evolutions": [
       {
         "to": "hypno",
@@ -13041,6 +13137,7 @@
     "base_experience": 169,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 75.6,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -13209,6 +13306,7 @@
     "base_experience": 65,
     "capture_rate": 225,
     "growth_rate": "medium",
+    "weight_kg": 6.5,
     "evolutions": [
       {
         "to": "kingler",
@@ -13340,6 +13438,7 @@
     "base_experience": 166,
     "capture_rate": 60,
     "growth_rate": "medium",
+    "weight_kg": 60.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -13472,6 +13571,7 @@
     "base_experience": 66,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 10.4,
     "evolutions": [
       {
         "to": "electrode",
@@ -13599,6 +13699,7 @@
     "base_experience": 172,
     "capture_rate": 60,
     "growth_rate": "medium",
+    "weight_kg": 66.6,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -13732,6 +13833,7 @@
     "base_experience": 65,
     "capture_rate": 90,
     "growth_rate": "slow",
+    "weight_kg": 2.5,
     "evolutions": [
       {
         "to": "exeggutor",
@@ -13860,6 +13962,7 @@
     "base_experience": 186,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 120.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -13976,6 +14079,7 @@
     "base_experience": 64,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 6.5,
     "evolutions": [
       {
         "to": "marowak",
@@ -14135,6 +14239,7 @@
     "base_experience": 149,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 45.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -14299,6 +14404,7 @@
     "base_experience": 159,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 49.8,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -14427,6 +14533,7 @@
     "base_experience": 159,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 50.2,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -14555,6 +14662,7 @@
     "base_experience": 77,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 65.5,
     "evolutions": [
       {
         "to": "lickilicky",
@@ -14734,6 +14842,7 @@
     "base_experience": 68,
     "capture_rate": 190,
     "growth_rate": "medium",
+    "weight_kg": 1.0,
     "evolutions": [
       {
         "to": "weezing",
@@ -14841,6 +14950,7 @@
     "base_experience": 172,
     "capture_rate": 60,
     "growth_rate": "medium",
+    "weight_kg": 9.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -14950,6 +15060,7 @@
     "base_experience": 69,
     "capture_rate": 120,
     "growth_rate": "slow",
+    "weight_kg": 115.0,
     "evolutions": [
       {
         "to": "rhydon",
@@ -15090,6 +15201,7 @@
     "base_experience": 170,
     "capture_rate": 60,
     "growth_rate": "slow",
+    "weight_kg": 120.0,
     "evolutions": [
       {
         "to": "rhyperior",
@@ -15289,6 +15401,7 @@
     "base_experience": 395,
     "capture_rate": 30,
     "growth_rate": "fast",
+    "weight_kg": 34.6,
     "evolutions": [
       {
         "to": "blissey",
@@ -15496,6 +15609,7 @@
     "base_experience": 87,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 35.0,
     "evolutions": [
       {
         "to": "tangrowth",
@@ -15623,6 +15737,7 @@
     "base_experience": 172,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 80.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -15791,6 +15906,7 @@
     "base_experience": 59,
     "capture_rate": 225,
     "growth_rate": "medium",
+    "weight_kg": 8.0,
     "evolutions": [
       {
         "to": "seadra",
@@ -15910,6 +16026,7 @@
     "base_experience": 154,
     "capture_rate": 75,
     "growth_rate": "medium",
+    "weight_kg": 25.0,
     "evolutions": [
       {
         "to": "kingdra",
@@ -16037,6 +16154,7 @@
     "base_experience": 64,
     "capture_rate": 225,
     "growth_rate": "medium",
+    "weight_kg": 15.0,
     "evolutions": [
       {
         "to": "seaking",
@@ -16168,6 +16286,7 @@
     "base_experience": 158,
     "capture_rate": 60,
     "growth_rate": "medium",
+    "weight_kg": 39.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -16300,6 +16419,7 @@
     "base_experience": 68,
     "capture_rate": 225,
     "growth_rate": "slow",
+    "weight_kg": 34.5,
     "evolutions": [
       {
         "to": "starmie",
@@ -16464,6 +16584,7 @@
     "base_experience": 182,
     "capture_rate": 60,
     "growth_rate": "slow",
+    "weight_kg": 80.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -16605,6 +16726,7 @@
     "base_experience": 161,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 54.5,
     "evolutions": [
       {
         "to": "mr-rime",
@@ -16773,6 +16895,7 @@
     "base_experience": 100,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 56.0,
     "evolutions": [
       {
         "to": "scizor",
@@ -16895,6 +17018,7 @@
     "base_experience": 159,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 40.6,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -17055,6 +17179,7 @@
     "base_experience": 172,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 30.0,
     "evolutions": [
       {
         "to": "electivire",
@@ -17226,6 +17351,7 @@
     "base_experience": 173,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 44.5,
     "evolutions": [
       {
         "to": "magmortar",
@@ -17377,6 +17503,7 @@
     "base_experience": 175,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 55.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -17493,6 +17620,7 @@
     "base_experience": 172,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 88.4,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -17625,6 +17753,7 @@
     "base_experience": 40,
     "capture_rate": 255,
     "growth_rate": "slow",
+    "weight_kg": 10.0,
     "evolutions": [
       {
         "to": "gyarados",
@@ -17664,6 +17793,7 @@
     "base_experience": 189,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 235.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -17817,6 +17947,7 @@
     "base_experience": 187,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 220.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -17977,6 +18108,7 @@
     "base_experience": 101,
     "capture_rate": 35,
     "growth_rate": "medium",
+    "weight_kg": 4.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -18004,6 +18136,7 @@
     "base_experience": 65,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 6.5,
     "evolutions": [
       {
         "to": "vaporeon",
@@ -18153,6 +18286,7 @@
     "base_experience": 184,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 29.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -18301,6 +18435,7 @@
     "base_experience": 184,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 24.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -18445,6 +18580,7 @@
     "base_experience": 184,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 25.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -18577,6 +18713,7 @@
     "base_experience": 79,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 36.5,
     "evolutions": [
       {
         "to": "porygon2",
@@ -18729,6 +18866,7 @@
     "base_experience": 71,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 7.5,
     "evolutions": [
       {
         "to": "omastar",
@@ -18849,6 +18987,7 @@
     "base_experience": 173,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 35.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -18986,6 +19125,7 @@
     "base_experience": 71,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 11.5,
     "evolutions": [
       {
         "to": "kabutops",
@@ -19106,6 +19246,7 @@
     "base_experience": 173,
     "capture_rate": 45,
     "growth_rate": "medium",
+    "weight_kg": 40.5,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -19251,6 +19392,7 @@
     "base_experience": 180,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 59.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -19371,6 +19513,7 @@
     "base_experience": 189,
     "capture_rate": 25,
     "growth_rate": "slow",
+    "weight_kg": 460.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -19568,6 +19711,7 @@
     "base_experience": 261,
     "capture_rate": 3,
     "growth_rate": "slow",
+    "weight_kg": 55.4,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -19693,6 +19837,7 @@
     "base_experience": 261,
     "capture_rate": 3,
     "growth_rate": "slow",
+    "weight_kg": 52.6,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -19818,6 +19963,7 @@
     "base_experience": 261,
     "capture_rate": 3,
     "growth_rate": "slow",
+    "weight_kg": 60.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -19930,6 +20076,7 @@
     "base_experience": 60,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 3.3,
     "evolutions": [
       {
         "to": "dragonair",
@@ -20081,6 +20228,7 @@
     "base_experience": 147,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 16.5,
     "evolutions": [
       {
         "to": "dragonite",
@@ -20241,6 +20389,7 @@
     "base_experience": 270,
     "capture_rate": 45,
     "growth_rate": "slow",
+    "weight_kg": 210.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -20409,6 +20558,7 @@
     "base_experience": 306,
     "capture_rate": 3,
     "growth_rate": "slow",
+    "weight_kg": 122.0,
     "evolutions": [],
     "level_up_moves": [
       {
@@ -20613,6 +20763,7 @@
     "base_experience": 270,
     "capture_rate": 45,
     "growth_rate": "medium-slow",
+    "weight_kg": 4.0,
     "evolutions": [],
     "level_up_moves": [
       {

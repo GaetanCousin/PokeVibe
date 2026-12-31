@@ -162,7 +162,7 @@ async function challenge(i){const g=GYMS[i];
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n,gym:1});
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);const ct=gymCT(i);S.bag.lanterne+=5;S.bag.baume+=3;const boss=i===7&&!S.f.n4;if(boss)S.f.n4=1;save();refreshNpc();son('badge',880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,ct,...(boss?['Giovanni : Après une telle défaite, je ne peux plus faire face à mes hommes. La Team Rocket est dissoute, à jamais.','Giovanni : Je vais reprendre l’entraînement depuis le début. Nous nous reverrons.']:[]),'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,ct,...(boss?['Giovanni : Après une telle défaite, je ne peux plus faire face à mes hommes. La Team Rocket est dissoute, à jamais.','Giovanni : Je vais reprendre l’entraînement depuis le début. Nous nous reverrons.']:[]),'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, tous les gardes de la Route 23 te laisseront passer jusqu’à la Ligue.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;

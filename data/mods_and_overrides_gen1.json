@@ -160,16 +160,12 @@
    "fichier": "src/trainers.js",
    "nombre": 88
   },
-  "team_rocket": {
-   "fichier": "src/story.js",
-   "nombre": 11
-  },
-  "note": "Équipes, niveaux et répliques propres au jeu, réglés à l'estime : aucune donnée officielle fournie.",
-  "blue": "Combat de la Route 1 : ajout du jeu (src/main.js). Ses sept premiers combats officiels, de pallet-town à route-22-2, ont les bonnes espèces et les bons niveaux, mais moves vaut null dans trainers_gen1.json : le jeu prend les quatre dernières attaques apprises. Seule la finale a ses attaques officielles."
+  "team_rocket": {"fichier": "src/story.js", "nombre": 3, "note": "Amos (deux combats) et Ariane. Les neuf sbires et les deux combats de Giovanni ont leurs équipes officielles."},
+  "note": "Dresseurs de route, Amos et Ariane : équipes et niveaux propres au jeu. Les niveaux restent proches des originaux. Dresseurs d'arène et sbires : officiels, dans gym_and_rocket_trainers_gen1.json.",
+  "blue": "Combat de la Route 1 : ajout du jeu (src/main.js). Ses autres combats ont leurs équipes et leurs attaques officielles, dans trainers_gen1.json."
  },
  "ecarts": [
-  {"sujet": "Dracolosse de Peter (149)", "valeur": "barrier", "note": "Exception gardée : cette espèce n'apprend Bouclier ni par niveau ni par CT. L'attaque vient de trainers_gen1.json."},
-  {"sujet": "low-kick", "valeur": 60, "note": "Puissance fixe. La puissance selon le poids demanderait un champ weight_kg dans pokemon_gen1.json."},
+  {"sujet": "Dracolosse de Peter (149)", "valeur": "barrier", "note": "Conforme au jeu d'origine : cette espèce n'apprend Bouclier ni par niveau ni par CT, mais celle de Peter le connaît."},
   {
    "sujet": "shops_kanto.json",
    "valeur": [

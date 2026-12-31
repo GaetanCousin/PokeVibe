@@ -33,6 +33,8 @@ machines = lire('machines_gen1.json')
 masque = lambda code: format(sum(1 << int(k) for k, l in machines['by_pokemon'].items() if any(x['code'] == code for x in l)), 'x')
 equipe = lambda l: [[p['pokemon_id'], p['level']] + ([p['moves']] if p['moves'] else []) for p in l]
 dresseurs = lire('trainers_gen1.json'); dons = lire('gifts_and_trades_gen1.json')
+suite = lire('gym_and_rocket_trainers_gen1.json')
+poids = [p['weight_kg'] for p in sorted(lire('pokemon_gen1.json').values(), key=lambda p: p['id'])]
 STARTER = {'charmander': 4, 'squirtle': 7, 'bulbasaur': 1}
 # Boutiques : noms du fichier → clés du jeu (fx.js, objets.js)
 CLES = {'poke-ball': 'lanterne', 'great-ball': 'superb', 'ultra-ball': 'hyperb', 'potion': 'baume', 'super-potion': 'superp', 'hyper-potion': 'hyperp', 'max-potion': 'potionmax', 'full-restore': 'guerison', 'revive': 'rappel', 'antidote': 'antidote', 'paralyze-heal': 'antipara',
@@ -48,6 +50,8 @@ for ville, b in lire('shops_kanto.json')['shops'].items():
  + '// CT et CS : [attaque, espèces compatibles (un bit par numéro, en hexadécimal)]\nconst MACHINES={\n' + ',\n'.join(f" {c.lower()}:['{m}','{masque(c)}']" for c, m in machines['catalog'].items()) + '\n};\n'
  + '// Équipes officielles : [espèce, niveau, attaques]\nconst TEAMS={\n' + ',\n'.join(f" '{k}':{compact(equipe(v['team']))}" for k, v in dresseurs.items() if 'team' in v) + '\n};\n'
  + '// Blue, selon son starter\nconst BLUE={\n' + ',\n'.join(f" '{k}':{{{','.join(f'{STARTER[s]}:{compact(equipe(t))}' for s, t in v.items())}}}" for k, v in dresseurs['blue']['battles'].items()) + '\n};\n'
+ + '// Dresseurs des arènes, puis sbires de la Team Rocket\nconst GYM_TEAMS=' + compact({k: [d['equipe'] for d in l] for k, l in suite['arenes'].items()}) + ';\nconst ROCKET_TEAMS=' + compact({k: d['equipe'] for k, d in suite['team_rocket'].items()}) + ';\n'
+ + '// Poids en kg, dans l’ordre des numéros\nconst WEIGHTS=' + compact(poids) + ';\n'
  + '// Boutiques : [badges requis, objets]\nconst SHOPS=' + compact(boutiques) + ';\n'
  + 'const TRADES=' + compact([[t['give_id'], t['receive_id'], t['location']] for t in dons['trades']]) + ';\n', encoding='utf-8')
 perso = lire('encounters_custom.json')

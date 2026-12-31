@@ -568,28 +568,37 @@
   "badge": null,
   "reward": 6435,
   "role": "rival-maitre",
-  "note": "Variantes selon le starter de Blue. moves = null : attaques non vérifiées, à tirer des quatre dernières apprises.",
+  "note": "Variantes selon le starter de Blue. Attaques des sept premiers combats : règle du jeu d'origine (quatre dernières apprises), vérifiées sur pokered.",
   "battles": {
    "pallet-town": {
     "charmander": [
      {
       "pokemon_id": 4,
       "level": 5,
-      "moves": null
+      "moves": [
+       "scratch",
+       "growl"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 7,
       "level": 5,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip"
+      ]
      }
     ],
     "bulbasaur": [
      {
       "pokemon_id": 1,
       "level": 5,
-      "moves": null
+      "moves": [
+       "tackle",
+       "growl"
+      ]
      }
     ]
    },
@@ -598,36 +607,56 @@
      {
       "pokemon_id": 16,
       "level": 9,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack"
+      ]
      },
      {
       "pokemon_id": 4,
       "level": 8,
-      "moves": null
+      "moves": [
+       "scratch",
+       "growl"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 16,
       "level": 9,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack"
+      ]
      },
      {
       "pokemon_id": 7,
       "level": 8,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "bubble"
+      ]
      }
     ],
     "bulbasaur": [
      {
       "pokemon_id": 16,
       "level": 9,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack"
+      ]
      },
      {
       "pokemon_id": 1,
       "level": 8,
-      "moves": null
+      "moves": [
+       "tackle",
+       "growl",
+       "leech-seed"
+      ]
      }
     ]
    },
@@ -636,66 +665,114 @@
      {
       "pokemon_id": 17,
       "level": 18,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack"
+      ]
      },
      {
       "pokemon_id": 19,
       "level": 15,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "quick-attack",
+       "hyper-fang"
+      ]
      },
      {
       "pokemon_id": 63,
       "level": 15,
-      "moves": null
+      "moves": [
+       "teleport"
+      ]
      },
      {
       "pokemon_id": 4,
       "level": 17,
-      "moves": null
+      "moves": [
+       "scratch",
+       "growl",
+       "ember",
+       "leer"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 17,
       "level": 18,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack"
+      ]
      },
      {
       "pokemon_id": 19,
       "level": 15,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "quick-attack",
+       "hyper-fang"
+      ]
      },
      {
       "pokemon_id": 63,
       "level": 15,
-      "moves": null
+      "moves": [
+       "teleport"
+      ]
      },
      {
       "pokemon_id": 7,
       "level": 17,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "bubble",
+       "water-gun"
+      ]
      }
     ],
     "bulbasaur": [
      {
       "pokemon_id": 17,
       "level": 18,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack"
+      ]
      },
      {
       "pokemon_id": 19,
       "level": 15,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "quick-attack",
+       "hyper-fang"
+      ]
      },
      {
       "pokemon_id": 63,
       "level": 15,
-      "moves": null
+      "moves": [
+       "teleport"
+      ]
      },
      {
       "pokemon_id": 1,
       "level": 17,
-      "moves": null
+      "moves": [
+       "tackle",
+       "growl",
+       "leech-seed",
+       "vine-whip"
+      ]
      }
     ]
    },
@@ -704,66 +781,120 @@
      {
       "pokemon_id": 17,
       "level": 19,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack"
+      ]
      },
      {
       "pokemon_id": 20,
       "level": 16,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "quick-attack",
+       "hyper-fang"
+      ]
      },
      {
       "pokemon_id": 64,
       "level": 18,
-      "moves": null
+      "moves": [
+       "teleport",
+       "confusion",
+       "disable"
+      ]
      },
      {
       "pokemon_id": 5,
       "level": 20,
-      "moves": null
+      "moves": [
+       "scratch",
+       "growl",
+       "ember",
+       "leer"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 17,
       "level": 19,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack"
+      ]
      },
      {
       "pokemon_id": 20,
       "level": 16,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "quick-attack",
+       "hyper-fang"
+      ]
      },
      {
       "pokemon_id": 64,
       "level": 18,
-      "moves": null
+      "moves": [
+       "teleport",
+       "confusion",
+       "disable"
+      ]
      },
      {
       "pokemon_id": 8,
       "level": 20,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "bubble",
+       "water-gun"
+      ]
      }
     ],
     "bulbasaur": [
      {
       "pokemon_id": 17,
       "level": 19,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack"
+      ]
      },
      {
       "pokemon_id": 20,
       "level": 16,
-      "moves": null
+      "moves": [
+       "tackle",
+       "tail-whip",
+       "quick-attack",
+       "hyper-fang"
+      ]
      },
      {
       "pokemon_id": 64,
       "level": 18,
-      "moves": null
+      "moves": [
+       "teleport",
+       "confusion",
+       "disable"
+      ]
      },
      {
       "pokemon_id": 2,
       "level": 20,
-      "moves": null
+      "moves": [
+       "tackle",
+       "growl",
+       "leech-seed",
+       "vine-whip"
+      ]
      }
     ]
    },
@@ -772,81 +903,148 @@
      {
       "pokemon_id": 17,
       "level": 25,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack",
+       "whirlwind"
+      ]
      },
      {
       "pokemon_id": 64,
       "level": 20,
-      "moves": null
+      "moves": [
+       "teleport",
+       "confusion",
+       "disable"
+      ]
      },
      {
       "pokemon_id": 58,
       "level": 23,
-      "moves": null
+      "moves": [
+       "bite",
+       "roar",
+       "ember",
+       "leer"
+      ]
      },
      {
       "pokemon_id": 130,
       "level": 22,
-      "moves": null
+      "moves": [
+       "bite",
+       "dragon-rage",
+       "leer",
+       "hydro-pump"
+      ]
      },
      {
       "pokemon_id": 2,
       "level": 25,
-      "moves": null
+      "moves": [
+       "growl",
+       "leech-seed",
+       "vine-whip",
+       "poison-powder"
+      ]
      }
     ],
     "charmander": [
      {
       "pokemon_id": 17,
       "level": 25,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack",
+       "whirlwind"
+      ]
      },
      {
       "pokemon_id": 64,
       "level": 20,
-      "moves": null
+      "moves": [
+       "teleport",
+       "confusion",
+       "disable"
+      ]
      },
      {
       "pokemon_id": 102,
       "level": 23,
-      "moves": null
+      "moves": [
+       "barrage",
+       "hypnosis"
+      ]
      },
      {
       "pokemon_id": 130,
       "level": 22,
-      "moves": null
+      "moves": [
+       "bite",
+       "dragon-rage",
+       "leer",
+       "hydro-pump"
+      ]
      },
      {
       "pokemon_id": 5,
       "level": 25,
-      "moves": null
+      "moves": [
+       "growl",
+       "ember",
+       "leer",
+       "rage"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 17,
       "level": 25,
-      "moves": null
+      "moves": [
+       "gust",
+       "sand-attack",
+       "quick-attack",
+       "whirlwind"
+      ]
      },
      {
       "pokemon_id": 64,
       "level": 20,
-      "moves": null
+      "moves": [
+       "teleport",
+       "confusion",
+       "disable"
+      ]
      },
      {
       "pokemon_id": 102,
       "level": 23,
-      "moves": null
+      "moves": [
+       "barrage",
+       "hypnosis"
+      ]
      },
      {
       "pokemon_id": 58,
       "level": 22,
-      "moves": null
+      "moves": [
+       "bite",
+       "roar",
+       "ember"
+      ]
      },
      {
       "pokemon_id": 8,
       "level": 25,
-      "moves": null
+      "moves": [
+       "tail-whip",
+       "bubble",
+       "water-gun",
+       "bite"
+      ]
      }
     ]
    },
@@ -855,81 +1053,156 @@
      {
       "pokemon_id": 18,
       "level": 37,
-      "moves": null
+      "moves": [
+       "sand-attack",
+       "quick-attack",
+       "whirlwind",
+       "wing-attack"
+      ]
      },
      {
       "pokemon_id": 65,
       "level": 35,
-      "moves": null
+      "moves": [
+       "confusion",
+       "disable",
+       "psybeam",
+       "recover"
+      ]
      },
      {
       "pokemon_id": 130,
       "level": 38,
-      "moves": null
+      "moves": [
+       "bite",
+       "dragon-rage",
+       "leer",
+       "hydro-pump"
+      ]
      },
      {
       "pokemon_id": 58,
       "level": 35,
-      "moves": null
+      "moves": [
+       "roar",
+       "ember",
+       "leer",
+       "take-down"
+      ]
      },
      {
       "pokemon_id": 3,
       "level": 40,
-      "moves": null
+      "moves": [
+       "leech-seed",
+       "vine-whip",
+       "poison-powder",
+       "razor-leaf"
+      ]
      }
     ],
     "charmander": [
      {
       "pokemon_id": 18,
       "level": 37,
-      "moves": null
+      "moves": [
+       "sand-attack",
+       "quick-attack",
+       "whirlwind",
+       "wing-attack"
+      ]
      },
      {
       "pokemon_id": 65,
       "level": 35,
-      "moves": null
+      "moves": [
+       "confusion",
+       "disable",
+       "psybeam",
+       "recover"
+      ]
      },
      {
       "pokemon_id": 102,
       "level": 38,
-      "moves": null
+      "moves": [
+       "reflect",
+       "leech-seed",
+       "stun-spore",
+       "poison-powder"
+      ]
      },
      {
       "pokemon_id": 130,
       "level": 35,
-      "moves": null
+      "moves": [
+       "bite",
+       "dragon-rage",
+       "leer",
+       "hydro-pump"
+      ]
      },
      {
       "pokemon_id": 6,
       "level": 40,
-      "moves": null
+      "moves": [
+       "ember",
+       "leer",
+       "rage",
+       "slash"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 18,
       "level": 37,
-      "moves": null
+      "moves": [
+       "sand-attack",
+       "quick-attack",
+       "whirlwind",
+       "wing-attack"
+      ]
      },
      {
       "pokemon_id": 65,
       "level": 35,
-      "moves": null
+      "moves": [
+       "confusion",
+       "disable",
+       "psybeam",
+       "recover"
+      ]
      },
      {
       "pokemon_id": 58,
       "level": 38,
-      "moves": null
+      "moves": [
+       "roar",
+       "ember",
+       "leer",
+       "take-down"
+      ]
      },
      {
       "pokemon_id": 102,
       "level": 35,
-      "moves": null
+      "moves": [
+       "hypnosis",
+       "reflect",
+       "leech-seed",
+       "stun-spore"
+      ]
      },
      {
       "pokemon_id": 9,
       "level": 40,
-      "moves": null
+      "moves": [
+       "bubble",
+       "water-gun",
+       "bite",
+       "withdraw"
+      ]
      }
     ]
    },
@@ -938,96 +1211,186 @@
      {
       "pokemon_id": 18,
       "level": 47,
-      "moves": null
+      "moves": [
+       "quick-attack",
+       "whirlwind",
+       "wing-attack",
+       "agility"
+      ]
      },
      {
       "pokemon_id": 65,
       "level": 50,
-      "moves": null
+      "moves": [
+       "psybeam",
+       "recover",
+       "psychic",
+       "reflect"
+      ]
      },
      {
       "pokemon_id": 111,
       "level": 45,
-      "moves": null
+      "moves": [
+       "stomp",
+       "tail-whip",
+       "fury-attack",
+       "horn-drill"
+      ]
      },
      {
       "pokemon_id": 58,
       "level": 45,
-      "moves": null
+      "moves": [
+       "ember",
+       "leer",
+       "take-down",
+       "agility"
+      ]
      },
      {
       "pokemon_id": 130,
       "level": 47,
-      "moves": null
+      "moves": [
+       "bite",
+       "dragon-rage",
+       "leer",
+       "hydro-pump"
+      ]
      },
      {
       "pokemon_id": 3,
       "level": 53,
-      "moves": null
+      "moves": [
+       "vine-whip",
+       "poison-powder",
+       "razor-leaf",
+       "growth"
+      ]
      }
     ],
     "charmander": [
      {
       "pokemon_id": 18,
       "level": 47,
-      "moves": null
+      "moves": [
+       "quick-attack",
+       "whirlwind",
+       "wing-attack",
+       "agility"
+      ]
      },
      {
       "pokemon_id": 65,
       "level": 50,
-      "moves": null
+      "moves": [
+       "psybeam",
+       "recover",
+       "psychic",
+       "reflect"
+      ]
      },
      {
       "pokemon_id": 111,
       "level": 45,
-      "moves": null
+      "moves": [
+       "stomp",
+       "tail-whip",
+       "fury-attack",
+       "horn-drill"
+      ]
      },
      {
       "pokemon_id": 130,
       "level": 45,
-      "moves": null
+      "moves": [
+       "bite",
+       "dragon-rage",
+       "leer",
+       "hydro-pump"
+      ]
      },
      {
       "pokemon_id": 102,
       "level": 47,
-      "moves": null
+      "moves": [
+       "leech-seed",
+       "stun-spore",
+       "poison-powder",
+       "solar-beam"
+      ]
      },
      {
       "pokemon_id": 6,
       "level": 53,
-      "moves": null
+      "moves": [
+       "leer",
+       "rage",
+       "slash",
+       "flamethrower"
+      ]
      }
     ],
     "squirtle": [
      {
       "pokemon_id": 18,
       "level": 47,
-      "moves": null
+      "moves": [
+       "quick-attack",
+       "whirlwind",
+       "wing-attack",
+       "agility"
+      ]
      },
      {
       "pokemon_id": 65,
       "level": 50,
-      "moves": null
+      "moves": [
+       "psybeam",
+       "recover",
+       "psychic",
+       "reflect"
+      ]
      },
      {
       "pokemon_id": 111,
       "level": 45,
-      "moves": null
+      "moves": [
+       "stomp",
+       "tail-whip",
+       "fury-attack",
+       "horn-drill"
+      ]
      },
      {
       "pokemon_id": 102,
       "level": 45,
-      "moves": null
+      "moves": [
+       "leech-seed",
+       "stun-spore",
+       "poison-powder",
+       "solar-beam"
+      ]
      },
      {
       "pokemon_id": 58,
       "level": 47,
-      "moves": null
+      "moves": [
+       "ember",
+       "leer",
+       "take-down",
+       "agility"
+      ]
      },
      {
       "pokemon_id": 9,
       "level": 53,
-      "moves": null
+      "moves": [
+       "bite",
+       "withdraw",
+       "skull-bash",
+       "hydro-pump"
+      ]
      }
     ]
    },
@@ -1130,7 +1493,7 @@
       "moves": [
        "roar",
        "ember",
-       "fire-blast",
+       "leer",
        "take-down"
       ]
      },
