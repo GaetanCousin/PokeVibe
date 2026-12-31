@@ -338,7 +338,7 @@ const KIND={town:out,route:out,sea:out,
   for(let i=0;i<18;i++){const x=3+rnd()*18|0,y=4+rnd()*18|0;if(map[y][x]==='c'&&![-1,0,1].some(a=>[-1,0,1].some(b=>map[y+b][x+a]!=='c')))map[y][x]='k'}},
  room(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'i'));rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
  hall(){if(ZONE.grid){KIND.room();return ZONE.id==='ligue'&&openDoors()}rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
- gym(){rect(1,2,MW-2,MH-2,'i');for(let y=4;y<MH-3;y+=4)for(const x of[2,3,8,9])map[y][x]='k'}
+ gym(){if(ZONE.grid)return KIND.room();rect(1,2,MW-2,MH-2,'i');for(let y=4;y<MH-3;y+=4)for(const x of[2,3,8,9])map[y][x]='k'}
 };
 // Ligue : porte du haut de chaque pièce déjà gagnée
 const doorRow=i=>56-i*13,openDoors=()=>{for(let i=0;i<Math.min(4,S.run||0);i++)rect(6,doorRow(i),1,3,'i')};
@@ -349,7 +349,7 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
  BUILD=ZONE.build||[];NPC=(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0));THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
  KIND[ZONE.kind]();for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');for(const[x,y,w,h]of ZONE.eau||[])rect(x,y,w,h,'w');
- if(ZONE.kind==='gym')rect(5,MH-1,2,1,'i');
+ if(ZONE.kind==='gym')rect(ZONE.mid??5,MH-1,2,1,'i');
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i',room:'i',hall:'i'})[ZONE.kind]||'g';
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';
  for(const b of BUILD){const m=TILE_MAP[buildingTile(b)];if(m?.door!==undefined){b.x=b.door[0]-m.door;b.w=Math.ceil(m.sw*PX/T)} // l'emprise suit le modèle
@@ -438,7 +438,7 @@ function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRec
    for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if('gfkt'.includes(get(i+a,j+b))&&map[j+b]?.[i+a])for(let n=0;n<8;n++){const d=2+rnd()*4|0;a?R(G,a<0?X:X+T-d,Y+n*4,d,4):R(G,X+n*4,b<0?Y:Y+T-d,4,d)}}
   if(c==='h'&&!tileOK('tallGrass')&&season()<0)R(z.pal?G1:'#6f9a68',X,Y,T,T);
   if(!floored&&(c==='c'||cave&&c==='k')){R('#75697a',X,Y,T,T);for(let n=0;n<14;n++)R(n%2?'#685d6e':'#85798a',X+rnd()*28,Y+rnd()*29,n%3?2:5,2)}
-  if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(room?j===MH-1:hall?i>4&&i<8:i===5||i===6)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===5?X:X+T-3,Y,3,T)}
+  if(c==='i'||gym&&c==='k'){if(!floored)R((i+j)%2?'#e9e1d2':'#ddd3c1',X,Y,T,T);if(room?j===MH-1:hall?i>4&&i<8:i===(z.mid??5)||i===(z.mid??5)+1)R(col,X,Y,T,T),R('rgba(255,255,255,.18)',i===(hall||room?5:z.mid??5)?X:X+T-3,Y,3,T)}
   if(c==='x'){const open=get(i,j+1)!=='x'&&j+1<MH;R(gym?'#4a4456':'#3b3344',X,Y,T,T);if(!gym)for(let n=0;n<6;n++)R('#473e52',X+rnd()*26,Y+rnd()*28,5,3);if(open){R(gym?col:'#574c62',X,Y+8,T,24);R('rgba(255,255,255,.2)',X,Y+8,T,3);R('rgba(0,0,0,.25)',X,Y+28,T,4)}}
   if(c==='r'){R('#8d8172',X,Y,T,T);R('#a89b89',X,Y,T,10);for(let n=0;n<5;n++)R(n%2?'#786c5f':'#9d907f',X+rnd()*24,Y+10+rnd()*18,7,3);R('#6a5f54',X,Y+29,T,3)}
   if(c==='k'&&!tileOK(rockTile(z))){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(z.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
