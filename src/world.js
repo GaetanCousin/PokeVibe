@@ -14,7 +14,7 @@ let WORLDMAP=null;
 // Relief : bruit lissé, entre 0 et 1
 const bump=(x,y,s,k=0)=>{const u=x/s,v=y/s,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,q=t=>t*t*(3-2*t),h=(a,b)=>hash(a+k*31,b+k*17);
  return(h(i,j)*(1-q(f))+h(i+1,j)*q(f))*(1-q(g))+(h(i,j+1)*(1-q(f))+h(i+1,j+1)*q(f))*q(g)};
-// Mer, montagne ou forêt entre les zones (x, y comptés depuis le coin de Brumeval)
+// Mer, montagne ou forêt entre les zones (x, y comptés depuis le coin de Parmanie)
 const LINE=[[-999,51],[-115,51],[-96,20],[-88,-30],[-54,-30],[-52,17],[0,27],[36,22],[61,-1],[62,-33],[999,-33]];
 function biome(x,y){const n=(bump(x,y,7,1)-.5)*6;
  if(y<-111+n*.4&&x>-7+n)return'w';

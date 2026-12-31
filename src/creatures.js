@@ -84,7 +84,9 @@ const dex = id => {
 
 // Statistiques, dans l'ordre des tableaux s (espèce) et ivs (individu)
 const STATS = ['PV', 'Attaque', 'Défense', 'Vitesse'];
-const IV_MAX = 15;
+const IV_MAX = 31; // potentiel de naissance, tiré une fois pour toutes
+// EV : l'entraînement. 4 EV valent 1 point au niveau 100, 252 au plus par statistique et 510 en tout
+const EV_MAX = 252, EV_ALL = 510;
 const SHINY_RATE = 1 / 64; // chance qu'une créature sauvage soit chromatique
 // Natures : up gagne 10 %, down perd 10 % (indices de STATS). Sans up ni down : neutre
 const NATURES = {
@@ -100,7 +102,8 @@ const NATURES = {
 const natureMult = (c, i) => { const n = NATURES[c.nature]; return n?.up === i ? 1.1 : n?.down === i ? .9 : 1; };
 const rollIvs = () => STATS.map(() => Math.floor(Math.random() * (IV_MAX + 1)));
 const rollNature = () => { const k = Object.keys(NATURES); return k[Math.floor(Math.random() * k.length)]; };
-const potential = (c, i) => (dex(c.id).s[i] + (c.ivs?.[i] ?? 0)) * c.l / 40;
+// Au niveau 100, un IV vaut un point et quatre EV aussi. Les statistiques d'espèce sont notées sur une échelle 2,5 fois plus petite
+const potential = (c, i) => (dex(c.id).s[i] * 2.5 + (c.ivs?.[i] ?? 0) + Math.floor((c.evs?.[i] ?? 0) / 4)) * c.l / 100;
 // Non arrondi : sinon, à bas niveau, deux individus différents finiraient avec les mêmes valeurs
 const stat = (c, i) => (4 + potential(c, i)) * natureMult(c, i);
 
@@ -108,6 +111,10 @@ const stat = (c, i) => (4 + potential(c, i)) * natureMult(c, i);
 const STAR = '<i class="star" role="img" aria-label="chromatique">★</i>';
 const label = c => dex(c.id).n + (c.shiny ? ' ' + STAR : '');
 const maxHp = c => 10 + c.l + Math.floor(potential(c, 0));
+// EV donnés par une espèce battue : dans sa meilleure statistique, 1 pour une forme de base, 2 pour une évolution, 3 pour un dernier stade ou une créature unique
+const evYield = id => { const s = dex(id).s, from = EVO_FROM[id]; return [s.indexOf(Math.max(...s)), id >= 144 && id <= 146 || id >= 150 ? 3 : !from ? 1 : EVO_FROM[from.from] ? 3 : 2]; };
+// Ajoute les EV dans la limite des plafonds, et les PV gagnés avec. Renvoie ce qui a vraiment été gagné
+function train(c, id) { const [i, n] = evYield(id), e = c.evs ??= STATS.map(() => 0), got = Math.max(0, Math.min(n, EV_MAX - e[i], EV_ALL - e.reduce((a, b) => a + b))), h = maxHp(c); e[i] += got; if (c.hp > 0) c.hp += maxHp(c) - h; return [i, got]; }
 const need = l => Math.round(14 * l * (1 + Math.max(0, l - 34) / 20)); // la montée ralentit après le niveau 34
 // Expérience donnée par une espèce, d'après ses statistiques de base : 1 = moyenne. Une forme évoluée ou rare rapporte bien plus
 const YIELD_REF = 245;
@@ -123,6 +130,6 @@ const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante'},EVO={};
 const EVO_FROM={};for(const a in EVO)for(const e of EVO[a])EVO_FROM[e.to]={...e,from:+a};
 const evoAt=c=>EVO[c.id]?.find(e=>e.lv<=c.l);
 // wild : rencontre sauvage, seule occasion d'être chromatique
-function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE*(S?.f?.charme?3:1)};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
+function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),evs:STATS.map(()=>0),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE*(S?.f?.charme?3:1)};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
 function heal(c){if(c.dead)return; // Nuzlocke : un K.O. est définitif
  c.hp=maxHp(c);c.st=null;fullPP(c)}

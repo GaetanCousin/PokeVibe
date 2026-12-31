@@ -5,7 +5,7 @@ let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=120,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=3; // WORLD : version du monde, à changer si les zones bougent
-const fresh=()=>({...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,shift:true,shiftOk:1,fine:true,t:START,hero:'hero'});
+const fresh=()=>({iv31:1,...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,quick:false,turbo:false,shift:true,shiftOk:1,fine:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx,s.fy]=toWorld(s.z,s.fx,s.fy);s.w=WORLD} // avant le monde continu, x et y étaient comptés dans la zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
@@ -18,8 +18,10 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
- for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.mv=[...new Set(Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):dex(c.id).m)].slice(0,4);if(!c.mv.length)c.mv=movesAt(c.id,c.l); // les créatures d'avant gardent leurs attaques
+ for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length!==STATS.length)c.ivs=rollIvs();else if(!s.iv31)c.ivs=c.ivs.map(v=>Math.min(IV_MAX,v*2+(Math.random()*2|0))); // l'ancienne échelle allait de 0 à 15
+  let left=EV_ALL;c.evs=STATS.map((_,i)=>{const v=Math.max(0,Math.min(EV_MAX,left,Math.floor(+c.evs?.[i])||0));left-=v;return v});c.hp=Math.min(c.hp,maxHp(c));if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.mv=[...new Set(Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):dex(c.id).m)].slice(0,4);if(!c.mv.length)c.mv=movesAt(c.id,c.l); // les créatures d'avant gardent leurs attaques
   c.pp=c.mv.map((m,j)=>Math.max(0,Math.min(Number.isFinite(c.pp?.[j])?c.pp[j]:MOVES[m].u,MOVES[m].u)));if(c.up===1&&c.l>2)c.up=c.l-1;if(!ITEM[c.held]?.hold)c.held=null}
+ if(!s.iv31)for(const c of s.grave)c.ivs=c.ivs?.map(v=>v*2);s.iv31=1;
  for(const c of s.grave)c.mv=Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):[...dex(c.id).m]
  const all=[...s.team,...s.box,...s.grave],first=all.find(c=>c.id===25);if(first&&!all.some(c=>c.dep))first.dep=1; // dep : créature de départ, elle refuse la Pierre Foudre
  s.shiny??={};for(const c of[...s.team,...s.box])if(c.shiny)s.shiny[c.id]=2; // carnet : 1 = aperçue chromatique, 2 = capturée
@@ -62,7 +64,7 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  const n=NPC.find(n=>n.x===x&&n.y===y),o=thingAt(x,y),h=BUILD.find(b=>b.door[0]===x&&b.door[1]===y);
  if(n){n.d=[1,0,3,2][S.d];return speak(n)}
  if(o?.k==='sign')return dialog([o.t]);
- if(o?.rest){S.team.forEach(heal);S.box.forEach(heal);save();son('repos',660,.3);const h=await ask('Ton équipe est en pleine forme. Dormir encore un peu ?',[['Jusqu’au matin',8],['Jusqu’à la nuit',22],['Jusqu’à la prochaine saison',-1],['Me lever',0]]);if(h){const now=S.t%DAY;if(h<0)S.t=nextSeasonAt();else S.t+=wrap(h*60-now,DAY)||DAY;save();return dialog([h<0?'Les jours passent… Te voilà en pleine forme.':h===8?'Le soleil se lève sur Port-Lanterne.':'La nuit est tombée. Les phares s’allument un à un.'])}return}
+ if(o?.rest){S.team.forEach(heal);S.box.forEach(heal);save();son('repos',660,.3);const h=await ask('Ton équipe est en pleine forme. Dormir encore un peu ?',[['Jusqu’au matin',8],['Jusqu’à la nuit',22],['Jusqu’à la prochaine saison',-1],['Me lever',0]]);if(h){const now=S.t%DAY;if(h<0)S.t=nextSeasonAt();else S.t+=wrap(h*60-now,DAY)||DAY;save();return dialog([h<0?'Les jours passent… Te voilà en pleine forme.':h===8?'Le soleil se lève sur Bourg Palette.':'La nuit est tombée. Les phares s’allument un à un.'])}return}
  if(o?.k==='deco'){const f=o.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);if(o.pic==='screenPC')sfx('pc');return f?speak(f):o.t?dialog([o.t]):undefined}
  if(o?.k==='barrier')return dialog([o.t]);
  if(o?.k==='cut'){if(!S.f.secateur)return dialog(['Un arbuste barre le passage. Avec un sécateur, il ne ferait pas long feu.']);S.f[o.id]=1;son('coupe',320,.12,'square');save();return dialog(['Tu tailles l’arbuste. Le passage est libre !'])}
@@ -106,10 +108,10 @@ async function speak(n){
  if(n.k==='pecheur')return dialog(S.f.n4?['Goulven : Les phares sont tous allumés, ce soir. On dit que c’est grâce à toi.']:S.f.n1&&!S.f.n4?['Goulven : Des Naufrageurs ? Mon grand-père en parlait. Ils allumaient de faux phares pour attirer les bateaux.','Il disait aussi que ces gens-là ont toujours perdu leur propre lumière.']:['Goulven : La Marée use la Roche et éteint la Braise.','Mais la Sève boit la Marée. C’est la vie.']);
  if(n.k==='petite')return dialog(['Naïg : Garde B appuyé pour courir !','Il y a trois objets perdus le long de la Route 1. Je n’en ai trouvé aucun.']);
  if(S.f.ligue)return dialog(['Timéa : Alors, on s’habitue au titre ? Moi, je m’entraîne. La Ligue sera plus dure la prochaine fois !']);
- if(S.f.win)return dialog(['Timéa : Traverse Terre-Haute, puis la forêt. La première arène est à Pierrebrune. On se reverra tout en haut !']);
+ if(S.f.win)return dialog(['Timéa : Traverse Jadielle, puis la forêt. La première arène est à Argenta. On se reverra tout en haut !']);
  await dialog(['Timéa : Halte ! Avant les huit arènes, passe donc mon épreuve.','Montre-moi ce que ton équipe a dans le ventre !']);
  const r=await fight(trainerTeam('timea',[[16,5],[4,6]]),{name:'Timéa'});
- if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Terre-Haute est au nord, puis la Forêt des Aiguilles. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
+ if(r==='win'){S.f.win=1;S.bag.lanterne+=5;save();await dialog(['Timéa : Bien joué. Voilà une équipe qui tient la mer !','Tu reçois 5 Poké Balls.',pay([[37,7]],50),'Jadielle est au nord, puis la Forêt de Jade. Les huit arènes de la région t’attendent.'])}else if(r==='lose')await lost()}
 // Tous les combats passent par ici : le carnet note aussi les créatures aperçues
 // Évolution : l'individu garde sa nature, ses valeurs, son expérience et ses blessures
 // Les créatures tombées quittent l'équipe pour le Mémorial. S'il ne reste personne, le défi est perdu
@@ -150,7 +152,7 @@ async function challenge(i){const g=GYMS[i];
  const r=await fight(trainerTeam('arene'+i,g.team),{name:g.n,gym:1});
  if(r==='lose')return lost();if(r!=='win')return;
  S.badges.push(i);S.bag.lanterne+=5;S.bag.baume+=3;save();refreshNpc();son('badge',880,.3);
- await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Terre-Haute, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
+ await dialog([`${g.n} : Bien combattu. Tu l’as mérité.`,`Tu reçois le Badge ${g.b} !`,'Tu reçois aussi 5 Poké Balls et 3 Potions.',pay(g.team,100),...(S.badges.length===GYMS.length?['Les huit badges sont réunis ! À l’ouest de Jadielle, la barrière de la Route 22 s’ouvre pour toi.']:[`${S.badges.length} badge${S.badges.length>1?'s':''} sur ${GYMS.length}.`]),...rumor()])}
 async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  if(S.f[k])return dialog([`${n.n} : Prends bien soin de ${c}.`]);
  const team=S.team.length<6;
@@ -162,8 +164,8 @@ const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[fl
 const KEYS={secateur:['Sécateur','Taille les arbustes qui barrent un passage.'],flute:['Flûte','Réveille les créatures endormies.'],surf:['Planche de surf','Avance vers l’eau pour partir en mer.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
 const ACT={
  secateur:n=>give(n,'secateur',['Encore cette haie devant l’arène ? Tiens, prends mon sécateur, il coupe tout.','Tu reçois le Sécateur !'],'Face à un arbuste, touche le bouton d’action.'),
- flute:n=>S.badges.includes(3)?give(n,'flute',['Ce badge… Fougère t’a laissé gagner ? Non, tu l’as mérité.','Voici ma flûte. Même les plus gros dormeurs ouvrent un œil.','Tu reçois la Flûte !'],'Deux gros dormeurs bloquent des routes : la Route 16 et la Route Côtière Est.'):dialog([`${n.n} : Je donnerais bien ma flûte à qui saurait impressionner Fougère, la championne d’ici.`]),
- planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Brumeval, le chenal mène à l’île volcanique.'),
+ flute:n=>S.badges.includes(3)?give(n,'flute',['Ce badge… Fougère t’a laissé gagner ? Non, tu l’as mérité.','Voici ma flûte. Même les plus gros dormeurs ouvrent un œil.','Tu reçois la Flûte !'],'Deux gros dormeurs bloquent des routes : la Route 16 et la Route 12.'):dialog([`${n.n} : Je donnerais bien ma flûte à qui saurait impressionner Fougère, la championne d’ici.`]),
+ planche:n=>give(n,'surf',['Tu as traversé tout le Parc pour me voir ? Voilà qui mérite une récompense.','Prends cette planche. Avance vers l’eau, et tu partiras en mer.','Tu reçois la Planche de surf !'],'Au sud de Parmanie, le chenal mène à l’île volcanique.'),
  collection:n=>S.f.collection?dialog([`${n.n} : Mon carnet compte 151 cases. Et le tien ?`]):(S.f.collection=1,S.bag.lanterne+=10,save(),son('cle',780,.2),dialog([`${n.n} : Un visiteur ! Je collectionne les créatures les plus rares.`,`${n.n} : On dit que trois grands oiseaux se cachent : dans une centrale, dans des grottes marines et au sommet de la montagne.`,`${n.n} : Et sur la Route 4, une grotte scellée abriterait une créature… sans pareille.`,'Tu reçois 10 balles de capture !'])),
  dojo:async n=>{const has=[106,107].filter(i=>S.f['don'+i]);if(has.length===2)return dialog([`${n.n} : Continue de t’entraîner. Le calme d’abord.`]);
   if(has.length)return S.f.ligue?offer({...n,gift:213-has[0],gl:30}):dialog([`${n.n} : Tu as fait ton choix. Deviens maître de la Ligue, et je te confierai aussi l’autre.`]);
@@ -310,7 +312,7 @@ function monSheet(c){tuned=c;greet(c.id);const n=NATURES[c.nature],num=v=>v.toFi
  <h3>Attaques</h3><ul>${c.mv.map((k,j)=>`<li><span>${moveRow(k,c.pp[j])}</span><button data-k="hear" data-m="${k}" aria-label="Écouter ${MOVES[k].n}">♪</button></li>`).join('')}</ul>${c.dead?'':'<button data-k="moves">Changer les attaques</button>'}
  <h3>Objet tenu</h3>${c.held?`<ul><li class="obj">${itemImg(c.held)}<span><b>${ITEM[c.held].n}</b><small>${ITEM[c.held].d}</small></span></li></ul>`:'<p>Rien pour l’instant.</p>'}${c.dead?'':`<button data-k="holds">${c.held?'Changer d’objet':'Donner un objet'}</button>`}
  <h3>Nature : ${n.n}</h3><p>${n.up?`+10 % ${STATS[n.up]}, −10 % ${STATS[n.down]}`:'Neutre : aucun bonus, aucun malus'}</p>
- <h3>Statistiques</h3><table><tr><th>Stat</th><th>Valeur</th><th>IV</th></tr>${STATS.map((s,i)=>`<tr><th>${s}${n.up===i?' <b class="up">▲</b>':n.down===i&&i?' <b class="down">▼</b>':''}</th><td>${val(i)}</td><td>${c.ivs[i]}/${IV_MAX}${bar(c.ivs[i],IV_MAX,c.ivs[i]===IV_MAX?'#e0a21d':'#35948a')}</td></tr>`).join('')}<tr><th>Total</th><td></td><td>${c.ivs.reduce((a,b)=>a+b)}/${IV_MAX*STATS.length}</td></tr></table>`)}
+ <h3>Statistiques</h3><table><tr><th>Stat</th><th>Valeur</th><th>IV</th><th>EV</th></tr>${STATS.map((s,i)=>`<tr><th>${s}${n.up===i?' <b class="up">▲</b>':n.down===i&&i?' <b class="down">▼</b>':''}</th><td>${val(i)}</td><td>${c.ivs[i]}/${IV_MAX}${bar(c.ivs[i],IV_MAX,c.ivs[i]===IV_MAX?'#e0a21d':'#35948a')}</td><td>${c.evs?.[i]??0}/${EV_MAX}${bar(c.evs?.[i]??0,EV_MAX,c.evs?.[i]===EV_MAX?'#e0a21d':'#6b7ff0')}</td></tr>`).join('')}<tr><th>Total</th><td></td><td>${c.ivs.reduce((a,b)=>a+b)}/${IV_MAX*STATS.length}</td><td>${(c.evs||[]).reduce((a,b)=>a+b,0)}/${EV_ALL}</td></tr></table><p class="hint"><b>IV</b> : le potentiel de naissance, il ne change jamais. <b>EV</b> : l’entraînement, gagné à chaque victoire selon la créature battue. 4 EV valent 1 point au niveau 100.</p>`)}
 // Choix des 4 attaques parmi toutes celles déjà apprises
 const pool=c=>[...new Set([...dex(c.id).learn.filter(e=>e[0]<=c.l).map(e=>e[1]),...c.mv,...Object.keys(c.left||{}).filter(k=>Object.hasOwn(MOVES,k))])];
 let tuned=null;
@@ -323,7 +325,7 @@ const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'
 function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.rand===true?[]:habitats(id);
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${cryButton(id)}${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STATS.map((s,i)=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
- <p><b>Expérience donnée</b> : ${yieldName(id)}</p>
+ <p><b>Expérience donnée</b> : ${yieldName(id)}<br><b>EV donnés</b> : ${(([i,n])=>`${n} en ${STATS[i]}`)(evYield(id))}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
  <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul>
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
@@ -390,7 +392,7 @@ function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTM
   let c=face();b.append(c,n);b.onclick=()=>{$('pick').hidden=true;son('ok',620,.1);done(k)};box.append(b);
   if(!inSheet(h.face)){const w=setInterval(()=>{if($('pick').hidden)clearInterval(w);else if(inSheet(h.face)){clearInterval(w);const f=face();c.replaceWith(f);c=f}},200)}} // portrait dès que la planche arrive
  $('pick').hidden=false;if(KB)box.firstChild.focus()})}
-const intro=()=>dialog(['Port-Lanterne, à marée basse.','Aujourd’hui, tu choisis ta première créature. Entre dans le laboratoire : trois balles t’attendent sur la grande table.']);
+const intro=()=>dialog(['Bourg Palette, à marée basse.','Aujourd’hui, tu choisis ta première créature. Entre dans le laboratoire : trois balles t’attendent sur la grande table.']);
 
 // Inspecteur de tuiles : affiche une planche et sa grille 16x16, un toucher donne la découpe à recopier dans tilesetConfig.js
 const insp={k:'terrain',z:2,s:null,ext:false};

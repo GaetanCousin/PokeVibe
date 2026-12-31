@@ -32,7 +32,7 @@ r10|14,15,1|ouvrier|Lucien|100:24 81:25|Danger, haute tension ! Je parle de moi.
 r10|8,10,3|jeune|Bastien|25:25 125:26|La centrale est juste là. Tu n’as pas peur ?|On dit qu’un grand oiseau y a fait son nid.
 centrale|8,19,0|ouvrier|Octave|101:30 82:30|Je répare tout ici. Sauf les cœurs brisés.|Il me faudra un nouveau fusible.
 centrale|14,9,0|assistant|Dr Watt|100:29 137:31|N’approche pas de mes mesures !|Fascinant. Je note tout.
-r7|11,12,1|dandy|Philéas|52:27 77:27|Vertefeuille n’accepte que les gens de goût.|Du goût, et du talent. Passe donc.
+r7|11,12,1|dandy|Philéas|52:27 77:27|Céladopole n’accepte que les gens de goût.|Du goût, et du talent. Passe donc.
 r7|21,7,0|jardiniere|Aliénor|102:27 70:28|Fougère m’a tout appris !|Elle, elle ne perdra pas si vite.
 r16|15,12,0|voyageur|Côme|84:29 22:30|Je cours plus vite que mon ombre !|Essoufflé, je suis essoufflé.
 r16|9,17,3|blond|Joris|108:31 20:30|Le gros dormeur ? Je le connais. Il ronfle.|Il faudrait quelqu’un avec une flûte.

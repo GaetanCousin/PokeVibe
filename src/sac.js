@@ -11,7 +11,7 @@ function bagHTML(note){const some=l=>l.filter(k=>S.bag[k]>0),
  const held=some(HOLD_KEYS),gems=some(STONE_KEYS),body={
   objets:()=>`<h3>Balles</h3>${list(BALLS.filter(k=>S.bag[k]>0||k==='lanterne'),'','')}<p class="tip">À lancer pendant un combat contre une créature sauvage.</p><h3>À faire tenir</h3>${list(held,'Équiper','Aucun objet à donner pour l’instant.')}`,
   soins:()=>list([...POTIONS,'soin','rappel'].filter(k=>S.bag[k]>0||k==='baume'),'Utiliser',''),
-  pierres:()=>list(gems,'Utiliser','Aucune Pierre pour l’instant. Le grand magasin de Vertefeuille en vend.'),
+  pierres:()=>list(gems,'Utiliser','Aucune Pierre pour l’instant. Le grand magasin de Céladopole en vend.'),
   cles:()=>`<ul>${key('Carte Région','Tous les lieux de la région, et ta position.','map')}${key('Journal',`Histoire et quêtes : ${on(1)} en cours, ${on(2)} terminées sur ${QUESTS.length}.`,'journal')}${Object.keys(KEYS).filter(k=>S.f[k]).map(k=>key(...KEYS[k])).join('')}</ul>`};
  return`<div class="seg" role="group" aria-label="Rayons du sac">${Object.entries(BAGTABS).map(([k,n])=>`<button data-k="bagtab" data-m="${k}" aria-pressed="${k===bagTab}">${tabIcon(k)}${n}</button>`).join('')}</div>${note?`<p class="note" role="status">${note}</p>`:''}${body[bagTab]()}`}
 // Renvoie vrai si le bouton appartient au sac

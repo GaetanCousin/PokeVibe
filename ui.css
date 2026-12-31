@@ -189,3 +189,4 @@ li.obj>.it{object-fit:contain}
 /* Le logo est dans l'illustration : le titre écrit ne sert plus qu'aux lecteurs d'écran, il garde sa place pour pousser les boutons en bas */
 #title h1{opacity:0;pointer-events:none}
 .land #title{gap:8px}.land #title button{margin:0;font-size:13px;padding:7px 12px;min-height:38px}.land #title #go{font-size:17px;padding:7px 20px}
+#hudn.long{font-size:13px;letter-spacing:-.2px}
