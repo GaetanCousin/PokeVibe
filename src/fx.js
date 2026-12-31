@@ -105,7 +105,7 @@ const FRAMES={
  ice:cells('fx',[[227,7,59,86]])
 };
 // Pour chaque attaque : mouvement, images, images à l'arrivée
-const FX={tombero:['fall','rock','impact'],vibraqua:['shot','bubble','pop'],gigasang:['swirl','leaf'],bombe:['shot','toxic','boom'],psyko:['swirl','ring'],meteores:['shot','star','impact'],casse:['hit','impact'],aeropik:['hit','slash'],laser:['stream','star','boom'],coupe:['hit','slash'],vol:['whirl','tornado'],surf:['stream','splash','splash'],force:['hit','impact'],
+const FX={tombero:['fall','rock','impact'],vibraqua:['shot','bubble','pop'],gigasang:['swirl','leaf'],bombe:['shot','toxic','boom'],psyko:['swirl','ring'],meteores:['shot','star','impact'],casse:['hit','impact'],aeropik:['hit','slash'],laser:['stream','star','boom'],coupe:['hit','slash'],vol:['whirl','tornado'],surf:['stream','splash','splash'],force:['hit','impact'],flash:['around','shine'],
  bec:['hit','impact'],roulade:['hit','impact'],lueur:['hit','impact'],griffe:['hit','slash'],corail:['bite'],vrille:['hit','whip'],
  arc:['around','spark'],eclat:['bolt','bolt'],herisse:['rise','note'],essor:['aura','ring'],ecorce:['aura','shield'],lustre:['aura','shield'],carapace:['aura','shield'],rosee:['rise','star'],
  tison:['shot','ember','boom'],brasier:['pillars','flame'],poudre:['swirl','blaze'],cendre:['fog','cloud'],

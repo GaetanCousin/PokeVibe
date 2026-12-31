@@ -206,7 +206,7 @@ const ZONES={
   build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
   npc:[npc('petite','dandy',9,13,3,'Fan','Cinq combats de suite, sans repasser au centre ! Fais le plein avant d’entrer.')]},
  ligue:{name:'Salle de la Ligue',kind:'hall',size:[13,36],col:'#5a48a8',entry:[6,34],exits:[5,6,7],links:{s:{z:'plateau',x:12,y:11}},npc:LIGUE.map((m,i)=>({...m,x:6,y:29-i*6,d:0,l4:i}))},
- r2:{name:'Route 2',g:[4,5],kind:'route',size:[24,28],links:{s:'v1',n:'foret'},hub:[7,14],hg:[[12,4,8,5],[12,12,8,5],[12,20,8,4]],led:[[10,10,12],[10,18,12]],warps:[{x:18,y:4,z:'taupe',tx:5,ty:6,d:0,cave:1}],after(){rect(16,2,6,3,'r');rect(15,2,1,7,'y');rect(15,8,7,1,'y');rect(16,5,6,3,'g');P([18,5,1,4]);rect(18,9,1,1,'g')},thing:[shrub('haie2',18,8),sign(9,24,'ROUTE 2. Au nord, la Forêt de Jade.'),chest('w7',20,22,'baume',2)]},
+ r2:{name:'Route 2',g:[4,5],kind:'route',size:[24,28],links:{s:'v1',n:'foret'},hub:[7,14],hg:[[12,4,8,5],[12,12,8,5],[12,20,8,4]],led:[[10,10,12],[10,18,12]],warps:[{x:18,y:4,z:'taupe',tx:5,ty:6,d:0,cave:1}],after(){rect(16,2,6,3,'r');rect(15,2,1,7,'y');rect(15,8,7,1,'y');rect(16,5,6,3,'g');P([18,5,1,4]);rect(18,9,1,1,'g')},thing:[shrub('haie2',18,8),sign(9,24,'ROUTE 2. Au nord, la Forêt de Jade.'),chest('w7',20,22,'baume',2)],npc:[npc('petite','assistant',9,12,2,'Assistant','',{act:'flash'})]},
  foret:{name:'Forêt de Jade',g:[4,4],kind:'route',pal:DEEP,size:[30,32],links:{s:'r2',n:'v2'},
   plan(){rect(0,0,30,32,'t');for(const a of[[4,25,22,4],[4,17,4,9],[4,16,22,4],[22,8,4,10],[4,7,22,4],[12,2,6,6]])rect(...a,'g');rect(12,17,6,2,'t');rect(10,26,3,2,'t');rect(18,8,3,2,'t');
    road([[14,30],[14,26],[5,26],[5,19],[23,19],[23,9],[14,9],[14,0]]);for(const a of[[17,25,8,4],[4,20,4,4],[8,16,4,3],[18,16,4,3],[22,11,4,5],[5,7,7,4],[12,3,6,4]])rect(...a,'h','g');scatter(30,()=>'f')},
@@ -373,7 +373,7 @@ const dims=z=>z.size||z.grid?z.size||[z.grid[0].length,z.grid.length]:DIMS[z.kin
 function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0));THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
- KIND[ZONE.kind]();
+ KIND[ZONE.kind]();for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');
  if(ZONE.kind==='gym')rect(5,MH-1,2,1,'i');
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i',room:'i',hall:'i'})[ZONE.kind]||'g';
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';
@@ -383,10 +383,10 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
  if(ZONE.kind==='cave')for(const w of ZONE.warps||[])for(const k of[-1,0,1])map[w.y][w.x+k]='c';
 }
 // Prépare une carte : le monde entier pour une zone extérieure, sinon l'intérieur demandé
-function loadZone(id){if(outdoor(id))return enterWorld(id);genZone(id);WARPS=ZONE.warps||[];POSTS=ZONE.posts||[];markBuild();paintSeed=seed;plantTrees();bg=undefined;bg=paint();NPC=shownNpc(NPC)}
+function loadZone(id){if(outdoor(id)){S.rk=null;return enterWorld(id)}setRocks(id);genZone(id);WARPS=ZONE.warps||[];POSTS=ZONE.posts||[];markBuild();paintSeed=seed;plantTrees();bg=undefined;bg=paint();NPC=shownNpc(NPC)}
 const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 // Objet ramassé, arbuste coupé, créature partie ou barrière ouverte : ne bloque plus et ne s'affiche plus
-const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss','lost'].includes(o.k)&&!!S.f[o.id]);
+const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss','lost','rock','hole'].includes(o.k)&&!!S.f[o.id]);
 const surfable=(x,y)=>map[y]?.[x]==='w'&&!!S.f.surf&&!seaRock(x,y);
 function repaint(){if(!map)return;if(!bg){blocks.clear();plantTrees();return void(WORLDMAP.trees=TREES)}seed=paintSeed;plantTrees();bg=undefined;bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
