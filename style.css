@@ -127,7 +127,7 @@ main:has(#title:not([hidden])) #deck{display:none}#title{background:linear-gradi
 .duo #foe,.duo #me{visibility:hidden;animation:none!important}
 .face{width:192px;height:192px;margin:-30px 0 -6px}
 #pick{overflow-y:auto;justify-content:safe center;align-content:safe center}
-.land #heroes{grid-template-columns:repeat(4,minmax(0,150px))}.land #heroes button{padding:10px 6px;font-size:19px}.land #heroes canvas{width:auto;height:min(180px,46vh)}.land #pick h2{margin:0 0 8px}
+.land #heroes{grid-template-columns:repeat(2,minmax(0,150px))}.land #heroes button{padding:10px 6px;font-size:19px}.land #heroes canvas{width:auto;height:min(180px,46vh)}.land #pick h2{margin:0 0 8px}
 @media(max-height:600px){.port #heroes canvas{width:auto;height:140px}}
 
 /* Annonce de la nouvelle saison */

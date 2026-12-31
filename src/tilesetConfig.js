@@ -9,11 +9,7 @@ const TILE_SHEETS={
  caves:    {src:'assets/tiles/caves.png',gap:{every:17,x:0,y:0}},      // idem, grille 16x16 parfaite une fois nettoyée
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
- foule:    {src:'assets/black_sprite/dresseurs-carte.png'}, // personnages sur la carte, découpe dans gens.js
- gens:     {src:'assets/black_sprite/habitants-carte.png'},
- heros:    {src:'assets/black_sprite/heros-carte.png',clear:['#389058','#589058']},
- dos:      {src:'assets/black_sprite/dresseurs-dos.png'}, // héros de dos, découpe dans poses.js
- pied:     {src:'assets/black_sprite/dresseurs-pied.png'}, // dresseurs en pied détaillés, découpe dans poses.js
+ foule:    {src:'assets/black_sprite/dresseurs-carte.png'}, // sbires de la bande sur la carte, découpe dans gens.js
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
  icosac:  {src:'assets/black_sprite/icones-sac.png'}, // icônes du sac et badges, découpe dans SACPIC (icones.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
@@ -160,10 +156,7 @@ const TILE_MAP={
    Le champ s d'un habitant dans map.js choisit son sprite (sinon son champ k). Nom absent : ancien dessin par code. */
 const HEROES={
  hero:{n:'Red', img:'player',sx:8,sy:42, sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:183,sw:64,sh:96}},
- leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:448,sw:64,sh:96}},
- // hd : cases de 32 px sur la planche « heros », hd = haut du bloc. 3 images (arrêt, pas, pas), course 108 px plus loin
- nils:{n:'Nils',hd:4,face:{img:'heros',sx:4,sy:36,sw:32,sh:32}},
- maud:{n:'Maud',hd:144,face:{img:'heros',sx:4,sy:176,sw:32,sh:32}}
+ leaf:{n:'Leaf',img:'player',sx:8,sy:309,sw:16,sh:32,run:60,face:{img:'player',sx:601,sy:448,sw:64,sh:96}}
 };
 const PERSOS={
  // Rôles
@@ -174,7 +167,7 @@ const PERSOS={
  champ0:[1709,1],champ1:[1734,1],champ2:[1759,1],champ3:[1784,1],champ4:[1809,1],champ5:[1834,1],champ6:[1859,1],champ7:[1159,3],
  // Habitants
  garcon:[292,3],voisine:[667,3],costaud:[900,3],capitaine:[1384,3],ouvrier:[1184,3],jardiniere:[800,3],ermite:[725,3],reveuse:[567,3],forgeron:[642,3],ancien:[750,3],
- blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],client:[959,3]
+ blond:[167,3],rousse:[1259,3],jeune:[542,3],fillette:[617,3],dandy:[984,3],elegant:[1009,3],voyageur:[592,3],cuisinier:[1359,3],visiteuse:[517,3],campeuse:[517,3],boss:[1159,3],client:[959,3]
 };
 
 /* Créatures : 151 blocs de 130 x 165 px, 15 par ligne, dans l'ordre des numéros. Le premier commence en x, y.

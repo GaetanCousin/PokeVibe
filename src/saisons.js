@@ -24,7 +24,7 @@ let toldSeason=null;
 function seasonTick(){if(mode!=='world')return;const s=seasonAt(),k=SLOT+'/'+(S.season??'auto');if(toldSeason?.k===k&&toldSeason.s!==s&&s>=0){const e=$('saison');e.textContent=['Le printemps est là','L’été est là','L’automne est là','L’hiver est là'][s];e.className='s'+s;void e.offsetWidth;e.classList.add('new')}toldSeason={k,s}}
 const seasonText=()=>{const s=S.season??'auto';return s==='auto'?`calendrier du jeu (${SEASONS[gameSeason()].toLowerCase()})`:s==='date'?`date du téléphone (${SEASONS[dateSeason()].toLowerCase()})`:s==='off'?'décor d’origine':SEASONS[s].toLowerCase()};
 // Découpes, en pixels de la planche : x, y dans la bande de la saison, largeur, hauteur
-const SEA={bigTree:[64,0,64,64],pine:[128,0,32,64],cone:[160,0,32,64],road:[192,0,16,16],petal:[208,0,16,16],edge:[192,16,32,16],flowers:[192,32,32,32],plant:[224,0,32,32],accent:[224,32,32,32]};
+const SEA={bigTree:[64,0,64,64],pine:[128,0,32,64],cone:[160,0,32,64],road:[192,0,16,16],petal:[208,0,16,16],edge:[192,16,32,16],flowers:[192,32,32,32]};
 const seaDraw=(x,s,k,X,Y,z=1)=>{const[a,b,w,h]=SEA[k];x.imageSmoothingEnabled=false;x.drawImage(SHEET.saisons,a,b+s*64,w,h,X,Y,w*z,h*z)};
 const seaShade=(x,X,Y,w)=>{x.fillStyle='rgba(25,45,55,.22)';x.beginPath();x.ellipse(X,Y,w,w*.36,0,0,7);x.fill()};
 // Remplace tile() pour les éléments de saison. X = bord gauche, Y = bord bas
@@ -33,9 +33,7 @@ function seasonTile(x,k,X,Y,w,part){const s=season();if(s<0||!openAir())return f
  if(k==='bigTree'){seaShade(x,X+T,Y-5,22);seaDraw(x,s,k,X,Y-64);return true}
  if(k==='tree'||k==='smallTree'||k==='bush'){seaShade(x,X+16,Y-4,13);seaDraw(x,s,hash(i,j)<.5?'pine':'cone',X,Y-64);return true}
  if(k==='flowers'){seaDraw(x,s,k,X,Y-T);return true}
- // Hautes herbes : deux touffes derrière, deux devant. part < 1 : seulement celles qui passent devant les pieds
- if(k==='tallGrass'){const q=hash(i,j);if(part===1){seaDraw(x,s,'plant',X-8,Y-43);seaDraw(x,s,q<.12?'accent':'plant',X+8,Y-43)}
-  seaDraw(x,s,'plant',X,Y-30);return true}
+ // Hautes herbes : toujours la touffe d'origine (terrain.png), givrée en hiver
  return false}
 /* Bord d'herbe posé sur un chemin ou du sable : chaque quart de case (8 px de planche) lit la bande « edge » selon sa distance à l'herbe.
    v, h, d : herbe au-dessus ou en dessous, sur le côté, en diagonale. mask : partie du chemin à effacer pour laisser voir l'herbe. */
@@ -63,7 +61,7 @@ function snowed(im,thick,dust=0,cap=true){const got=SNOWED.get(im);if(got)return
  if(cap)for(let a=0;a<W;a++){const t=top[a];if(t>H*.6)continue;const n=thick+Math.round(Math.sin(Math.floor(a/px)*px/thick*1.1)*thick*.28);for(let b=t;b<Math.min(H,t+n+px);b++)if(on(a,b))mix(a,b,1,b<t+px?[214,228,244]:b<t+n?[250,253,255]:[176,198,222])}
  x.putImageData(d,0,0)});SNOWED.set(im,c);return c}
 // Réglages par élément : [épaisseur, part saupoudrée, bord haut enneigé]
-const SNOWY={hedgeH:[4,1],hedgeEndR:[4,1],hedgeEndT:[4,1],hedgeTL:[4,1],hedgeTR:[4,1],hedgeV:[4,1,false],hedgeEndB:[4,1,false],hedgeBL:[4,1,false],hedgeBR:[4,1,false],rock:[3,.5],rockCliff:[3,.5],cutTree:[3,.7],sign:[2],signTown:[2],signGym:[2]};
+const SNOWY={hedgeH:[4,1],hedgeEndR:[4,1],hedgeEndT:[4,1],hedgeTL:[4,1],hedgeTR:[4,1],hedgeV:[4,1,false],hedgeEndB:[4,1,false],hedgeBL:[4,1,false],hedgeBR:[4,1,false],rock:[3,.5],rockCliff:[3,.5],cutTree:[3,.7],tallGrass:[2,.6],sign:[2],signTown:[2],signGym:[2]};
 const isRoof=k=>TILE_MAP[k]?.img==='buildings'&&TILE_MAP[k].sw>=64||k==='gym';
 const inSnow=()=>season()===3&&openAir();
 const snowTile=(k,im)=>{if(!inSnow())return im;const o=SNOWY[k]||isRoof(k)&&[6,.42];return o?snowed(im,...o):im};

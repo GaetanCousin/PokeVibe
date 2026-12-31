@@ -11,7 +11,7 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
  if(s.w===3){const o=OLD_AT[s.z];if(o){const[a,b]=AT[s.z],dx=a-o[0]-WX,dy=b-o[1]-WY;s.x+=dx;s.fx+=dx;s.y+=dy;s.fy+=dy}s.w=WORLD} // le sud a été refait : on reste au même endroit de la même zone
  if(s.heal&&!ZONES[s.heal.z])s.heal=null;
  if(s.w!==WORLD||!ZONES[s.z])Object.assign(s,HOMEPOS,{w:WORLD,heal:null,run:0});
- if(!HEROES[s.hero])s.hero='hero';
+ if(!HEROES[s.hero])s.hero=s.hero==='maud'?'leaf':'hero';
  s.hud??=true;s.quick??=false;s.turbo=s.turbo===true?5:[2,5].includes(s.turbo)?s.turbo:false;s.shift??=true;if(!s.shiftOk){s.shift=true;s.shiftOk=1} // remis en route une fois : il a pu être coupé par mégarde
  s.fine??=true;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
  s.rand=s.rand==='zones'?s.rand:!!s.rand;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
@@ -397,7 +397,7 @@ $('turbo').onclick=()=>{S.turbo=!S.turbo?2:S.turbo===2?5:false;turboView();if(!S
 // Choix du personnage : la partie en cours n'est touchée qu'une fois le choix fait
 function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTML='';held=null;
  for(const k in HEROES){const h=HEROES[k],b=document.createElement('button'),n=document.createElement('b');n.textContent=h.n;
-  const face=()=>layer(128,192,x=>{x.imageSmoothingEnabled=false;if(inSheet(h.face))h.hd?x.drawImage(cut(h.face),0,44,128,128):x.drawImage(cut(h.face),0,0,128,192);else x.drawImage(person(k,LOOK[k],0,0),0,12,128,168)});
+  const face=()=>layer(128,192,x=>{x.imageSmoothingEnabled=false;if(inSheet(h.face))x.drawImage(cut(h.face),0,0,128,192);else x.drawImage(person(k,LOOK[k],0,0),0,12,128,168)});
   let c=face();b.append(c,n);b.onclick=()=>{$('pick').hidden=true;son('ok',620,.1);done(k)};box.append(b);
   if(!inSheet(h.face)){const w=setInterval(()=>{if($('pick').hidden)clearInterval(w);else if(inSheet(h.face)){clearInterval(w);const f=face();c.replaceWith(f);c=f}},200)}} // portrait dès que la planche arrive
  $('pick').hidden=false;if(KB)box.firstChild.focus()})}
