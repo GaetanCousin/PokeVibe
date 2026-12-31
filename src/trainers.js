@@ -1,4 +1,4 @@
-// Dresseurs des routes et des grottes. Une ligne par dresseur :
+// Dresseurs des routes et des grottes : contenu propre au jeu, déclaré dans data/mods_and_overrides_gen1.json. Une ligne par dresseur :
 // zone | x,y,regard (0 bas, 1 haut, 2 gauche, 3 droite) | sprite | nom | équipe (numéro:niveau) | défi | après la défaite
 const TRAINERS=`
 r1|14,23,1|garcon|Loan|16:3|Hé ! Tes chaussures sont neuves. Ça se voit !|Bon, je retourne attraper des insectes.

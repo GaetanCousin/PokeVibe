@@ -118,13 +118,17 @@ function turnEnds(){for(const s of[B.me,B.foe]){if(s.dis&&--s.dis.n<=0)s.dis=nul
 
 /* ---------- Choix de l'adversaire ---------- */
 const avgHits=m=>m.hits?m.hits[1]===2?2:3:1;
-// Intérêt d'une attaque pour a face à b : part des PV enlevée (sur 100), ou valeur forfaitaire d'un effet encore utile
+// Intérêt d'une attaque pour a face à b : part des PV enlevée (sur 100), ou valeur forfaitaire d'un effet encore utile. Moins de 1 : l'attaque échouerait à coup sûr
+// Cible hors d'atteinte (Vol, Tunnel) et a joue avant qu'elle redescende : tout ce qui la vise la rate
+const outOfReach=(a,b,m)=>b.semi&&!onSelf(m)&&!m.ch&&m.f!=='bide'&&((m.pr||0)-(MOVES[b.charge]?.pr||0)||speed(a)-speed(b))>0;
+// Riposte : seulement si la cible vient de se servir d'une attaque physique et peut recommencer
+const hitsBack=(b,m)=>MOVES[b.last]?.c==='p'&&!b.tired&&!['slp','frz'].includes(b.c.st)&&against(m,b);
 function worthMove(a,b,k){const m=MOVES[k],hit=(m.a||100)/100,lo=a.c.hp/maxHp(a.c);if(a.dis?.k===k)return 0;
- if(m.f==='counter')return 8;if(m.f==='bide')return lo>.5?11:2;
- if(m.c!=='x'){const e=against(m,b);if(!e||m.asleep&&b.c.st!=='slp')return .2;let d=m.fix==='ohko'?a.c.l<b.c.l?0:b.c.hp*.3:m.fix?fixed(a,b,m):damage(a,b,m,false,.92)*avgHits(m);if(m.fix!=='ohko')d*=hit;if(m.boom)d*=lo>.35?.2:.7;if(m.ch||m.tired)d*=.6;return 3+100*Math.min(1,d/b.c.hp)}
+ if(outOfReach(a,b,m))return .2;if(m.f==='counter')return hitsBack(b,m)?8:.2;if(m.f==='bide')return lo>.5?11:2;
+ if(m.c!=='x'){const e=against(m,b);if(!e||m.asleep&&b.c.st!=='slp'||m.fix==='ohko'&&a.c.l<b.c.l)return .2;let d=m.fix==='ohko'?b.c.hp*.3:m.fix?fixed(a,b,m):damage(a,b,m,false,.92)*avgHits(m);if(m.fix!=='ohko')d*=hit;if(m.boom)d*=lo>.35?.2:.7;if(m.ch||m.tired)d*=.6;return 3+100*Math.min(1,d/b.c.hp)}
  if(m.st)return(m.st==='cnf'?b.cf:b.c.st||immune(b,m.st==='tox'?'psn':m.st,m))||b.sub?.3:24*hit;
- if(m.up)return a.g[cran(m.up.split(' ')[0])[0]]>=2?2:16;if(m.dn)return b.g[cran(m.dn)[0]]<=-2||b.mist?2:13;
- const w=wallOf(a);return{heal:lo<.45?70:.5,rest:lo<.35?60:.5,leech:b.seed||typesOf(b).includes('seve')?.3:24,focus:a.focus?.5:10,ls:w.ls?.5:14,rf:w.rf?.5:14,sub:a.sub||lo<.4?.5:9,flee:B.opt.name?.3:30,roar:B.opt.name?3:4,splash:12,metro:22,mirror:b.last?14:.5,mimic:b.last&&!a.mk&&!movesOf(a).includes(b.last)?12:.5,form:a.tf?.5:95,conv:a.ts?.5:4,disable:b.dis||!b.last?.5:9,haze:2,mist:3}[m.f]??5}
+ if(m.up)return a.g[cran(m.up.split(' ')[0])[0]]>=2?2:16;if(m.dn)return b.g[cran(m.dn)[0]]<=-2||b.mist?2:b.sub?.3:13;
+ const w=wallOf(a);return{heal:lo<.45?70:.5,rest:lo<.35?60:.5,leech:b.seed||b.sub||typesOf(b).includes('seve')?.3:24,focus:a.focus?.5:10,ls:w.ls?.5:14,rf:w.rf?.5:14,sub:a.sub||lo<.4?.5:9,flee:B.opt.name?.3:30,roar:!B.opt.name?4:b!==B.me||S.team.some(c=>c!==b.c&&c.hp>0)?3:.3,splash:.1,metro:22,mirror:b.last&&!['mirror','metro'].includes(MOVES[b.last].f)?14:.5,mimic:b.last&&!a.mk&&!a.tf&&!b.sub&&!movesOf(a).includes(b.last)&&!['metro','mirror','mimic','form'].includes(MOVES[b.last].f)?12:.5,form:a.tf||b.tf||b.sub?.5:95,conv:a.ts?.5:4,disable:b.dis||b.sub||!b.last||!movesOf(b).includes(b.last)?.5:9,haze:2,mist:a.mist?.5:3}[m.f]??5}
 function foeMove(){const f=forced(B.foe);if(f)return f;const ms=movesOf(B.foe),w=ms.map(k=>worthMove(B.foe,B.me,k)**(B.opt.name?1.6:1)),sum=w.reduce((a,b)=>a+b);if(!sum)return LUTTE;let r=Math.random()*sum;return MOVES[ms[w.findIndex(v=>(r-=v)<0)]??ms[0]]}
 // Force d'une attaque pour une créature, hors combat
 const might=(c,k)=>{const m=MOVES[k];if(m.c==='x'||m.f)return 0;return(m.fix?({ohko:25,lvl:45,psy:40,half:45})[m.fix]||m.fix:m.p*avgHits(m))*(m.a||100)/100*(m.ch||m.tired?.6:1)*(m.boom||m.asleep?.25:1)*(dex(c.id).ts.includes(m.t)?1.5:1)*dex(c.id).s[m.c==='p'?1:4]/80};

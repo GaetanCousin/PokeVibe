@@ -3,7 +3,7 @@
 const REELS=['7SDRMPCSD7MPRSDMCPSMD','7CDMSPRCDMSPCDR7SMPDS','7PSMDRPSMD7RPDSMPSDMR'],PAYS={7:300,R:100,P:15,D:15,M:8,S:8};
 // Lignes : rangée visée sur chaque rouleau. 1 jeton : le milieu. 2 : les trois rangées. 3 : les diagonales en plus
 const LINES=[[1,1,1],[0,0,0],[2,2,2],[0,1,2],[2,1,0]],lineCount=b=>[1,3,5][b-1];
-const COINS_MAX=9999,LOTS=[[63,9,150],[35,10,400],[147,18,1500],[123,25,2500],[137,26,4000]];
+const COINS_MAX=9999,LOTS=[[63,9,150],[35,10,400],[147,18,1500],[123,25,2500],[137,26,4000],...BONUS.lots].sort((a,b)=>a[2]-b[2]);
 const symAt=(r,i)=>REELS[r][((i%21)+21)%21];
 // Gain d'un arrêt : at[r] = position du rouleau r (symbole du haut)
 function slotWin(at,bet){let sum=0;const on=[];LINES.slice(0,lineCount(bet)).forEach((l,i)=>{const s=l.map((k,r)=>symAt(r,at[r]+k)),w=s[0]==='C'?s[1]==='C'?6:2:s[0]===s[1]&&s[1]===s[2]?PAYS[s[0]]:0;if(w){sum+=w;on.push(i)}});return{sum,on}}

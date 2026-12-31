@@ -158,7 +158,7 @@ const ZONES={
   npc:[{...npc('timea','blue',13,6,2,'Blue'),si:()=>S.f.met&&!S.f.win}],
   thing:[sign(13,27,'ROUTE 1. Au nord, Jadielle. Les rebords se sautent vers le sud, jamais dans l’autre sens.'),chest('w1',20,18,'baume',2),chest('w2',3,12,'lanterne',4),chest('w3',20,2,'baume',3)]},
  v1:{name:'Jadielle',g:[4,7],kind:'town',size:[28,26],links:{s:'r1',n:'r2',w:'r22'},
-  plan(){frame();P([13,0,2,26],[0,12,15,2],[13,10,9,2],[20,9,1,1],[13,15,7,1],[6,20,8,1]);scatter(40,()=>'f')},
+  plan(){frame();P([13,0,2,26],[0,12,15,2],[13,10,9,2],[20,9,1,1],[13,15,7,1],[6,20,8,1]);rect(17,18,7,4,'w');scatter(40,()=>'f')},
   build:[soinB(4,17),shopB(17,12),gymB(8,17,4,{lock:7}),homeB('grise',4,5,2)],
   npc:[npc('petite','blond',10,15,3,'Habitant','L’arène d’ici n’ouvre qu’aux porteurs de sept badges. Commence par la Forêt, au nord.')]},
  r22:{name:'Route 22',g:[1,7],kind:'route',size:[28,22],links:{e:'v1',n:'finale'},
@@ -262,7 +262,7 @@ const ZONES={
  chenal:{name:'Chenal 20',g:[8,14],kind:'sea',size:[44,26],links:{e:'ch19',w:'volcan'},
   plan(){rect(17,6,12,11,'s');rect(18,7,10,9,'g');rect(19,7,8,4,'r');rect(33,17,5,4,'s');rect(6,4,5,4,'s')},rock:1,
   warps:[{x:22,y:10,z:'grottes',tx:12,ty:24,d:1,cave:1}],thing:[sign(25,12,'ÎLES ÉCUME. À l’ouest, Cramois’Île. À l’est, le Chenal 19.'),chest('w26',8,5,'baume',6),chest('w27',35,18,'lanterne',8)]},
- grottes:{name:'Îles Écume',g:[10,14],kind:'cave',set:'Grey',links:{s:{z:'chenal',x:22,y:11}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
+ grottes:{name:'Îles Écume',g:[10,14],kind:'cave',set:'Grey',eau:[[8,4,3,3],[17,18,4,2]],links:{s:{z:'chenal',x:22,y:11}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
  volcan:{name:'Cramois’Île',g:[4,14],kind:'town',pal:ASH,size:[28,26],links:{e:'chenal',n:'ch21'},
   plan(){rect(0,0,28,26,'w');rect(2,3,24,20,'s');rect(3,4,22,18,'g');P([4,12,21,2],[20,11,1,1],[8,11,1,1],[13,3,2,10],[12,13,2,7],[8,19,9,1]);scatter(35,()=>'f')},
   build:[gymB(7,17,6),bigB('',4,6,8,5,{roof:'#4a4456',wall:'#8d8172',v:'ruine'},{to:'ruine'}),soinB(6,16),shopB(14,16),{...homeB('brique',19,16,9),room:'genese'}],
@@ -342,7 +342,7 @@ const dims=z=>z.size||z.grid?z.size||[z.grid[0].length,z.grid.length]:DIMS[z.kin
 function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0));THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
- KIND[ZONE.kind]();for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');
+ KIND[ZONE.kind]();for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');for(const[x,y,w,h]of ZONE.eau||[])rect(x,y,w,h,'w');
  if(ZONE.kind==='gym')rect(5,MH-1,2,1,'i');
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i',room:'i',hall:'i'})[ZONE.kind]||'g';
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';

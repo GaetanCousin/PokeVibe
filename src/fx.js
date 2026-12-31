@@ -35,7 +35,7 @@ const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegarde
  vitpv:{n:'PV Plus',p:'PV Plus',d:'+10 EV en PV, jusqu’à 100.',price:2500,big:1,vit:0,art:['flask','#4f9a4a','#c7ecb8']},
  vitatk:{n:'Protéine',p:'Protéines',d:'+10 EV en Attaque, jusqu’à 100.',price:2500,big:1,vit:1,art:['flask','#d8483d','#ffc9b8']},
  vitats:{n:'Calcium',p:'Calciums',d:'+10 EV en Attaque Spéciale, jusqu’à 100.',price:2500,big:1,vit:4,art:['flask','#5a7fd0','#ffc9b8']},
- vitdfs:{n:'Zinc',p:'Zincs',d:'+10 EV en Défense Spéciale, jusqu’à 100.',price:2500,big:1,vit:5,art:['flask','#5f9a4a','#ffc9b8']},
+ vitdfs:{...BONUS.objets.vitdfs,big:1,vit:5,art:['flask','#5f9a4a','#ffc9b8']},
  vitdef:{n:'Fer',p:'Fers',d:'+10 EV en Défense, jusqu’à 100.',price:2500,big:1,vit:2,art:['flask','#b98a12','#ffe9a8']},
  vitspd:{n:'Carbone',p:'Carbones',d:'+10 EV en Vitesse, jusqu’à 100.',price:2500,big:1,vit:3,art:['flask','#2f86b8','#bfe6f7']}
 };

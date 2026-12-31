@@ -1,13 +1,13 @@
 // CT et CS : des attaques à enseigner. Elles servent autant de fois qu'on veut
 /* CT01 à CT50 et CS01 à CS05 : attaque et espèces compatibles dans MACHINES (src/donnees.js). Ici : d'où elles viennent.
-   at : [zone, x, y] d'un trésor, ou : provenance, p : prix au grand magasin, need : badges, jet : jetons au Casino. CT51 à CT56 : bonus du jeu, to = types qui l'apprennent */
+   at : [zone, x, y] d'un trésor, ou : provenance, p : prix au grand magasin, need : badges, jet : jetons au Casino. CT51 à CT56 : bonus du jeu, déclarés dans data/mods_and_overrides_gen1.json. k = attaque, to = types qui l'apprennent */
 const CT_FROM={
  ct01:{p:3000,at:['mont2',3,20]},ct02:{p:2000,need:2},ct03:{at:['tour2',1,11]},ct04:{at:['r4',2,19]},ct05:{p:3000,at:['finale',3,4]},ct06:{ou:'Koga, arène de Parmanie'},ct07:{p:2000,need:2},ct08:{at:['oceane1',1,10]},ct09:{p:3000,at:['tour1',1,10]},ct10:{at:['repaire1',8,3]},
  ct11:{ou:'Ondine, arène d’Azuria'},ct12:{at:['mont1',3,16]},ct13:{p:9000,need:4},ct14:{at:['ruine',20,17]},ct15:{jet:3500},ct16:{at:['cote',8,9]},ct17:{p:3000,at:['finale',20,13]},ct18:{p:1000,need:2},ct19:{at:['r25',33,19]},ct20:{at:['r15',2,2]},
  ct21:{ou:'Erika, arène de Céladopole'},ct22:{at:['ruine',3,16]},ct23:{jet:1200},ct24:{ou:'Major Bob, arène de Carmin sur Mer'},ct25:{at:['centrale',20,21]},ct26:{at:['tour2',13,11]},ct27:{ou:'Giovanni, arène de Jadielle'},ct28:{at:['v3',2,23]},ct29:{at:['v4',31,29]},ct30:{at:['r9',2,18]},
  ct31:{at:['v4',2,29]},ct32:{p:1000,need:2},ct33:{p:1000,at:['centrale',3,4]},ct34:{ou:'Pierre, arène d’Argenta'},ct35:{at:['volcan',25,22]},ct36:{at:['tour3',13,11]},ct37:{p:2000,need:2},ct38:{ou:'Auguste, arène de Cramois’Île'},ct39:{at:['cote',8,25]},ct40:{at:['parc',27,2]},
- ct41:{at:['v6',33,25]},ct42:{at:['v1',25,2]},ct43:{at:['finale',3,16]},ct44:{at:['oceane2',1,7]},ct45:{at:['cap',7,3]},ct46:{ou:'Morgane, arène de Safrania'},ct47:{at:['finale',20,17]},ct48:{p:6000,need:3},ct49:{p:6000,need:3},ct50:{jet:1800},
- ct51:{k:'rock-tomb',to:'RSCDA',at:['r3',2,19]},ct52:{k:'brick-break',to:'CNRSE',at:['r9',23,19]},ct53:{k:'aerial-ace',to:'VBNC',at:['r6',6,25]},ct54:{k:'shadow-ball',to:'HYPNM',at:['r8',2,19]},ct55:{k:'will-o-wisp',to:'FH',at:['ruine',9,21]},ct56:{k:'flamethrower',to:'FDN',p:9000,need:4}};
+ ct41:{at:['v6',33,25]},ct42:{at:['v1',25,2]},ct43:{at:['finale',3,16]},ct44:{at:['oceane2',1,7]},ct45:{at:['cap',7,3]},ct46:{ou:'Morgane, arène de Safrania'},ct47:{at:['finale',20,17]},ct48:{p:6000,need:3},ct49:{p:6000,need:3},ct50:{jet:1800}};
+Object.assign(CT_FROM,BONUS.ct);
 // CS : f = drapeau de S.f. Leur pouvoir sur la carte marche dès qu'on les reçoit, sans les enseigner
 const CS_LIST=[{k:'cut',f:'secateur',d:'Taille les arbustes qui barrent un passage.',ou:'Capitaine de L’Océane'},{k:'fly',f:'vol',d:'Depuis la carte, t’emmène dans une ville déjà visitée.',ou:'Route 16'},{k:'surf',f:'surf',d:'Avance vers l’eau pour partir en mer.',ou:'Gardienne du Parc Safari'},{k:'strength',f:'force',d:'Pousse les gros rochers des grottes.',ou:'Gardienne du Parc Safari'},{k:'flash',f:'flash',d:'Éclaire les grottes sombres.',ou:'Assistant du Prof. Chen, Route 2'}];
 const NO_CT=[10,11,13,14,129,132]; // trop simples pour une CT bonus

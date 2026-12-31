@@ -1,4 +1,4 @@
-// Histoire : Blue, le rival, et la Team Rocket. Les arènes n'en dépendent pas, mais la Flûte vient de M. Fuji
+// Histoire : Blue, le rival, et la Team Rocket (équipes des sbires et de Giovanni : contenu propre au jeu, voir data/mods_and_overrides_gen1.json). Les arènes n'en dépendent pas, mais la Flûte vient de M. Fuji
 /* Drapeaux dans S.f : win et riv1 à riv6 pour Blue ; n1, n2, nt, n3 et n4 pour la Team Rocket ; passe, scope et flute pour les objets clés */
 const has=n=>S.badges.length>=n;
 /* ---------- Blue ---------- */

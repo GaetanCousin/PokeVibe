@@ -1,0 +1,184 @@
+{
+ "note": "Tout ce que le jeu ajoute aux données officielles de data/, ou change volontairement. Lu par outils/donnees.py, qui écrit src/bonus.js : ne rien recopier à la main dans src/.",
+ "ct_bonus": {
+  "note": "CT hors du catalogue officiel (CT01 à CT50). types : lettres de TYPE_KEY (src/creatures.js), pour les espèces qui peuvent l'apprendre. Provenance : tresor, ou prix et badges au magasin de Céladopole.",
+  "liste": {
+   "CT51": {"attaque": "rock-tomb", "types": "RSCDA", "tresor": { "zone": "r3", "x": 2, "y": 19 }},
+   "CT52": {"attaque": "brick-break", "types": "CNRSE", "tresor": { "zone": "r9", "x": 23, "y": 19 }},
+   "CT53": {"attaque": "aerial-ace", "types": "VBNC", "tresor": { "zone": "r6", "x": 6, "y": 25 }},
+   "CT54": {"attaque": "shadow-ball", "types": "HYPNM", "tresor": { "zone": "r8", "x": 2, "y": 19 }},
+   "CT55": {"attaque": "will-o-wisp", "types": "FH", "tresor": { "zone": "ruine", "x": 9, "y": 21 }},
+   "CT56": {"attaque": "flamethrower", "types": "FDN", "prix": 9000, "badges": 4}
+  }
+ },
+ "objets": {
+  "note": "Baies, objets tenus et Zinc, absents de items_gen1.json. prix : en boutique, sinon l'objet se trouve ou se gagne. badges : nombre requis pour le voir en rayon. Dessins et multiplicateurs : src/held.js, src/fx.js.",
+  "liste": {
+   "baie": {
+    "nom": "Baie Rouge",
+    "pluriel": "Baies Rouges",
+    "effet": "Rend 30 % des PV quand ils sont bas. Se mange une seule fois.",
+    "prix": 150
+   },
+   "prune": {
+    "nom": "Baie Claire",
+    "pluriel": "Baies Claires",
+    "effet": "Guérit un statut dès qu’il apparaît. Se mange une seule fois.",
+    "prix": 200
+   },
+   "bandeau": {
+    "nom": "Bandeau Rouge",
+    "pluriel": "Bandeaux Rouges",
+    "effet": "Dégâts infligés +10 %.",
+    "prix": 4000,
+    "badges": 2
+   },
+   "plastron": {
+    "nom": "Plastron",
+    "pluriel": "Plastrons",
+    "effet": "Dégâts reçus −10 %.",
+    "prix": 4000,
+    "badges": 2
+   },
+   "plume": {
+    "nom": "Plume Vive",
+    "pluriel": "Plumes Vives",
+    "effet": "Vitesse +15 %.",
+    "prix": 3500,
+    "badges": 2
+   },
+   "griffe2": {
+    "nom": "Griffe Fine",
+    "pluriel": "Griffes Fines",
+    "effet": "Coups critiques bien plus fréquents.",
+    "prix": 4500,
+    "badges": 4
+   },
+   "pain": {
+    "nom": "Miche Dorée",
+    "pluriel": "Miches Dorées",
+    "effet": "Rend un peu de PV à chaque tour."
+   },
+   "grelot": {
+    "nom": "Grelot",
+    "pluriel": "Grelots",
+    "effet": "Expérience gagnée +30 %."
+   },
+   "piece": {
+    "nom": "Pièce Fétiche",
+    "pluriel": "Pièces Fétiches",
+    "effet": "Coins gagnés en combat +50 %, si la créature est dans l’équipe."
+   },
+   "focus": {
+    "nom": "Ruban Tenace",
+    "pluriel": "Rubans Tenaces",
+    "effet": "À pleins PV, survit une fois par combat à un coup fatal."
+   },
+   "braisel": {
+    "nom": "Braise Éternelle",
+    "pluriel": "Braises Éternelles",
+    "effet": "Attaques Feu +15 %.",
+    "prix": 3000,
+    "badges": 3
+   },
+   "perle": {
+    "nom": "Perle des Marées",
+    "pluriel": "Perles des Marées",
+    "effet": "Attaques Eau +15 %.",
+    "prix": 3000,
+    "badges": 3
+   },
+   "graine": {
+    "nom": "Graine Ancienne",
+    "pluriel": "Graines Anciennes",
+    "effet": "Attaques Plante +15 %.",
+    "prix": 3000,
+    "badges": 3
+   },
+   "galet": {
+    "nom": "Galet Lisse",
+    "pluriel": "Galets Lisses",
+    "effet": "Attaques Roche +15 %."
+   },
+   "fiole": {
+    "nom": "Fiole Violette",
+    "pluriel": "Fioles Violettes",
+    "effet": "Attaques Poison +15 %."
+   },
+   "miroir": {
+    "nom": "Miroir Fêlé",
+    "pluriel": "Miroirs Fêlés",
+    "effet": "Attaques Psy +15 %."
+   },
+   "argile": {
+    "nom": "Argile Cuite",
+    "pluriel": "Argiles Cuites",
+    "effet": "Attaques Sol +15 %."
+   },
+   "ecaille": {
+    "nom": "Écaille Lustrée",
+    "pluriel": "Écailles Lustrées",
+    "effet": "Réduit d’un quart les coups très efficaces."
+   },
+   "noire": {
+    "nom": "Lanterne Noire",
+    "pluriel": "Lanternes Noires",
+    "effet": "Dégâts infligés +25 %, mais chaque coup porté coûte un peu de PV."
+   },
+   "flamme": {
+    "nom": "Flamme du Phare",
+    "pluriel": "Flammes du Phare",
+    "effet": "Dégâts infligés +10 %, et rend un peu de PV à chaque tour."
+   },
+   "pile": {
+    "nom": "Pile Usée",
+    "pluriel": "Piles Usées",
+    "effet": "Attaques Électrik +15 %.",
+    "prix": 3000,
+    "badges": 3
+   },
+   "vitdfs": {
+    "nom": "Zinc",
+    "pluriel": "Zincs",
+    "effet": "+10 EV en Défense Spéciale, jusqu’à 100.",
+    "prix": 2500
+   }
+  }
+ },
+ "casino": {
+  "note": "Lots en option, ajoutés à ceux de src/casino.js. actif : false retire le lot. Espèces et niveaux : casino_prizes de gifts_and_trades_gen1.json. Prix en jetons choisis pour le jeu.",
+  "lots": [
+   {"pokemon": "nidorina", "pokemon_id": 30, "niveau": 17, "jetons": 1000, "actif": true},
+   {"pokemon": "nidorino", "pokemon_id": 33, "niveau": 17, "jetons": 1000, "actif": true},
+   {"pokemon": "pinsir", "pokemon_id": 127, "niveau": 20, "jetons": 2000, "actif": true}
+  ]
+ },
+ "rencontres": {"fichier": "data/encounters_custom.json", "note": "45 rencontres de nuit ou de météo. Lippoutou (neige, Routes 3 et 4) et Lokhlass (pluie ou orage, Route 12 et Chenal 21) y restent volontairement, en plus de l'échange et du don."},
+ "dresseurs": {
+  "statut": "custom",
+  "routes": {
+   "fichier": "src/trainers.js",
+   "nombre": 88
+  },
+  "team_rocket": {
+   "fichier": "src/story.js",
+   "nombre": 11
+  },
+  "note": "Équipes, niveaux et répliques propres au jeu, réglés à l'estime : aucune donnée officielle fournie.",
+  "blue": "Combat de la Route 1 : ajout du jeu (src/main.js). Ses sept premiers combats officiels, de pallet-town à route-22-2, ont les bonnes espèces et les bons niveaux, mais moves vaut null dans trainers_gen1.json : le jeu prend les quatre dernières attaques apprises. Seule la finale a ses attaques officielles."
+ },
+ "ecarts": [
+  {"sujet": "Dracolosse de Peter (149)", "valeur": "barrier", "note": "Exception gardée : cette espèce n'apprend Bouclier ni par niveau ni par CT. L'attaque vient de trainers_gen1.json."},
+  {"sujet": "low-kick", "valeur": 60, "note": "Puissance fixe. La puissance selon le poids demanderait un champ weight_kg dans pokemon_gen1.json."},
+  {
+   "sujet": "shops_kanto.json",
+   "valeur": [
+    "ice-healer",
+    "x-accuracy",
+    "x-special"
+   ],
+   "note": "Codes absents de items_gen1.json, gardés tels quels. Prix dans prix_objets.json."
+  },
+  {"sujet": "Céladopole", "valeur": "rayons", "note": "Les étages du magasin sont réunis en un comptoir d'objets et un comptoir de CT."}
+ ]
+}
