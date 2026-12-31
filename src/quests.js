@@ -17,7 +17,7 @@ for(const q of QUESTS)(ZONES[q.z].npc??=[]).push({k:q.k,s:q.s,x:q.x,y:q.y,d:q.d,
 ZONES.v7.npc.push({k:'petite',s:'visiteuse',x:20,y:12,d:0,n:'Lysiane',act:'lettre'});
 ZONES.mont2.thing.push({k:'lost',id:'casque',x:14,y:18,t:'Tu trouves un casque de mineur. « Basile » est gravé à l’intérieur.',si:()=>S.f.q_casque===1});
 // ! = nouvelle quête, ? = prête à être rendue
-const questMark=n=>n.gym!==undefined?canRematch(n.gym)?'!':'':n.act==='phare'?S.f.phare?'':'!':n.quest?qState(n.quest)===0?'!':qState(n.quest)===1&&n.quest.ok()?'?':'':n.act==='lettre'&&S.f.q_lettre===1&&!S.f.lettre?'?':'';
+const questMark=n=>n.gym!==undefined?canRematch(n.gym)?'!':'':n.act==='phare'?S.f.phare?'':'!':n.act==='pension'?S.nid?'!':'':n.quest?qState(n.quest)===0?'!':qState(n.quest)===1&&n.quest.ok()?'?':'':n.act==='lettre'&&S.f.q_lettre===1&&!S.f.lettre?'?':'';
 async function questTalk(n){const q=n.quest,f='q_'+q.id,say=l=>dialog(l.map(t=>`${n.n} : ${t}`));
  if(qState(q)===2)return say(['Encore merci pour ton aide !']);
  if(!qState(q)){await say(q.ask);S.f[f]=1;save();son('ok',780,.12);if(!q.ok())return dialog([`Nouvelle quête : « ${q.title} ».`,q.hint])}

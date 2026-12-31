@@ -10,9 +10,10 @@ const TILE_SHEETS={
  // make : recompose la planche une fois nettoyée. grands : bâtiments trop hauts ou trop larges, raccourcis de quelques étages. salles : les cinq pièces de la Ligue, de bas en haut
  grands:   {src:'assets/tiles/buildings.png',gap:{every:17,x:16,y:6},make:im=>layer(544,190,x=>{const p=(sx,sy,w,h,X,Y)=>x.drawImage(im,sx,sy,w,h,X,Y,w,h);
   p(208,8,112,104,0,0);p(208,160,112,86,0,104);p(768,8,144,92,112,0);p(768,196,144,50,112,92);p(560,514,144,26,256,0);p(560,620,144,104,256,26);p(224,254,16,118,400,0);p(256,254,96,118,416,0);p(368,254,32,118,512,0)})},
+ carte:    {src:'assets/black_sprite/carte-dresseur.png',lazy:1}, // carte de dresseur, découpe dans carte.js
  ville:    {src:'assets/planches/ville-tour.png'},
  jeux:     {src:'assets/planches/salle-de-jeux.png'},
- salles:   {src:'assets/planches/plateau-ligue.png',make:im=>layer(208,69*16,x=>{const p=(sx,sy,h,Y)=>x.drawImage(im,sx,sy,208,h*16,0,Y*16,208,h*16);p(464,600,17,0);[[8,648],[440,368],[224,368],[8,368]].forEach(([a,b],i)=>{const Y=17+i*13;p(a,b,13,Y);x.drawImage(im,a+96,b+176,16,16,96,(Y+10)*16,16,16)})})}, // le sol passe sous la poutre, devant la porte du bas
+ salles:   {src:'assets/planches/plateau-ligue.png',make:im=>layer(384,69*16,x=>{x.drawImage(im,680,600,176,208,208,0,176,208);const p=(sx,sy,h,Y)=>x.drawImage(im,sx,sy,208,h*16,0,Y*16,208,h*16);p(464,600,17,0);[[8,648],[440,368],[224,368],[8,368]].forEach(([a,b],i)=>{const Y=17+i*13;p(a,b,13,Y);x.drawImage(im,a+96,b+176,16,16,96,(Y+10)*16,16,16)})})}, // le sol passe sous la poutre, devant la porte du bas
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
  objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)

@@ -331,7 +331,7 @@ const KIND={town:out,route:out,sea:out,
  cave(){roads([11,12],'c',3);rect(3,4,8,6,'c');rect(14,8,7,6,'c');rect(3,16,7,6,'c');rect(14,17,7,5,'c');rect(6,8,3,10,'c');rect(9,18,7,2,'c');rect(16,12,3,7,'c');
   for(let i=0;i<18;i++){const x=3+rnd()*18|0,y=4+rnd()*18|0;if(map[y][x]==='c'&&![-1,0,1].some(a=>[-1,0,1].some(b=>map[y+b][x+a]!=='c')))map[y][x]='k'}},
  room(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'i'));rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
- hall(){if(ZONE.grid){KIND.room();return openDoors()}rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
+ hall(){if(ZONE.grid){KIND.room();return ZONE.id==='ligue'&&openDoors()}rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
  gym(){rect(1,2,MW-2,MH-2,'i');for(const y of[4,6,8])for(const x of[2,3,8,9])map[y][x]='k'}
 };
 // Ligue : porte du haut de chaque pièce déjà gagnée

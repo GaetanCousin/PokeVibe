@@ -215,3 +215,5 @@ li.obj>.it{object-fit:contain}
 #body ul.where{margin:0;padding:0 14px 8px;list-style:none}#body ul.where li{display:block;padding:8px 0}#body ul.where small{display:block}
 .land.fight #panel:not(.root){grid-template-rows:none!important;grid-auto-rows:max-content}
 #stored .seg{position:static;grid-template-columns:1fr 1fr;margin:0 0 4px;padding:8px 0}#stored .seg button{width:auto;min-width:0;padding:10px 4px}#stored .seg [aria-pressed=true]{background:#f2bd4b}#stored h3{margin:14px 0 0}
+
+#cardw{margin:0 0 6px;text-align:center}#card{display:block;width:100%;max-width:460px;margin:0 auto 8px;border-radius:14px}#cardw p{margin:0}

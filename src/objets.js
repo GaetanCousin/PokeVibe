@@ -53,7 +53,7 @@ async function useInFight(k){const m=ITEM[k],s=B.me,c=s.c,n=dex(c.id).n;
 /* ---------- Hors combat ---------- */
 // Corde Sortie : S.out garde la dernière case à l'air libre avant d'entrer quelque part
 const freeAir=z=>['town','route','sea'].includes(ZONES[z]?.kind),goingIn=(from,to,x,y)=>{if(freeAir(from)&&!freeAir(to)){const[a,b]=toWorld(from,0,0);S.out={z:from,x:x-a,y:y-b,d:0}}};
-const canRope=()=>!!S.out&&!freeAir(S.z)&&!['ligue','phare','etage'].includes(S.z)&&!S.z.startsWith('arene');
+const canRope=()=>!!S.out&&!freeAir(S.z)&&!['ligue','pantheon','phare','etage'].includes(S.z)&&!S.z.startsWith('arene');
 const goFits=k=>k==='corde'?canRope():!(S.rep>0);
 function useGo(k){if(!(S.bag[k]>0)||!goFits(k))return;S.bag[k]--;
  if(k==='corde'){closeMenu();sfx('fuite');return travel({...S.out,mute:1})}

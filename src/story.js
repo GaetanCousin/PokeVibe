@@ -55,7 +55,7 @@ NF('n3','tour3','nfc',7,5,2,'boss','Giovanni','33:37 115:35 111:37 31:41','Ah, t
 /* ---------- Déroulement ---------- */
 const shownNpc=l=>l.filter(n=>!n.si||n.si());
 // À appeler quand un drapeau change : fait apparaître ou disparaître les personnages de l'histoire
-function refreshNpc(){NPC=shownNpc(bg===null?WORLDMAP.npc:(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0)))}
+function refreshNpc(){if(bg===null)penNpc(WORLDMAP.npc);NPC=shownNpc(bg===null?WORLDMAP.npc:(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0)))}
 // Après chaque victoire contre la bande : le chapitre est-il terminé ?
 async function storyCheck(){for(const c of CHAPTERS){if(S.f[c.f]||!c.open()||!c.need.every(k=>S.f[k]))continue;S.f[c.f]=1;for(const k in c.gift)S.bag[k]+=c.gift[k];for(const k of c.flags||[])S.f[k]=1;if(c.money)S.money+=c.money;save();son('quete',880,.3);
   await dialog([...c.end,`Tu reçois : ${[...(c.flags||[]).map(k=>KEYS[k][0]),...Object.entries(c.gift).map(([k,q])=>`${q} ${itemName(k,q)}`),...(c.money?[coins(c.money)]:[])].join(', ')}.`]);refreshNpc();toast=performance.now()}}
