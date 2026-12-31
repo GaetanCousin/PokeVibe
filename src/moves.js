@@ -3,6 +3,14 @@
    hits : nombre de coups ; crit : critiques fréquents ; drain, recoil (part des dégâts), crash (blesse si raté), trap (étreinte), ramp (2 ou 3 tours), rage, boom (K.O. du lanceur)
    ch : se prépare un tour (semi : hors d'atteinte pendant ce temps) ; tired : repos après ; fix : dégâts fixes ; pr : priorité ; pow : poudre, sans effet sur la Plante */
 const MOVES={
+ // Attaques qu'on n'apprend que par CT
+ 'bide':{n:"Patience",t:'normal',c:'p',p:0,a:0,u:10,f:"bide",pr:1},
+ 'mimic':{n:"Copie",t:'normal',c:'x',p:0,a:0,u:10,f:"mimic"},
+ 'fissure':{n:"Abîme",t:'sol',c:'p',p:0,a:30,u:5,fix:"ohko"},
+ 'razor-wind':{n:"Coupe-Vent",t:'normal',c:'s',p:80,a:100,u:10,crit:1,ch:"fait tourbillonner le vent"},
+ 'egg-bomb':{n:"Bombe Œuf",t:'normal',c:'p',p:100,a:75,u:10},
+ 'soft-boiled':{n:"E-Coque",t:'normal',c:'x',p:0,a:0,u:5,f:"heal"},
+ 'psywave':{n:"Vague Psy",t:'psy',c:'s',p:0,a:100,u:15,fix:"psy"},
  'vine-whip':{n:"Fouet Lianes",t:'seve',c:'p',p:45,a:100,u:25},
  'tackle':{n:"Charge",t:'normal',c:'p',p:40,a:100,u:35},
  'growl':{n:"Rugissement",t:'normal',c:'x',p:0,a:100,u:40,dn:"atk1"},

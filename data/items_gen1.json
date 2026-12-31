@@ -1,0 +1,302 @@
+{
+  "poke-ball": {
+    "name_fr": "Poké Ball",
+    "cost": null,
+    "category": "standard-balls",
+    "effect": "Tente de capturer un Pokémon sauvage."
+  },
+  "great-ball": {
+    "name_fr": "Super Ball",
+    "cost": null,
+    "category": "standard-balls",
+    "effect": "Tente de capturer un Pokémon sauvage. Le taux de succès est 1.5x."
+  },
+  "ultra-ball": {
+    "name_fr": "Hyper Ball",
+    "cost": null,
+    "category": "standard-balls",
+    "effect": "Tente de capturer un Pokémon sauvage. Le taux de succès est 2x."
+  },
+  "master-ball": {
+    "name_fr": "Master Ball",
+    "cost": null,
+    "category": "standard-balls",
+    "effect": "Capture un Pokémon sauvage à chaque fois."
+  },
+  "potion": {
+    "name_fr": "Potion",
+    "cost": null,
+    "category": "healing",
+    "effect": "Soigne 20 PV."
+  },
+  "super-potion": {
+    "name_fr": "Super Potion",
+    "cost": null,
+    "category": "healing",
+    "effect": "Restaure 50 PV."
+  },
+  "hyper-potion": {
+    "name_fr": "Hyper Potion",
+    "cost": null,
+    "category": "healing",
+    "effect": "Restaure 200 PV."
+  },
+  "max-potion": {
+    "name_fr": "Potion Max",
+    "cost": null,
+    "category": "healing",
+    "effect": "Restaure les PV au maximum."
+  },
+  "full-restore": {
+    "name_fr": "Guérison",
+    "cost": null,
+    "category": "healing",
+    "effect": "Restaure les PV au maximum et soigne toutes les altérations de statut et la confusion."
+  },
+  "revive": {
+    "name_fr": "Rappel",
+    "cost": null,
+    "category": "revival",
+    "effect": "Renaît avec la moitié des PV."
+  },
+  "antidote": {
+    "name_fr": "Antidote",
+    "cost": null,
+    "category": "status-cures",
+    "effect": "Soigne le poison."
+  },
+  "paralyze-heal": {
+    "name_fr": "Anti-Para",
+    "cost": null,
+    "category": "status-cures",
+    "effect": "Soigne la paralysie."
+  },
+  "awakening": {
+    "name_fr": "Réveil",
+    "cost": null,
+    "category": "status-cures",
+    "effect": "Soigne le sommeil."
+  },
+  "burn-heal": {
+    "name_fr": "Anti-Brûle",
+    "cost": null,
+    "category": "status-cures",
+    "effect": "Soigne la brûlure."
+  },
+  "full-heal": {
+    "name_fr": "Total Soin",
+    "cost": null,
+    "category": "status-cures",
+    "effect": "Soigne toutes les altérations de statut et la confusion."
+  },
+  "ether": {
+    "name_fr": "Huile",
+    "cost": null,
+    "category": "pp-recovery",
+    "effect": "Restaure 10 PP pour une capacité."
+  },
+  "max-ether": {
+    "name_fr": "Huile Max",
+    "cost": null,
+    "category": "pp-recovery",
+    "effect": "Restaure les PP au maximum pour une capacité."
+  },
+  "elixir": {
+    "name_fr": "Élixir",
+    "cost": null,
+    "category": "pp-recovery",
+    "effect": "Restaure 10 PP pour toutes les capacités."
+  },
+  "max-elixir": {
+    "name_fr": "Élixir Max",
+    "cost": null,
+    "category": "pp-recovery",
+    "effect": "Restaure tous les PP de toutes les capacités."
+  },
+  "fire-stone": {
+    "name_fr": "Pierre Feu",
+    "cost": null,
+    "category": "evolution",
+    "effect": "Fait évoluer un Évoli en Pyroli, un Caninos en Arcanin, un Flamajou en Flamoutan, ou un Goupix en Feunard."
+  },
+  "water-stone": {
+    "name_fr": "Pierre Eau",
+    "cost": null,
+    "category": "evolution",
+    "effect": "Fait évoluer un Évoli en Aquali, un Lombre en Ludicolo, un Flotajou en Flotoutan, un Têtarte en Tartard, un Kokiyas en Crustabri, ou un Stari en Staross."
+  },
+  "thunder-stone": {
+    "name_fr": "Pierre Foudre",
+    "cost": null,
+    "category": "evolution",
+    "effect": "Fait évoluer un Lampéroie en Ohmassacre, un Évoli en Voltali, ou un Pikachu en Raichu."
+  },
+  "leaf-stone": {
+    "name_fr": "Pierre Plante",
+    "cost": null,
+    "category": "evolution",
+    "effect": "Fait évoluer un Noeunoeuf en Noadkoko, un Ortide en Rafflesia, un Pifeuil en Tengalice, un Feuillajou en Feuiloutan, ou un Boustiflor en Empiflor."
+  },
+  "moon-stone": {
+    "name_fr": "Pierre Lune",
+    "cost": null,
+    "category": "evolution",
+    "effect": "Fait évoluer un Mélofée en Mélodelfe, un Rondoudou en Grodoudou, un Munna en Mushana, un Nidorina en Nidoqueen, un Nidorino en Nidoking, ou un Skitty en Delcatty."
+  },
+  "rare-candy": {
+    "name_fr": "Super Bonbon",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Provoque une montée de niveau et augmente le bonheur."
+  },
+  "escape-rope": {
+    "name_fr": "Corde Sortie",
+    "cost": null,
+    "category": "spelunking",
+    "effect": "Transporte l'utilisateur à l'entrée extérieure d'une grotte."
+  },
+  "repel": {
+    "name_fr": "Repousse",
+    "cost": null,
+    "category": "spelunking",
+    "effect": "Pendant 100 pas, empêche les rencontres sauvages de niveau inférieur au Pokémon en tête de votre équipe."
+  },
+  "super-repel": {
+    "name_fr": "Super Repousse",
+    "cost": null,
+    "category": "spelunking",
+    "effect": "Pendant 200 pas, empêche les rencontres sauvages de niveau inférieur au Pokémon en tête de votre équipe."
+  },
+  "max-repel": {
+    "name_fr": "Repousse Max",
+    "cost": null,
+    "category": "spelunking",
+    "effect": "Pendant 250 pas, empêche les rencontres sauvages de niveau inférieur au Pokémon en tête de votre équipe."
+  },
+  "pp-up": {
+    "name_fr": "PP Plus",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Augmente les PP max d'une capacité de 20%."
+  },
+  "hp-up": {
+    "name_fr": "PV Plus",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Augmente l'effort en PV et le bonheur."
+  },
+  "protein": {
+    "name_fr": "Protéine",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Augmente l'effort en Attaque et le bonheur."
+  },
+  "iron": {
+    "name_fr": "Fer",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Augmente l'effort en Défense et le bonheur."
+  },
+  "carbos": {
+    "name_fr": "Carbone",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Augmente l'effort en Vitesse et le bonheur."
+  },
+  "calcium": {
+    "name_fr": "Calcium",
+    "cost": null,
+    "category": "vitamins",
+    "effect": "Augmente l'effort en Attaque Spéciale et le bonheur."
+  },
+  "dire-hit": {
+    "name_fr": "Muscle +",
+    "cost": null,
+    "category": "stat-boosts",
+    "effect": "Augmente les chances de coup critique en combat. Augmente le bonheur."
+  },
+  "guard-spec": {
+    "name_fr": "Garde-Stats",
+    "cost": null,
+    "category": "stat-boosts",
+    "effect": "Empêche les changements de stat en combat pendant cinq tours. Augmente le bonheur."
+  },
+  "x-attack": {
+    "name_fr": "Attaque +",
+    "cost": null,
+    "category": "stat-boosts",
+    "effect": "Augmente l'Attaque d'un niveau en combat. Augmente le bonheur."
+  },
+  "x-defense": {
+    "name_fr": "Défense +",
+    "cost": null,
+    "category": "stat-boosts",
+    "effect": "Augmente la Défense d'un niveau en combat. Augmente le bonheur."
+  },
+  "x-speed": {
+    "name_fr": "Vitesse +",
+    "cost": null,
+    "category": "stat-boosts",
+    "effect": "Augmente la Vitesse d'un niveau en combat. Augmente le bonheur."
+  },
+  "poke-doll": {
+    "name_fr": "Poké Poupée",
+    "cost": null,
+    "category": "spelunking",
+    "effect": "Met fin à un combat sauvage."
+  },
+  "bicycle": {
+    "name_fr": "Bicyclette",
+    "cost": null,
+    "category": "gameplay",
+    "effect": "À utiliser pour se déplacer rapidement."
+  },
+  "silph-scope": {
+    "name_fr": "Scope Sylphe",
+    "cost": null,
+    "category": "plot-advancement",
+    "effect": "Utilisé pour identifier les vraies formes des fantômes de la Tour Pokémon."
+  },
+  "poke-flute": {
+    "name_fr": "Poké Flûte",
+    "cost": null,
+    "category": "plot-advancement",
+    "effect": "À utiliser pour réveiller un Pokémon endormi, incluant Ronflex sur les routes."
+  },
+  "old-rod": {
+    "name_fr": "Canne",
+    "cost": null,
+    "category": "gameplay",
+    "effect": "Utilisé pour capturer des Pokémon dans les points d'eau."
+  },
+  "good-rod": {
+    "name_fr": "Super Canne",
+    "cost": null,
+    "category": "gameplay",
+    "effect": "Utilisé pour capturer des Pokémon dans les points d'eau."
+  },
+  "super-rod": {
+    "name_fr": "Méga Canne",
+    "cost": null,
+    "category": "gameplay",
+    "effect": "Utilisé pour capturer des Pokémon dans les points d'eau."
+  },
+  "helix-fossil": {
+    "name_fr": "Nautile",
+    "cost": null,
+    "category": "dex-completion",
+    "effect": "Peut être ressuscité en Amonita."
+  },
+  "dome-fossil": {
+    "name_fr": "Fossile Dôme",
+    "cost": null,
+    "category": "dex-completion",
+    "effect": "Peut être ressuscité en Kabuto."
+  },
+  "old-amber": {
+    "name_fr": "Vieil Ambre",
+    "cost": null,
+    "category": "dex-completion",
+    "effect": "Peut être ressuscité en Ptéra."
+  }
+}

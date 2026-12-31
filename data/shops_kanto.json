@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "currency": "₽",
+    "description": "Répartition logique des boutiques de Kanto (soins, Balls, exploration, boosts et CT) alignée sur la progression des badges."
+  },
+  "shops": {
+    "viridian_city": {
+      "name_fr": "Jadielle",
+      "badges_required": 0,
+      "items": [
+        "poke-ball",
+        "antidote",
+        "paralyze-heal",
+        "burn-heal"
+      ],
+      "machines": []
+    },
+    "pewter_city": {
+      "name_fr": "Argenta",
+      "badges_required": 0,
+      "items": [
+        "poke-ball",
+        "potion",
+        "escape-rope",
+        "antidote",
+        "burn-heal",
+        "awakening",
+        "paralyze-heal"
+      ],
+      "machines": []
+    },
+    "cerulean_city": {
+      "name_fr": "Azuria",
+      "badges_required": 1,
+      "items": [
+        "poke-ball",
+        "potion",
+        "repel",
+        "antidote",
+        "burn-heal",
+        "awakening",
+        "paralyze-heal"
+      ],
+      "machines": []
+    },
+    "vermilion_city": {
+      "name_fr": "Carmin sur Mer",
+      "badges_required": 2,
+      "items": [
+        "poke-ball",
+        "super-potion",
+        "ice-healer",
+        "awakening",
+        "paralyze-heal",
+        "repel"
+      ],
+      "machines": []
+    },
+    "lavender_town": {
+      "name_fr": "Lavanville",
+      "badges_required": 3,
+      "items": [
+        "great-ball",
+        "super-potion",
+        "revive",
+        "escape-rope",
+        "super-repel",
+        "antidote",
+        "burn-heal",
+        "ice-healer",
+        "paralyze-heal"
+      ],
+      "machines": []
+    },
+    "celadon_city_dept_store": {
+      "name_fr": "Céladopole (Centre Commercial)",
+      "badges_required": 3,
+      "floors": {
+        "2F_items": [
+          "great-ball",
+          "super-potion",
+          "revive",
+          "super-repel",
+          "antidote",
+          "burn-heal",
+          "ice-healer",
+          "awakening",
+          "paralyze-heal"
+        ],
+        "2F_machines": [
+          "CT32",
+          "CT33",
+          "CT02",
+          "CT07",
+          "CT37",
+          "CT01",
+          "CT05",
+          "CT09",
+          "CT17"
+        ],
+        "4F_gifts_and_stones": [
+          "poke-doll",
+          "fire-stone",
+          "thunder-stone",
+          "water-stone",
+          "leaf-stone"
+        ],
+        "5F_battle_boosts": [
+          "x-accuracy",
+          "guard-spec",
+          "dire-hit",
+          "x-attack",
+          "x-defense",
+          "x-speed",
+          "x-special"
+        ]
+      },
+      "note": "Hub central d'achat pour les pierres d'évolution, les objets de boost en combat et une première série de CT."
+    },
+    "saffron_city": {
+      "name_fr": "Safrania",
+      "badges_required": 4,
+      "items": [
+        "great-ball",
+        "hyper-potion",
+        "max-repel",
+        "escape-rope",
+        "full-heal",
+        "revive"
+      ],
+      "machines": []
+    },
+    "fuchsia_city": {
+      "name_fr": "Parmanie",
+      "badges_required": 4,
+      "items": [
+        "ultra-ball",
+        "great-ball",
+        "super-potion",
+        "revive",
+        "full-heal",
+        "super-repel"
+      ],
+      "machines": []
+    },
+    "cinnabar_island": {
+      "name_fr": "Cramois'Île",
+      "badges_required": 6,
+      "items": [
+        "ultra-ball",
+        "great-ball",
+        "hyper-potion",
+        "max-repel",
+        "escape-rope",
+        "full-heal",
+        "revive"
+      ],
+      "machines": []
+    },
+    "indigo_plateau": {
+      "name_fr": "Plateau Indigo (Ligue Pokémon)",
+      "badges_required": 8,
+      "items": [
+        "ultra-ball",
+        "full-restore",
+        "max-potion",
+        "full-heal",
+        "revive",
+        "max-repel",
+        "ether",
+        "elixir"
+      ],
+      "machines": []
+    }
+  }
+}

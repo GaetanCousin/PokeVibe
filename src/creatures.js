@@ -23,7 +23,9 @@ for (const c of DEX) {
 }
 // Attaques d'une créature rencontrée à ce niveau : les quatre dernières apprises
 const movesAt = (id, l) => dex(id).learn.filter(e => e[0] <= l).map(e => e[1]).slice(-4);
-const fullPP = c => { c.pp = c.mv.map(k => MOVES[k].u); delete c.left; }; // left : PP des attaques mises de côté
+// PP Plus : jusqu'à 3 par attaque, +20 % chacun. Le compte est dans c.plus
+const maxPP = (c, k) => MOVES[k].u + Math.floor(MOVES[k].u / 5) * (c.plus?.[k] || 0);
+const fullPP = c => { c.pp = c.mv.map(k => maxPP(c, k)); delete c.left; }; // left : PP des attaques mises de côté
 const dex = id => {
   const num = ALIAS[id] || Number(id) || 25;
   return DEX.find(c => c.id === num) || DEX[0];

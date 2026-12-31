@@ -12,7 +12,7 @@ async function safariOut(lines){const got=S.saf?.got||0;S.saf=null;travel({z:'pa
 async function safariStep(){if(!inPark()){if(S.saf)return await safariOut(['Tu quittes le Parc Safari.']),true;return false}
  S.saf??={b:SAFARI.balls,n:SAFARI.steps};if(--S.saf.n>0)return false;son('badge',880,.25);await safariOut(['Ding-dong ! « La visite est terminée. »']);return true}
 // Humeur : au-dessus de 0, il mange ; en dessous, il est énervé
-const fleeOdds=(id,mood)=>Math.min(.75,(.07+dex(id).s[3]/420)*(mood>0?.25:mood<0?1.25:1)),safariRate=(c,mood)=>{const r=WILD.parc.land.concat(WILD.parc.water).find(w=>w[0]===c.id)?.[3];return Math.min(.85,({common:.38,uncommon:.3,rare:.2,veryRare:.13}[r]||.25)*(mood>0?.8:mood<0?2.4:1))};
+const fleeOdds=(id,mood)=>Math.min(.75,(.07+dex(id).s[3]/420)*(mood>0?.25:mood<0?1.25:1)),safariRate=(c,mood)=>{const r=Object.values(WILD.parc).flat().find(w=>w[0]===c.id)?.[3];return Math.min(.85,({common:.38,uncommon:.3,rare:.2,veryRare:.13}[r]||.25)*(mood>0?.8:mood<0?2.4:1))};
 async function safariFight(c,opt){mode='battle';held=null;const n=dex(c.id).n;B={foe:side(c),me:side(S.team[0]),rest:[],fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:1,sky:{w:skyNow(),night:isNight()}};$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight','safari');B.duo={f:null,m:true,fx:0,mx:0,k:0};size();cards();skyChip();const come=slideIn(B.foe);await say(`Un ${n}${c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;

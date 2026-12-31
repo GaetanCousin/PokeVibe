@@ -33,7 +33,7 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
   if(B.me.c.hp>0)return false;await faint(B.me);await say(`${dex(B.me.c.id).n} n’en peut plus.`);
   if(S.nuz){B.me.c.dead=true;save();await say(`Règle Nuzlocke : ${dex(B.me.c.id).n} rejoint le Mémorial.`,1500)}
   if(S.team.some(c=>c.hp>0))await enter(await swap(0));else end='lose';return true};
- const moveOpts=(s=B.me)=>movesOf(s).map((k,i)=>{const m=MOVES[k],hits=m.c!=='x',e=hits&&!m.f&&m.fix===undefined?against(m,B.foe):hits&&!against(m,B.foe)?0:1,pp=ppOf(s)[i],shut=s.dis?.k===k;return{v:i,off:!pp||shut,cls:'mv move',tone:TYPES[m.t][1],h:`<b>${typeIcon(m.t)}<span>${m.n}</span></b><small>${typeTag(m.t)}<span class="pp${pp<=m.u/4?' few':''}">PP ${pp}/${m.u}</span></small><small class="more">${shut?'Bloquée':m.p?`${m.c==='p'?'Phys.':'Spé.'} ${m.p}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:cap1(moveFx(k)[0]||'')}${hits&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}});
+ const moveOpts=(s=B.me)=>movesOf(s).map((k,i)=>{const m=MOVES[k],hits=m.c!=='x',e=hits&&!m.f&&m.fix===undefined?against(m,B.foe):hits&&!against(m,B.foe)?0:1,pp=ppOf(s)[i],shut=s.dis?.k===k;return{v:i,off:!pp||shut,cls:'mv move',tone:TYPES[m.t][1],h:`<b>${typeIcon(m.t)}<span>${m.n}</span></b><small>${typeTag(m.t)}<span class="pp${pp<=m.u/4?' few':''}">PP ${pp}/${maxOf(s,i)}</span></small><small class="more">${shut?'Bloquée':m.p?`${m.c==='p'?'Phys.':'Spé.'} ${m.p}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:cap1(moveFx(k)[0]||'')}${hits&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}});
  let again=false; // le tour d'avant était une attaque : on rouvre directement les capacités (« Retour » ramène au menu)
  while(!end){
   $('bturn').textContent=B.turn=(B.turn||0)+1;B.me.fl=B.foe.fl=B.me.took=B.foe.took=0;const lock=forced(B.me);if(!lock)await say(`Que doit faire ${dex(B.me.c.id).n} ?`,0);
@@ -43,14 +43,10 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
   if(act==='lock')mv=lock;
   else if(act==='atk'){const ms=movesOf(B.me),pp=ppOf(B.me);
    if(ms.every((k,i)=>!pp[i]||B.me.dis?.k===k))mv=LUTTE;
-   else{const asked=fast??choose(moveOpts(),1);if(open)holdPanel(250);const i=await asked;if(i===null){again=false;B.turn--;continue}pp[i]--;mv=MOVES[ms[i]]}
+   else{const asked=fast??choose(moveOpts(),1);if(open)holdPanel(250);const i=await asked;if(i===null){again=false;B.turn--;continue}pp[i]--;if(B.me.mk&&!B.me.tf&&i!==B.me.mk.i)B.me.c.pp[i]=pp[i];mv=MOVES[ms[i]]}
   }else if(act==='bag'){
-   // les objets de base sont toujours affichés, les autres seulement si on en a
-   const row=(k,off,d)=>({v:k,off,cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),own=k=>S.bag[k]>0||k==='lanterne'||k==='baume';
-   const it=await choose([...(opt.name?[]:BALLS.filter(own)).map(k=>row(k,!S.bag[k]||opt.name||opt.locked,opt.locked?'Zone verrouillée':ITEM[k].ball>=100?'À coup sûr':ITEM[k].ball>1?`Capture ×${String(ITEM[k].ball).replace('.',',')}`:'Capture une créature')),...POTIONS.filter(own).map(k=>row(k,!S.bag[k]||B.me.c.hp>=maxHp(B.me.c),`Rend ${ITEM[k].heal} PV`)),row('soin',!S.bag.soin||!B.me.c.st,'Guérit un statut')],1);if(!it){B.turn--;continue}
-   S.bag[it]--;if(ITEM[it].heal){B.me.c.hp=Math.min(maxHp(B.me.c),B.me.c.hp+ITEM[it].heal);cards();lowHp();son('soin',700,.12);await playFx('rise','star','',B.me,B.me);await say(`${ITEM[it].n} : ${dex(B.me.c.id).n} récupère des PV.`)}
-   else if(it==='soin'){B.me.c.st=null;cards();lowHp();son('soin',700,.12);await playFx('rise','star','',B.me,B.me);await say(`${dex(B.me.c.id).n} est guéri.`)}
-   else if(await lantern(it)){end='catch';break}
+   const it=await choose(fightBag(opt),1);if(!it){B.turn--;continue}
+   const r=await useInFight(it);if(r===false){B.turn--;continue}if(r==='catch'||r==='run'){end=r;break}
   }else if(act==='team'){const c=await swap(1);if(!c){B.turn--;continue}await enter(c)}
   else{if(opt.name){await say('Pas question de fuir une épreuve !');B.turn--;continue}
    if(Math.random()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}

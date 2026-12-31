@@ -97,72 +97,37 @@ const buildingTile=b=>b.soin?'center':b.k==='house'&&TILE_MAP[b.v]?b.v:b.k;
 
 // Rareté : poids dans le tirage d'une zone, et nom affiché dans le carnet
 const RARITY={common:50,uncommon:30,rare:15,veryRare:5},RARITY_NAME={common:'Commune',uncommon:'Peu commune',rare:'Rare',veryRare:'Très rare'};
-/* Rencontres : [numéro, niveau min, niveau max, rareté]. land = herbes ou sol de grotte, water = pêche et surf */
-// Une lettre à la fin limite l'apparition : j jour, n nuit, p pluie ou orage, o orage, s neige, b brume
-const W=(min,max,s)=>s.trim().split(/\s+/).map(e=>{const[,r,id,when]=/^([curv])(\d+)([jnposb]?)$/.exec(e);return[+id,min,max,{c:'common',u:'uncommon',r:'rare',v:'veryRare'}[r],when]});
+/* Rencontres. La base vient de src/donnees.js, les ajouts du jeu (nuit, météo) de src/rencontres-perso.js : les deux sont réunis ici.
+   Une entrée : [numéro, niveau min, niveau max, rareté affichée, condition, poids en %]. land marche, water surf, old / good / super les trois cannes */
 const WHEN={j:'le jour',n:'la nuit',p:'sous la pluie',o:'pendant l’orage',s:'sous la neige',b:'dans la brume'};
 const comesOut=(w,night,sky)=>{const k=w[4];return!k||k==='n'&&night||k==='j'&&!night||k==='p'&&(sky==='pluie'||sky==='orage')||k==='o'&&sky==='orage'||k==='s'&&sky==='neige'||k==='b'&&sky==='brume'};
-// Formes de base uniquement : le reste s'obtient par évolution, don ou rencontre unique
-const WILD={
- r1:{land:W(2,5,'c16j c19 u21j u41n u52n')},
- r22:{land:W(3,6,'c29 c32 u21j r56 u96n')},
- r2:{land:W(4,6,'c16j c19 u10j u13j r39 u48n u43p')},
- foret:{land:W(4,7,'c10 c13 c43 u16j u46 r25 u48n u92n u69p r102b')},
- r3:{land:W(8,12,'c21j c27 u23 u56 r39 u41n r124s u104n')},
- mont1:{land:W(10,13,'c41 c74 u27 u46 r50 r35')},
- mont2:{land:W(12,15,'c41 c74 u46 u66 r50 r104 v95 v35')},
- r4:{land:W(13,16,'c23 c19 u27 u37 r63 u41n r124s u86s')},
- cap:{land:W(14,18,'c43 c69 u48 r63 r122 u92n u60p'),water:W(12,18,'c129 c60 u118 u98')},
- r25:{land:W(12,16,'c16j c43 c13 u69 u48 r63 u10j u41n')},
- r9:{land:W(15,19,'c21j c19 u23 u27 u41n r100 r56')},
- tunnel:{land:W(21,25,'c41 c74 u66 u104 u27 r95')},
- r11:{land:W(18,22,'c23 c21j u27 u96 u100 r39 u41n')},
- taupe:{land:W(18,24,'c50 u27 v104')},
- v3:{water:W(10,16,'c129 u60 u54 u118 v116')},
- r5:{land:W(17,21,'c52 c43 u69 u58 r63 u96n u60p')},
- r8:{land:W(23,27,'c96 c52 u104 u88 u109 r92 u92n r125o')},
- r10:{land:W(22,26,'c100 c81 u23 r125 u125o u92n')},
- centrale:{land:W(26,32,'c100 c81 u88 u109 r25 r125 v137')},
- v5:{water:W(16,22,'c129 c72 u90 u98 r86 u120n')},
- r7:{land:W(24,28,'c52 c58 u77 u102 r83 u48n u60p')},
- v6:{water:W(24,30,'c129 c60 u118')},
- r16:{land:W(27,32,'c84 c19 u21j r108 u92n u96n')},
- piste:{land:W(28,33,'c84 c21j u77 r29 r32 u109n u100o')},
- r6:{land:W(17,21,'c52 c16j u43 u69 u79 r96 u54p')},
- cote:{water:W(30,35,'c72 c90 u86 u98 u116 u120 r131p')},
- r13:{land:W(32,36,'c43 c69 u48 u84 r132 u16j u54p')},
- r14:{land:W(33,37,'c48 c43 u114 u84 r102 r123')},
- r15:{land:W(33,37,'c69 c48 u29 u32 r113 r132 u96n')},
- r18:{land:W(31,35,'c84 c19 u21j u77 r108 u109n')},
- ch19:{water:W(32,38,'c72 c129 u90 u98 u118 r60 v131')},
- v7:{water:W(32,37,'c129 c72 u118 u120n')},
- parc:{land:W(30,36,'c111 c102 u29 u32 u128 u114 u46 r113 r115 r123 r127 v133 u48n u60p r92b'),water:W(30,36,'c129 c54 r147')},
- chenal:{water:W(34,40,'c72 c98 u120 u116 u86 r90 v131 r147o')},
- grottes:{land:W(34,40,'c41 c54 u86 r92 r124 v138 v140')},
- ch21:{water:W(34,40,'c72 c90 u79 r60 r120 r131o')},
- volcan:{water:W(36,42,'c129 c72 u116')},
- ruine:{land:W(36,42,'c88 c109 u58 r37 r77 r126')},
- finale:{land:W(38,45,'c41 c74 u50 u66 u104 u27 r92 r95 r111 v142')}
-};
+const rarityOf=p=>p>=20?'common':p>=10?'uncommon':p>=4?'rare':'veryRare';
+const WILD={};
+for(const z in ENC_BASE){WILD[z]={};for(const t in ENC_BASE[z])WILD[z][t]=ENC_BASE[z][t].map(([id,lo,hi,p])=>[id,lo,hi,rarityOf(p),undefined,p])}
+// Un ajout prend les niveaux de sa zone. Dans l'eau, il va au surf s'il y en a, sinon à la Méga Canne
+for(const[z,m,id,when,p]of ENC_PERSO){const l=WILD[z]?.[m]||WILD[z]?.super;if(l&&!l.some(w=>w[0]===id))l.push([id,Math.min(...l.map(w=>w[1])),Math.max(...l.filter(w=>!w[4]).map(w=>w[2])),rarityOf(p),when,p])}
+const RODS=['old','good','super'],canFish=z=>RODS.some(t=>WILD[z]?.[t]);
 
 /* Arènes, dans l'ordre des badges */
 const GYMS=[
- {b:'Roche',  type:'Roche',  town:'v2',n:'Pierre',    c:'#8a7360',team:[[74,7],[95,9]],say:'La pierre ne plie pas. Et toi ?'},
- {b:'Cascade',type:'Eau',    town:'v3',n:'Ondine',    c:'#2f86b8',team:[[116,17],[120,18],[121,21]],say:'La marée monte toujours plus vite qu’on ne croit.'},
- {b:'Foudre', type:'Électrik',town:'v5',n:'Major Bob',    c:'#d9a520',team:[[100,27],[82,29],[26,32]],say:'Tu as passé la haie. Reste à passer le courant !'},
- {b:'Prisme', type:'Plante', town:'v6',n:'Erika',  c:'#4f9a4a',team:[[114,38],[70,39],[103,39],[45,42]],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},
- {b:'Âme',    type:'Poison', town:'v7',n:'Koga',      c:'#8a52a8',team:[[89,46],[49,47],[42,47],[110,50]],say:'Respire doucement. L’air d’ici est… particulier.'},
- {b:'Marais', type:'Psy',    town:'v4',n:'Morgane',  c:'#d0628f',team:[[122,50],[97,50],[80,51],[64,51],[65,54]],say:'Je savais que tu viendrais aujourd’hui.'},
- {b:'Volcan', type:'Feu',    town:'volcan',n:'Auguste',c:'#d2553a',team:[[38,53],[78,53],[59,56]],say:'Ici, même les murs transpirent. En piste !'},
- {b:'Terre',  type:'Sol',    town:'v1',n:'Giovanni',     c:'#a8763e',team:[[51,52],[53,53],[31,54],[34,55],[112,57]],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
+ {b:'Roche',  type:'Roche',  town:'v2',n:'Pierre',    c:'#8a7360',team:TEAMS['brock'],say:'La pierre ne plie pas. Et toi ?'},
+ {b:'Cascade',type:'Eau',    town:'v3',n:'Ondine',    c:'#2f86b8',team:TEAMS['misty'],say:'La marée monte toujours plus vite qu’on ne croit.'},
+ {b:'Foudre', type:'Électrik',town:'v5',n:'Major Bob',    c:'#d9a520',team:TEAMS['lt-surge'],say:'Tu as passé la haie. Reste à passer le courant !'},
+ {b:'Prisme', type:'Plante', town:'v6',n:'Erika',  c:'#4f9a4a',team:TEAMS['erika'],say:'Mon jardin a poussé tout autour de toi pendant que tu parlais.'},
+ {b:'Âme',    type:'Poison', town:'v7',n:'Koga',      c:'#8a52a8',team:TEAMS['koga'],say:'Respire doucement. L’air d’ici est… particulier.'},
+ {b:'Marais', type:'Psy',    town:'v4',n:'Morgane',  c:'#d0628f',team:TEAMS['sabrina'],say:'Je savais que tu viendrais aujourd’hui.'},
+ {b:'Volcan', type:'Feu',    town:'volcan',n:'Auguste',c:'#d2553a',team:TEAMS['blaine'],say:'Ici, même les murs transpirent. En piste !'},
+ {b:'Terre',  type:'Sol',    town:'v1',n:'Giovanni',     c:'#a8763e',team:TEAMS['giovanni'],say:'Tu as traversé toute la région. Voyons si tu tiens debout.'}
 ];
+// Équipe de Blue, selon le starter qu'il a pris
+const blueTeam=k=>BLUE[k][rivalPick(4)];
 /* Ligue : quatre maîtres puis la rivale, à battre d'affilée */
 const LIGUE=[
- {k:'petite',s:'rousse',  n:'Olga',type:'Glace',  team:[[87,52],[91,52],[124,53],[131,54]],say:'Le froid ne pardonne pas les gestes brusques.'},
- {k:'pecheur',s:'costaud',n:'Aldo', type:'Combat', team:[[95,53],[106,53],[107,53],[68,55]],say:'Pas de ruse ici. Seulement la force !'},
- {k:'mamie',s:'mamie',    n:'Agatha',type:'Spectre',team:[[94,53],[42,53],[93,54],[94,56]],say:'Tu entends ces murmures ? Ils parient contre toi.'},
- {k:'don',s:'elegant',    n:'Peter', type:'Dragon', team:[[130,53],[148,53],[142,53],[149,55]],say:'Peu de gens sont arrivés jusqu’aux dragons.'},
- {k:'timea',              n:'Blue',    type:'Rival', team:[[18,54],[65,54],[112,54],[130,55],[6,57]],say:'Salut ! J’ai battu le Conseil 4 avant toi. Le maître de la Ligue, le dresseur le plus fort du monde, c’est moi !'}
+ {k:'petite',s:'rousse',  n:'Olga',type:'Glace',  team:TEAMS.lorelei,say:'Le froid ne pardonne pas les gestes brusques.'},
+ {k:'pecheur',s:'costaud',n:'Aldo', type:'Combat', team:TEAMS.bruno,say:'Pas de ruse ici. Seulement la force !'},
+ {k:'mamie',s:'mamie',    n:'Agatha',type:'Spectre',team:TEAMS.agatha,say:'Tu entends ces murmures ? Ils parient contre toi.'},
+ {k:'don',s:'elegant',    n:'Peter', type:'Dragon', team:TEAMS.lance,say:'Peu de gens sont arrivés jusqu’aux dragons.'},
+ {k:'timea',              n:'Blue',    type:'Rival', get team(){return blueTeam('champion')},say:'Salut ! J’ai battu le Conseil 4 avant toi. Le maître de la Ligue, le dresseur le plus fort du monde, c’est moi !'}
 ];
 
 const GRASS=['#8dbb78','#7fae6e','#a1ca86'],DEEP=['#6da169','#5f945e','#82b57a'],ROCKY=['#b3a58c','#a19379','#c6b99f'],ASH=['#a99a94','#988883','#bcafa8'],GOLD=['#b9bb72','#a9ab62','#cbcd88'],CLAY=['#c4a274','#b39164','#d6b689'];
@@ -205,7 +170,7 @@ const ZONES={
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},
   build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
   npc:[npc('petite','dandy',9,13,3,'Fan','Cinq combats de suite, sans repasser au centre ! Fais le plein avant d’entrer.')]},
- ligue:{name:'Salle de la Ligue',kind:'hall',size:[13,36],col:'#5a48a8',entry:[6,34],exits:[5,6,7],links:{s:{z:'plateau',x:12,y:11}},npc:LIGUE.map((m,i)=>({...m,x:6,y:29-i*6,d:0,l4:i}))},
+ ligue:{name:'Salle de la Ligue',kind:'hall',size:[13,36],col:'#5a48a8',entry:[6,34],exits:[5,6,7],links:{s:{z:'plateau',x:12,y:11}},npc:LIGUE.map(({k,s,n,type,say},i)=>({k,s,n,type,say,x:6,y:29-i*6,d:0,l4:i}))},
  r2:{name:'Route 2',g:[4,5],kind:'route',size:[24,28],links:{s:'v1',n:'foret'},hub:[7,14],hg:[[12,4,8,5],[12,12,8,5],[12,20,8,4]],led:[[10,10,12],[10,18,12]],warps:[{x:18,y:4,z:'taupe',tx:5,ty:6,d:0,cave:1}],after(){rect(16,2,6,3,'r');rect(15,2,1,7,'y');rect(15,8,7,1,'y');rect(16,5,6,3,'g');P([18,5,1,4]);rect(18,9,1,1,'g')},thing:[shrub('haie2',18,8),sign(9,24,'ROUTE 2. Au nord, la Forêt de Jade.'),chest('w7',20,22,'baume',2)],npc:[npc('petite','assistant',9,12,2,'Assistant','',{act:'flash'})]},
  foret:{name:'Forêt de Jade',g:[4,4],kind:'route',pal:DEEP,size:[30,32],links:{s:'r2',n:'v2'},
   plan(){rect(0,0,30,32,'t');for(const a of[[4,25,22,4],[4,17,4,9],[4,16,22,4],[22,8,4,10],[4,7,22,4],[12,2,6,6]])rect(...a,'g');rect(12,17,6,2,'t');rect(10,26,3,2,'t');rect(18,8,3,2,'t');
@@ -257,7 +222,7 @@ const ZONES={
  tunnel:{name:'Grotte',kind:'cave',set:'Red',at:'r10',links:{},warps:[{x:5,y:5,z:'r10',tx:16,ty:5,d:0},{x:18,y:20,z:'r10',tx:11,ty:24,d:0}],thing:[chest('w43',19,9,'superp',3),chest('w44',4,20,'soin',3)]},
  centrale:{name:'Centrale',g:[17,3],kind:'cave',set:'Grey',entry:[12,24],links:{s:{z:'r10',x:17,y:13}},thing:[boss('oiseau145',17,10,145,50),chest('w18',5,6,'lanterne',6),chest('w19',5,20,'baume',5)]},
  cote:{name:'Route 12',g:[17,8],kind:'sea',size:[26,40],links:{n:'lav',w:'r11',s:'r13'},ex:{w:14},// des récifs (REEF_Y, dans world.js) ferment la mer autour du dormeur
-  plan(){rect(8,9,10,5,'s');rect(9,10,8,3,'g');rect(8,25,10,5,'s');rect(9,26,8,3,'g');road([[12,0],[12,38]],'d');road([[12,14],[0,14]],'d')},
+  plan(){rect(8,9,10,5,'s');rect(9,10,8,3,'g');rect(8,25,10,5,'s');rect(9,26,8,3,'g');rect(9,10,3,2,'h');rect(14,10,3,3,'h');rect(9,26,3,3,'h');rect(14,26,3,3,'h');road([[12,0],[12,38]],'d');road([[12,14],[0,14]],'d')},
   npc:[npc('pecheur','pecheur',16,11,3,'Pêcheur','Cette grosse bête dort sur le ponton depuis des jours. M. Fuji, à Lavanville, aurait une flûte qui réveille tout le monde.')],
   thing:[boss('dormeur1',12,20,143,30,{sleep:1}),sign(10,12,'ROUTE 12. Au nord, Lavanville. À l’ouest, la Route 11. Au sud, la Route 13.'),chest('w20',16,28,'baume',6)]},
  r13:{name:'Route 13',g:[17,10],kind:'route',size:[26,18],links:{n:'cote',s:'r14'},ex:{s:4},hub:[14,9],hg:[[3,3,7,4],[16,4,7,4],[13,12,9,3]],led:[[8,11,12]],thing:[sign(9,7,'ROUTE 13. Au nord, la Route 12. Au sud, la Route 14.'),chest('w46',22,14,'hyperp',1)]},
@@ -302,7 +267,7 @@ const ZONES={
   npc:[npc('pecheur','forgeron',10,14,0,'Habitant','Le sol est tiède toute l’année. Le manoir à l’ouest a brûlé, et il y a encore du monde dedans.')]},
  ruine:{name:'Manoir Pokémon',kind:'cave',set:'Red',entry:[12,24],links:{s:{z:'volcan',x:8,y:11}},thing:[sign(9,7,'Journal, 5 juillet. « Au fond de la jungle, en Guyane, nous avons découvert un Pokémon inconnu. »'),sign(17,10,'Journal, 6 février. « Mew a donné naissance à un petit. Nous l’avons baptisé Mewtwo. »'),sign(6,19,'Journal, 1er septembre. « Mewtwo est trop puissant. Nous avons échoué… Personne n’a pu l’arrêter. »'),chest('w29',5,6,'baume',8),chest('w30',19,20,'lanterne',8)]},
  ch21:{name:'Chenal 21',g:[4,13],kind:'sea',size:[24,24],links:{n:'village',s:'volcan'},
-  plan(){rect(4,8,5,5,'s');rect(15,12,6,5,'s');rect(16,13,4,3,'g')},thing:[chest('w31',6,10,'baume',6),sign(17,14,'CHENAL 21. Au nord, Bourg Palette. Au sud, Cramois’Île.')]}
+  plan(){rect(4,8,5,5,'s');rect(15,12,6,5,'s');rect(16,13,4,3,'h')},thing:[chest('w31',6,10,'baume',6),sign(17,14,'CHENAL 21. Au nord, Bourg Palette. Au sud, Cramois’Île.')]}
 };
 const OPP={n:'s',s:'n',e:'w',w:'e'},SIDE={n:'Au nord',s:'Au sud',e:'À l’est',w:'À l’ouest'};
 GYMS.forEach((g,i)=>{const v=ZONES[g.town],b=v.build.find(b=>b.to==='arene'+(i+1)),[x,y]=b.door;
@@ -324,7 +289,7 @@ const HOME=[
 const ROOM={
  center:()=>({title:'Centre de soins',floor:'floorCenter',wall:'wallCenter',win:[['window',1],['window',3],['window',5]],npc:[{k:'soin',x:5,y:2,d:0,n:'Soigneuse'},{k:'petite',s:'visiteuse',x:8,y:5,d:2,n:'Visiteuse',t:'La soigneuse remet toute l’équipe sur pied, même les créatures laissées au laboratoire.'}],
   thing:[...counter(4,3,'',{over:1}),deco('drawers',3,2,'Des dossiers de soins, classés par espèce.'),deco('screenPC',7,2,'L’écran affiche des courbes de santé.'),deco('bouquet',1,2),deco('machine',8,2,'La machine de soin ronronne doucement.',{w:2}),deco('vase',1,7),deco('bouquet',9,7)]}),
- shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Il remplit ses rayons à mesure que tu gagnes des badges. Reviens de temps en temps.'}],
+ shop:()=>({title:'Boutique',floor:'floorShop',wall:'wallShop',npc:[{k:'vendeur',x:2,y:2,d:0,n:'Vendeur',shop:1},{k:'pecheur',s:'client',x:5,y:5,d:3,n:'Client',t:'Chaque ville a son propre stock, et de nouveaux articles arrivent avec tes badges. Tu peux aussi y vendre tes objets.'}],
   thing:[...counter(1,3,'',{over:1}),deco('drawers',4,2,'Le stock de potions.'),...[7,8,9].map(x=>deco('crate',x,2,'Des caisses de Poké Balls.')),...[7,8,9].map(x=>deco('crate',x,5,'Des provisions pour la route.')),deco('vase',1,7),deco('screenMap',6,2,'Une carte de la région.')]}),
  musee:()=>({title:'Musée',floor:'floorLab',wall:'wallLab',win:[['porthole',3],['porthole',5]],npc:[{k:'assistant',x:8,y:4,d:0,n:'Conservatrice',s:'visiteuse',act:'ambre'},{k:'petite',s:'client',x:4,y:6,d:1,n:'Visiteur',t:'Ces pierres étaient vivantes, il y a très longtemps. Ça donne le tournis.'}],
   thing:[deco('rockRed',2,3,'Une coquille en spirale, prise dans la pierre.'),deco('rockGrey',4,3,'Une empreinte de carapace. Très ancienne.'),deco('rockCliff',6,3,'Un éclat de roche tombé du ciel, dit l’étiquette.'),deco('machine',8,2,'Un appareil qui date les fossiles.',{w:2}),deco('vase',1,7),deco('vase',9,7)]}),
@@ -398,29 +363,29 @@ function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);i
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
  const t=ZONES[l],o=OPP[d],[w,h]=dims(t),v=d==='n'||d==='s',g=t.ex?.[o]??((v?w:h)>>1)-1,p=g+Math.max(0,Math.min(1,(v?x:y)-gate(d)));
  return{z:l,x:v?p:d==='e'?0:w-1,y:v?(d==='n'?h-1:0):p,d:{s:0,n:1,w:2,e:3}[d]}}
-const weigh=l=>l.reduce((a,w)=>a+RARITY[w[3]],0);
+const weightOf=w=>w[5]??RARITY[w[3]],weigh=l=>l.reduce((a,w)=>a+weightOf(w),0);
 // Toutes les zones où une espèce apparaît, avec sa vraie probabilité par rencontre
-const TERRAIN={land:z=>({cave:'Grotte',sea:'Hautes herbes'})[z.kind]||'Hautes herbes',water:()=>'Pêche ou surf'};
-const habitats=id=>Object.entries(wildTable()).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({when:WHEN[w[4]],zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*RARITY[w[3]]/weigh(l.filter(q=>comesOut(q,w[4]==='n',{p:'pluie',o:'orage',s:'neige',b:'brume'}[w[4]]||'clair')))}))));
+const TERRAIN={land:z=>({cave:'Grotte',room:'Étages'})[z.kind]||'Hautes herbes',water:()=>'Surf',old:()=>'Canne',good:()=>'Super Canne',super:()=>'Méga Canne'};
+const habitats=id=>Object.entries(wildTable()).flatMap(([z,ts])=>Object.entries(ts).flatMap(([t,l])=>l.filter(w=>w[0]===id).map(w=>({when:WHEN[w[4]],zone:ZONES[z].name,where:TERRAIN[t](ZONES[z]),min:w[1],max:w[2],rarity:w[3],pct:100*weightOf(w)/weigh(l.filter(q=>comesOut(q,w[4]==='n',{p:'pluie',o:'orage',s:'neige',b:'brume'}[w[4]]||'clair')))}))));
 /* Mode Aléatoire : toutes les espèces partout, mais aux niveaux prévus */
 const anyId=(r=Math.random)=>1+(r()*DEX.length|0);
 // Hasard à graine : dans une même partie, un dresseur garde la même équipe d'un essai à l'autre
 const seeded=key=>{let h=S.seed|0;for(const c of key)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 // Équipe d'un dresseur : [[numéro, niveau]…]. Au-dessus du niveau 30, 9 fois sur 10 l'espèce est à son dernier stade
-const trainerTeam=(key,team)=>{const r=seeded(key);return team.map(([id,l])=>{if(/^(timea|riv|ligue4)/.test(key))id=rivalPick(id);if(S.rand){id=anyId(r);if(l>30&&r()<.9)for(let e;e=EVO[id];)id=e[r()*e.length|0].to}
- const c=make(id,l);c.evs=STATS.map(()=>Math.max(0,Math.min(126,(l-25)*2.5|0)));c.hp=maxHp(c);return c})}; // passé le niveau 25, les créatures des dresseurs sont entraînées aussi, sinon les EV du joueur rendraient la fin trop facile
-// Variante « par zone » (S.rand==='zones') : chaque zone tire sa liste au début de la partie et la garde. Les 151 espèces sont toutes quelque part, une centaine dans deux zones.
+const trainerTeam=(key,team)=>{const r=seeded(key);return team.map(([id,l,ms])=>{if(/^(timea|riv|ligue4)/.test(key))id=rivalPick(id);if(S.rand){id=anyId(r);if(l>30&&r()<.9)for(let e;e=EVO[id];)id=e[r()*e.length|0].to}
+ const c=make(id,l);if(ms&&!S.rand){c.mv=ms.filter(k=>MOVES[k]);fullPP(c)}c.evs=STATS.map(()=>Math.max(0,Math.min(126,(l-25)*2.5|0)));c.hp=maxHp(c);return c})}; // passé le niveau 25, les créatures des dresseurs sont entraînées aussi, sinon les EV du joueur rendraient la fin trop facile
+// Variante « par zone » (S.rand==='zones') : chaque zone tire sa liste au début de la partie et la garde. Les 151 espèces sont toutes quelque part, la plupart dans deux zones ou plus.
 // Dans une liste, les formes de base sont les plus courantes, puis les évoluées, puis les créatures uniques. Ni l'heure ni la météo ne comptent
-const POOL={land:['common','common','common','uncommon','uncommon','uncommon','rare','rare','veryRare','veryRare'],water:['common','common','uncommon','rare','veryRare']};
+const POOL={land:['common','common','common','uncommon','uncommon','uncommon','rare','rare','veryRare','veryRare'],water:['common','uncommon','rare'],old:['common'],good:['common','uncommon'],super:['common','common','uncommon','rare']};
 let pools=null;function zonePools(){if(pools?.seed===S.seed)return pools.t;const r=seeded('zones'),mix=l=>{for(let i=l.length;i>1;){const j=r()*i--|0;[l[i],l[j]]=[l[j],l[i]]}return l},all=()=>mix(DEX.map(c=>c.id)),t={},G=[];
- for(const z in WILD)for(const k in WILD[z])G.push({z,k,ids:[],lo:WILD[z][k][0][1],hi:WILD[z][k][0][2]});
+ for(const z in WILD)for(const k in WILD[z])G.push({z,k,ids:[],lo:Math.min(...WILD[z][k].map(w=>w[1])),hi:Math.max(...WILD[z][k].map(w=>w[2]))});
  let deck=all();for(const g of mix(G.flatMap(g=>POOL[g.k].map(()=>g)))){if(!deck.length)deck=all();let i=deck.findIndex(id=>!g.ids.includes(id));if(i<0){deck=all();i=deck.findIndex(id=>!g.ids.includes(id))}g.ids.push(deck.splice(i,1)[0])}
  const rank=id=>id>=144&&id<=146||id>=150?2:EVO_FROM[id]?1:0;
  for(const g of G)(t[g.z]??={})[g.k]=g.ids.sort((a,b)=>rank(a)-rank(b)).map((id,i)=>[id,g.lo,g.hi,POOL[g.k][i]]);
  pools={seed:S.seed,t};return t}
 const wildTable=()=>S.rand==='zones'?zonePools():WILD;
 const RANDOM_TEXT='Apparition aléatoire (toutes zones)';
-function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=RARITY[w[3]])<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
+function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=weightOf(w))<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
 // Couleurs et sols d'une zone, calculés une fois par dessin
 const lookOf=z=>{const[G,G1,G2]=z.pal||GRASS,cave=z.kind==='cave',room=z.kind==='room',hall=z.kind==='hall',gym=z.kind==='gym'||room||hall,inside=cave||gym,base=floorTile(z);

@@ -1,0 +1,1222 @@
+{
+ "brock": {
+  "name_fr": "Pierre",
+  "badge": "Badge Roche",
+  "reward": 1386,
+  "team": [
+   {
+    "pokemon_id": 74,
+    "level": 12,
+    "moves": [
+     "tackle",
+     "defense-curl"
+    ]
+   },
+   {
+    "pokemon_id": 95,
+    "level": 14,
+    "moves": [
+     "tackle",
+     "screech",
+     "bide"
+    ]
+   }
+  ],
+  "machine": "CT34",
+  "role": "champion"
+ },
+ "misty": {
+  "name_fr": "Ondine",
+  "badge": "Badge Cascade",
+  "reward": 2079,
+  "team": [
+   {
+    "pokemon_id": 120,
+    "level": 18,
+    "moves": [
+     "tackle",
+     "water-gun"
+    ]
+   },
+   {
+    "pokemon_id": 121,
+    "level": 21,
+    "moves": [
+     "tackle",
+     "water-gun",
+     "bubble-beam"
+    ]
+   }
+  ],
+  "machine": "CT11",
+  "role": "champion"
+ },
+ "lt-surge": {
+  "name_fr": "Major Bob",
+  "badge": "Badge Foudre",
+  "reward": 2376,
+  "team": [
+   {
+    "pokemon_id": 100,
+    "level": 21,
+    "moves": [
+     "tackle",
+     "screech",
+     "sonic-boom"
+    ]
+   },
+   {
+    "pokemon_id": 25,
+    "level": 18,
+    "moves": [
+     "thunder-shock",
+     "growl",
+     "thunder-wave",
+     "quick-attack"
+    ]
+   },
+   {
+    "pokemon_id": 26,
+    "level": 24,
+    "moves": [
+     "thunder-shock",
+     "growl",
+     "thunderbolt"
+    ]
+   }
+  ],
+  "machine": "CT24",
+  "role": "champion"
+ },
+ "erika": {
+  "name_fr": "Erika",
+  "badge": "Badge Prisme",
+  "reward": 2871,
+  "team": [
+   {
+    "pokemon_id": 71,
+    "level": 29,
+    "moves": [
+     "razor-leaf",
+     "wrap",
+     "poison-powder",
+     "sleep-powder"
+    ]
+   },
+   {
+    "pokemon_id": 114,
+    "level": 24,
+    "moves": [
+     "constrict",
+     "bind"
+    ]
+   },
+   {
+    "pokemon_id": 45,
+    "level": 29,
+    "moves": [
+     "petal-dance",
+     "poison-powder",
+     "mega-drain",
+     "sleep-powder"
+    ]
+   }
+  ],
+  "machine": "CT21",
+  "role": "champion"
+ },
+ "koga": {
+  "name_fr": "Koga",
+  "badge": "Badge Âme",
+  "reward": 4257,
+  "team": [
+   {
+    "pokemon_id": 109,
+    "level": 37,
+    "moves": [
+     "tackle",
+     "smog",
+     "sludge",
+     "smokescreen"
+    ]
+   },
+   {
+    "pokemon_id": 89,
+    "level": 39,
+    "moves": [
+     "disable",
+     "poison-gas",
+     "minimize",
+     "sludge"
+    ]
+   },
+   {
+    "pokemon_id": 109,
+    "level": 37,
+    "moves": [
+     "tackle",
+     "smog",
+     "sludge",
+     "smokescreen"
+    ]
+   },
+   {
+    "pokemon_id": 110,
+    "level": 43,
+    "moves": [
+     "smog",
+     "sludge",
+     "toxic",
+     "self-destruct"
+    ]
+   }
+  ],
+  "machine": "CT06",
+  "role": "champion"
+ },
+ "sabrina": {
+  "name_fr": "Morgane",
+  "badge": "Badge Marais",
+  "reward": 4257,
+  "team": [
+   {
+    "pokemon_id": 64,
+    "level": 38,
+    "moves": [
+     "disable",
+     "psybeam",
+     "recover",
+     "psychic"
+    ]
+   },
+   {
+    "pokemon_id": 122,
+    "level": 37,
+    "moves": [
+     "confusion",
+     "barrier",
+     "light-screen",
+     "double-slap"
+    ]
+   },
+   {
+    "pokemon_id": 49,
+    "level": 38,
+    "moves": [
+     "poison-powder",
+     "leech-life",
+     "stun-spore",
+     "psybeam"
+    ]
+   },
+   {
+    "pokemon_id": 65,
+    "level": 43,
+    "moves": [
+     "psybeam",
+     "recover",
+     "psywave",
+     "reflect"
+    ]
+   }
+  ],
+  "machine": "CT46",
+  "role": "champion"
+ },
+ "blaine": {
+  "name_fr": "Auguste",
+  "badge": "Badge Volcan",
+  "reward": 4653,
+  "team": [
+   {
+    "pokemon_id": 58,
+    "level": 42,
+    "moves": [
+     "ember",
+     "leer",
+     "take-down",
+     "agility"
+    ]
+   },
+   {
+    "pokemon_id": 77,
+    "level": 40,
+    "moves": [
+     "tail-whip",
+     "stomp",
+     "growl",
+     "fire-spin"
+    ]
+   },
+   {
+    "pokemon_id": 78,
+    "level": 42,
+    "moves": [
+     "tail-whip",
+     "stomp",
+     "growl",
+     "fire-spin"
+    ]
+   },
+   {
+    "pokemon_id": 59,
+    "level": 47,
+    "moves": [
+     "roar",
+     "ember",
+     "fire-blast",
+     "take-down"
+    ]
+   }
+  ],
+  "machine": "CT38",
+  "role": "champion"
+ },
+ "giovanni": {
+  "name_fr": "Giovanni",
+  "badge": "Badge Terre",
+  "reward": 4950,
+  "team": [
+   {
+    "pokemon_id": 111,
+    "level": 45,
+    "moves": [
+     "stomp",
+     "tail-whip",
+     "fury-attack",
+     "horn-drill"
+    ]
+   },
+   {
+    "pokemon_id": 51,
+    "level": 42,
+    "moves": [
+     "growl",
+     "dig",
+     "sand-attack",
+     "slash"
+    ]
+   },
+   {
+    "pokemon_id": 31,
+    "level": 44,
+    "moves": [
+     "scratch",
+     "tail-whip",
+     "body-slam",
+     "poison-sting"
+    ]
+   },
+   {
+    "pokemon_id": 34,
+    "level": 45,
+    "moves": [
+     "tackle",
+     "horn-attack",
+     "poison-sting",
+     "thrash"
+    ]
+   },
+   {
+    "pokemon_id": 112,
+    "level": 50,
+    "moves": [
+     "stomp",
+     "tail-whip",
+     "fissure",
+     "horn-drill"
+    ]
+   }
+  ],
+  "machine": "CT27",
+  "role": "champion"
+ },
+ "lorelei": {
+  "name_fr": "Olga",
+  "badge": null,
+  "reward": 5544,
+  "team": [
+   {
+    "pokemon_id": 87,
+    "level": 54,
+    "moves": [
+     "growl",
+     "aurora-beam",
+     "rest",
+     "take-down"
+    ]
+   },
+   {
+    "pokemon_id": 91,
+    "level": 53,
+    "moves": [
+     "supersonic",
+     "clamp",
+     "aurora-beam",
+     "spike-cannon"
+    ]
+   },
+   {
+    "pokemon_id": 80,
+    "level": 54,
+    "moves": [
+     "growl",
+     "water-gun",
+     "withdraw",
+     "amnesia"
+    ]
+   },
+   {
+    "pokemon_id": 124,
+    "level": 56,
+    "moves": [
+     "double-slap",
+     "ice-punch",
+     "body-slam",
+     "thrash"
+    ]
+   },
+   {
+    "pokemon_id": 131,
+    "level": 56,
+    "moves": [
+     "body-slam",
+     "confuse-ray",
+     "blizzard",
+     "hydro-pump"
+    ]
+   }
+  ],
+  "role": "conseil-4"
+ },
+ "bruno": {
+  "name_fr": "Aldo",
+  "badge": null,
+  "reward": 5742,
+  "team": [
+   {
+    "pokemon_id": 95,
+    "level": 53,
+    "moves": [
+     "rock-throw",
+     "rage",
+     "slam",
+     "harden"
+    ]
+   },
+   {
+    "pokemon_id": 107,
+    "level": 55,
+    "moves": [
+     "ice-punch",
+     "thunder-punch",
+     "mega-punch",
+     "counter"
+    ]
+   },
+   {
+    "pokemon_id": 106,
+    "level": 55,
+    "moves": [
+     "jump-kick",
+     "focus-energy",
+     "high-jump-kick",
+     "mega-kick"
+    ]
+   },
+   {
+    "pokemon_id": 95,
+    "level": 56,
+    "moves": [
+     "rock-throw",
+     "rage",
+     "slam",
+     "harden"
+    ]
+   },
+   {
+    "pokemon_id": 68,
+    "level": 58,
+    "moves": [
+     "leer",
+     "focus-energy",
+     "fissure",
+     "submission"
+    ]
+   }
+  ],
+  "role": "conseil-4"
+ },
+ "agatha": {
+  "name_fr": "Agatha",
+  "badge": null,
+  "reward": 5940,
+  "team": [
+   {
+    "pokemon_id": 94,
+    "level": 56,
+    "moves": [
+     "confuse-ray",
+     "night-shade",
+     "hypnosis",
+     "dream-eater"
+    ]
+   },
+   {
+    "pokemon_id": 42,
+    "level": 56,
+    "moves": [
+     "supersonic",
+     "confuse-ray",
+     "wing-attack",
+     "haze"
+    ]
+   },
+   {
+    "pokemon_id": 93,
+    "level": 55,
+    "moves": [
+     "confuse-ray",
+     "night-shade",
+     "hypnosis",
+     "dream-eater"
+    ]
+   },
+   {
+    "pokemon_id": 24,
+    "level": 58,
+    "moves": [
+     "bite",
+     "glare",
+     "screech",
+     "acid"
+    ]
+   },
+   {
+    "pokemon_id": 94,
+    "level": 60,
+    "moves": [
+     "confuse-ray",
+     "night-shade",
+     "toxic",
+     "dream-eater"
+    ]
+   }
+  ],
+  "role": "conseil-4"
+ },
+ "lance": {
+  "name_fr": "Peter",
+  "badge": null,
+  "reward": 6138,
+  "team": [
+   {
+    "pokemon_id": 130,
+    "level": 58,
+    "moves": [
+     "dragon-rage",
+     "leer",
+     "hydro-pump",
+     "hyper-beam"
+    ]
+   },
+   {
+    "pokemon_id": 148,
+    "level": 56,
+    "moves": [
+     "agility",
+     "slam",
+     "dragon-rage",
+     "hyper-beam"
+    ]
+   },
+   {
+    "pokemon_id": 148,
+    "level": 56,
+    "moves": [
+     "agility",
+     "slam",
+     "dragon-rage",
+     "hyper-beam"
+    ]
+   },
+   {
+    "pokemon_id": 142,
+    "level": 60,
+    "moves": [
+     "supersonic",
+     "bite",
+     "take-down",
+     "hyper-beam"
+    ]
+   },
+   {
+    "pokemon_id": 149,
+    "level": 62,
+    "moves": [
+     "agility",
+     "slam",
+     "barrier",
+     "hyper-beam"
+    ]
+   }
+  ],
+  "role": "conseil-4"
+ },
+ "blue": {
+  "name_fr": "Blue",
+  "badge": null,
+  "reward": 6435,
+  "role": "rival-maitre",
+  "note": "Variantes selon le starter de Blue. moves = null : attaques non vérifiées, à tirer des quatre dernières apprises.",
+  "battles": {
+   "pallet-town": {
+    "charmander": [
+     {
+      "pokemon_id": 4,
+      "level": 5,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 7,
+      "level": 5,
+      "moves": null
+     }
+    ],
+    "bulbasaur": [
+     {
+      "pokemon_id": 1,
+      "level": 5,
+      "moves": null
+     }
+    ]
+   },
+   "route-22-1": {
+    "charmander": [
+     {
+      "pokemon_id": 16,
+      "level": 9,
+      "moves": null
+     },
+     {
+      "pokemon_id": 4,
+      "level": 8,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 16,
+      "level": 9,
+      "moves": null
+     },
+     {
+      "pokemon_id": 7,
+      "level": 8,
+      "moves": null
+     }
+    ],
+    "bulbasaur": [
+     {
+      "pokemon_id": 16,
+      "level": 9,
+      "moves": null
+     },
+     {
+      "pokemon_id": 1,
+      "level": 8,
+      "moves": null
+     }
+    ]
+   },
+   "cerulean-city": {
+    "charmander": [
+     {
+      "pokemon_id": 17,
+      "level": 18,
+      "moves": null
+     },
+     {
+      "pokemon_id": 19,
+      "level": 15,
+      "moves": null
+     },
+     {
+      "pokemon_id": 63,
+      "level": 15,
+      "moves": null
+     },
+     {
+      "pokemon_id": 4,
+      "level": 17,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 17,
+      "level": 18,
+      "moves": null
+     },
+     {
+      "pokemon_id": 19,
+      "level": 15,
+      "moves": null
+     },
+     {
+      "pokemon_id": 63,
+      "level": 15,
+      "moves": null
+     },
+     {
+      "pokemon_id": 7,
+      "level": 17,
+      "moves": null
+     }
+    ],
+    "bulbasaur": [
+     {
+      "pokemon_id": 17,
+      "level": 18,
+      "moves": null
+     },
+     {
+      "pokemon_id": 19,
+      "level": 15,
+      "moves": null
+     },
+     {
+      "pokemon_id": 63,
+      "level": 15,
+      "moves": null
+     },
+     {
+      "pokemon_id": 1,
+      "level": 17,
+      "moves": null
+     }
+    ]
+   },
+   "ss-anne": {
+    "charmander": [
+     {
+      "pokemon_id": 17,
+      "level": 19,
+      "moves": null
+     },
+     {
+      "pokemon_id": 20,
+      "level": 16,
+      "moves": null
+     },
+     {
+      "pokemon_id": 64,
+      "level": 18,
+      "moves": null
+     },
+     {
+      "pokemon_id": 5,
+      "level": 20,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 17,
+      "level": 19,
+      "moves": null
+     },
+     {
+      "pokemon_id": 20,
+      "level": 16,
+      "moves": null
+     },
+     {
+      "pokemon_id": 64,
+      "level": 18,
+      "moves": null
+     },
+     {
+      "pokemon_id": 8,
+      "level": 20,
+      "moves": null
+     }
+    ],
+    "bulbasaur": [
+     {
+      "pokemon_id": 17,
+      "level": 19,
+      "moves": null
+     },
+     {
+      "pokemon_id": 20,
+      "level": 16,
+      "moves": null
+     },
+     {
+      "pokemon_id": 64,
+      "level": 18,
+      "moves": null
+     },
+     {
+      "pokemon_id": 2,
+      "level": 20,
+      "moves": null
+     }
+    ]
+   },
+   "pokemon-tower": {
+    "bulbasaur": [
+     {
+      "pokemon_id": 17,
+      "level": 25,
+      "moves": null
+     },
+     {
+      "pokemon_id": 64,
+      "level": 20,
+      "moves": null
+     },
+     {
+      "pokemon_id": 58,
+      "level": 23,
+      "moves": null
+     },
+     {
+      "pokemon_id": 130,
+      "level": 22,
+      "moves": null
+     },
+     {
+      "pokemon_id": 2,
+      "level": 25,
+      "moves": null
+     }
+    ],
+    "charmander": [
+     {
+      "pokemon_id": 17,
+      "level": 25,
+      "moves": null
+     },
+     {
+      "pokemon_id": 64,
+      "level": 20,
+      "moves": null
+     },
+     {
+      "pokemon_id": 102,
+      "level": 23,
+      "moves": null
+     },
+     {
+      "pokemon_id": 130,
+      "level": 22,
+      "moves": null
+     },
+     {
+      "pokemon_id": 5,
+      "level": 25,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 17,
+      "level": 25,
+      "moves": null
+     },
+     {
+      "pokemon_id": 64,
+      "level": 20,
+      "moves": null
+     },
+     {
+      "pokemon_id": 102,
+      "level": 23,
+      "moves": null
+     },
+     {
+      "pokemon_id": 58,
+      "level": 22,
+      "moves": null
+     },
+     {
+      "pokemon_id": 8,
+      "level": 25,
+      "moves": null
+     }
+    ]
+   },
+   "silph-co": {
+    "bulbasaur": [
+     {
+      "pokemon_id": 18,
+      "level": 37,
+      "moves": null
+     },
+     {
+      "pokemon_id": 65,
+      "level": 35,
+      "moves": null
+     },
+     {
+      "pokemon_id": 130,
+      "level": 38,
+      "moves": null
+     },
+     {
+      "pokemon_id": 58,
+      "level": 35,
+      "moves": null
+     },
+     {
+      "pokemon_id": 3,
+      "level": 40,
+      "moves": null
+     }
+    ],
+    "charmander": [
+     {
+      "pokemon_id": 18,
+      "level": 37,
+      "moves": null
+     },
+     {
+      "pokemon_id": 65,
+      "level": 35,
+      "moves": null
+     },
+     {
+      "pokemon_id": 102,
+      "level": 38,
+      "moves": null
+     },
+     {
+      "pokemon_id": 130,
+      "level": 35,
+      "moves": null
+     },
+     {
+      "pokemon_id": 6,
+      "level": 40,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 18,
+      "level": 37,
+      "moves": null
+     },
+     {
+      "pokemon_id": 65,
+      "level": 35,
+      "moves": null
+     },
+     {
+      "pokemon_id": 58,
+      "level": 38,
+      "moves": null
+     },
+     {
+      "pokemon_id": 102,
+      "level": 35,
+      "moves": null
+     },
+     {
+      "pokemon_id": 9,
+      "level": 40,
+      "moves": null
+     }
+    ]
+   },
+   "route-22-2": {
+    "bulbasaur": [
+     {
+      "pokemon_id": 18,
+      "level": 47,
+      "moves": null
+     },
+     {
+      "pokemon_id": 65,
+      "level": 50,
+      "moves": null
+     },
+     {
+      "pokemon_id": 111,
+      "level": 45,
+      "moves": null
+     },
+     {
+      "pokemon_id": 58,
+      "level": 45,
+      "moves": null
+     },
+     {
+      "pokemon_id": 130,
+      "level": 47,
+      "moves": null
+     },
+     {
+      "pokemon_id": 3,
+      "level": 53,
+      "moves": null
+     }
+    ],
+    "charmander": [
+     {
+      "pokemon_id": 18,
+      "level": 47,
+      "moves": null
+     },
+     {
+      "pokemon_id": 65,
+      "level": 50,
+      "moves": null
+     },
+     {
+      "pokemon_id": 111,
+      "level": 45,
+      "moves": null
+     },
+     {
+      "pokemon_id": 130,
+      "level": 45,
+      "moves": null
+     },
+     {
+      "pokemon_id": 102,
+      "level": 47,
+      "moves": null
+     },
+     {
+      "pokemon_id": 6,
+      "level": 53,
+      "moves": null
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 18,
+      "level": 47,
+      "moves": null
+     },
+     {
+      "pokemon_id": 65,
+      "level": 50,
+      "moves": null
+     },
+     {
+      "pokemon_id": 111,
+      "level": 45,
+      "moves": null
+     },
+     {
+      "pokemon_id": 102,
+      "level": 45,
+      "moves": null
+     },
+     {
+      "pokemon_id": 58,
+      "level": 47,
+      "moves": null
+     },
+     {
+      "pokemon_id": 9,
+      "level": 53,
+      "moves": null
+     }
+    ]
+   },
+   "champion": {
+    "charmander": [
+     {
+      "pokemon_id": 18,
+      "level": 61,
+      "moves": [
+       "whirlwind",
+       "wing-attack",
+       "sky-attack",
+       "mirror-move"
+      ]
+     },
+     {
+      "pokemon_id": 65,
+      "level": 59,
+      "moves": [
+       "psybeam",
+       "recover",
+       "psychic",
+       "reflect"
+      ]
+     },
+     {
+      "pokemon_id": 112,
+      "level": 61,
+      "moves": [
+       "tail-whip",
+       "fury-attack",
+       "horn-drill",
+       "leer"
+      ]
+     },
+     {
+      "pokemon_id": 103,
+      "level": 61,
+      "moves": [
+       "barrage",
+       "hypnosis",
+       "stomp"
+      ]
+     },
+     {
+      "pokemon_id": 130,
+      "level": 63,
+      "moves": [
+       "dragon-rage",
+       "leer",
+       "hydro-pump",
+       "hyper-beam"
+      ]
+     },
+     {
+      "pokemon_id": 6,
+      "level": 65,
+      "moves": [
+       "rage",
+       "slash",
+       "fire-blast",
+       "fire-spin"
+      ]
+     }
+    ],
+    "squirtle": [
+     {
+      "pokemon_id": 18,
+      "level": 61,
+      "moves": [
+       "whirlwind",
+       "wing-attack",
+       "sky-attack",
+       "mirror-move"
+      ]
+     },
+     {
+      "pokemon_id": 65,
+      "level": 59,
+      "moves": [
+       "psybeam",
+       "recover",
+       "psychic",
+       "reflect"
+      ]
+     },
+     {
+      "pokemon_id": 112,
+      "level": 61,
+      "moves": [
+       "tail-whip",
+       "fury-attack",
+       "horn-drill",
+       "leer"
+      ]
+     },
+     {
+      "pokemon_id": 59,
+      "level": 61,
+      "moves": [
+       "roar",
+       "ember",
+       "fire-blast",
+       "take-down"
+      ]
+     },
+     {
+      "pokemon_id": 103,
+      "level": 63,
+      "moves": [
+       "barrage",
+       "hypnosis",
+       "stomp"
+      ]
+     },
+     {
+      "pokemon_id": 9,
+      "level": 65,
+      "moves": [
+       "bite",
+       "withdraw",
+       "blizzard",
+       "hydro-pump"
+      ]
+     }
+    ],
+    "bulbasaur": [
+     {
+      "pokemon_id": 18,
+      "level": 61,
+      "moves": [
+       "whirlwind",
+       "wing-attack",
+       "sky-attack",
+       "mirror-move"
+      ]
+     },
+     {
+      "pokemon_id": 65,
+      "level": 59,
+      "moves": [
+       "psybeam",
+       "recover",
+       "psychic",
+       "reflect"
+      ]
+     },
+     {
+      "pokemon_id": 112,
+      "level": 61,
+      "moves": [
+       "tail-whip",
+       "fury-attack",
+       "horn-drill",
+       "leer"
+      ]
+     },
+     {
+      "pokemon_id": 130,
+      "level": 61,
+      "moves": [
+       "dragon-rage",
+       "leer",
+       "hydro-pump",
+       "hyper-beam"
+      ]
+     },
+     {
+      "pokemon_id": 59,
+      "level": 63,
+      "moves": [
+       "roar",
+       "ember",
+       "leer",
+       "take-down"
+      ]
+     },
+     {
+      "pokemon_id": 3,
+      "level": 65,
+      "moves": [
+       "razor-leaf",
+       "growth",
+       "mega-drain",
+       "solar-beam"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

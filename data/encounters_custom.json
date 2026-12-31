@@ -1,0 +1,365 @@
+{
+ "note": "Ajouts propres au jeu, séparés de encounters_gen1.json. Conditions : j jour, n nuit, p pluie ou orage, o orage, s neige, b brume. chance : poids en %, ajouté aux 100 % de la base. Niveaux : ceux de la zone.",
+ "rencontres": [
+  {
+   "zone": "r1",
+   "milieu": "land",
+   "pokemon_id": 21,
+   "name_fr": "Piafabec",
+   "condition": "j",
+   "chance": 5
+  },
+  {
+   "zone": "r1",
+   "milieu": "land",
+   "pokemon_id": 41,
+   "name_fr": "Nosferapti",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r1",
+   "milieu": "land",
+   "pokemon_id": 52,
+   "name_fr": "Miaouss",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r22",
+   "milieu": "land",
+   "pokemon_id": 96,
+   "name_fr": "Soporifik",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r2",
+   "milieu": "land",
+   "pokemon_id": 48,
+   "name_fr": "Mimitoss",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r2",
+   "milieu": "land",
+   "pokemon_id": 43,
+   "name_fr": "Mystherbe",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "foret",
+   "milieu": "land",
+   "pokemon_id": 16,
+   "name_fr": "Roucool",
+   "condition": "j",
+   "chance": 5
+  },
+  {
+   "zone": "foret",
+   "milieu": "land",
+   "pokemon_id": 48,
+   "name_fr": "Mimitoss",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "foret",
+   "milieu": "land",
+   "pokemon_id": 92,
+   "name_fr": "Fantominus",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "foret",
+   "milieu": "land",
+   "pokemon_id": 69,
+   "name_fr": "Chétiflor",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "foret",
+   "milieu": "land",
+   "pokemon_id": 102,
+   "name_fr": "Noeunoeuf",
+   "condition": "b",
+   "chance": 3
+  },
+  {
+   "zone": "r3",
+   "milieu": "land",
+   "pokemon_id": 41,
+   "name_fr": "Nosferapti",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r3",
+   "milieu": "land",
+   "pokemon_id": 124,
+   "name_fr": "Lippoutou",
+   "condition": "s",
+   "chance": 3
+  },
+  {
+   "zone": "r3",
+   "milieu": "land",
+   "pokemon_id": 104,
+   "name_fr": "Osselait",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r4",
+   "milieu": "land",
+   "pokemon_id": 41,
+   "name_fr": "Nosferapti",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r4",
+   "milieu": "land",
+   "pokemon_id": 124,
+   "name_fr": "Lippoutou",
+   "condition": "s",
+   "chance": 3
+  },
+  {
+   "zone": "r4",
+   "milieu": "land",
+   "pokemon_id": 86,
+   "name_fr": "Otaria",
+   "condition": "s",
+   "chance": 5
+  },
+  {
+   "zone": "cap",
+   "milieu": "land",
+   "pokemon_id": 92,
+   "name_fr": "Fantominus",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "cap",
+   "milieu": "land",
+   "pokemon_id": 60,
+   "name_fr": "Ptitard",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "r25",
+   "milieu": "land",
+   "pokemon_id": 41,
+   "name_fr": "Nosferapti",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r9",
+   "milieu": "land",
+   "pokemon_id": 41,
+   "name_fr": "Nosferapti",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r11",
+   "milieu": "land",
+   "pokemon_id": 41,
+   "name_fr": "Nosferapti",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r5",
+   "milieu": "land",
+   "pokemon_id": 96,
+   "name_fr": "Soporifik",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r5",
+   "milieu": "land",
+   "pokemon_id": 60,
+   "name_fr": "Ptitard",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "r8",
+   "milieu": "land",
+   "pokemon_id": 92,
+   "name_fr": "Fantominus",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r8",
+   "milieu": "land",
+   "pokemon_id": 125,
+   "name_fr": "Élektek",
+   "condition": "o",
+   "chance": 3
+  },
+  {
+   "zone": "r10",
+   "milieu": "land",
+   "pokemon_id": 125,
+   "name_fr": "Élektek",
+   "condition": "o",
+   "chance": 5
+  },
+  {
+   "zone": "r10",
+   "milieu": "land",
+   "pokemon_id": 92,
+   "name_fr": "Fantominus",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "v5",
+   "milieu": "water",
+   "pokemon_id": 120,
+   "name_fr": "Stari",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r7",
+   "milieu": "land",
+   "pokemon_id": 48,
+   "name_fr": "Mimitoss",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r7",
+   "milieu": "land",
+   "pokemon_id": 60,
+   "name_fr": "Ptitard",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "r16",
+   "milieu": "land",
+   "pokemon_id": 92,
+   "name_fr": "Fantominus",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r16",
+   "milieu": "land",
+   "pokemon_id": 96,
+   "name_fr": "Soporifik",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "piste",
+   "milieu": "land",
+   "pokemon_id": 109,
+   "name_fr": "Smogo",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "piste",
+   "milieu": "land",
+   "pokemon_id": 100,
+   "name_fr": "Voltorbe",
+   "condition": "o",
+   "chance": 5
+  },
+  {
+   "zone": "r6",
+   "milieu": "land",
+   "pokemon_id": 54,
+   "name_fr": "Psykokwak",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "cote",
+   "milieu": "water",
+   "pokemon_id": 131,
+   "name_fr": "Lokhlass",
+   "condition": "p",
+   "chance": 3
+  },
+  {
+   "zone": "r13",
+   "milieu": "land",
+   "pokemon_id": 54,
+   "name_fr": "Psykokwak",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "r15",
+   "milieu": "land",
+   "pokemon_id": 96,
+   "name_fr": "Soporifik",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "r18",
+   "milieu": "land",
+   "pokemon_id": 109,
+   "name_fr": "Smogo",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "v7",
+   "milieu": "water",
+   "pokemon_id": 120,
+   "name_fr": "Stari",
+   "condition": "n",
+   "chance": 5
+  },
+  {
+   "zone": "parc",
+   "milieu": "land",
+   "pokemon_id": 60,
+   "name_fr": "Ptitard",
+   "condition": "p",
+   "chance": 5
+  },
+  {
+   "zone": "parc",
+   "milieu": "land",
+   "pokemon_id": 92,
+   "name_fr": "Fantominus",
+   "condition": "b",
+   "chance": 3
+  },
+  {
+   "zone": "chenal",
+   "milieu": "water",
+   "pokemon_id": 147,
+   "name_fr": "Minidraco",
+   "condition": "o",
+   "chance": 3
+  },
+  {
+   "zone": "ch21",
+   "milieu": "water",
+   "pokemon_id": 131,
+   "name_fr": "Lokhlass",
+   "condition": "o",
+   "chance": 3
+  }
+ ]
+}

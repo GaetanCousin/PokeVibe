@@ -15,13 +15,13 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
  s.hud??=true;s.quick??=false;s.turbo=s.turbo===true?5:[2,5].includes(s.turbo)?s.turbo:false;s.shift??=true;if(!s.shiftOk){s.shift=true;s.shiftOk=1} // remis en route une fois : il a pu être coupé par mégarde
  s.fine??=true;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
  s.rand=s.rand==='zones'?s.rand:!!s.rand;s.nuz??=false;s.seed??=Math.random()*1e9|0;s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);if(s.f?.ligue)s.f.lw??=1;
- s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.badges.forEach(i=>s.bag[CT_KEYS[i]]=1);seenTowns(s);s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
+ s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.badges.forEach(i=>s.bag[GYM_CT[i]]=1);seenTowns(s);s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;
  // Créatures d'avant les valeurs individuelles : tirage unique, sans blesser celles qui étaient en pleine forme
  for(const c of[...s.team,...s.box]){const full=c.hp>=maxHp(c);if(!Array.isArray(c.ivs)||c.ivs.length<4)c.ivs=rollIvs();else if(c.ivs.length!==STATS.length)c.ivs=rollIvs().map((v,i)=>c.ivs[i]??v);else if(!s.iv31)c.ivs=c.ivs.map(v=>Math.min(IV_MAX,v*2+(Math.random()*2|0))); // l'ancienne échelle allait de 0 à 15
   let left=EV_ALL;c.evs=STATS.map((_,i)=>{const v=Math.max(0,Math.min(EV_MAX,left,Math.floor(+c.evs?.[i])||0));left-=v;return v});c.hp=Math.min(c.hp,maxHp(c));if(!NATURES[c.nature])c.nature=rollNature();c.shiny=!!c.shiny;if(full)c.hp=maxHp(c);c.mv=[...new Set(Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):[])].slice(0,4);if(!c.mv.length)c.mv=movesAt(c.id,c.l); // les créatures d'avant gardent leurs attaques
-  c.pp=c.mv.map((m,j)=>Math.max(0,Math.min(Number.isFinite(c.pp?.[j])?c.pp[j]:MOVES[m].u,MOVES[m].u)));if(c.up===1&&c.l>2)c.up=c.l-1;if(!ITEM[c.held]?.hold)c.held=null}
+  c.pp=c.mv.map((m,j)=>Math.max(0,Math.min(Number.isFinite(c.pp?.[j])?c.pp[j]:maxPP(c,m),maxPP(c,m))));if(c.up===1&&c.l>2)c.up=c.l-1;if(!ITEM[c.held]?.hold)c.held=null}
  if(!s.iv31)for(const c of s.grave)c.ivs=c.ivs?.map(v=>v*2);s.iv31=1;
  for(const c of s.grave)c.mv=Array.isArray(c.mv)?c.mv.filter(k=>Object.hasOwn(MOVES,k)):movesAt(c.id,c.l)
  const all=[...s.team,...s.box,...s.grave],first=all.find(c=>c.id===25);if(first&&!all.some(c=>c.dep))first.dep=1; // dep : créature de départ, elle refuse la Pierre Foudre
@@ -81,7 +81,7 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(o?.k==='boss')return wake(o);
  if(o?.k==='lost'){S.f[o.id]=1;son('objet',700,.15);save();return dialog([o.t])}
  if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;son('objet',700,.15);save();return dialog(ITEM[o.it].ct?[`Tu trouves la ${ITEM[o.it].n} !`,'Elle est dans ton sac, au rayon CT/CS.']:[`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`])}
- if(map[y]?.[x]==='w'&&WILD[S.z]?.water)return fish();
+ if(map[y]?.[x]==='w'&&canFish(S.z))return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
  if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);
  if(h?.to)return travel(exitAt(x,y));
@@ -135,10 +135,10 @@ function evoScene(from,to,shiny){return new Promise(done=>{cry(from);let sung=fa
  $('prof').onclick=()=>{if(!over)return;clearInterval(w);$('prof').hidden=true;mode=was;done()}})}
 // Attaques apprises entre le niveau from (exclu) et le niveau actuel
 async function study(c,from){for(const[l,k]of dex(c.id).learn){if(l<=from||l>c.l||c.mv.includes(k))continue;
- if(c.mv.length<4){c.mv.push(k);c.pp.push(MOVES[k].u);save();son('attaque',780,.15);await dialog([`${dex(c.id).n} apprend ${MOVES[k].n} !`]);continue}
+ if(c.mv.length<4){c.mv.push(k);c.pp.push(maxPP(c,k));save();son('attaque',780,.15);await dialog([`${dex(c.id).n} apprend ${MOVES[k].n} !`]);continue}
  const j=await learnScene(c,k);if(j!==null){const old=c.mv[j];swapMove(c,j,k);save();son('attaque',780,.15);await dialog([`${dex(c.id).n} oublie ${MOVES[old].n} et apprend ${MOVES[k].n} !`])}}}
 // Remplace l'attaque j par k. Les PP des attaques mises de côté sont gardés, pour ne pas se recharger en les échangeant
-function swapMove(c,j,k){(c.left??={})[c.mv[j]]=c.pp[j];c.mv[j]=k;c.pp[j]=c.left[k]??MOVES[k].u}
+function swapMove(c,j,k){(c.left??={})[c.mv[j]]=c.pp[j];c.mv[j]=k;c.pp[j]=c.left[k]??maxPP(c,k)}
 // Choix de l'attaque à oublier : renvoie son rang, ou null pour ne rien changer
 function learnScene(c,k){if(window.FAST)return Promise.resolve(autoLearn(c,k));return new Promise(done=>{const was=mode;mode='talk';talk=null;held=null;
  $('learnh').textContent=`${dex(c.id).n} peut apprendre ${MOVES[k].n}`;$('learnb').innerHTML=`<div class="new">${moveRow(k)}</div><p>Quelle attaque remplacer ?</p>${c.mv.map((m,j)=>`<button class="mode" data-j="${j}">${moveRow(m,c.pp[j])}</button>`).join('')}<button class="mode keep" data-j="">Garder mes attaques</button><p>Tu pourras changer d’avis depuis sa fiche.</p>`;
@@ -169,7 +169,7 @@ async function offer(n){const id=n.gift,k=n.key||'don'+id,c=dex(id).n;
  return dialog([`${n.n} : ${/^[AEÉIOUY]/.test(c)?"Cet":"Ce"} ${c} cherche quelqu’un avec qui voyager.`,`Tu reçois ${c}, niveau ${n.gl||10} !`,team?'Il rejoint ton équipe.':'Équipe complète : il t’attend dans le PC.'])}
 // Personnages qui confient un objet clé
 const give=(n,flag,lines,after)=>S.f[flag]?dialog([`${n.n} : ${after}`]):(S.f[flag]=1,save(),son('cle',780,.2),dialog(lines.map((l,i)=>i<lines.length-1?`${n.n} : ${l}`:l)));
-const KEYS={dome:['Fossile Dôme','À réveiller au laboratoire de Cramois’Île.'],nautile:['Fossile Nautile','À réveiller au laboratoire de Cramois’Île.'],ambre:['Vieil Ambre','À réveiller au laboratoire de Cramois’Île.'],passe:['Passe Bateau','Pour monter à bord de L’Océane, à Carmin sur Mer.'],scope:['Scope Sylphe','Révèle la vraie forme des spectres.'],flute:['Poké Flûte','Réveille les Pokémon endormis.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
+const KEYS={canne1:['Canne','Face à l’eau, attire surtout des Magicarpe.'],canne2:['Super Canne','Attire davantage d’espèces.'],canne3:['Méga Canne','Attire les plus belles prises.'],bon:['Bon Commande','À échanger contre un vélo, chez le vélociste d’Azuria.'],velo:['Bicyclette','Pour aller très vite, dehors.'],dome:['Fossile Dôme','À réveiller au laboratoire de Cramois’Île.'],nautile:['Fossile Nautile','À réveiller au laboratoire de Cramois’Île.'],ambre:['Vieil Ambre','À réveiller au laboratoire de Cramois’Île.'],passe:['Passe Bateau','Pour monter à bord de L’Océane, à Carmin sur Mer.'],scope:['Scope Sylphe','Révèle la vraie forme des spectres.'],flute:['Poké Flûte','Réveille les Pokémon endormis.'],charme:['Charme Irisé','Les créatures chromatiques apparaissent trois fois plus souvent.']};
 const ACT={
  safari:()=>safariGate(),revive:n=>reviveTalk(n),
  ambre:n=>S.f.ambre||S.f.fos142||S.f.reviv===142?dialog([`${n.n} : Le Vieil Ambre contient de l’ADN de Pokémon. À Cramois’Île, on saurait quoi en faire.`]):give(n,'ambre',['Tu aimes les fossiles ? Regarde ce morceau d’ambre. Personne ici ne me croit, mais il renferme de l’ADN de Pokémon !','Prends-le. Fais-le examiner au laboratoire de Cramois’Île.','Tu reçois le Vieil Ambre !'],''),
@@ -205,14 +205,17 @@ async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
  const news=crown();S.team.forEach(heal);S.run=0;refreshNpc();await dialog([`${m.n} : ${S.f.lw>1?'Encore battue ! Je vais finir par y prendre goût. À la prochaine, maître de la Ligue.':'Battue… et fière de l’être. C’est toi, désormais, le sommet de la région !'}`,'Tu entres au Panthéon de la Ligue ! Toute ton équipe est soignée.',pay(top,150),...news]);travel({z:'plateau',x:12,y:11,d:0})}
 let toast=0;
 // En marchant dans le monde : change de région sans rien recharger, et affiche son nom
-function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return;S.z=z;ZONE=ZONES[z];ZONE.id=z;toast=performance.now()}
-function travel(e){const from=ZONE?.kind;if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();if(!e.mute)doorSound(from,ZONE.kind);save()}
-async function fish(){son('peche',300,.1);await dialog(['Tu lances ta ligne…']);if(Math.random()<.3)return dialog(['Rien ne mord cette fois.']);
- const c=rollWild('water');if(await fight([c],{lieu:'peche',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
+function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return;if(mv)goingIn(S.z,z,mv.x,mv.y);S.z=z;ZONE=ZONES[z];ZONE.id=z;toast=performance.now()}
+function travel(e){const from=ZONE?.kind;if(e.z==='ligue')S.run=0;held=null;mv=null;pad.dataset.d='';goingIn(S.z,e.z,S.x,S.y);loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();if(!e.mute)doorSound(from,ZONE.kind);save()}
+async function fish(){const own=ROD.filter(([t,f])=>S.f[f]);if(!own.length)return dialog(['L’eau est calme. Avec une canne à pêche, on pourrait attraper quelque chose.','On dit qu’un maître pêcheur en donne une, à Carmin sur Mer.']);
+ const t=own.length>1?await ask('Quelle canne lancer ?',[...own.map(([t,,n])=>[n,t]).reverse(),['Aucune',0]]):own[0][0];if(!t)return;son('peche',300,.1);await dialog(['Tu lances ta ligne…']);const c=Math.random()<.3?null:rollWild(t);if(!c)return dialog(['Rien ne mord cette fois.']);
+ if(await fight([c],{lieu:'peche',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
 async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Prof. Chen'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0;
-async function step(){const dark=darkTalk();if(dark)await dark;if(ZONE.kind==='town'&&outdoor(S.z))(S.vis??={village:1})[S.z]=1;save();const c=map[S.y][S.x],sea=c==='w';if((S.saf||S.z==='parc')&&await safariStep())return;const foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)||calm-->0||Math.random()>(sea?.06:c==='c'?.08:.13))return;
- const w=rollWild(sea?'water':'land');if(!w)return;calm=4;if(await fight([w],{lieu:{c:'grotte',e:'eau',w:'eau'}[c]||'herbe',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
+// Étages hantés de la Tour Pokémon : on y rencontre des spectres partout, mais seulement avec le Scope Sylphe
+const haunted=()=>S.z.startsWith('tourpk')&&!!WILD[S.z]&&!!S.f.scope;
+async function step(){const dark=darkTalk();if(dark)await dark;if(repStep())await dialog(['La Repousse ne fait plus effet.']);if(ZONE.kind==='town'&&outdoor(S.z))(S.vis??={village:1})[S.z]=1;save();const c=map[S.y][S.x],sea=c==='w';if((S.saf||S.z==='parc')&&await safariStep())return;const foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);if(!sea&&!MEET.includes(c)&&!haunted()||calm-->0||Math.random()>(sea?.06:c==='c'||c==='i'?.08:.13))return;
+ const w=rollWild(sea?'water':'land');if(!w||repels(w))return;calm=4;if(await fight([w],{lieu:{c:'grotte',i:'grotte',e:'eau',w:'eau'}[c]||'herbe',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
 
 function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*boost()/1000;skyTick(t);seasonTick();
  for(let i=boost();i--;)walkTick(dt,t);
@@ -221,7 +224,7 @@ function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*b
 // Une fois lancé, on change de direction sans pause, même si le pouce passe un instant par le centre du joystick
 let press0=0,dir0=null,walked=false,free0=-1e9,cruise=false;
 function walkTick(dt,t){if(held!==dir0){if(held===null){cruise=walked&&t-press0>=180;free0=t}else if(dir0===null){if(!cruise||t-free0>350)press0=t}else if(walked&&press0>t-180)press0=t-180;dir0=held;walked=false}
- if(mode==='world'){if(mv){mv.t+=dt/((run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
+ if(mode==='world'){if(mv){mv.t+=dt/((biking()?95:run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;step()}}
   if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)son('saut',520,.08)};
    if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y)||thingAt(x,y)?.k==='rock'&&pushRock(thingAt(x,y),held)&&!blocked(x,y))go(x,y);else thud()}}}
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. Le héros est au centre de l'écran ; en bas de carte, on défile assez pour qu'il ne passe pas sous les commandes
@@ -304,13 +307,7 @@ async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('co
   try{const all=await readAll(box.value),s=all[0],room=SLOTS.filter(n=>!store(l=>l.getItem(slotKey(n)))).length;ready=all;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent=all.length>1?'Reprendre ces parties':'Reprendre cette partie';tell(`${all.length>1?`${all.length} parties trouvées${room<all.length?`, mais il n’y a de la place que pour ${Math.max(1,room)}`:''}. La première : `:'Partie trouvée : '}`+`${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(0,...s.team.map(c=>c.l))}. ${freeSlot()?`Elle ira dans l’emplacement ${freeSlot()}, sans toucher aux autres.`:`Les trois emplacements sont pris : elle remplacera la partie ${SLOT}.`}`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
  if(!importing){box.value=await exportAll()}else if(KB)box.focus()}
 $('restore').onclick=()=>codePanel(true);$('load').onclick=()=>{sfx('ouvre');slotPanel()};$('slotx').onclick=()=>{sfx('ferme');closeSlots()};$('slotl').onclick=slotClick;
-/* Boutique : le rayon s'agrandit avec les badges. rate : 0,9 au grand magasin */
-let storeRate=1,storeCT=false; // storeCT : le comptoir des CT
-function openStore(rate){storeCT=rate==='ct';storeRate=rate=storeCT?1:rate;mode='menu';held=null;$('store').hidden=false;$('storem').textContent=storeCT?'Des CT toutes neuves ! Laquelle te tente ?':rate<1?'Bienvenue ! Ici, tout est à −10 %.':'Bienvenue ! Que te faut-il ?';shelves();$('stored').scrollTop=0;if(KB)$('storex').focus()}
-function shelves(){$('purse').textContent=coins(S.money);$('stored').innerHTML=`<ul>${Object.keys(ITEM).filter(k=>ITEM[k].price&&(storeCT?ITEM[k].ct:!ITEM[k].ct&&(!ITEM[k].big||storeRate<1))).map(k=>{const m=ITEM[k],p=Math.round(m.price*storeRate),shut=(m.need||0)>S.badges.length,got=m.ct&&S.bag[k]>0;
- return`<li class="obj${shut?' shut':''}">${itemImg(k)}<span><b>${m.n}</b><small>${shut?`En rayon à partir de ${m.need} badges.`:(m.ct?typeTag(MOVES[m.ct].t)+' ':'')+m.d}</small><small><b>${coins(p)}</b>${m.ct?got?' · déjà dans ton sac':'':` · tu en as ${S.bag[k]}`}</small></span>${shut||got?'':[1,...(m.gem||m.big&&!(m.vit>=0)?[]:[5])].map(q=>`<button data-b="${k}" data-q="${q}" aria-label="Acheter ${q} ${itemName(k,q)}" ${S.money<p*q?'disabled':''}>×${q}</button>`).join('')}</li>`}).join('')}</ul>`}
-$('stored').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.b,q=+b.dataset.q,p=Math.round(ITEM[k].price*storeRate)*q;if(!p||(ITEM[k].need||0)>S.badges.length||S.money<p||ITEM[k].ct&&S.bag[k])return;
- S.money-=p;S.bag[k]+=q;save();son('achat',740,.08);$('storem').textContent=`${q} ${itemName(k,q)} : merci ! Il te reste ${coins(S.money)}.`;const y=$('stored').scrollTop;shelves();$('stored').scrollTop=y;$('stored').querySelector(`[data-b=${k}][data-q="${q}"]:not(:disabled)`)?.focus({preventScroll:true})};
+$('stored').onclick=storeClick;
 function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onclick=closeStore;
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
 async function newGame(n=SLOT){const{snd,music,sky,hud,quick,shift,fine,view=1,season='auto'}=S;await profIntro();const hero=await pickHero(),m=await pickModes(S);if(n!==SLOT)save();S=Object.assign(fresh(),{hero,...m,view,season,snd,music,sky,hud,quick,shift,fine});setSlot(n);HAS=true;loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
@@ -326,7 +323,7 @@ let listHTML='';const detail=(tab,html,solo)=>{const s=$('body');const back=`<bu
 function monSheet(c){tuned=c;greet(c.id);const n=NATURES[c.nature],num=v=>v.toFixed(1).replace('.',','),val=i=>i?num(stat(c,i)):maxHp(c);
  detail('team',`<div class="fiche">${portrait(c.id,c.shiny)}<h3>${label(c)}</h3><p>Niv. ${c.l} ${typeTags(c.id)} ${statusTag(c)}</p>${cryButton(c.id)}</div>
  <p><b>PV</b> ${c.hp}/${maxHp(c)}${bar(c.hp,maxHp(c),'#3f9f62')}<b>Expérience</b> ${c.xp}/${need(c.l)}${bar(c.xp,need(c.l),'#6b7ff0')}</p>
- <h3>Attaques</h3><ul>${c.mv.map((k,j)=>`<li><span>${moveRow(k,c.pp[j])}</span><button data-k="hear" data-m="${k}" aria-label="Écouter ${MOVES[k].n}">♪</button></li>`).join('')}</ul>${c.dead?'':'<button data-k="moves">Changer les attaques</button>'}
+ <h3>Attaques</h3><ul>${c.mv.map((k,j)=>`<li><span>${moveRow(k,c.pp[j],maxPP(c,k))}</span><button data-k="hear" data-m="${k}" aria-label="Écouter ${MOVES[k].n}">♪</button></li>`).join('')}</ul>${c.dead?'':'<button data-k="moves">Changer les attaques</button>'}
  <h3>Objet tenu</h3>${c.held?`<ul><li class="obj">${itemImg(c.held)}<span><b>${ITEM[c.held].n}</b><small>${ITEM[c.held].d}</small></span></li></ul>`:'<p>Rien pour l’instant.</p>'}${c.dead?'':`<button data-k="holds">${c.held?'Changer d’objet':'Donner un objet'}</button>`}
  <h3>Nature : ${n.n}</h3><p>${n.up?`+10 % ${STATS[n.up]}, −10 % ${STATS[n.down]}`:'Neutre : aucun bonus, aucun malus'}</p>
  <h3>Statistiques</h3><table><tr><th>Stat</th><th>Valeur</th><th>IV</th><th>EV</th></tr>${STAT_ORDER.map(i=>[STATS[i],i]).map(([s,i])=>`<tr><th>${s}${n.up===i?' <b class="up">▲</b>':n.down===i&&i?' <b class="down">▼</b>':''}</th><td>${val(i)}</td><td>${c.ivs[i]}/${IV_MAX}${bar(c.ivs[i],IV_MAX,c.ivs[i]===IV_MAX?'#e0a21d':'#35948a')}</td><td>${c.evs?.[i]??0}/${EV_MAX}${bar(c.evs?.[i]??0,EV_MAX,c.evs?.[i]===EV_MAX?'#e0a21d':'#6b7ff0')}</td></tr>`).join('')}<tr><th>Total</th><td></td><td>${c.ivs.reduce((a,b)=>a+b)}/${IV_MAX*STATS.length}</td><td>${(c.evs||[]).reduce((a,b)=>a+b,0)}/${EV_ALL}</td></tr></table><p class="hint"><b>IV</b> : le potentiel de naissance, il ne change jamais. <b>EV</b> : l’entraînement, gagné à chaque victoire selon la créature battue. 4 EV valent 1 point au niveau 100.</p>`)}
@@ -335,7 +332,7 @@ const pool=c=>[...new Set([...dex(c.id).learn.filter(e=>e[0]<=c.l).map(e=>e[1]),
 let tuned=null;
 function moveSheet(c,note){tuned=c;const next=dex(c.id).learn.find(e=>e[0]>c.l),y=$('body').scrollTop;detail('team',`<h3>Attaques de ${label(c)}</h3><p role="status">${note||'Touche une attaque pour la retirer ou l’ajouter. Il en faut entre 1 et 4.'} (${c.mv.length} sur 4)</p>${pool(c).map(k=>{const j=c.mv.indexOf(k);return`<button class="mode" data-k="tune" data-m="${k}" aria-pressed="${j>=0}">${moveRow(k,j>=0?c.pp[j]:c.left?.[k]??MOVES[k].u)}</button>`}).join('')}${next?`<p>Prochaine attaque au niveau ${next[0]}.</p>`:''}`);if(note)$('body').scrollTop=y}
 function tune(k){const c=tuned,j=c.mv.indexOf(k);let note=`${MOVES[k].n} `;if(j>=0){if(c.mv.length===1)return moveSheet(c,'Il faut garder au moins une attaque.');(c.left??={})[k]=c.pp[j];c.mv.splice(j,1);c.pp.splice(j,1);note+='est mise de côté.'}
- else{if(c.mv.length>=4)return moveSheet(c,'Déjà 4 attaques : retires-en une d’abord.');c.mv.push(k);c.pp.push(c.left?.[k]??MOVES[k].u);note+='est prête.'}save();moveSheet(c,note);if(KB)$('body').querySelector(`[data-m=${k}]`)?.focus()}
+ else{if(c.mv.length>=4)return moveSheet(c,'Déjà 4 attaques : retires-en une d’abord.');c.mv.push(k);c.pp.push(c.left?.[k]??maxPP(c,k));note+='est prête.'}save();moveSheet(c,note);if(KB)$('body').querySelector(`[data-m=${k}]`)?.focus()}
 // Faiblesses et résistances d'une espèce, d'après le tableau d'efficacité
 const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'],[.25,'Résiste ×0,25'],[0,'Insensible']].map(([v,n])=>{const l=Object.keys(TYPES).filter(t=>effect(t,id)===v);return l.length?`<p class="match"><b>${n}</b><br>${l.map(typeTag).join(' ')}</p>`:''}).join('');
 // Fiche d'une espèce dans le carnet

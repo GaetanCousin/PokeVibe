@@ -214,3 +214,4 @@ li.obj>.it{object-fit:contain}
 .seg{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#body .seg button{font-size:13px;letter-spacing:-.01em}
 #body ul.where{margin:0;padding:0 14px 8px;list-style:none}#body ul.where li{display:block;padding:8px 0}#body ul.where small{display:block}
 .land.fight #panel:not(.root){grid-template-rows:none!important;grid-auto-rows:max-content}
+#stored .seg{position:static;grid-template-columns:1fr 1fr;margin:0 0 4px;padding:8px 0}#stored .seg button{width:auto;min-width:0;padding:10px 4px}#stored .seg [aria-pressed=true]{background:#f2bd4b}#stored h3{margin:14px 0 0}

@@ -1,0 +1,271 @@
+{
+ "starters": [
+  "bulbasaur",
+  "charmander",
+  "squirtle"
+ ],
+ "fossils": [
+  "omanyte",
+  "kabuto",
+  "aerodactyl"
+ ],
+ "gifts": [
+  "eevee",
+  "lapras",
+  "hitmonlee",
+  "hitmonchan",
+  "porygon"
+ ],
+ "trades": [
+  {
+   "give": "abra",
+   "give_id": 63,
+   "receive": "mr-mime",
+   "receive_id": 122,
+   "location": "route-2",
+   "nickname_en": "Marcel",
+   "level": "same-as-given",
+   "level_in_encounters_file": 8
+  },
+  {
+   "give": "nidoran-m",
+   "give_id": 32,
+   "receive": "nidoran-f",
+   "receive_id": 29,
+   "location": "underground-path-5-6",
+   "nickname_en": "Spot",
+   "level": "same-as-given",
+   "level_in_encounters_file": 2
+  },
+  {
+   "give": "nidorino",
+   "give_id": 33,
+   "receive": "nidorina",
+   "receive_id": 30,
+   "location": "route-11",
+   "nickname_en": "Terry",
+   "level": "same-as-given",
+   "level_in_encounters_file": 16
+  },
+  {
+   "give": "poliwhirl",
+   "give_id": 61,
+   "receive": "jynx",
+   "receive_id": 124,
+   "location": "cerulean-city",
+   "nickname_en": "Lola",
+   "level": "same-as-given",
+   "level_in_encounters_file": 23
+  },
+  {
+   "give": "spearow",
+   "give_id": 21,
+   "receive": "farfetchd",
+   "receive_id": 83,
+   "location": "vermilion-city",
+   "nickname_en": "Dux",
+   "level": "same-as-given",
+   "level_in_encounters_file": 3
+  },
+  {
+   "give": "slowbro",
+   "give_id": 80,
+   "receive": "lickitung",
+   "receive_id": 108,
+   "location": "route-18",
+   "nickname_en": "Marc",
+   "level": "same-as-given",
+   "level_in_encounters_file": 23
+  },
+  {
+   "give": "raichu",
+   "give_id": 26,
+   "receive": "electrode",
+   "receive_id": 101,
+   "location": "cinnabar-lab",
+   "nickname_en": "Doris",
+   "level": "same-as-given",
+   "level_in_encounters_file": 3
+  },
+  {
+   "give": "venonat",
+   "give_id": 48,
+   "receive": "tangela",
+   "receive_id": 114,
+   "location": "cinnabar-lab",
+   "nickname_en": "Crinkles",
+   "level": "same-as-given",
+   "level_in_encounters_file": 22
+  },
+  {
+   "give": "ponyta",
+   "give_id": 77,
+   "receive": "seel",
+   "receive_id": 86,
+   "location": "cinnabar-lab",
+   "nickname_en": "Sailor",
+   "level": "same-as-given",
+   "level_in_encounters_file": 28
+  }
+ ],
+ "gift_details": [
+  {
+   "pokemon": "bulbasaur",
+   "pokemon_id": 1,
+   "location_area": "pallet-town-area",
+   "level": 5
+  },
+  {
+   "pokemon": "charmander",
+   "pokemon_id": 4,
+   "location_area": "pallet-town-area",
+   "level": 5
+  },
+  {
+   "pokemon": "squirtle",
+   "pokemon_id": 7,
+   "location_area": "pallet-town-area",
+   "level": 5
+  },
+  {
+   "pokemon": "omanyte",
+   "pokemon_id": 138,
+   "location_area": "cinnabar-island-cinnabar-lab",
+   "level": 30
+  },
+  {
+   "pokemon": "kabuto",
+   "pokemon_id": 140,
+   "location_area": "cinnabar-island-cinnabar-lab",
+   "level": 30
+  },
+  {
+   "pokemon": "aerodactyl",
+   "pokemon_id": 142,
+   "location_area": "cinnabar-island-cinnabar-lab",
+   "level": 30
+  },
+  {
+   "pokemon": "eevee",
+   "pokemon_id": 133,
+   "location_area": "celadon-city-celadon-mansion",
+   "level": 25
+  },
+  {
+   "pokemon": "lapras",
+   "pokemon_id": 131,
+   "location_area": "saffron-city-silph-co-7f",
+   "level": 15
+  },
+  {
+   "pokemon": "hitmonlee",
+   "pokemon_id": 106,
+   "location_area": "saffron-city-fighting-dojo",
+   "level": 30
+  },
+  {
+   "pokemon": "hitmonchan",
+   "pokemon_id": 107,
+   "location_area": "saffron-city-fighting-dojo",
+   "level": 30
+  },
+  {
+   "pokemon": "porygon",
+   "pokemon_id": 137,
+   "location_area": "celadon-city-prize-corner",
+   "level": 18
+  },
+  {
+   "pokemon": "porygon",
+   "pokemon_id": 137,
+   "location_area": "celadon-city-prize-corner",
+   "level": 26
+  },
+  {
+   "pokemon": "magikarp",
+   "pokemon_id": 129,
+   "location_area": "kanto-route-3-pokemon-center",
+   "level": 5
+  },
+  {
+   "pokemon": "magikarp",
+   "pokemon_id": 129,
+   "location_area": "kanto-route-4-pokemon-center",
+   "level": 5
+  }
+ ],
+ "casino_prizes": [
+  {
+   "pokemon": "nidorina",
+   "pokemon_id": 30,
+   "version": "red",
+   "level": 17
+  },
+  {
+   "pokemon": "nidorino",
+   "pokemon_id": 33,
+   "version": "blue",
+   "level": 17
+  },
+  {
+   "pokemon": "clefairy",
+   "pokemon_id": 35,
+   "version": "red",
+   "level": 8
+  },
+  {
+   "pokemon": "clefairy",
+   "pokemon_id": 35,
+   "version": "blue",
+   "level": 12
+  },
+  {
+   "pokemon": "abra",
+   "pokemon_id": 63,
+   "version": "red",
+   "level": 9
+  },
+  {
+   "pokemon": "abra",
+   "pokemon_id": 63,
+   "version": "blue",
+   "level": 6
+  },
+  {
+   "pokemon": "scyther",
+   "pokemon_id": 123,
+   "version": "red",
+   "level": 25
+  },
+  {
+   "pokemon": "pinsir",
+   "pokemon_id": 127,
+   "version": "blue",
+   "level": 20
+  },
+  {
+   "pokemon": "porygon",
+   "pokemon_id": 137,
+   "version": "red",
+   "level": 26
+  },
+  {
+   "pokemon": "porygon",
+   "pokemon_id": 137,
+   "version": "blue",
+   "level": 18
+  },
+  {
+   "pokemon": "dratini",
+   "pokemon_id": 147,
+   "version": "red",
+   "level": 18
+  },
+  {
+   "pokemon": "dratini",
+   "pokemon_id": 147,
+   "version": "blue",
+   "level": 24
+  }
+ ]
+}

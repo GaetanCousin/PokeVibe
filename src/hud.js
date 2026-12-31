@@ -22,7 +22,7 @@ const pips=()=>Array.from({length:6},(_,i)=>{const c=S.team[i];if(!c)return'<i c
 function aimInfo(){const[a,b]=DIR[S.d],x=S.x+a,y=S.y+b,o=thingAt(x,y),n=NPC.find(n=>n.x===x&&n.y===y)||o?.over&&NPC.find(n=>n.y===y+b&&Math.abs(n.x-x)<2);
  if(n){const foe=n.tr&&!S.f[n.tr]||n.gym!==undefined&&(!S.badges.includes(n.gym)||canRematch(n.gym))||n.act==='etage'&&!S.tw?.ok||n.l4!==undefined,who=n.k==='bete'?dex(n.sp).n:n.n||'';return foe?['Défier',who,'atk']:n.k==='bete'?['Caresser',who,'coeur']:n.shop?['Acheter',who,'piece']:n.quest&&questMark(n)==='?'?['Rendre',who,'quete']:n.k==='soin'?['Soigner',who,'coeur']:['Parler',who,'parler']}
  if(o)return o.k==='starter'?S.f.start?['Regarder','','oeil']:['Choisir',dex(starterIds()[o.i]).n,'main']:o.k==='sign'?['Lire','Panneau','lire']:o.slot?['Jouer','Machine à sous','main']:o.safari?['Entrer','Parc Safari','main']:o.k==='fossil'?['Prendre',FOSSILS[o.fos].n,'main']:o.k==='barrier'?['Lire','Barrière','lire']:o.rest?['Dormir','Lit','coeur']:o.k==='chest'?['Ramasser','Objet','main']:o.k==='rock'?['Regarder','Rocher','oeil']:o.k==='hole'?['Regarder','Trou','oeil']:o.k==='cut'?['Tailler','Arbuste','main']:o.k==='boss'?o.sleep?['Réveiller',dex(o.sp).n,'main']:['Défier',dex(o.sp).n,'atk']:o.t?['Regarder','','oeil']:null;
- if(BUILD.some(b=>b.door[0]===x&&b.door[1]===y))return['Entrer','Porte','main'];return map[y]?.[x]==='w'&&WILD[S.z]?.water?['Pêcher','','main']:null}
+ if(BUILD.some(b=>b.door[0]===x&&b.door[1]===y))return['Entrer','Porte','main'];return map[y]?.[x]==='w'&&canFish(S.z)?['Pêcher','','main']:null}
 const aimText=()=>aimInfo()?.[0]||'';
 const clockHM=()=>{const h=hourOf();return`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(h%1*60)).padStart(2,'0')}`};
 let hudKey='',hudToast=0,aimKey=null;
