@@ -53,5 +53,5 @@ let sacDone=false;function sacIcons(){if(sacDone||!SHEET.icosac)return;sacDone=t
  const b=$('bagb').querySelector('img');b.src=sacURL('sac');b.classList.add('icc')}
 
 // Icônes des objets rares, sur la planche « items » : numéro dans la rangée des objets clés (cases de 24 px, une tous les 25 px)
-const KEYPIC={canne1:23,canne2:24,canne3:25,bon:12,velo:13,dome:6,nautile:5,ambre:7,passe:10,scope:16,flute:20,cleasc:15,cartem:19,jetons:17},keyPics={};
+const KEYPIC={canne1:23,canne2:24,canne3:25,bon:12,velo:13,dome:6,nautile:5,ambre:7,passe:10,scope:16,flute:20,cleasc:15,cles:22,cartem:19,jetons:17},keyPics={};
 const keyImg=k=>{const n=KEYPIC[k];if(n===undefined||!SHEET.items)return sacImg('cle');keyPics[k]??=cut({img:'items',sx:8+25*n,sy:337,sw:24,sh:24}).toDataURL();return`<img class="it" alt="" src="${keyPics[k]}">`};

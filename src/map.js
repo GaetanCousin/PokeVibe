@@ -171,7 +171,7 @@ const ZONES={
    rect(3,16,8,4,'h');rect(15,16,8,4,'h');rect(3,8,7,6,'h');rect(16,8,7,6,'h');rect(4,35,6,3,'h');scatter(30,()=>'f')},
   npc:[[42,2],[38,3],[34,4],[28,5],[24,6],[15,7],[6,8]].map(([y,n],i)=>npc('don',i===3||i===4?'nageur':'police',i===3||i===4?11:14,y+1,i===3||i===4?3:2,'Garde',`${n} badges pour passer ici. ${['Les règles de la Ligue sont les mêmes pour tout le monde.','Tu avances bien. Continue !','Après moi, il faudra nager.','Je garde ce passage à la nage. Oui, toute la journée.','Encore un effort, la rive est toute proche.','Plus que deux contrôles, celui-ci compris.','Derrière moi, la Route Victoire. Bonne chance !'][i]}`)),
   thing:[...[[42,2],[38,3],[34,4],[28,5],[24,6],[15,7],[6,8]].map(([y,n])=>barrier(12,y,n,`Contrôle des badges. Il en faut ${n} pour passer.`)),sign(15,4,'ROUTE 23. Au nord, la Route Victoire, puis le Plateau Indigo.'),chest('r23a',22,10,'guerison',1),chest('r23b',3,18,'hyperb',2),chest('r23c',22,36,'huilemax',1)]},
- finale:{name:'Route Victoire',g:[1,4],kind:'cave',set:'Green',links:{s:'r23',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
+ finale:{name:'Route Victoire',g:[1,4],kind:'cave',set:'Green',roc:[[19,13],[18,8],[15,9],[18,12],[18,10],[6,18],[5,17],[7,18],[4,18]],links:{s:'r23',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
  plateau:{name:'Plateau Indigo',g:[1,1],kind:'town',size:[24,22],links:{s:'finale'},
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},
   build:[bigB('',6,4,12,7,{roof:'#5a48a8',wall:'#e8e2f2',v:'plateau'},{to:'ligue'}),soinB(3,13),shopB(16,13),bigB('',19,3,3,8,{roof:'#c8453f',wall:'#f2ecdf',light:1},{to:'phare',shut:()=>S.f.ligue?null:'Un phare immense, éteint. Une plaque : « S’allumera pour qui remportera la Ligue. »'})],
@@ -268,12 +268,12 @@ const ZONES={
  chenal:{name:'Chenal 20',g:[8,14],kind:'sea',size:[44,26],links:{e:'ch19',w:'volcan'},
   plan(){rect(17,6,12,11,'s');rect(18,7,10,9,'g');rect(19,7,8,4,'r');rect(33,17,5,4,'s');rect(6,4,5,4,'s')},rock:1,
   warps:[{x:22,y:10,z:'grottes',tx:12,ty:24,d:1,cave:1}],thing:[sign(25,12,'ÎLES ÉCUME. À l’ouest, Cramois’Île. À l’est, le Chenal 19.'),chest('w26',8,5,'baume',6),chest('w27',35,18,'lanterne',8)]},
- grottes:{name:'Îles Écume',g:[10,14],kind:'cave',set:'Grey',eau:[[8,4,3,3],[17,18,4,2]],links:{s:{z:'chenal',x:22,y:11}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
+ grottes:{name:'Îles Écume',g:[10,14],kind:'cave',set:'Grey',eau:[[8,4,3,3],[6,10,3,6]],roc:[[11,18],[15,20],[16,17],[20,18]],links:{s:{z:'chenal',x:22,y:11}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
  volcan:{name:'Cramois’Île',g:[4,14],kind:'town',pal:ASH,size:[28,26],links:{e:'chenal',n:'ch21'},
   plan(){rect(0,0,28,26,'w');rect(2,3,24,20,'s');rect(3,4,22,18,'g');P([4,12,21,2],[20,11,1,1],[8,11,1,1],[13,3,2,10],[12,13,2,7],[8,19,9,1]);scatter(35,()=>'f')},
-  build:[gymB(7,17,6),bigB('',4,6,8,5,{roof:'#4a4456',wall:'#8d8172',v:'ruine'},{to:'ruine'}),soinB(6,16),shopB(14,16),{...homeB('brique',19,16,9),room:'genese'}],
+  build:[gymB(7,17,6,{shut:()=>S.f.cles||S.badges.includes(6)?null:'La porte est fermée à clé. Un mot : « J’ai perdu ma clé dans le manoir, à l’ouest. Auguste »'}),bigB('',4,6,8,5,{roof:'#4a4456',wall:'#8d8172',v:'ruine'},{to:'ruine'}),soinB(6,16),shopB(14,16),{...homeB('brique',19,16,9),room:'genese'}],
   npc:[npc('pecheur','forgeron',10,14,0,'Habitant','Le sol est tiède toute l’année. Le manoir à l’ouest a brûlé, et il y a encore du monde dedans.')]},
- ruine:{name:'Manoir Pokémon',kind:'cave',set:'Red',entry:[12,24],links:{s:{z:'volcan',x:8,y:11}},thing:[sign(9,7,'Journal, 5 juillet. « Au fond de la jungle, en Guyane, nous avons découvert un Pokémon inconnu. »'),sign(17,10,'Journal, 6 février. « Mew a donné naissance à un petit. Nous l’avons baptisé Mewtwo. »'),sign(6,19,'Journal, 1er septembre. « Mewtwo est trop puissant. Nous avons échoué… Personne n’a pu l’arrêter. »'),chest('w29',5,6,'baume',8),chest('w30',19,20,'lanterne',8)]},
+ ruine:{name:'Manoir Pokémon',kind:'cave',set:'Red',entry:[12,24],links:{s:{z:'volcan',x:8,y:11}},thing:[sign(9,7,'Journal, 5 juillet. « Au fond de la jungle, en Guyane, nous avons découvert un Pokémon inconnu. »'),sign(17,10,'Journal, 6 février. « Mew a donné naissance à un petit. Nous l’avons baptisé Mewtwo. »'),sign(6,19,'Journal, 10 juillet. « Nous avons baptisé ce nouveau Pokémon : Mew. »'),chest('w29',5,6,'baume',8),chest('w30',19,20,'lanterne',8)]},
  ch21:{name:'Chenal 21',g:[4,13],kind:'sea',size:[24,24],links:{n:'village',s:'volcan'},
   plan(){rect(4,8,5,5,'s');rect(15,12,6,5,'s');rect(16,13,4,3,'h')},thing:[chest('w31',6,10,'baume',6),sign(17,14,'CHENAL 21. Au nord, Bourg Palette. Au sud, Cramois’Île.')]}
 };
@@ -334,7 +334,7 @@ const out=()=>{if(ZONE.plan)return ZONE.plan();
  frame(ZONE.rock?'r':'t');roads(ZONE.hub||[11,12],'p');for(const a of ZONE.hg||[])rect(...a,'h','g');for(const[x,y,w]of ZONE.led||[])rect(x,y,w,1,'l','gh');
  scatter(MW*MH*.03|0,()=>ZONE.rock?'k':'t');scatter(40,()=>rnd()<.8?'f':'k');ZONE.after?.()}; // after : retouches posées par-dessus le tracé automatique
 const KIND={town:out,route:out,sea:out,
- cave(){roads([11,12],'c',3);rect(3,4,8,6,'c');rect(14,8,7,6,'c');rect(3,16,7,6,'c');rect(14,17,7,5,'c');rect(6,8,3,10,'c');rect(9,18,7,2,'c');rect(16,12,3,7,'c');
+ cave(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'c'));roads([11,12],'c',3);rect(3,4,8,6,'c');rect(14,8,7,6,'c');rect(3,16,7,6,'c');rect(14,17,7,5,'c');rect(6,8,3,10,'c');rect(9,18,7,2,'c');rect(16,12,3,7,'c');
   for(let i=0;i<18;i++){const x=3+rnd()*18|0,y=4+rnd()*18|0;if(map[y][x]==='c'&&![-1,0,1].some(a=>[-1,0,1].some(b=>map[y+b][x+a]!=='c')))map[y][x]='k'}},
  room(){if(ZONE.grid)return ZONE.grid.forEach((l,y)=>[...l].forEach((c,x)=>map[y][x]=c==='#'?'x':'i'));rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,1,1,'i')},
  hall(){if(ZONE.grid){KIND.room();return ZONE.id==='ligue'&&openDoors()}rect(1,2,MW-2,MH-3,'i');rect(5,MH-1,3,1,'i');for(const y of[29,23,17,11,5]){rect(1,y,MW-2,1,'x');map[y][6]='i';for(const x of[3,9])if(map[y+2])map[y+2][x]='k'}},
@@ -348,7 +348,7 @@ const dims=z=>z.size||z.grid?z.size||[z.grid[0].length,z.grid.length]:DIMS[z.kin
 function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0));THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
- KIND[ZONE.kind]();for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');for(const[x,y,w,h]of ZONE.eau||[])rect(x,y,w,h,'w');
+ KIND[ZONE.kind]();for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');for(const[x,y,w,h]of ZONE.eau||[])rect(x,y,w,h,'w');for(const[x,y]of ZONE.roc||[])map[y][x]='k';
  if(ZONE.kind==='gym')rect(ZONE.mid??5,MH-1,2,1,'i');
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i',room:'i',hall:'i'})[ZONE.kind]||'g';
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';
@@ -406,7 +406,9 @@ const doorArt=lift=>layer(32,32,x=>{const R=brush(x);R(0,0,32,32,'#3a3f4c');R(2,
 // Case fermée : art = dessin, run = ce qui se passe quand on la touche
 const shutDoor=(x,y,lift,si,run)=>({k:'deco',x,y,art:DOORS[lift],si,run});
 let SPIN=null; // direction de la glissade en cours
-const floorAt=(x,y)=>bg===null?undefined:ZONE.spin?.find(s=>s[0]===x&&s[1]===y)?.[2];
+// Courant (flow) : il emporte tant qu'on est dessus, et lâche à la première case du bord
+const inFlow=(x,y)=>{const f=ZONE.flow;return!!f&&x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h};
+const floorAt=(x,y)=>bg===null?undefined:ZONE.flow&&!ZONE.flow.calm()?inFlow(x,y)?ZONE.flow.d:-1:ZONE.spin?.find(s=>s[0]===x&&s[1]===y)?.[2];
 function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=weightOf(w))<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
 // Couleurs et sols d'une zone, calculés une fois par dessin

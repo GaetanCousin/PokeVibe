@@ -36,7 +36,7 @@ function buildWorld(){const W={map:Array.from({length:WH},()=>Array(WW).fill('t'
  for(let y=0;y<WH;y++)for(let x=0;x<WW;x++){let best=1e9,r=0;for(let n=0;n<box.length;n++){const[a,b,w,h]=box[n],dx=x<a?a-x:x>=a+w?x-a-w+1:0,dy=y<b?b-y:y>=b+h?y-b-h+1:0,d=dx*dx+dy*dy;if(d<best){best=d;r=n;if(!d)break}}
   W.region[y][x]=r;if(best){W.fill[y][x]=best>9?2:1;W.map[y][x]=biome(x-WX,y-WY)}}
  // 2. les zones elles-mêmes
- for(const id of ids){genZone(id);const[ox,oy]=AT[id],put=o=>({...o,x:o.x+ox,y:o.y+oy});map.forEach((l,y)=>l.forEach((c,x)=>W.map[y+oy][x+ox]=c));
+ for(const id of ids){genZone(id);const[ox,oy]=AT[id],put=o=>({...o,x:o.x+ox,y:o.y+oy,...o.k==='rock'&&{x0:o.x0+ox,y0:o.y0+oy,area:[o.area[0]+ox,o.area[1]+oy,o.area[2]+ox,o.area[3]+oy]}});map.forEach((l,y)=>l.forEach((c,x)=>W.map[y+oy][x+ox]=c));
   W.build.push(...BUILD.map(b=>({...put(b),door:[b.door[0]+ox,b.door[1]+oy]})));W.npc.push(...NPC.map(put));W.thing.push(...THING.map(put));
   W.warps.push(...(ZONE.warps||[]).map(put));W.posts.push(...(ZONE.posts||[]).map(([x,y,d])=>[x+ox,y+oy,d]))}
  // 3. chemins entre les sorties : plus court trajet hors des zones, avec le moins de virages possible
@@ -59,7 +59,9 @@ function buildWorld(){const W={map:Array.from({length:WH},()=>Array(WW).fill('t'
 // Zone dont dépend l'apparence d'une case
 const zoneOf=(i,j)=>{const W=WORLDMAP;if(!W||map!==W.map)return ZONE;const r=W.region[j]?.[i];return r===undefined?ZONE:W.fill[j][i]?W.styles[r]:ZONES[W.ids[r]]};
 const regionAt=(x,y)=>WORLDMAP.ids[WORLDMAP.region[y][x]];
-function enterWorld(id){const W=WORLDMAP??=buildWorld();ZONE=ZONES[id];ZONE.id=id;[MW,MH]=[WW,WH];map=W.map;BUILD=W.build;penNpc(W.npc);NPC=shownNpc(W.npc);THING=W.thing;WARPS=W.warps;POSTS=W.posts;markBuild();if(!W.trees){plantTrees();W.trees=TREES}TREES=W.trees;bg=null}
+// Rochers du monde : ils reprennent leur place dès qu'on change de zone
+const homeRocks=()=>{for(const o of WORLDMAP.thing)if(o.k==='rock'){o.x=o.x0;o.y=o.y0;o.from=null}};
+function enterWorld(id){const W=WORLDMAP??=buildWorld();ZONE=ZONES[id];ZONE.id=id;[MW,MH]=[WW,WH];map=W.map;homeRocks();BUILD=W.build;penNpc(W.npc);NPC=shownNpc(W.npc);THING=W.thing;WARPS=W.warps;POSTS=W.posts;markBuild();if(!W.trees){plantTrees();W.trees=TREES}TREES=W.trees;bg=null}
 
 /* Sol peint par blocs de 16 cases, gardés en mémoire autour du joueur */
 const BLOCK=16,blocks=new Map();

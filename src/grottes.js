@@ -20,13 +20,13 @@ const setRocks=id=>{if(S.rk?.z!==id)S.rk=null;for(const o of ZONES[id].thing||[]
 // Pousse le rocher o dans la direction d. Renvoie vrai si la case est libérée
 function pushRock(o,d){if(!S.f.force)return false;const[a,b]=DIR[d],x=o.x+a,y=o.y+b,[x1,y1,x2,y2]=o.area,h=thingAt(x,y);if(x<x1||x>x2||y<y1||y>y2||h?.k!=='hole'&&blocked(x,y))return false;
  o.from={x:o.x,y:o.y,t:performance.now()};o.x=x;o.y=y;
- if(h){S.f[h.id]=S.f[o.id]=1;son('coupe',110,.25,'square');shown={t:performance.now(),x,y}}else{((S.rk??={z:S.z,p:{}}).p)[o.id]=[x,y];beep(95,.12,'square')}
+ if(h){S.f[h.id]=S.f[o.id]=1;if(h.sw)void dialog(['La dalle s’enfonce sous le rocher. Au nord, une grille s’ouvre !']);else if(ZONE.flow&&h.id.startsWith('tse'))void dialog([ZONE.flow.calm()?'Le rocher tombe dans l’eau, plus bas. Le courant se calme enfin !':'Le rocher tombe dans l’eau, plus bas. Le courant faiblit, mais il en faudrait un autre.']);son('coupe',110,.25,'square');shown={t:performance.now(),x,y}}else if(outdoor(S.z))beep(95,.12,'square');else{((S.rk??={z:S.z,p:{}}).p)[o.id]=[x,y];beep(95,.12,'square')}
  save();return true}
 let shown=null;
 function drawRock(cx,o){let x=o.x*T,y=o.y*T;if(o.from){const q=Math.min(1,(performance.now()-o.from.t)/190);x=((o.from.x+(o.x-o.from.x)*q)*T)|0;y=((o.from.y+(o.y-o.from.y)*q)*T)|0;if(q>=1)o.from=null}cx.drawImage(rockArt,x,y-3)}
 // Nuage de poussière quand un trou est comblé
 function drawDust(cx){if(!shown)return;const u=(performance.now()-shown.t)/500;if(u>1)return void(shown=null);cx.fillStyle=`rgba(216,205,184,${.8*(1-u)})`;for(let i=0;i<8;i++){const a=i*.785,r=6+u*18;cx.fillRect(shown.x*T+14+Math.cos(a)*r|0,shown.y*T+14+Math.sin(a)*r*.7|0,5,5)}}
-const rockText=o=>o.k==='hole'?['Un trou profond barre le passage. Un gros rocher suffirait à le combler.']:S.f.force?['Avance vers le rocher pour le pousser. S’il se coince, sors de la grotte : il reviendra à sa place.']:['Un énorme rocher. Avec la CS Force, il bougerait.'];
+const rockText=o=>o.sw?['Une dalle de pierre. Elle bouge un peu sous ton pied, puis remonte. Il faudrait un poids bien plus lourd.']:o.k==='hole'?['Un trou profond barre le passage. Un gros rocher suffirait à le combler.']:S.f.force?['Avance vers le rocher pour le pousser. S’il se coince, sors de la grotte : il reviendra à sa place.']:['Un énorme rocher. Avec la CS Force, il bougerait.'];
 // Obscurité autour du héros (a, b en pixels du jeu)
 function drawDark(x,W,H,a,b,t){const lit=S.f.flash,r=(lit?250:92)+Math.sin(t/420)*3,g=x.createRadialGradient(a,b,r*(lit?.35:.3),a,b,r),m=lit?.62:.95;g.addColorStop(0,'rgba(10,8,22,0)');g.addColorStop(.6,`rgba(10,8,22,${m*.55})`);g.addColorStop(1,`rgba(10,8,22,${m})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
 // Première fois dans le noir, puis première fois avec Flash
