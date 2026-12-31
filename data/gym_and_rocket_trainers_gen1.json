@@ -1,5 +1,5 @@
 {
- "note": "Équipes officielles (Rouge et Bleu, source : pokered) des dresseurs d'arène, du premier rencontré au dernier, et des sbires de la Team Rocket présents dans le jeu. Noms, répliques et places : src/arenes.js et src/story.js.",
+ "note": "Équipes officielles (Rouge et Bleu, source : pokered) des dresseurs d'arène, du premier rencontré au dernier, et des sbires de la Team Rocket présents dans le jeu. Noms, répliques et places : src/arenes.js, src/story.js et src/rocket.js.",
  "arenes": {
   "arene1": [
    {
@@ -218,6 +218,94 @@
   "nf8": {
    "lieu": "SilphCo3F",
    "equipe": [[20, 28], [97, 28], [20, 28]]
+  },
+  "na1": {
+   "lieu": "MtMoonB2F",
+   "equipe": [[27, 11], [19, 11], [41, 11]]
+  },
+  "na2": {
+   "lieu": "MtMoonB2F",
+   "equipe": [[20, 16]]
+  },
+  "nr": {
+   "lieu": "Route24",
+   "equipe": [[23, 15], [41, 15]]
+  },
+  "nv": {
+   "lieu": "CeruleanCity",
+   "equipe": [[66, 17], [96, 17]]
+  },
+  "nb1": {
+   "lieu": "RocketHideoutB1F",
+   "equipe": [[20, 21], [20, 21]]
+  },
+  "nb2": {
+   "lieu": "RocketHideoutB1F",
+   "equipe": [[88, 20], [109, 20], [109, 20]]
+  },
+  "nb3": {
+   "lieu": "RocketHideoutB1F",
+   "equipe": [[19, 19], [20, 19], [20, 19], [19, 19]]
+  },
+  "nb4": {
+   "lieu": "RocketHideoutB1F",
+   "equipe": [[88, 22], [109, 22]]
+  },
+  "nb5": {
+   "lieu": "RocketHideoutB2F",
+   "equipe": [[41, 17], [109, 17], [88, 17], [41, 17], [20, 17]]
+  },
+  "nb6": {
+   "lieu": "RocketHideoutB3F",
+   "equipe": [[19, 20], [20, 20], [96, 20]]
+  },
+  "nb7": {
+   "lieu": "RocketHideoutB3F",
+   "equipe": [[66, 21], [66, 21]]
+  },
+  "nkey": {
+   "lieu": "RocketHideoutB4F",
+   "equipe": [[109, 21], [41, 21]]
+  },
+  "nb8": {
+   "lieu": "RocketHideoutB4F",
+   "equipe": [[27, 23], [23, 23], [28, 23]]
+  },
+  "nb9": {
+   "lieu": "RocketHideoutB4F",
+   "equipe": [[23, 23], [27, 23], [24, 23]]
+  },
+  "nt4": {
+   "lieu": "PokemonTower7F",
+   "equipe": [[41, 23], [19, 23], [20, 23], [41, 23]]
+  },
+  "ns1": {
+   "lieu": "SilphCo2F",
+   "equipe": [[42, 25], [41, 25], [41, 25], [20, 25], [41, 25]]
+  },
+  "ns2": {
+   "lieu": "SilphCo5F",
+   "equipe": [[24, 33]]
+  },
+  "ns3": {
+   "lieu": "SilphCo5F",
+   "equipe": [[97, 33]]
+  },
+  "ns4": {
+   "lieu": "SilphCo8F",
+   "equipe": [[110, 28], [42, 28], [109, 28]]
+  },
+  "ns5": {
+   "lieu": "SilphCo9F",
+   "equipe": [[96, 28], [88, 28], [66, 28]]
+  },
+  "ns6": {
+   "lieu": "SilphCo11F",
+   "equipe": [[104, 32], [96, 32], [105, 32]]
+  },
+  "ns7": {
+   "lieu": "SilphCo11F",
+   "equipe": [[19, 25], [19, 25], [41, 25], [19, 25], [23, 25]]
   }
  }
 }

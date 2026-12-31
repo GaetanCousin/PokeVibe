@@ -15,6 +15,7 @@
  elixirmax:{n:'Élixir Max',p:'Élixirs Max',d:'Rend tous les PP de toutes les attaques.',price:4500,need:6,big:1,pp:99,all:1,at:[3,0]},
  bonbon:{n:'Super Bonbon',p:'Super Bonbons',d:'Fait gagner un niveau.',sell:2400,at:[4,9]},
  ppplus:{n:'PP Plus',p:'PP Plus',d:'Augmente de 20 % les PP d’une attaque, trois fois au plus.',sell:4900,at:[4,10]},
+ pepite:{n:'Pépite',p:'Pépites',d:'De l’or pur. Ne sert à rien, mais se revend très cher.',sell:5000,at:[7,2]},
  repousse:{n:'Repousse',p:'Repousses',d:'100 pas sans créature plus faible que la première de ton équipe.',price:350,need:1,rep:100,go:1,at:[6,1]},
  repousse2:{n:'Super Repousse',p:'Super Repousses',d:'200 pas sans créature plus faible que la première de ton équipe.',price:500,need:3,rep:200,go:1,at:[5,10]},
  repousse3:{n:'Repousse Max',p:'Repousses Max',d:'250 pas sans créature plus faible que la première de ton équipe.',price:700,need:5,rep:250,go:1,at:[5,11]},

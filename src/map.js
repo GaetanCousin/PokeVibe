@@ -355,7 +355,7 @@ function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from
  for(const b of BUILD){const m=TILE_MAP[buildingTile(b)];if(m?.door!==undefined){b.x=b.door[0]-m.door;b.w=Math.ceil(m.sw*PX/T)} // l'emprise suit le modèle
   rect(b.x,b.y,b.w,b.h,b.sea?'w':'g');const[x,y]=b.door;if(!b.sea)map[y+1][x]=floor(map[y+1][x])}
  for(const o of[...NPC,...THING]){if(/^nageu/.test(o.s)||o.k==='barrier'&&map[o.y][o.x]==='w')continue; // les nageurs restent dans l'eau, les barrières flottantes aussi
-  map[o.y][o.x]=o.k==='pecheur'&&!o.tr?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
+  map[o.y][o.x]=o.k==='pecheur'&&!o.tr?map[o.y][o.x]:floor(map[o.y][o.x]);if(o.k!=='deco'&&(!NPC.includes(o)||o.k!=='pecheur'))if(map[o.y+1]&&!(ZONE.grid&&o.y+2===MH)&&!walk(map[o.y+1][o.x]))map[o.y+1][o.x]=floor('x')}
  if(ZONE.kind==='cave')for(const w of ZONE.warps||[])for(const k of[-1,0,1])map[w.y][w.x+k]='c';
 }
 // Prépare une carte : le monde entier pour une zone extérieure, sinon l'intérieur demandé
@@ -368,7 +368,7 @@ function repaint(){if(!map)return;if(!bg){blocks.clear();plantTrees();return voi
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
 function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b){if(b.lock>S.badges.length||b.shut?.())return null;const t=ZONES[b.to],[ex,ey]=t.entry||[5,dims(t)[1]-(t.kind==='room'?1:2)];return{z:b.to,x:ex,y:ey,d:1}}
- const wp=WARPS.find(w=>w.x===x&&w.y===y);if(wp)return{z:wp.z,x:wp.tx,y:wp.ty,d:wp.d};
+ const wp=WARPS.find(w=>w.x===x&&w.y===y);if(wp?.need&&!S.f[wp.need])return null;if(wp)return{z:wp.z,x:wp.tx,y:wp.ty,d:wp.d};
  if(!bg)return null; // dans le monde, on passe d'une zone à l'autre en marchant
  if(y>=MH&&ZONE.exits&&!ZONE.exits.includes(x))return null;
  const d=y<0?'n':y>=MH?'s':x<0?'w':x>=MW?'e':null,l=d&&ZONE.links[d];if(!l)return null;if(l.z)return{...l,d:0};
@@ -396,6 +396,17 @@ let pools=null;function zonePools(){if(pools?.seed===S.seed)return pools.t;const
  pools={seed:S.seed,t};return t}
 const wildTable=()=>S.rand==='zones'?zonePools():WILD;
 const RANDOM_TEXT='Apparition aléatoire (toutes zones)';
+/* Sol piégé : flèches (d = direction) et dalles d'arrêt (d = -1), téléporteurs, ascenseur, portes fermées */
+const brush=(x,c)=>(a,b,w,h,q=c)=>{x.fillStyle=q;x.fillRect(a,b,w,h)},spinPics={};
+const spinArt=d=>spinPics[d]??=layer(32,32,x=>{const R=brush(x,'#c9ced6');R(1,1,30,30,d<0?'#8b94a3':'#5b6070');R(3,3,26,26,d<0?'#dfe3ea':'#f2c14e');if(d<0){R(9,9,14,14,'#8b94a3');R(12,12,8,8,'#dfe3ea');return}
+ x.translate(16,16);x.rotate([Math.PI,0,-Math.PI/2,Math.PI/2][d]);x.fillStyle='#a8402f';x.fillRect(-3,-2,6,11);x.beginPath();x.moveTo(0,-11);x.lineTo(9,0);x.lineTo(-9,0);x.fill()});
+const padArt=layer(32,32,x=>{const R=brush(x);R(3,3,26,26,'#4d4860');R(5,5,22,22,'#a77bd6');R(8,8,16,16,'#d9c2f0');R(11,11,10,10,'#8a52a8');R(14,14,4,4,'#fff')});
+const liftArt=layer(32,32,x=>{const R=brush(x);R(0,0,32,32,'#3a3f4c');R(4,2,24,30,'#e8e2c8');R(4,26,24,6,'#8b94a3');R(8,6,16,2,'#c9b98a')});
+const doorArt=lift=>layer(32,32,x=>{const R=brush(x);R(0,0,32,32,'#3a3f4c');R(2,2,13,30,'#aeb6c4');R(17,2,13,30,'#aeb6c4');R(2,2,13,3,'#d7dce5');R(17,2,13,3,'#d7dce5');R(15,2,2,30,'#1b1622');R(lift?13:22,14,lift?6:4,lift?5:7,lift?'#f2c14e':'#ee6b62')}),DOORS=[doorArt(0),doorArt(1)];
+// Case fermée : art = dessin, run = ce qui se passe quand on la touche
+const shutDoor=(x,y,lift,si,run)=>({k:'deco',x,y,art:DOORS[lift],si,run});
+let SPIN=null; // direction de la glissade en cours
+const floorAt=(x,y)=>bg===null?undefined:ZONE.spin?.find(s=>s[0]===x&&s[1]===y)?.[2];
 function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));let r=Math.random()*weigh(l);const w=l.find(w=>(r-=weightOf(w))<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(Math.random()*(w[2]-w[1]+1)),true)}
 
 // Couleurs et sols d'une zone, calculés une fois par dessin
@@ -433,7 +444,8 @@ function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRec
   if(c==='k'&&!tileOK(rockTile(z))){if(!cave&&!gym)R('#5f8f5c',X+4,Y+24,24,5);if(z.rock)R(G1,X+4,Y+24,24,5);R('#5b6070',X+5,Y+10,22,16);R(gym?col:'#8b929f',X+7,Y+8,17,14);R(gym?'rgba(255,255,255,.35)':'#b7bec6',X+9,Y+9,9,5)}
  }
  if(bg===null&&map===WORLDMAP?.map)for(const id in AT){const[a,b]=AT[id],[w,h]=dims(ZONES[id]);if(a<x1&&a+w>x0&&b<y1&&b+h>y0)stairs(x,ZONES[id],a,b)}else stairs(x);
- for(const w of WARPS){if(w.x<x0-1||w.x>x1||w.y<y0-1||w.y>y1)continue;if(w.step){for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8),R('rgba(20,16,30,.3)',w.x*T+2,w.y*T+n*8+6,T-4,2);continue}const z=zoneOf(w.x,w.y);if(w.cave){R('#5a4d40',w.x*T-4,w.y*T-6,T+8,T+6);R('#1b1622',w.x*T+2,w.y*T,T-4,T);R('#33293d',w.x*T+2,w.y*T,T-4,4)}else if(z.kind==='cave'&&!tile(x,'stairs'+z.set+'L',w.x*T,w.y*T+T))for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8)}
+ if(ZONE.spin&&bg!==null)for(const[a,b,d]of ZONE.spin)x.drawImage(spinArt(d),a*T,b*T);
+ for(const w of WARPS){if(w.x<x0-1||w.x>x1||w.y<y0-1||w.y>y1)continue;if(w.pad){x.drawImage(padArt,w.x*T,w.y*T);continue}if(w.lift){x.drawImage(liftArt,w.x*T,w.y*T);continue}if(w.step){for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8),R('rgba(20,16,30,.3)',w.x*T+2,w.y*T+n*8+6,T-4,2);continue}const z=zoneOf(w.x,w.y);if(w.cave){R('#5a4d40',w.x*T-4,w.y*T-6,T+8,T+6);R('#1b1622',w.x*T+2,w.y*T,T-4,T);R('#33293d',w.x*T+2,w.y*T,T-4,4)}else if(z.kind==='cave'&&!tile(x,'stairs'+z.set+'L',w.x*T,w.y*T+T))for(let n=0;n<4;n++)R(n%2?'#c9b8a0':'#8f7f8c',w.x*T+2,w.y*T+n*8,T-4,8)}
  const{walled,room,col}=lookOf(ZONE);if(bg!==null&&walled){backWall(x);if(!room){R(col,T,2*T-8,(MW-2)*T,8);R('rgba(255,255,255,.3)',T,2*T-8,(MW-2)*T,2)}R('rgba(20,16,30,.22)',T,2*T,(MW-2)*T,6)}}
 const GYMART=col=>layer(160,190,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  R('#3a3650',4,70,152,118);R('#efe8da',7,73,146,112);R('#cfc6b5',7,170,146,15);

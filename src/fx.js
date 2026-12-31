@@ -13,7 +13,7 @@ function lift(img,sx,sy,w,h){const x0=SHEET[img]?.getContext('2d');if(!x0)return
 /* ---------- Objets ---------- */
 /* Icônes de la planche « objets », grille de 41 px : [ligne, colonne]. Sans la planche, on garde les dessins par code */
 const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],fanal:[0,10],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],vitpv:[4,3],vitatk:[4,4],vitdef:[4,5],vitspd:[4,6],
- baie:[8,4],prune:[8,10],bandeau:[15,11],plastron:[13,7],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],fiole:[4,10],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8]};
+ baie:[8,4],prune:[8,10],bandeau:[15,11],plastron:[13,7],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],fiole:[4,10],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8],pepite:[7,2]};
 const objCache={},objURL=k=>{const o=OBJ[k];if(!o||!SHEET.objets)return'';return objCache[k]??=lift('objets',5+41*o[1],5+41*o[0],25,25).toDataURL()};
 /* Objets. price : prix en coins, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
 const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
