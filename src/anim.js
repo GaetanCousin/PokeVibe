@@ -4,7 +4,7 @@
 // Vitesse du jeu : ×5 quand le bouton est allumé. Elle prime sur le mode rapide
 // S.turbo : faux, 2 ou 5 (vrai = 5, anciennes parties)
 const TURBO=5,boost=()=>!S?.turbo?1:S.turbo===true?TURBO:S.turbo,gait=()=>190/boost();
-const pace=()=>S?.turbo?1/boost():S?.quick?.55:1,still=()=>calmView.matches;
+const pace=()=>S?.slow||(S?.turbo?1/boost():S?.quick?.55:1),still=()=>calmView.matches;
 const NEUTRAL={x:0,y:0,s:1,sx:1,sy:1,white:0,dark:0,sink:0};
 function tween(ms,f){if(window.FAST||document.hidden){f(1);return Promise.resolve()}const t0=performance.now(),d=ms*pace();return new Promise(r=>{const go=()=>{const u=Math.min(1,(performance.now()-t0)/d);f(u);if(u<1)setTimeout(go,15);else r()};go()})}
 const easeOut=u=>1-(1-u)**3,easeIn=u=>u*u,back=u=>1+2.7*(u-1)**3+1.7*(u-1)**2,away=s=>s===B.me?-1:1;

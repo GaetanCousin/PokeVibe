@@ -471,3 +471,5 @@ function start(d){titleView();if(valid(d?.S)){S=upgrade(d.S);HAS=true;place();ti
  applyOrient();size();const ro=new ResizeObserver(size);ro.observe($('screen'));ro.observe($('deck'));requestAnimationFrame(tick)}
 window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
+// Page de test des attaques : adresse du jeu + ?attaques
+if(/[?&]attaques/.test(location.search)){const s=document.createElement('script');s.src='src/essai.js?v=20270102l';document.body.append(s)}
