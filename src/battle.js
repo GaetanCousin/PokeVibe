@@ -71,7 +71,7 @@ async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.i
 const worth=(f,c)=>Math.floor(yieldOf(f.id)*f.l/7)*(B.opt.name?1.5:1)*(c.held==='grelot'?1.3:1);
 async function reward(f){const up=S.team.filter(c=>c.hp>0),in_=up.filter(c=>c===B.me.c||B.vs?.has(c)),held=up.filter(c=>c.held==='multiexp'&&!(in_.length===1&&in_[0]===c));
  for(const c of[...in_,...held.filter(c=>!in_.includes(c))]){const part=(in_.includes(c)?1/in_.length:0)+(held.includes(c)?.5/held.length:0);await gain(c,Math.max(1,Math.round(worth(f,c)*part)),train(c,f.id))}}
-async function gain(c,x,ev){if(c.l>=100)return;const l0=c.l,was=statRow(c);await say(`${dex(c.id).n} gagne ${x} points d’expérience${ev?.[1]?` et ${ev[1]} EV en ${STATS[ev[0]]}`:''}.`,700);
+async function gain(c,x,ev){if(c.l>=100)return;const l0=c.l,was=statRow(c);c.evl??=c.evs.map((v,i)=>v-(ev?.[1]&&ev[0]===i?ev[1]:0));await say(`${dex(c.id).n} gagne ${x} points d’expérience${ev?.[1]?` et ${ev[1]} EV en ${STATS[ev[0]]}`:''}.`,700);
  for(;;){const n=need(c),q=c.xp/n,add=Math.min(x,n-c.xp);c.xp+=add;x-=add;if(c===B.me.c)await fillXp(q,c.xp/n);if(c.xp<n)break;
   c.xp-=n;if(c.l>=100){c.xp=0;break}const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,c.l>=100?1250:650)}cards();if(c.l>l0)await levelCard(c,l0,was)}
 // La barre d'expérience se remplit à vitesse régulière ; le son monte avec elle, puis tinte quand elle est pleine
