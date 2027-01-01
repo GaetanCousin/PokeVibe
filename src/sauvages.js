@@ -44,7 +44,7 @@ function herdTick(t){if(!roamOn()){HERD.length=0;herdSeat=null;return}const fast
  // Retour d'un combat, d'un dialogue ou d'un menu : trois secondes de répit
  if(t-herdLast>400){herdRest=t+3000;for(const r of HERD)if(r.st!=='gone')r.st=null}herdLast=t;
  for(let i=HERD.length;i--;){const r=HERD[i];if(!inBox(view,r.x,r.y,HERD_EDGE+3)||repels(r.c)||r.st==='gone'&&t>r.until)HERD.splice(i,1)}
- if(fresh||t>herdNext){herdNext=t+100;herdSpawn(t,view,fresh)}
+ if(fresh||t>herdNext){herdNext=t+200;herdSpawn(t,view,fresh)}
  for(const r of HERD)if(!r.met&&inBox(view,r.x,r.y)){r.met=true;if(r.shade){if(S.f.radar)son('quete',520,.12)}else if(r.c.shiny)son('quete',1180,.2)}
  let trail=null;const calmNow=t<herdRest;
  for(const r of HERD){if(r.from&&t-r.from.t>=r.from.ms)r.from=null;if(r.st==='gone')continue;const kind=r.shade?'':temper(r.c),here=r.x===S.x&&r.y===S.y;

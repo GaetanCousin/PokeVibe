@@ -26,11 +26,13 @@ const seasonText=()=>{const s=S.season??'auto';return s==='auto'?`calendrier du 
 const SEA={bigTree:[64,0,64,64],pine:[128,0,32,64],cone:[160,0,32,64],road:[192,0,16,16],petal:[208,0,16,16],edge:[192,16,32,16],flowers:[192,32,32,32]};
 const seaDraw=(x,s,k,X,Y,z=1)=>{const[a,b,w,h]=SEA[k];x.imageSmoothingEnabled=false;x.drawImage(SHEET.saisons,a,b+s*64,w,h,X,Y,w*z,h*z)};
 const seaShade=(x,X,Y,w)=>{x.fillStyle='rgba(25,45,55,.22)';x.beginPath();x.ellipse(X,Y,w,w*.36,0,0,7);x.fill()};
+// Arbres et leur ombre, réunis une fois pour toutes dans une même image
+const TREEPIC={},treePic=(s,k)=>TREEPIC[s+k]??=layer(SEA[k][2],68,x=>{const big=k==='bigTree';seaShade(x,big?T:16,big?59:60,big?22:13);seaDraw(x,s,k,0,0)});
 // Remplace tile() pour les éléments de saison. X = bord gauche, Y = bord bas
 function seasonTile(x,k,X,Y,w,part){const s=season();if(s<0||!openAir())return false;const i=Math.round(X/T),j=Math.round(Y/T)-1;
  if(k==='grass'){x.imageSmoothingEnabled=false;x.drawImage(SHEET.saisons,(i&3)*16,(j&3)*16+s*64,16,16,X,Y-T,T,T);return true}
- if(k==='bigTree'){seaShade(x,X+T,Y-5,22);seaDraw(x,s,k,X,Y-64);return true}
- if(k==='tree'||k==='smallTree'||k==='bush'){seaShade(x,X+16,Y-4,13);seaDraw(x,s,hash(i,j)<.5?'pine':'cone',X,Y-64);return true}
+ if(k==='bigTree'){x.drawImage(treePic(s,k),X,Y-64);return true}
+ if(k==='tree'||k==='smallTree'||k==='bush'){x.drawImage(treePic(s,hash(i,j)<.5?'pine':'cone'),X,Y-64);return true}
  if(k==='flowers'){seaDraw(x,s,k,X,Y-T);return true}
  // Hautes herbes : toujours la touffe d'origine (terrain.png), givrée en hiver
  return false}

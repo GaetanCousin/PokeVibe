@@ -2,7 +2,8 @@
 const T=32;
 let seed=71;
 const rnd=()=>(seed=Math.imul(seed^seed>>>15,2246822519)+0x9e3779b9|0,((seed^seed>>>13)>>>0)/4294967296);
-const layer=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return c};
+// read : canvas qu'on relit pixel par pixel, gardé hors de la carte graphique (sinon chaque lecture la fait attendre)
+const layer=(w,h,fn,read)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d',read?{willReadFrequently:true}:undefined));return c};
 // Petit pinceau : R = rectangle, P = polygone ombré en trois tons (sombre, moyen, clair)
 const pix=(w,h,_,fn)=>layer(w,h,x=>fn({
  R:(a,b,c,d,col)=>{x.fillStyle=col;x.fillRect(a,b,c,d)},
@@ -19,21 +20,23 @@ const clearColor=(x,hex)=>{if(Array.isArray(hex))return hex.forEach(h=>clearColo
  for(let i=0;i<p.length;i+=4)if(Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-b)<=8)p[i+3]=0;x.putImageData(d,0,0)};
 // Nettoie une planche : recolle les tuiles séparées par des lignes vides, puis efface la couleur de fond
 const colorAt=(x,[a,b])=>'#'+[...x.getImageData(a,b,1,1).data].slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
-function cleanSheet(im,{gap,clear,clearAt,make}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
+function cleanSheet(im,{gap,clear,clearAt,make,read}){const runs=(n,at)=>{const o=[];for(let s=0,e;s<n;s=e+1){e=s+(at-s%gap.every+gap.every)%gap.every;o.push([s,Math.min(e,n)-s])}return o.filter(r=>r[1])},
   xs=gap?runs(im.naturalWidth,gap.x):[[0,im.naturalWidth]],ys=gap?runs(im.naturalHeight,gap.y):[[0,im.naturalHeight]],sum=a=>a.reduce((t,r)=>t+r[1],0);
- const done=layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)});return make?make(done):done} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
+ const done=layer(sum(xs),sum(ys),x=>{let Y=0;for(const[sy,h]of ys){let X=0;for(const[sx,w]of xs){x.drawImage(im,sx,sy,w,h,X,Y,w,h);X+=w}Y+=h}if(clearAt)clear=colorAt(x,clearAt);if(clear)clearColor(x,clear);else x.getImageData(0,0,1,1)},read);return make?make(done):done} // lève une erreur si le navigateur bloque la lecture (page ouverte sans serveur)
 const SHEET_ERR={};
 function loadSheet(k){const im=new Image(),c=TILE_SHEETS[k],fail=t=>{SHEET_ERR[k]=t;console.warn(t)};
  im.onerror=()=>fail('Planche introuvable : '+c.src);
- im.onload=()=>{try{SHEET[k]=cleanSheet(im,c)}catch{return fail('Planche bloquée par le navigateur, lance le jeu par un serveur local : '+c.src)}if(ZONE)repaint()};im.src=c.src}
+ im.onload=()=>{try{SHEET[k]=cleanSheet(im,c)}catch{return fail('Planche bloquée par le navigateur, lance le jeu par un serveur local : '+c.src)}if(ZONE&&!c.lazy)repaint()};im.src=c.src} // les planches tardives ne servent pas au sol
 const asked={},wantSheet=k=>{if(!asked[k]){asked[k]=1;loadSheet(k)}return SHEET[k]};for(const k in TILE_SHEETS)if(!TILE_SHEETS[k].lazy)wantSheet(k);
 const inSheet=m=>{const im=SHEET[m?.img];return!!im&&m.sw>0&&m.sh>0&&m.sx>=0&&m.sy>=0&&m.sx+m.sw<=im.width&&m.sy+m.sh<=im.height},tileOK=k=>inSheet(TILE_MAP[k]);
 // Découpe d'une tuile, sans sa couleur de fond si l'entrée a un champ clear
-const CUT={},cut=m=>CUT[JSON.stringify(m)]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear||m.clearAt)clearColor(x,m.clear||colorAt(x,m.clearAt));if(m.erase)x.clearRect(...m.erase)});
+const CUT={},cut=m=>CUT[`${m.img},${m.sx},${m.sy},${m.sw},${m.sh},${m.clear||''},${m.clearAt||''},${m.erase||''}`]??=layer(m.sw,m.sh,x=>{x.drawImage(SHEET[m.img],m.sx,m.sy,m.sw,m.sh,0,0,m.sw,m.sh);if(m.clear||m.clearAt)clearColor(x,m.clear||colorAt(x,m.clearAt));if(m.erase)x.clearRect(...m.erase)});
 const hash=(i,j)=>((Math.imul(i+7,374761393)^Math.imul(j+3,668265263))>>>5)%997/997; // tirage fixe par case
-const frameOf=(m,t)=>{const f=m.frames;if(!f||!t)return m;const n=Math.floor(t/(m.ms||260)),a={...m,sx:Array.isArray(f)?f[n%f.length]:m.sx+n%f*m.step};return inSheet(a)?a:m};
+// Copies d'une entrée décalées en x (animation, variante) : faites une fois, puis gardées
+const SHIFTED=new WeakMap(),shiftTo=(m,sx)=>{let g=SHIFTED.get(m);if(!g)SHIFTED.set(m,g=new Map());let a=g.get(sx);if(!a)g.set(sx,a={...m,sx});return a};
+const frameOf=(m,t)=>{const f=m.frames;if(!f||!t)return m;const n=Math.floor(t/(m.ms||260)),a=shiftTo(m,Array.isArray(f)?f[n%f.length]:m.sx+n%f*m.step);return inSheet(a)?a:m};
 function tile(x,k,X,Y,w=T,part=1,t=0,flip=false){if(seasonTile(x,k,X,Y,w,part))return true;if(!tileOK(k))return false;let m=frameOf(TILE_MAP[k],t);
- if(m.variants)m={...m,sx:m.variants[Math.floor(hash(X/T,Y/T)*m.variants.length)]};
+ if(m.variants)m=shiftTo(m,m.variants[Math.floor(hash(X/T,Y/T)*m.variants.length)]);
  const im=snowTile(k,cut(m)),h=Math.round(m.sh*part),W=m.sw*PX;x.imageSmoothingEnabled=false;
  if(m.repeat){for(let b=0;b<T;b+=m.sh*PX)for(let a=0;a<w;a+=W)x.drawImage(im,X+a,Y-T+b,W,m.sh*PX);return true}
  const l=Math.round(X+(w-W)/2+(m.dx||0)*PX),y=Math.round(Y-h*PX+(m.dy||0)*PX);
@@ -420,7 +423,7 @@ const thingAt=(x,y)=>THING.find(n=>x>=n.x&&x<n.x+(n.w||1)&&n.y===y&&!taken(n));
 // Objet ramassé, arbuste coupé, créature partie ou barrière ouverte : ne bloque plus et ne s'affiche plus
 const taken=o=>o.si&&!o.si()||(o.k==='barrier'?S.badges.length>=o.need:['chest','cut','boss','lost','rock','hole'].includes(o.k)&&!!S.f[o.id]);
 const surfable=(x,y)=>map[y]?.[x]==='w'&&!!S.f.surf&&!seaRock(x,y);
-function repaint(){if(!map)return;if(!bg){blocks.clear();plantTrees();return void(WORLDMAP.trees=TREES)}seed=paintSeed;plantTrees();bg=undefined;bg=paint()} // même tirage, avec les textures arrivées entre-temps
+function repaint(){if(!map)return;if(!bg){dropBlocks();plantTrees();return void(WORLDMAP.trees=TREES)}seed=paintSeed;plantTrees();bg=undefined;bg=paint()} // même tirage, avec les textures arrivées entre-temps
 function blocked(x,y){return x<0||y<0||x>=MW||y>=MH||!walk(map[y][x])&&!surfable(x,y)||BUILD.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h)||NPC.some(n=>n.x===x&&n.y===y)||!!thingAt(x,y)}
 // Destination quand on sort de la carte ou qu'on pousse la porte d'une arène, sinon null
 function exitAt(x,y){const b=BUILD.find(b=>b.to&&b.door[0]===x&&b.door[1]===y);if(b){if(b.lock>S.badges.length||b.shut?.())return null;const t=ZONES[b.to],[ex,ey]=t.entry||[5,dims(t)[1]-(t.kind==='room'?1:2)];return{z:b.to,x:ex,y:ey,d:1}}
@@ -475,15 +478,17 @@ const paint=()=>layer(MW*T,MH*T,x=>{
   // portes ouvertes de la Ligue : le sol de la pièce passe dessous
   if(ZONE.id==='ligue')for(let i=0;i<Math.min(4,S.run||0);i++)for(let k=0;k<3;k++)x.drawImage(SHEET.salles,96,(doorRow(i)+11)*16,16,16,6*T,(doorRow(i)+k)*T,T,T);return} // la bande blanche du haut est la marge de la planche
  paintCells(x,0,0,MW,MH)});
-function paintCells(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},get=(i,j)=>map[j]?.[i]??'t',looks=new Map(),look=(i,j)=>{const z=zoneOf(i,j);return looks.get(z)||looks.set(z,lookOf(z)).get(z)};
+// Peint les cases de x0,y0 à x1,y1. Le travail s'arrête après chaque rangée (yield), pour pouvoir l'étaler sur plusieurs images (world.js)
+const paintCells=(...a)=>{for(const _ of paintSteps(...a));};
+function*paintSteps(x,x0,y0,x1,y1){const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)},get=(i,j)=>map[j]?.[i]??'t',looks=new Map(),look=(i,j)=>{const z=zoneOf(i,j);return looks.get(z)||looks.set(z,lookOf(z)).get(z)};
  // 1. sol de base sous toutes les cases, légèrement teinté pour garder l'ambiance de chaque zone
- for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,q=look(i,j),{G,G1,G2,base,tint,cave}=q;
+ for(let j=y0;j<y1;yield,j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,q=look(i,j),{G,G1,G2,base,tint,cave}=q;
   // entre deux régions, les couleurs d'herbe se mélangent par petits carrés de 8 px
   const blend=bg===null&&!cave&&[[-3,-3],[3,-3],[-3,3],[3,3]].some(([a,b])=>look(i+a,j+b).G!==G),mix=f=>{for(let b=0;b<T;b+=8)for(let a=0;a<T;a+=8){const n=look(i+Math.round((hash(i*4+a/8,j*4+b/8)-.5)*6),j+Math.round((hash(j*4+b/8+50,i*4+a/8)-.5)*6));f(n.cave?q:n,X+a,Y+b)}};
   if(tile(x,base,X,Y+T)){const snowy=season()===3&&openAir();x.globalAlpha=snowy?.1:.35;if(blend)mix((n,a,b)=>n.tint&&R(n.tint,a,b,8,8));else if(tint)R(tint,X,Y,T,T);x.globalAlpha=1}
   else{if(blend)mix((n,a,b)=>R(n.G,a,b,8,8));else R(G,X,Y,T,T);for(let n=0;n<16;n++)R(n%2?G1:G2,X+rnd()*30,Y+rnd()*30,2,n%3?2:4)}}
  // 2. éléments (eau, arbres, hautes herbes et bâtiments sont dessinés à chaque image dans main.js)
- for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,c=map[j][i],{z,G,G1,cave,room,hall,gym,col,floored,walled}=look(i,j);
+ for(let j=y0;j<y1;yield,j++)for(let i=x0;i<x1;i++){const X=i*T,Y=j*T,c=map[j][i],{z,G,G1,cave,room,hall,gym,col,floored,walled}=look(i,j);
   if(c==='p'&&groundTile(x,pathTile(z),i,j)||c==='s'&&groundTile(x,'sand',i,j)||(c==='r'||cave&&c==='x')&&(rockWall(x,wallSet(z),c,i,j)||cliffTile(x,c,i,j)))continue;
   if(walled&&c==='x'){R('#17141f',X,Y,T,T);if(hall&&i&&i<MW-1&&j>1&&j<MH-1){R(col,X,Y,T,T);R('rgba(255,255,255,.35)',X,Y,T,5);R('rgba(0,0,0,.3)',X,Y+T-8,T,8)}continue}
   if(c==='f'&&(tileOK('flowers')||season()>=0)||c==='d'&&tileOK('dock')||c==='k'&&tileOK(rockTile(z))&&!gym&&(!cave||floored))continue; // dessinés dans main.js

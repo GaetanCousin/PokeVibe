@@ -57,12 +57,17 @@ const homeRocks=()=>{for(const o of WORLDMAP.thing)if(o.k==='rock'){o.x=o.x0;o.y
 function enterWorld(id){const W=WORLDMAP??=buildWorld();ZONE=ZONES[id];ZONE.id=id;[MW,MH]=[WW,WH];map=W.map;homeRocks();BUILD=W.build;penNpc(W.npc);NPC=shownNpc(W.npc);THING=W.thing;WARPS=W.warps;POSTS=W.posts;markBuild();if(!W.trees){plantTrees();W.trees=TREES}TREES=W.trees;bg=null}
 
 /* Sol peint par blocs de 16 cases, gardés en mémoire autour du joueur */
-const BLOCK=16,blocks=new Map();
-function block(a,b){const k=a+','+b;let c=blocks.get(k);if(c)blocks.delete(k);else{seed=a*7919+b*104729+71|0;const here=ZONE;if(!openAir())ZONE=ZONES.village; // vu d'une grotte, le dehors garde ses couleurs
-  c=layer(BLOCK*T,BLOCK*T,x=>{x.translate(-a*BLOCK*T,-b*BLOCK*T);paintCells(x,a*BLOCK,b*BLOCK,Math.min(WW,(a+1)*BLOCK),Math.min(WH,(b+1)*BLOCK))});ZONE=here}
- blocks.set(k,c);if(blocks.size>40)blocks.delete(blocks.keys().next().value);return c}
-// Dessine le sol visible, puis prépare au plus un bloc voisin par image : on ne voit jamais de chargement
+const BLOCK=16,blocks=new Map();let JOB=null; // JOB : bloc en cours de préparation
+const dropBlocks=()=>{blocks.clear();JOB=null};
+const startBlock=(a,b)=>{const c=layer(BLOCK*T,BLOCK*T,x=>x.translate(-a*BLOCK*T,-b*BLOCK*T));return{k:a+','+b,c,seed:a*7919+b*104729+71|0,run:paintSteps(c.getContext('2d'),a*BLOCK,b*BLOCK,Math.min(WW,(a+1)*BLOCK),Math.min(WH,(b+1)*BLOCK))}};
+// Avance un bloc pendant ms millisecondes au plus, une rangée au moins. Renvoie vrai quand il est fini
+function workBlock(q,ms){const here=ZONE,s0=seed,end=performance.now()+ms;if(!openAir())ZONE=ZONES.village; // vu d'une grotte, le dehors garde ses couleurs
+ seed=q.seed;let done;do done=q.run.next().done;while(!done&&performance.now()<end);q.seed=seed;seed=s0;ZONE=here;
+ if(done){blocks.set(q.k,q.c);if(blocks.size>40)blocks.delete(blocks.keys().next().value)}return done}
+function block(a,b){const k=a+','+b,c=blocks.get(k);if(c){blocks.delete(k);blocks.set(k,c);return c}const q=JOB?.k===k?JOB:startBlock(a,b);if(q===JOB)JOB=null;workBlock(q,1e9);return q.c}
+// Dessine le sol visible, puis avance le bloc voisin le plus proche, un petit morceau par image : ni chargement ni à-coup
 let shownSeason=-1;
-function drawGround(x,X,Y,W,H){if(bg)return void x.drawImage(bg,0,0);if(shownSeason!==season()){shownSeason=season();blocks.clear()}const S=BLOCK*T,a0=Math.floor(X/S),a1=Math.floor((X+W-1)/S),b0=Math.floor(Y/S),b1=Math.floor((Y+H-1)/S),ok=(a,b)=>a>=0&&b>=0&&a*BLOCK<WW&&b*BLOCK<WH;
+function drawGround(x,X,Y,W,H){if(bg)return void x.drawImage(bg,0,0);if(shownSeason!==season()){shownSeason=season();dropBlocks()}const S=BLOCK*T,a0=Math.floor(X/S),a1=Math.floor((X+W-1)/S),b0=Math.floor(Y/S),b1=Math.floor((Y+H-1)/S),ok=(a,b)=>a>=0&&b>=0&&a*BLOCK<WW&&b*BLOCK<WH;
  for(let b=b0;b<=b1;b++)for(let a=a0;a<=a1;a++)if(ok(a,b))x.drawImage(block(a,b),a*S,b*S);
- for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++)if(ok(a,b)&&!blocks.has(a+','+b)){block(a,b);return}}
+ if(!JOB){let best=1e9,to=null;const u=(X+W/2)/S-.5,v=(Y+H/2)/S-.5;for(let b=b0-1;b<=b1+1;b++)for(let a=a0-1;a<=a1+1;a++)if(ok(a,b)&&!blocks.has(a+','+b)){const d=Math.max(Math.abs(a-u)*S-W/2,Math.abs(b-v)*S-H/2);if(d<best){best=d;to=[a,b]}}if(to)JOB=startBlock(...to)}
+ if(JOB&&workBlock(JOB,2.5))JOB=null}

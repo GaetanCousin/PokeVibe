@@ -2,6 +2,7 @@
 
 /* Nettoyage fait au chargement :
    clear : couleur de fond rendue transparente.
+   read  : planche relue pixel par pixel pour y découper des images, jamais dessinée telle quelle.
    gap   : lignes vides de 1 px à retirer (une toutes les `every`, la première en x et en y), pour recoller les tuiles entre elles. */
 const TILE_SHEETS={
  terrain:  {src:'assets/tiles/terrain.png',clear:'#9933cc'},
@@ -17,25 +18,22 @@ const TILE_SHEETS={
  salles:   {src:'assets/planches/plateau-ligue.png',make:im=>layer(384,69*16,x=>{x.drawImage(im,680,600,176,208,208,0,176,208);const p=(sx,sy,h,Y)=>x.drawImage(im,sx,sy,208,h*16,0,Y*16,208,h*16);p(464,600,17,0);[[8,648],[440,368],[224,368],[8,368]].forEach(([a,b],i)=>{const Y=17+i*13;p(a,b,13,Y);x.drawImage(im,a+96,b+176,16,16,96,(Y+10)*16,16,16)})})}, // le sol passe sous la poutre, devant la porte du bas
  player:   {src:'assets/chars/player_sprites.png',clear:['#ff7f27','#22b14c']}, // fonds orange et vert
  chars:    {src:'assets/chars/characters.png',clear:['#ff7f27','#22b14c']},
- objets:   {src:'assets/black_sprite/objets.png'}, // icônes, découpe dans OBJ (fx.js)
+ objets:   {src:'assets/black_sprite/objets.png',read:1}, // icônes, découpe dans OBJ (fx.js)
  icosac:  {src:'assets/black_sprite/icones-sac.png'}, // icônes du sac et badges, découpe dans SACPIC (icones.js)
  sols:     {src:'assets/black_sprite/combat-sols.png'}, // sols de combat, découpe dans SOL (fx.js)
- walk:     {src:'assets/black_sprite/creatures-carte.png'}, // les 151 créatures sur la carte, découpe dans betes.js
- front:    {src:'assets/black_sprite/creatures-face.png'}, // combat, découpe dans grand() (sprites.js)
- back:     {src:'assets/black_sprite/creatures-dos.png'},
- frontS:   {src:'assets/black_sprite/creatures-face-chroma.png',lazy:1}, // lazy : chargée au premier besoin
- backS:    {src:'assets/black_sprite/creatures-dos-chroma.png',lazy:1},
+ walk:     {src:'assets/black_sprite/creatures-carte.png',read:1}, // les 151 créatures sur la carte, découpe dans betes.js
+ front:    {src:'assets/black_sprite/creatures-face.png',read:1}, // combat, découpe dans grand() (sprites.js)
+ back:     {src:'assets/black_sprite/creatures-dos.png',read:1},
+ frontS:   {src:'assets/black_sprite/creatures-face-chroma.png',read:1,lazy:1}, // lazy : chargée au premier besoin
+ backS:    {src:'assets/black_sprite/creatures-dos-chroma.png',read:1,lazy:1},
  people:   {src:'assets/planches/dresseurs.png',clear:'#ff7f27'}, // dresseurs en pied, découpe dans poses.js
  saisons:  {src:'assets/saisons/decor.png'}, // décor des quatre saisons, découpe dans saisons.js
- monsters: {src:'assets/sprites/Monster151.png'}, // chaque case a sa propre couleur de fond, effacée à la découpe
+ monsters: {src:'assets/sprites/Monster151.png',read:1}, // chaque case a sa propre couleur de fond, effacée à la découpe
  // clearAt : le fond est la couleur du pixel [x, y]. Découpes de ces planches dans fx.js
  fx:       {src:'assets/fx/Attack_effect1.png',clearAt:[60,0]},
  fx2:      {src:'assets/fx/Move_effect2.png'},
  items:    {src:'assets/items/Items.png',clear:'#ff7f27'},
  balls:    {src:'assets/items/Balls.png',clearAt:[0,0]},
- types:    {src:'assets/sprites/Type_status_icons.png'},
- battle:   {src:'assets/sprites/Battleground.png',lazy:1},
- bag:      {src:'assets/sprites/Hud_bag.png',clearAt:[33,33]},
  intro:    {src:'assets/sprites/Intro_screen.png',clearAt:[0,0]},
  rooms:    {src:'assets/sprites/Start.png'}
 };

@@ -1,7 +1,7 @@
 // Boucle principale : exploration, dialogues, menu, sauvegarde, commandes.
 const $=i=>document.getElementById(i),cv=$('cv'),cx=cv.getContext('2d');
 const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1'; // clé des sauvegardes : ne pas renommer, les parties seraient perdues
-let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
+let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0;
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=240,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
 const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=12; // WORLD : version du monde, à changer si les zones bougent
@@ -33,7 +33,10 @@ creature=(id,back,shiny)=>{const m=S?.fine!==false&&grand(id,back,shiny)||monste
  if(!watched.has(s)){watched.add(s);let n=0;s.addEventListener('error',()=>{if(++n>2)s.onerror=null})} // pas de relance sans fin
  return s.naturalWidth?s:token(id)};
 const valid=d=>d&&Array.isArray(d.team)&&(d.team.length||!d.f?.start&&!d.badges?.length)&&d.team.every(c=>dex(c.id));
-function save(at=Date.now()){S.at=at;return!!store(l=>{l.setItem(slotKey(SLOT||1),JSON.stringify(S));return 1})}
+// Chaque pas demande une sauvegarde : elle est écrite toutes les 3 secondes au plus, et tout de suite si l'appli passe à l'arrière-plan
+let saveTimer=0;const saveSoon=()=>{saveTimer||=setTimeout(()=>{saveTimer=0;if(S&&mode!=='title')save()},3000)},saveNow=()=>{if(saveTimer&&S&&mode!=='title')save()};
+addEventListener('pagehide',saveNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
+function save(at=Date.now()){clearTimeout(saveTimer);saveTimer=0;S.at=at;return!!store(l=>{l.setItem(slotKey(SLOT||1),JSON.stringify(S));return 1})}
 /* Code de sauvegarde : PV1 (compressé) ou PV0, somme de contrôle, puis la partie en base64 */
 const sumOf=b=>{let h=2166136261;for(const v of b)h=Math.imul(h^v,16777619);return(h>>>0).toString(36)};
 const squeeze=async(b,S_)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(S_)).arrayBuffer());
@@ -212,7 +215,7 @@ async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.
 let calm=0,FLOWED=false; // FLOWED : on vient d'être emporté par un courant
 // Étages hantés de la Tour Pokémon : on y rencontre des spectres partout, mais seulement avec le Scope Sylphe
 const haunted=()=>S.z.startsWith('tourpk')&&!!WILD[S.z]&&!!S.f.scope;
-async function step(){if(FLOWED){FLOWED=false;if(!S.f.vuflot){S.f.vuflot=1;save();await dialog(['Le courant est trop fort, il te ramène au bord !','Un courant se bouche : en bas, des rochers et des trous attendent peut-être quelque chose.'])}}const dark=darkTalk();if(dark)await dark;const egg=eggStep();if(egg)await egg;if(repStep())await dialog(['La Repousse ne fait plus effet.']);if(ZONE.kind==='town'&&outdoor(S.z))(S.vis??={village:1})[S.z]=1;save();const c=map[S.y][S.x],sea=c==='w';if((S.saf||S.z==='parc')&&await safariStep())return;const foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);const hit=herdHit();if(hit)return wildFight(hit.c,c,hit.how);const hint=shadeHint();if(hint)return hint;if(!sea&&!MEET.includes(c)&&!haunted()||calm-->0||dice('pas')()>(sea?.06:c==='c'||c==='i'?.08:c==='h'&&roamOn()?.02:.13))return;
+async function step(){if(FLOWED){FLOWED=false;if(!S.f.vuflot){S.f.vuflot=1;save();await dialog(['Le courant est trop fort, il te ramène au bord !','Un courant se bouche : en bas, des rochers et des trous attendent peut-être quelque chose.'])}}const dark=darkTalk();if(dark)await dark;const egg=eggStep();if(egg)await egg;if(repStep())await dialog(['La Repousse ne fait plus effet.']);if(ZONE.kind==='town'&&outdoor(S.z))(S.vis??={village:1})[S.z]=1;saveSoon();const c=map[S.y][S.x],sea=c==='w';if((S.saf||S.z==='parc')&&await safariStep())return;const foe=spotter();if(foe)return defy(foe);const riv=rivalHere();if(riv&&runway())return meet(riv);const hit=herdHit();if(hit)return wildFight(hit.c,c,hit.how);const hint=shadeHint();if(hint)return hint;if(!sea&&!MEET.includes(c)&&!haunted()||calm-->0||dice('pas')()>(sea?.06:c==='c'||c==='i'?.08:c==='h'&&roamOn()?.02:.13))return;
  const w=rollWild(sea?'water':'land');if(!w||repels(w)||c==='h'&&roamOn()&&shadeSort(w))return;return wildFight(w,c)}
 // Rencontre sauvage sur une case c
 async function wildFight(w,c,how={}){calm=4;if(await fight([w],{lieu:{c:'grotte',i:'grotte',e:'eau',w:'eau'}[c]||'herbe',safari:inPark()&&!!S.saf,...how})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
@@ -224,9 +227,10 @@ function tick(t){const dt=Math.min(50,t-last);last=t;if(mode==='world')S.t+=dt*b
 // Une fois lancé, on change de direction sans pause, même si le pouce passe un instant par le centre du joystick
 let press0=0,dir0=null,walked=false,free0=-1e9,cruise=false;
 function walkTick(dt,t){if(held!==dir0){if(held===null){cruise=walked&&t-press0>=180;free0=t}else if(dir0===null){if(!cruise||t-free0>350)press0=t}else if(walked&&press0>t-180)press0=t-180;dir0=held;walked=false}
- if(mode==='world'){if(mv){mv.t+=dt/((mv.glide?80:biking()?95:run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;const f=floorAt(S.x,S.y);if(f>=0){if(SPIN===null){son('fuite',500,.12);if(ZONE.flow)FLOWED=true}SPIN=f}else if(f===-1)SPIN=null;const[a,b]=SPIN===null?[0,0]:DIR[SPIN];if(SPIN!==null&&!blocked(S.x+a,S.y+b)){S.d=[2,3,1,0][S.d];mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,glide:1};S.fx=S.x;S.fy=S.y;S.x+=a;S.y+=b}else{SPIN=null;step()}}}
-  if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)son('saut',520,.08)};
-   if(e)enterBy(e,x,y);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y)||thingAt(x,y)?.k==='rock'&&pushRock(thingAt(x,y),held)&&!blocked(x,y))go(x,y);else thud()}}}
+ if(mode==='world'){let rest=0;const pas=m=>(m.glide?80:biking()?95:run||ZONE.fast?125:215)*(m.jump?1.7:1),go=(x,y,o)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,...o};mv.t=Math.min(.9,rest/pas(mv));S.fx=S.x;S.fy=S.y;S.x=x;S.y=y}; // rest : temps en trop à la fin d'un pas, rendu au suivant pour une vitesse constante
+  if(mv){mv.t+=dt/pas(mv);if(mv.t>=1){rest=(mv.t-1)*pas(mv);mv=null;const f=floorAt(S.x,S.y);if(f>=0){if(SPIN===null){son('fuite',500,.12);if(ZONE.flow)FLOWED=true}SPIN=f}else if(f===-1)SPIN=null;const[a,b]=SPIN===null?[0,0]:DIR[SPIN];if(SPIN!==null&&!blocked(S.x+a,S.y+b)){S.d=[2,3,1,0][S.d];go(S.x+a,S.y+b,{glide:1})}else{SPIN=null;step()}}}
+  if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const walkTo=(x,y,jump)=>{go(x,y,{jump});cross();if(jump)son('saut',520,.08)};
+   if(e)enterBy(e,x,y);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))walkTo(x,y+1,1);else if(!blocked(x,y)||thingAt(x,y)?.k==='rock'&&pushRock(thingAt(x,y),held)&&!blocked(x,y))walkTo(x,y);else thud()}}}
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. Le héros est au centre de l'écran ; en bas de carte, on défile assez pour qu'il ne passe pas sous les commandes
 let under=0;
 // Largeur vue sur la carte, en pixels du jeu (32 par case). Les combats gardent la vue rapprochée
@@ -238,7 +242,7 @@ function size(){const box=$('screen'),d=$('deck'),W=box.offsetWidth,H=box.offset
 function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration animée couvre tout (accueil.js)
  const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  if(B&&(document.body.classList.contains('fight'))){drawBattle(cx,W,H,t);return}
- const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=L(mv?mv.x:S.x,S.x)*T,py=L(mv?mv.y:S.y,S.y)*T;
+ const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=Math.round(L(mv?mv.x:S.x,S.x)*T),py=Math.round(L(mv?mv.y:S.y,S.y)*T); // pixels entiers : le héros et la caméra avancent ensemble, sans trembler
  const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+8-H/2; // +8 : milieu du corps, plus haut que la case
  if(mode==='title')X+=Math.sin(t/5000)*20;
  const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,V); // carte plus petite que l'écran : centrée

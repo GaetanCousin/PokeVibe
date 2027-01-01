@@ -4,11 +4,11 @@
 const WALK_COL=[0,65,130,194,259,324,389,454,519,584,649,714,779,844,909],walkCache={};
 function walkCell(id){const k=id-1+(id>3)+(id>25),c=k%15,r=k/15|0;return[WALK_COL[c]-(r>6&&c<4&&c?1:0)-(r===9&&c===14?3:0),r*129]}
 // Couleur de fond : la plus fréquente sur le tour de l'image
-function paper(x){const n={};for(let i=2;i<30;i++)for(const p of[[i,1],[i,30],[2,i],[29,i]]){const c=colorAt(x,p);n[c]=(n[c]||0)+1}return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
-// d : 0 face, 1 dos, 2 gauche, 3 droite. f : image du pas, 0 ou 1. Renvoie null si la planche n'est pas prête
-function roam(id,d=0,f=0){const src=SHEET.walk;if(!src||!(id>=1&&id<=151))return null;return walkCache[id*8+d*2+f]??=layer(32,32,x=>{const[a,b]=walkCell(id),sx=a+(d>1?32:0),sy=b+[64,0,0,64][d]+f*32;x.drawImage(src,sx,sy,32,32,0,0,32,32);
- clearColor(x,[paper(x),'#004080','#000080','#0080ff','#ff00ff'])})} // fond du bloc, traits de séparation et points de couleur
-// (X, Y) : milieu et bas de la case. sx, sy : étirement
+// Fond du bloc (couleur la plus fréquente près du bord), traits de séparation et points de couleur sont effacés, en une seule lecture de la planche
+const WALK_CLEAR=[[0,64,128],[0,0,128],[0,128,255],[255,0,255]];
+function roam(id,d=0,f=0){const src=SHEET.walk;if(!src||!(id>=1&&id<=151))return null;return walkCache[id*8+d*2+f]??=layer(32,32,x=>{const[a,b]=walkCell(id),im=src.getContext('2d').getImageData(a+(d>1?32:0),b+[64,0,0,64][d]+f*32,32,32),p=im.data,n=new Map();
+ const see=(i,j)=>{const q=(j*32+i)*4,k=p[q]<<16|p[q+1]<<8|p[q+2];n.set(k,(n.get(k)||0)+1)};for(let i=2;i<30;i++){see(i,1);see(i,30);see(2,i);see(29,i)}
+ const k=[...n].sort((a,b)=>b[1]-a[1])[0][0],l=[[k>>16,k>>8&255,k&255],...WALK_CLEAR];for(let i=0;i<p.length;i+=4)if(l.some(([r,g,e])=>Math.abs(p[i]-r)+Math.abs(p[i+1]-g)+Math.abs(p[i+2]-e)<=8))p[i+3]=0;x.putImageData(im,0,0)})}
 function putRoam(x,im,X,Y,sx=1,sy=1){const w=64*sx,h=64*sy;x.imageSmoothingEnabled=false;x.drawImage(im,X-w/2|0,Y+4-h|0,w,h)}
 
 /* Compagnons des villes. t : ce qu'on remarque en s'approchant */

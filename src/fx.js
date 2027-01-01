@@ -52,16 +52,9 @@ const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
 const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
 const itemImg=k=>{const u=GEAR[k]?gearURL(k):objURL(k)||(ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico));return u?`<img class="it" alt="" src="${u}">`:''};
-const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
 
 /* ---------- Types et statuts ---------- */
-const TYPE_ICON={normal:[0,2],combat:[32,2],vent:[64,2],poison:[96,2],sol:[0,18],roche:[32,18],insecte:[64,18],spectre:[96,18],acier:[0,34],braise:[64,34],maree:[96,34],seve:[0,50],foudre:[32,50],psy:[64,50],glace:[96,50],dragon:[0,66],tenebres:[32,66]};
-// Le type Fée n'est pas dans la planche : étiquette 32 x 12 dessinée dans le même style
-const FAIRY=[['11111','10000','11110','10000','10000','10000','10000'],['01110','10001','10001','11111','10001','10001','10001'],['111','010','010','010','010','010','111'],['11110','10001','10001','11110','10100','10010','10001'],['10001','10001','01010','00100','00100','00100','00100']];
-let fairyURL='';
-const fairyTag=()=>fairyURL||=layer(32,12,x=>{x.fillStyle='#e89ac4';x.fillRect(1,0,30,12);x.fillRect(0,1,32,10);x.fillStyle='#c8649a';x.fillRect(1,11,30,1);
- for(const[c,d]of[['#6b2f50',1],['#ffffff',0]]){x.fillStyle=c;let X=3;for(const g of FAIRY){g.forEach((r,j)=>[...r].forEach((v,i)=>v==='1'&&x.fillRect(X+i+d,2+j+d,1,1)));X+=g[0].length+1}}}).toDataURL();
 // Étiquettes dessinées en CSS : même langue et même taille partout
 const TYPE_SHORT={foudre:'Élec'};
 function typeTag(t){const[n,c]=TYPES[t]||['—','#7a7468'];return`<u class="ty" style="background:${c}" title="${n}">${TYPE_SHORT[t]||n}</u>`}
@@ -153,7 +146,6 @@ function drawFx(x,pos,now){B.anims=B.anims.filter(p=>now<p.t+p.d);for(const p of
   x.drawImage(im,-w/2|0,-h/2|0,w,h);x.restore()}}
 
 /* ---------- Décors de combat : 10 vues de 240 x 112 ---------- */
-const SCENE={neutre:0,herbe:1,mer:2,grotte:3,etang:4};
 const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='hall'||ZONE.id==='etage'?0:ZONE.kind==='cave'?3:lieu==='peche'?4:lieu==='eau'?2:1;
 /* Sols de combat, planche « sols » : cases de 128 x 64 */
 const SOL=Object.fromEntries(Object.entries({herbe:[0,0],eau:[1,0],terre:[2,0],glace:[3,0],roche:[0,1],neige:[1,1],beton:[2,1],sable:[3,1],grotte:[0,2],lave:[1,2],tapis:[3,2],psy:[0,3],phare:[3,3],feu:[2,4],foudre:[3,4],poison:[3,5]}).map(([k,[c,r]])=>[k,[272+136*c,8+72*r]]));
