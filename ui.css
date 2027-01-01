@@ -227,3 +227,7 @@ li.obj>.it{object-fit:contain}
 #pc .pcact{position:sticky;top:auto;bottom:-22px;z-index:3;min-height:0;margin:12px -14px -22px;padding:10px 14px 24px;border:0;border-top:3px solid var(--chrome);background:var(--card);box-shadow:0 -6px 16px rgba(20,48,43,.18)}#pc .pcint{margin:0 0 4px}
 .pcteam{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:480px;margin:0 auto;padding:4px;border:2px solid var(--line);border-radius:12px;background:var(--card)}#body .trou{opacity:.35}#body .trou::after{content:"";width:34%;aspect-ratio:1;border:2px dashed var(--line);border-radius:50%}
 .land #pcbox,.land .pcteam{max-width:400px}.land #pc .pcact small{display:none}.land #pc .pcact{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.land #pc .pcact p{margin:0}
+/* Seed : champ de l'écran « Quel défi ? » et code dans les Options */
+#seedi{display:block;width:100%;box-sizing:border-box;min-height:46px;margin:8px 0 6px;padding:8px 12px;border:2px solid var(--chrome);border-radius:12px;background:#fff;color:#23312E;font:700 20px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+#seedi::placeholder{font:400 16px/1.2 system-ui;letter-spacing:0;text-transform:none;color:#6b7370}#seedi:focus-visible{outline:3px solid var(--gold)}#seedm.bad{color:#b3261e;font-weight:700}
+.seedc b{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;user-select:all;-webkit-user-select:all}#modego:disabled{opacity:.5}

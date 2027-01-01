@@ -74,7 +74,7 @@ const goLobby=()=>{S.tw=null;travel({z:'phare',x:5,y:5,d:1})};
 QACT.phare=async n=>{const best=S.f.tb||0,from=Math.floor(best/10)*10+1;
  if(!S.f.phare){S.f.phare=1;save();await dialog([`${n.n} : Voilà donc la lumière que j’attendais. Bienvenue au Phare Sans Fin.`,`${n.n} : Un adversaire par étage, et chaque étage est plus dur que le précédent.`,`${n.n} : Entre deux étages, ton équipe reprend un peu de forces. Tous les cinq étages, elle est entièrement soignée. Tous les dix, un gardien t’attend, avec une récompense.`,`${n.n} : Une défaite te ramène ici, sans rien te coûter.`,...(S.nuz?[`${n.n} : Attention : tes règles Nuzlocke valent aussi ici.`]:[])])}
  const go=await ask(`${n.n} : ${best?`Ton record : étage ${best}. `:''}D’où veux-tu partir ?`,[['Étage 1',1],...(from>1?[[`Étage ${from}`,from]]:[]),['Pas maintenant',0]]);
- if(go){S.tw={k:Math.random()*1e6|0};goFloor(go)}};
+ if(go){S.tw={k:dice('tour')()*1e6|0};goFloor(go)}};
 QACT.etage=async()=>{if(!S.tw)return goLobby();const n=S.tw.n;
  if(!S.tw.ok){const f=floorFoe(n);await dialog([`${f.n} : ${f.say}`]);const r=await fight(arm(trainerTeam(f.key,f.team),f.items),{name:f.n,look:f.s,gym:f.boss});
   if(r==='lose'){if(S.nuz)return gameOver();S.team.forEach(heal);goLobby();return dialog([`Gardienne du Phare : Étage ${n}. C’est déjà haut ! Ton équipe est soignée.`])}

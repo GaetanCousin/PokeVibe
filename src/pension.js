@@ -8,14 +8,14 @@ const EGG_MAX=3,groupsOf=id=>EGGS[id-1],baby=id=>{let b=id;for(let e;e=EVO_FROM[
 function bond(a,b){if(!a||!b)return 0;const x=groupsOf(a.id),y=groupsOf(b.id);if(x==='-'||y==='-'||x==='T'&&y==='T')return 0;if(x==='T'||y==='T')return 50;const p=sexOf(a),q=sexOf(b);if(!p||!q||p===q||![...x].some(g=>y.includes(g)))return 0;return a.id===b.id?70:50}
 const MOOD=[[70,'Ils s’entendent à merveille !'],[50,'Ils s’entendent plutôt bien.'],[0,'Ils préfèrent jouer chacun de leur côté.']],moodOf=v=>MOOD.find(m=>v>=m[0])[1];
 // L'œuf prend l'espèce de la mère (ou du partenaire de Métamorph), 3 IV des parents et les attaques que les deux connaissent
-function newEgg(){const[a,b]=S.pen.map(p=>p.c),ditto=c=>c.id===132,mum=ditto(a)?b:ditto(b)?a:sexOf(a)==='f'?a:b,dad=mum===a?b:a;let id=baby(mum.id);if(id===29||id===32)id=Math.random()<.5?29:32;
- const ivs=rollIvs(),k=ivs.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,3);for(const i of k)ivs[i]=(Math.random()<.5?a:b).ivs[i];
+function newEgg(){if(!DICE)return withDice(dice('oeuf'),newEgg);const[a,b]=S.pen.map(p=>p.c),ditto=c=>c.id===132,mum=ditto(a)?b:ditto(b)?a:sexOf(a)==='f'?a:b,dad=mum===a?b:a;let id=baby(mum.id);if(id===29||id===32)id=luck()<.5?29:32;
+ const ivs=rollIvs(),k=ivs.map((_,i)=>[luck(),i]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(q=>q[1]);for(const i of k)ivs[i]=(luck()<.5?a:b).ivs[i];
  const mv=[...movesAt(id,5)],learn=new Set(dex(id).learn.map(e=>e[1])),cts=[...CT_KEYS,...CS_KEYS].filter(c=>canLearn(id,c)).map(c=>ITEM[c].ct);
  for(const m of new Set([...mum.mv.filter(m=>dad.mv.includes(m)&&learn.has(m)),...dad.mv.filter(m=>cts.includes(m))]))if(!mv.includes(m))mv.push(m);
- const tot=Math.min(1400,Math.max(400,Math.round(dex(id).s.reduce((x,y)=>x+y,0)*2.5)));return{id,ivs,nature:rollNature(),mv:mv.slice(-4),shiny:Math.random()<SHINY_RATE*(S.f.charme?3:1),left:tot,tot}}
+ const tot=Math.min(1400,Math.max(400,Math.round(dex(id).s.reduce((x,y)=>x+y,0)*2.5)));return{id,ivs,nature:rollNature(),mv:mv.slice(-4),shiny:luck()<SHINY_RATE*(S.f.charme?3:1),left:tot,tot}}
 // À chaque pas : 1 point d'expérience par pensionnaire, et parfois un œuf
 function penStep(){for(const{c}of S.pen){if(c.l>=100)continue;c.xp++;while(c.l<100&&c.xp>=need(c.l)){c.xp-=need(c.l);c.l++}}
- if(S.pen.length>1&&!S.nid&&(S.nidn=(S.nidn||0)+1)>=150){S.nidn=0;if(Math.random()*100<bond(S.pen[0].c,S.pen[1].c))S.nid=1}}
+ if(S.pen.length>1&&!S.nid&&(S.nidn=(S.nidn||0)+1)>=150){S.nidn=0;if(dice('nid')()*100<bond(S.pen[0].c,S.pen[1].c))S.nid=1}}
 // Ne renvoie une promesse que si un œuf éclot : le reste du pas ne doit pas attendre
 function eggStep(){penStep();for(const e of S.eggs)e.left--;return S.eggs.some(e=>e.left<=0)?hatchReady():null}
 async function hatchReady(){for(let e;e=S.eggs.find(e=>e.left<=0);){if(S.team.length>5&&S.box.length>=BOX_MAX){e.left=50;break}await hatch(e)}}

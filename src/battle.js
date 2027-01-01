@@ -3,7 +3,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,window.FAST?1:B?ms*pace():ms/boost()
 let B=null;
 const ARRIVE={herbe:'sort des hautes herbes',grotte:'surgit de l’obscurité',eau:'jaillit de l’eau',peche:'mord à l’hameçon'};
 const cap1=t=>t.charAt(0).toUpperCase()+t.slice(1);
-const pick=a=>a[Math.random()*a.length|0];
+const pick=a=>a[luck()*a.length|0];
 const side=c=>({c,g:newStages(),o:1,...NEUTRAL});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
  // Adversaire : créatures restantes du dresseur, ou « Sauvage » et une coche si l'espèce est déjà apprivoisée
@@ -49,7 +49,7 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
    const r=await useInFight(it);if(r===false){B.turn--;continue}if(r==='catch'||r==='run'){end=r;break}
   }else if(act==='team'){const c=await swap(1);if(!c){B.turn--;continue}await enter(c)}
   else{if(opt.name){await say('Pas question de fuir une épreuve !');B.turn--;continue}
-   if(Math.random()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}
+   if(luck()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}
   again=act==='atk'||act==='lock'&&again;
   const fm=foeMove(),rush=(mv?.pr||0)-(fm.pr||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
   for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else await strike(B.foe,B.me,fm);
@@ -93,7 +93,7 @@ const tame=id=>Math.min(1.1,(CATCH[dex(id).id-1]/190)**.35); // 190 = 1 ; 45 = 0
 const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
 async function lantern(k='lanterne',o){const c=B.foe.c;await say(`Tu lances une ${o?.n||ITEM[k].n}…`,500);sfx('lance');
  for(let i=0;i<=14;i++){B.lan={t:i/14,g:0,o:0};await sleep(28)}B.lan.o=1;await sleep(80);B.lan.o=2;son('rappel',900,.08);for(let i=0;i<10;i++){B.foe.s=1-i/10;await sleep(28)}B.foe.o=0;B.lan.o=1;await sleep(80);B.lan.o=0;for(let i=0;i<=8;i++){B.lan.y=i/8;await sleep(24)}
- const ok=Math.random()<(o?o.rate:catchRate(c,k));const n=ok?3:1+(Math.random()*2|0);
+ const ok=luck()<(o?o.rate:catchRate(c,k));const n=ok?3:1+(luck()*2|0);
  for(let i=0;i<n;i++){B.lan.g=1;son('touche',360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){B.lan.o=2;sfx('sort');await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say(`Oh non ! ${dex(c.id).n} s’est libéré !`);return false}
  sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;

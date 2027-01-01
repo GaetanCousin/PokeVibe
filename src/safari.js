@@ -24,8 +24,8 @@ async function safariFight(c,opt){mode='battle';held=null;const n=dex(c.id).n;B=
   if(act==='run'){sfx('fuite');await say('Tu t’éloignes sans bruit.');end='run';break}
   if(act==='ball'){S.saf.b--;wave();if(await lantern('lanterne',{n:'Safari Ball',rate:safariRate(c,mood)})){S.saf.got=(S.saf.got||0)+1;end='catch';break}if(S.saf.b<=0){await say('Tu n’as plus de Safari Balls.');end='run';break}}
   else{const good=act==='bait';await say(good?'Tu lances un appât.':'Tu lances un caillou.',350);await wave();if(good){son('soin',700,.1);await playFx('rise','star','',B.foe,B.foe)}else{son('touche',220,.12,'square');await playFx('hit','impact','',B.foe,B.foe)}
-   const k=2+(Math.random()*4|0);mood=good?Math.max(mood,0)+k:Math.min(mood,0)-k}
-  if(Math.random()<fleeOdds(c.id,mood)){sfx('fuite');for(let i=0;i<10;i++){B.foe.o=1-i/10;await sleep(28)}B.foe.o=0;await say(`${n} s’est enfui !`);end='run'}
+   const k=2+(luck()*4|0);mood=good?Math.max(mood,0)+k:Math.min(mood,0)-k}
+  if(luck()<fleeOdds(c.id,mood)){sfx('fuite');for(let i=0;i<10;i++){B.foe.o=1-i/10;await sleep(28)}B.foe.o=0;await say(`${n} s’est enfui !`);end='run'}
   mood-=Math.sign(mood)}
  document.body.classList.remove('fight','safari');$('panel').innerHTML='';$('msg').hidden=true;$('bopt').hidden=true;B=null;mode='world';size();if(end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
 

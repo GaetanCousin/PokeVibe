@@ -52,10 +52,10 @@ const canArt=layer(32,32,x=>{const R=brush(x);R(7,27,18,3,'rgba(20,16,30,.3)');R
 const zapGate=(x,y,si,run)=>({k:'deco',x,y,art:gateArt,si,run});
 
 /* Carmin sur Mer : deux interrupteurs dans des poubelles voisines. Se tromper au second referme tout et change les cachettes. Poubelle c = colonne * 3 + rangée */
-const VOLT={a:-1,b:-1,on:false},voltOpen=()=>S.f.volt||S.badges.includes(2),voltHide=()=>Object.assign(VOLT,{a:(Math.random()*8|0)*2,b:-1,on:false});voltHide();
+const VOLT={a:-1,b:-1,on:false},voltOpen=()=>S.f.volt||S.badges.includes(2),voltHide=()=>Object.assign(VOLT,{r:dice('volt'),g:S,on:false,b:-1}).a=(VOLT.r()*8|0)*2;
 const nextCans=c=>[[c-3,1],[c+3,1],[c-1,c%3>0],[c+1,c%3<2]].filter(([n,ok])=>ok&&n>=0&&n<15).map(q=>q[0]);
-async function canTap(c){if(voltOpen())return dialog(['Rien que des ordures.']);
- if(!VOLT.on){if(c!==VOLT.a)return dialog(['Rien que des ordures.']);VOLT.on=true;VOLT.b=pick(nextCans(c));son('porte',420,.2);return dialog(['Un interrupteur, sous les ordures ! Tu appuies dessus.','Le premier verrou électrique s’ouvre !'])}
+async function canTap(c){if(voltOpen())return dialog(['Rien que des ordures.']);if(VOLT.g!==S)voltHide();
+ if(!VOLT.on){if(c!==VOLT.a)return dialog(['Rien que des ordures.']);VOLT.on=true;VOLT.b=withDice(VOLT.r,()=>pick(nextCans(c)));son('porte',420,.2);return dialog(['Un interrupteur, sous les ordures ! Tu appuies dessus.','Le premier verrou électrique s’ouvre !'])}
  if(c===VOLT.a)return dialog(['Le premier interrupteur est enfoncé. L’autre doit être tout près.']);
  if(c!==VOLT.b){voltHide();sfx('refuse');return dialog(['Rien que des ordures… Clac ! Le premier verrou se referme.','Les interrupteurs ont changé de poubelle.'])}
  S.f.volt=1;save();son('porte',620,.3);await dialog(['Le second interrupteur ! Le dernier verrou s’ouvre.','Les barrières électriques s’éteignent.'])}

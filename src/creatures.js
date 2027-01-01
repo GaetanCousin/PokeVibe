@@ -67,8 +67,8 @@ const NATURES = {
   bizarre: { n: 'Bizarre' }
 };
 const natureMult = (c, i) => { const n = NATURES[c.nature]; return n?.up === i ? 1.1 : n?.down === i ? .9 : 1; };
-const rollIvs = () => STATS.map(() => Math.floor(Math.random() * (IV_MAX + 1)));
-const rollNature = () => { const k = Object.keys(NATURES); return k[Math.floor(Math.random() * k.length)]; };
+const rollIvs = () => STATS.map(() => Math.floor(luck() * (IV_MAX + 1)));
+const rollNature = () => { const k = Object.keys(NATURES); return k[Math.floor(luck() * k.length)]; };
 // Formules officielles : au niveau 100, un IV vaut un point et quatre EV aussi
 const potential = (c, i) => (dex(c.id).s[i] * 2 + (c.ivs?.[i] ?? 0) + Math.floor((c.evs?.[i] ?? 0) / 4)) * c.l / 100;
 // Non arrondi : sinon, à bas niveau, deux individus différents finiraient avec les mêmes valeurs
@@ -104,6 +104,6 @@ const STONES={f:'pfeu',e:'peau',d:'pfoudre',p:'pplante',l:'plune'},EVO={};
 const EVO_FROM={};for(const a in EVO)for(const e of EVO[a])EVO_FROM[e.to]={...e,from:+a};
 const evoAt=c=>EVO[c.id]?.find(e=>e.lv<=c.l);
 // wild : rencontre sauvage, seule occasion d'être chromatique
-function make(id,l,wild=false){const c={id,l,xp:0,ivs:rollIvs(),evs:STATS.map(()=>0),nature:rollNature(),shiny:wild&&Math.random()<SHINY_RATE*(S?.f?.charme?3:1)};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
+function make(id,l,wild=false){if(!DICE)return withDice(dice(`m/${id}/${l}`),()=>make(id,l,wild));const c={id,l,xp:0,ivs:rollIvs(),evs:STATS.map(()=>0),nature:rollNature(),shiny:wild&&luck()<SHINY_RATE*(S?.f?.charme?3:1)};c.hp=maxHp(c);c.mv=movesAt(id,l);fullPP(c);return c}
 function heal(c){if(c.dead)return; // Nuzlocke : un K.O. est définitif
  c.hp=maxHp(c);c.st=null;fullPP(c)}
