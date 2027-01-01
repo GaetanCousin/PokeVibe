@@ -13,7 +13,7 @@ GRUNT('n2','repaire3','nb7',10,3,2,'rocket','Le chef est en bas, et il n’atten
 GRUNT('n2','repaire3','nkey',3,11,3,'rocket','Comment as-tu traversé les flèches ? Moi, il m’a fallu une semaine.','Aïe ! Et mince, ma poche est trouée…',{drop:'cleasc',dropped:'Le sbire laisse tomber une clé en partant.'});
 GRUNT('n2','repaire2','nb8',8,3,0,'rocket','Personne n’entre dans le bureau du chef !','Entre. De toute façon, tu entres.');
 GRUNT('n2','repaire2','nb9',12,4,0,'rocket','Le chef n’aime pas le bruit. Tombe en silence.','Chut. J’ai perdu.');
-GRUNT('nt','tourpk3','nt4',5,10,3,'rocket','Quatre Pokémon, et pas un seul qui a peur des fantômes !','C’est moi qui ai peur, en fait.');
+GRUNT('nt','tourpk3','nt4',5,13,3,'rocket','Quatre Pokémon, et pas un seul qui a peur des fantômes !','C’est moi qui ai peur, en fait.');
 GRUNT('n3','tour2','ns1',14,9,1,'rocket','La tour est à nous, du hall jusqu’au toit.','Presque jusqu’au toit.');
 GRUNT('n3','tour4','ns8',25,8,1,'rocket','Un étage de laboratoires, et pas un seul distributeur.','Tu n’aurais pas une pièce ?');
 GRUNT('n3','tour5','ns2',6,15,2,'rocket','Pas touche à la Carte Magnétique !','Prends-la. Je dirai que je l’ai perdue.');
@@ -30,6 +30,9 @@ GRUNT('n3','tour9','ns15',12,15,1,'rocket','Plus tu montes, plus on est méchant
 GRUNT('n3','tour10','ns16',4,8,1,'rocket','Un seul Pokémon, mais quel Pokémon.','Il fait de la musculation depuis, promis.');
 GRUNT('n3','tour11','ns7',4,11,1,'rocket','Cinq Pokémon pour garder un palier muré. Ça te suffit ?','Il m’en faudrait un sixième. Et une porte.');
 GRUNT('n3','tour11','ns6',11,14,3,'rocket','Le chef négocie. Fais demi-tour.','Il va mal le prendre.');
+for(let n=1;n<8;n++)layTombs('tourpk'+n);
+// Cercle purifié de la Tour : l'équipe y reprend des forces
+QACT.apaise=async n=>{S.team.forEach(c=>{if(!c.dead)heal(c)});save();son('repos',660,.2);await dialog([`${n.n} : Entre dans le cercle. Ici, les esprits ne peuvent rien contre toi.`,'Ton équipe se sent apaisée. Elle a repris toutes ses forces !'])};
 for(let n=2;n<11;n++)furnish('tour'+n,n<6?9:7);
 
 /* ---------- Casino : le bouton derrière l'affiche ---------- */

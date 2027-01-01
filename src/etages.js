@@ -1,4 +1,4 @@
-// Grands lieux à étages : Îles Écume, Manoir Pokémon et Tour Sylphe. Taille, nombre d'étages et dresseurs d'origine, tracé propre au jeu
+// Grands lieux à étages : Îles Écume, Manoir Pokémon, Tour Sylphe, Tour Pokémon et Route Victoire. Taille, nombre d'étages et dresseurs d'origine, tracé propre au jeu
 /* Chargé avant trainers.js, qui y place ses dresseurs. Énigmes de la Route Victoire et du courant : enigmes.js. Sbires de la tour : story.js et rocket.js */
 
 /* ---------- Îles Écume : trois niveaux au-dessus de la grotte du courant. L'est et l'ouest de la route ne se rejoignent que par le premier sous-sol ---------- */
@@ -68,3 +68,25 @@ const LABTALK={screenPC:['« Poké Balls : 12 000 unités par jour. »','Un écr
 const furnish=(z,many)=>{const Z=ZONES[z],g=Z.grid,rd=(k=>()=>hash(k=k*7+3|0,Z.grid[0].length))([...z].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),busy=(x,y,r)=>[...Z.npc,...Z.thing,...Z.warps].some(o=>Math.abs(o.x-x)<=r&&Math.abs(o.y-y)<=r),pics=Object.keys(LABTALK);let n=0;
  for(let i=0;i<600&&n<many;i++){const x=1+rd()*(g[0].length-2)|0,y=2+rd()*14|0;if(g[y][x]!=='.'||g[y-1][x]!=='#'||[-1,0,1].some(a=>g[y+1][x+a]==='#'||g[y-1][x+a]!=='#'&&g[y][x+a]==='.')||busy(x,y,1)||Z.npc.some(o=>o.x===x&&Math.abs(o.y-y)<5))continue;
   const k=pics[rd()*pics.length|0];Z.thing.push(deco(k,x,y,LABTALK[k][rd()*LABTALK[k].length|0]));n++}};
+
+/* ---------- Tour Pokémon : sept étages de 20 cases sur 18, des rangées de tombes, et un escalier tantôt à droite, tantôt à gauche ---------- */
+// [zone, nom, décalage des tombes, murs verticaux [x, y début, y fin], murs horizontaux [y, x début, x fin]]
+const CRYPT=(z,name,gap,walls,lines,o)=>{const g=Array.from({length:18},(_,y)=>Array.from({length:20},(_,x)=>y<2||y===17||!x||x===19?'#':'.'));for(const[x,a,b]of walls)for(let y=a;y<=b;y++)g[y][x]='#';for(const[y,a,b]of lines)for(let x=a;x<=b;x++)g[y][x]='#';if(o.links)g[17][9]=g[17][10]='.';
+ ZONES[z]={kind:'room',floor:'floorLab',wall:'wallLab',name:'Tour Pokémon · '+name,at:'lav',entry:[9,16],exits:[9,10],links:{},npc:[],thing:[],gap,grid:g.map(r=>r.join('')),...o}};
+CRYPT('tourpk1','Accueil',1,[],[],{links:{s:{z:'lav',x:22,y:12}},warps:[flight(17,2,'tourpk6',-1)],npc:[npc('mamie','mamie',5,13,3,'Gardienne','Ici reposent les compagnons partis avant nous. Marche doucement.'),npc('petite','reveuse',13,14,1,'Visiteuse','Un spectre bloque l’escalier, au 5e. Personne n’arrive à voir ce que c’est.'),npc('pecheur','ancien',4,6,1,'Vieux monsieur','Je lui apporte des fleurs tous les dimanches. Il aimait les manger.')],
+ thing:[tomb(9,7,'« À mon Rattata. Le plus rapide de la Route 22. »'),deco('bouquet',1,2),deco('bouquet',1,15),deco('bouquet',18,15)]});
+CRYPT('tourpk6','1er étage',0,[[6,5,12]],[[12,6,13]],{warps:[flight(17,2,'tourpk1',-1),flight(1,2,'tourpk7',1)],npc:[npc('petite','reveuse',3,8,3,'Exorciste','Plus haut, mes consœurs ne sont plus elles-mêmes. Si elles t’attaquent, ne leur en veux pas.')],thing:[deco('bouquet',18,15),chest('w71',8,10,'superp',1)]});
+CRYPT('tourpk7','2e étage',1,[[13,5,11]],[[8,6,13]],{warps:[flight(17,2,'tourpk4',-1),flight(1,2,'tourpk6',1)],thing:[deco('bouquet',1,15),chest('w72',11,6,'lanterne',3)]});
+CRYPT('tourpk4','3e étage',0,[[7,6,15]],[[10,11,18]],{warps:[flight(17,2,'tourpk7',-1),flight(1,2,'tourpk5',1)],thing:[chest('w62',18,15,'superp',2)]});
+CRYPT('tourpk5','4e étage',1,[[5,6,11],[14,6,11]],[],{warps:[flight(17,2,'tourpk2',-1),flight(1,2,'tourpk4',1)],npc:[npc('petite','reveuse',9,8,0,'Exorciste','',{act:'apaise'})],thing:[deco('bouquet',8,8),deco('bouquet',10,8),chest('w63',18,15,'rappel',1),chest('w73',1,15,'pepite',1)]});
+CRYPT('tourpk2','5e étage',0,[[4,2,4],[11,7,13]],[[4,0,1]],{warps:[flight(17,2,'tourpk5',-1),flight(1,2,'tourpk3',1)],thing:[{k:'boss',id:'spectre',x:2,y:4,w:2,sp:105,l:30,ghost:1},chest('w55',18,15,'soin',3),deco('bouquet',1,15)]});
+CRYPT('tourpk3','Sommet',1,[],[],{warps:[flight(1,2,'tourpk2',1)],npc:[{k:'mamie',s:'ancien',x:15,y:4,d:0,n:'M. Fuji',t:'Je suis monté apaiser l’esprit d’une mère Ossatueur. Ces gens-là l’ont tuée. Fais attention à toi !',si:()=>!S.f.nt}],thing:[deco('bouquet',18,2),chest('w56',18,15,'hyperp',2)]});
+WILD.tourpk6=WILD.tourpk7=WILD.tourpk2;delete WILD.tourpk6; // le premier étage est calme, comme à l'origine
+// Rangées de tombes, appelées quand tout le monde est en place (rocket.js) : jamais deux côte à côte, et rien près des escaliers ni des gens
+const layTombs=z=>{const Z=ZONES[z],g=Z.grid,free=(x,y,r)=>![...Z.npc,...Z.thing,...Z.warps].some(o=>Math.abs(o.x+((o.w||1)-1)/2-x)<=r+((o.w||1)-1)/2&&Math.abs(o.y-y)<=r);for(let j=0;j<4;j++)for(let x=3+(j+Z.gap)%2;x<17;x+=x===8?4:2){const y=5+j*3;if([-1,0,1].every(a=>[-1,0,1].every(b=>g[y+b][x+a]==='.'))&&free(x,y,1)&&!Z.npc.some(n=>n.tr&&(n.y===y&&Math.abs(n.x-x)<5||n.x===x&&Math.abs(n.y-y)<5)))Z.thing.push(tomb(x,y))}};
+
+/* ---------- Route Victoire, premier étage : on y monte depuis l'entrée, et l'on redescend de l'autre côté de l'éboulis ---------- */
+ZONES.vroute2={name:'Route Victoire · 1er étage',kind:'cave',set:'Green',at:'finale',size:[30,18],links:{},
+ plan(){digs([[3,9,8,6],[11,11,3,2],[14,8,7,7],[16,5,3,3],[3,3,16,3],[21,10,2,2],[22,3,5,12]]);digs([[8,13,2,1],[17,11,1,2],[9,4,2,1],[23,13,2,1]],'k')},
+ warps:[{x:5,y:12,z:'vroute',tx:5,ty:9,d:0},{x:24,y:4,z:'vroute',tx:19,ty:6,d:0}],thing:[chest('w60',3,4,'hyperp',2),chest('w74',19,14,'soin',2)]};
+WILD.vroute2=WILD.finale;

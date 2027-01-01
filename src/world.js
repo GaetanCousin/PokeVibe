@@ -2,7 +2,7 @@
 // Les intérieurs (maisons, arènes, grottes à l'écart) restent des cartes à part, chargées par loadZone.
 /* Position du coin haut-gauche de chaque zone, en cases. Deux zones voisines se touchent, sauf si un chemin les relie */
 const AT={cap:[6,-168],r25:[30,-167],v2:[-276,-131],r3:[-239,-127],mont1:[-169,-135],mont2:[-129,-135],r4:[-89,-127],v3:[1,-132],r9:[35,-126],
- r10:[98,-132],plateau:[-306,-139],foret:[-276,-101],r5:[6,-98],finale:[-306,-117],vroute:[-307,-91],r23:[-307,-51],r2:[-271,-53],r16:[-109,-55],
+ r10:[98,-132],plateau:[-306,-123],foret:[-276,-101],r5:[6,-98],finale:[-306,-101],vroute:[-307,-75],r23:[-307,-51],r2:[-271,-53],r16:[-109,-55],
  v6:[-65,-61],r7:[-23,-57],v4:[1,-62],r8:[35,-55],lav:[95,-60],r22:[-312,-5],v1:[-276,-9],piste:[-108,-37],r6:[6,-30],
  cote:[97,-35],r1:[-271,21],v5:[1,0],r11:[35,4],r13:[59,77],parc:[-59,70],village:[-274,57],r14:[55,95],r15:[-9,127],
  v7:[-49,121],r18:[-104,118],ch21:[-274,79],volcan:[-276,169],chenal:[-161,164],ch19:[-49,151]};

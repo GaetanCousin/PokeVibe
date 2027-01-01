@@ -172,10 +172,10 @@ const ZONES={
    rect(3,16,8,4,'h');rect(15,16,8,4,'h');rect(3,8,7,6,'h');rect(16,8,7,6,'h');rect(4,35,6,3,'h');scatter(30,()=>'f')},
   npc:[[42,2],[38,3],[34,4],[28,5],[24,6],[15,7],[6,8]].map(([y,n],i)=>npc('don',i===3||i===4?'nageur':'police',i===3||i===4?11:14,y+1,i===3||i===4?3:2,'Garde',`${n} badges pour passer ici. ${['Les règles de la Ligue sont les mêmes pour tout le monde.','Tu avances bien. Continue !','Après moi, il faudra nager.','Je garde ce passage à la nage. Oui, toute la journée.','Encore un effort, la rive est toute proche.','Plus que deux contrôles, celui-ci compris.','Derrière moi, la Route Victoire. Bonne chance !'][i]}`)),
   thing:[...[[42,2],[38,3],[34,4],[28,5],[24,6],[15,7],[6,8]].map(([y,n])=>barrier(12,y,n,`Contrôle des badges. Il en faut ${n} pour passer.`)),sign(15,4,'ROUTE 23. Au nord, la Route Victoire, puis le Plateau Indigo.'),chest('r23a',22,10,'guerison',1),chest('r23b',3,18,'hyperb',2),chest('r23c',22,36,'huilemax',1)]},
- // Premier niveau de la Route Victoire : sept dresseurs, avant les dalles
- vroute:{name:'Route Victoire · Entrée',kind:'cave',set:'Green',at:'finale',size:[26,40],links:{s:'r23',n:'finale'},
-  plan(){for(const a of[[11,33,4,7],[3,26,20,7],[5,19,3,8],[3,11,9,9],[12,14,4,3],[16,10,7,13],[18,6,3,5],[9,3,13,5],[12,0,2,4]])rect(...a,'c');for(const a of[[9,28,2,2],[16,29,2,1],[6,14,2,1],[19,17,2,2],[18,12,1,1],[14,5,2,1]])rect(...a,'k')},
-  thing:[chest('w60',21,32,'hyperp',2),chest('w61',3,11,'rappel',2)]},
+ // Entrée de la Route Victoire : un éboulis coupe la grotte en deux, on le contourne par l'étage (vroute2, etages.js)
+ vroute:{name:'Route Victoire · Entrée',kind:'cave',set:'Green',at:'finale',size:[26,24],links:{s:'r23',n:'finale'},
+  plan(){for(const a of[[11,20,4,4],[4,14,18,7],[5,11,3,3],[3,5,8,6],[13,3,9,7],[12,0,2,4]])rect(...a,'c');for(const a of[[9,19,2,1],[8,7,1,2],[16,7,2,1]])rect(...a,'k')},
+  warps:[{x:5,y:8,z:'vroute2',tx:5,ty:13,d:0},{x:19,y:5,z:'vroute2',tx:24,ty:5,d:0}],thing:[chest('w61',20,8,'rappel',2)]},
  finale:{name:'Route Victoire',g:[1,4],kind:'cave',set:'Green',roc:[[19,13],[18,8],[15,9],[18,12],[18,10],[6,18],[5,17],[7,18],[4,18]],links:{s:'vroute',n:'plateau'},thing:[chest('w5',19,20,'soin',4),chest('w6',19,9,'baume',8)]},
  plateau:{name:'Plateau Indigo',g:[1,1],kind:'town',size:[24,22],links:{s:'finale'},
   plan(){frame();P([11,11,3,11],[5,16,14,1]);scatter(30,()=>'f')},

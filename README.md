@@ -30,7 +30,7 @@ Puis ouvrir http://localhost:8000
 - `src/villes.js` : agrandissement des villes, bosquets et parterres
 - `src/scenes.js` : scènes et animations (coups, champions, entrées, captures, niveaux, légendaires, monde)
 - `src/badge.js` : scène du badge gagné
-- `src/etages.js` : Îles Écume, Manoir et Tour Sylphe, étage par étage
+- `src/etages.js` : Îles Écume, Manoir, Tour Sylphe, Tour Pokémon et étage de la Route Victoire
 - `src/ambience.js` : musiques composées par code, cycle jour/nuit, météo
 - `src/fx.js` : objets et prix, effets d'attaque, statuts, décors de combat, intro du professeur
 - `src/battle.js` : combat, capture, expérience

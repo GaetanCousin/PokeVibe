@@ -189,30 +189,30 @@ ruine4|8,7,1|forgeron|Lazare|38:38|Neuf queues, et une belle collection de bijou
 ruine4|19,13,3|assistant|Basile|81:33 82:33 100:33|Les notes du docteur valent une fortune !|Il manque des pages.
 ruine2|18,22,2|forgeron|Aimé|58:34 77:34|Deux bêtes de feu dans un manoir brûlé. Logique.|Tout est éteint.
 ruine2|24,7,2|assistant|Ernest|81:34 101:34|Ne touche pas aux statues !|Tu as touché aux statues.
-vroute|8,30,1|elegant|Marine|53:44 38:44|Tu crois pouvoir battre la Ligue ? Bats-moi d’abord.|Tu as tes chances.
-vroute|19,31,2|elegant|Lysandre|2:42 8:42 5:42 6:42|Trois débutants ont bien grandi. Regarde.|Ils ont encore à apprendre.
-vroute|6,21,3|costaud|Kenji|67:43 66:43 67:43|La force se travaille dans le noir.|Je retourne au travail.
-vroute|9,13,2|assistant|Merlin|96:41 97:41 64:41 64:41|Tes paupières sont lourdes…|Les miennes aussi.
-vroute|13,14,0|costaud|Vincent|53:44 55:44|Je les ai domptés moi-même !|Ils n’en font qu’à leur tête.
-vroute|21,15,2|assistant|Zacharie|122:48|Il va te barrer la route sans même bouger.|Le mur est tombé.
-vroute|17,4,2|assistant|Dimitri|5:40 131:40 108:40|J’ai les plus rares de la région !|Ils sont rares, pas invincibles.
+vroute|9,16,0|elegant|Marine|53:44 38:44|Tu crois pouvoir battre la Ligue ? Bats-moi d’abord.|Tu as tes chances.
+vroute|20,15,2|elegant|Lysandre|2:42 8:42 5:42 6:42|Trois débutants ont bien grandi. Regarde.|Ils ont encore à apprendre.
+vroute2|10,10,2|costaud|Kenji|67:43 66:43 67:43|La force se travaille dans le noir.|Je retourne au travail.
+vroute2|15,9,0|assistant|Merlin|96:41 97:41 64:41 64:41|Tes paupières sont lourdes…|Les miennes aussi.
+vroute2|20,13,2|costaud|Vincent|53:44 55:44|Je les ai domptés moi-même !|Ils n’en font qu’à leur tête.
+vroute2|12,5,3|assistant|Zacharie|122:48|Il va te barrer la route sans même bouger.|Le mur est tombé.
+vroute2|26,9,2|assistant|Dimitri|5:40 131:40 108:40|J’ai les plus rares de la région !|Ils sont rares, pas invincibles.
 finale|13,19,2|elegant|Rolland|103:43 91:43 59:43|Huit badges ? Montre-moi que tu ne les as pas trouvés par terre !|Tu ne les as pas trouvés par terre.
 finale|8,9,3|elegant|Hélène|47:43 87:43 113:43|La Ligue se mérite dans l’ombre.|La lumière est toute proche.
 finale|18,19,2|elegant|Tristan|99:43 73:43 9:43|Trois marées, une seule vague.|Marée basse.
 finale|13,3,2|elegant|Aurore|69:43 70:43 71:43|Dernier combat avant le sommet. Savourons-le.|Va. Ils t’attendent, là-haut.
-tourpk4|6,3,0|reveuse|Prudence|92:22|Rends-moi… mon âme…|Hein ? Où suis-je ?
-tourpk4|10,7,2|reveuse|Hortense|92:23|Va-t’en, esprit malin !|Ma tête… J’étais possédée ?
-tourpk4|3,9,3|mamie|Célestine|92:24|Ils sont partout. Tu ne les vois pas ?|Le silence est revenu.
-tourpk4|13,6,2|reveuse|Mélusine|92:22|Donne… ton… sang…|Je ferais mieux de manger quelque chose.
-tourpk4|7,9,0|reveuse|Apolline|92:23 92:23|Ils étaient deux. Ils sont toujours deux.|Ils sont partis tous les deux.
-tourpk5|5,3,0|reveuse|Morgause|92:24|Kwa ! Kwa ! Kwa !|Pardon, j’avais un esprit dans la gorge.
-tourpk5|11,6,2|reveuse|Cassandre|92:22|Je vois ta défaite…|J’avais mal vu.
-tourpk5|4,7,3|reveuse|Ermeline|93:22|Il passe à travers les murs. Et à travers toi.|Il est passé à travers.
-tourpk5|8,10,0|mamie|Sidonie|93:23|Les morts ne dorment pas, ici.|Je vais dormir, moi.
-tourpk5|13,4,2|reveuse|Isolde|92:24|Redescends… redescends…|Monte, finalement. Je me sens mieux.
-tourpk2|6,3,0|reveuse|Ombeline|92:22 92:22|Une ombre te suit depuis le rez-de-chaussée.|Elle a renoncé.
-tourpk2|11,7,2|reveuse|Edwige|92:24|La mère Ossatueur pleure encore.|Apaise-la, toi.
-tourpk2|8,10,0|reveuse|Gersende|92:24|Plus personne ne monte. Plus personne.|Sauf toi.
+tourpk7|8,11,0|reveuse|Prudence|92:22|Rends-moi… mon âme…|Hein ? Où suis-je ?
+tourpk7|15,7,2|reveuse|Hortense|92:23|Va-t’en, esprit malin !|Ma tête… J’étais possédée ?
+tourpk7|10,14,3|mamie|Célestine|92:24|Ils sont partout. Tu ne les vois pas ?|Le silence est revenu.
+tourpk4|13,13,2|reveuse|Mélusine|92:22|Donne… ton… sang…|Je ferais mieux de manger quelque chose.
+tourpk4|14,6,0|reveuse|Apolline|92:23 92:23|Ils étaient deux. Ils sont toujours deux.|Ils sont partis tous les deux.
+tourpk4|4,10,3|reveuse|Morgause|92:24|Kwa ! Kwa ! Kwa !|Pardon, j’avais un esprit dans la gorge.
+tourpk5|12,3,2|reveuse|Cassandre|92:22|Je vois ta défaite…|J’avais mal vu.
+tourpk5|8,15,3|reveuse|Ermeline|93:22|Il passe à travers les murs. Et à travers toi.|Il est passé à travers.
+tourpk5|16,7,0|mamie|Sidonie|93:23|Les morts ne dorment pas, ici.|Je vais dormir, moi.
+tourpk5|3,10,0|reveuse|Isolde|92:24|Redescends… redescends…|Monte, finalement. Je me sens mieux.
+tourpk2|9,5,0|reveuse|Ombeline|92:22 92:22 92:22|Une ombre te suit depuis le rez-de-chaussée.|Elle a renoncé.
+tourpk2|15,5,2|reveuse|Edwige|92:24|La mère Ossatueur pleure encore.|Apaise-la, toi.
+tourpk2|13,10,3|reveuse|Gersende|92:24|Plus personne ne monte. Plus personne.|Sauf toi.
 tour2|5,8,1|assistant|Anselme|88:26 110:26 109:26 110:26|La Team Rocket paie mieux que la Sylphe.|Mais elle ne paie pas les défaites.
 tour2|4,14,3|assistant|Évariste|81:28 100:28 82:28|Tu viens visiter les laboratoires ? Ils sont fermés.|Je vais chercher un autre travail.
 tour3|8,9,2|assistant|Hector|101:29 110:29|Je travaille pour qui commande. Aujourd’hui, c’est eux.|Et demain, ce sera toi ?

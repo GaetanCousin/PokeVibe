@@ -25,17 +25,7 @@ ZONES.repaire3=LEVEL('Repaire Rocket · 2e sous-sol','v6','Lab',['#.............
 ZONES.repaire2=LEVEL('Repaire Rocket · Bureau du chef','v6','Lab',['#.....#.......#','#.....#.......#','#.....#.......#','#.....#.......#','###.#####...###','#.............#','#.............#','#.............#','#.............#','#.............#'],
  {warps:[{x:2,y:2,z:'repaire3',tx:11,ty:2,d:2,lift:1}],thing:[deco('screenMap',9,2,'Une carte de Kanto. La Tour Sylphe y est entourée en rouge.'),deco('screenPC',11,2,'« Opération Lavanville : trouver le vieux Fuji. »'),deco('drawers',12,2,'Des dossiers de Pokémon volés.'),deco('crate',1,10,'Des Poké Balls volées, par cartons.'),deco('crate',2,10,'Des Poké Balls volées, par cartons.'),chest('w54',13,9,'rappel',2)]});
 const tomb=(x,y,t)=>deco('statue',x,y,t||'Une tombe fleurie. Quelqu’un vient souvent.');
-ZONES.tourpk1=LEVEL('Tour Pokémon · Accueil','lav','Lab',['#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#'],
- {links:{s:{z:'lav',x:22,y:12}},warps:[flight(12,2,'tourpk4',-1)],npc:[npc('mamie','mamie',3,9,3,'Gardienne','Ici reposent les compagnons partis avant nous. Marche doucement.'),npc('petite','reveuse',9,10,1,'Visiteuse','Un spectre bloque l’escalier, plus haut. Personne n’arrive à voir ce que c’est.')],
- thing:[tomb(3,4),tomb(6,4),tomb(3,7),tomb(6,7),tomb(9,7,'« À mon Rattata. Le plus rapide de la Route 22. »'),deco('bouquet',1,2),deco('bouquet',1,11),deco('bouquet',13,11)]});
-ZONES.tourpk2=LEVEL('Tour Pokémon · 5e étage','lav','Lab',['#...#.........#','#...#.........#','##..#.........#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#'],
- {warps:[flight(12,2,'tourpk5',-1),flight(1,2,'tourpk3',1)],thing:[{k:'boss',id:'spectre',x:2,y:4,w:2,sp:105,l:30,ghost:1},tomb(6,6),tomb(9,6),tomb(4,9),tomb(7,9),tomb(10,9),chest('w55',13,11,'soin',3),deco('bouquet',1,11)]});
-const TOMBS='#.............#',TOMBFLOOR=()=>Array(10).fill(TOMBS);
-ZONES.tourpk4=LEVEL('Tour Pokémon · 3e étage','lav','Lab',TOMBFLOOR(),{warps:[flight(12,2,'tourpk1',-1),flight(1,2,'tourpk5',1)],thing:[tomb(4,4),tomb(7,4),tomb(10,5),tomb(4,7),tomb(7,7),tomb(11,8),tomb(5,10),tomb(9,10),chest('w62',13,11,'superp',2)]});
-ZONES.tourpk5=LEVEL('Tour Pokémon · 4e étage','lav','Lab',TOMBFLOOR(),{warps:[flight(12,2,'tourpk2',-1),flight(1,2,'tourpk4',1)],thing:[tomb(3,5),tomb(6,5),tomb(9,5),tomb(3,8),tomb(6,8),tomb(9,8),tomb(12,8),deco('bouquet',1,11),chest('w63',13,11,'rappel',1)]});
-ZONES.tourpk3=LEVEL('Tour Pokémon · Sommet','lav','Lab',['#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#'],
- {warps:[flight(1,2,'tourpk2',1)],npc:[{k:'mamie',s:'ancien',x:11,y:3,d:0,n:'M. Fuji',t:'Je suis monté apaiser l’esprit d’une mère Ossatueur. Ces gens-là l’ont tuée. Fais attention à toi !',si:()=>!S.f.nt}],
- thing:[tomb(4,5),tomb(7,5),tomb(4,9),tomb(7,9),tomb(10,9),deco('bouquet',13,2),chest('w56',13,11,'hyperp',2)]});
+// Étages de la Tour : etages.js
 
 // L'Océane, vue du quai : coque, ponts et cheminées. La passerelle est au milieu, en haut
 const SHIP=layer(14*32,7*32,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)},L=448;
