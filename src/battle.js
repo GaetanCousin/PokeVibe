@@ -88,14 +88,15 @@ async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c
  for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);const asked=choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}]);holdPanel();if(await asked!==1)return;const c=await swap(1);if(c)return enter(c)}}
 function swap(back){return choose((B.teams?.[B.role]||S.team).map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><small>${typeTags(c.id)}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
 async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.vs?.add(c);B.me.o=0;warmMoves(c);cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
-// Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
-const tame=id=>Math.min(1.1,(CATCH[dex(id).id-1]/190)**.35); // 190 = 1 ; 45 = 0,6 ; 3 = 0,23
-const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
+// Capture, formule officielle de la 3e génération : taux de l'espèce (CATCH), PV restants, force de la Ball, statut (sommeil et gel ×2, autres ×1,5).
+// À 255 et plus, la capture est sûre ; sinon il faut réussir quatre secousses. Renvoie le nombre de secousses réussies, 4 = capturé
+const catchOdds=(c,k)=>{const m=maxHp(c);return Math.floor(Math.floor(Math.floor(CATCH[dex(c.id).id-1]*ITEM[k].ball)*(3*m-2*c.hp)/(3*m))*(c.st==='slp'||c.st==='frz'?2:c.st?1.5:1))};
+function shakes(c,k){if(ITEM[k].ball>=100)return 4;const a=Math.max(1,catchOdds(c,k));if(a>=255)return 4;const b=1048560/Math.sqrt(Math.sqrt(16711680/a));let n=0;while(n<4&&luck()*65536<b)n++;return n}
 async function lantern(k='lanterne',o){const c=B.foe.c;await say(`Tu lances une ${o?.n||ITEM[k].n}…`,500);sfx('lance');
  for(let i=0;i<=14;i++){B.lan={t:i/14,g:0,o:0};await sleep(28)}B.lan.o=1;await sleep(80);B.lan.o=2;son('rappel',900,.08);for(let i=0;i<10;i++){B.foe.s=1-i/10;await sleep(28)}B.foe.o=0;B.lan.o=1;await sleep(80);B.lan.o=0;for(let i=0;i<=8;i++){B.lan.y=i/8;await sleep(24)}
- const ok=luck()<(o?o.rate:catchRate(c,k));const n=ok?3:1+(luck()*2|0);
+ const hold=o?luck()<o.rate?4:1+(luck()*2|0):shakes(c,k),ok=hold>3,n=Math.min(3,hold);
  for(let i=0;i<n;i++){B.lan.g=1;son('touche',360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
- if(!ok){B.lan.o=2;sfx('sort');await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say(`Oh non ! ${dex(c.id).n} s’est libéré !`);return false}
+ if(!ok){B.lan.o=2;sfx('sort');await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say([`Oh non ! ${dex(c.id).n} s’est libéré !`,`${dex(c.id).n} se libère aussitôt !`,`Raté ! ${dex(c.id).n} semblait pris.`,`Zut ! ${dex(c.id).n} était presque capturé !`][n===0?1:n===1?0:n]);return false}
  sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend dans le PC.')}return true}
 
