@@ -231,3 +231,7 @@ li.obj>.it{object-fit:contain}
 #seedi{display:block;width:100%;box-sizing:border-box;min-height:46px;margin:8px 0 6px;padding:8px 12px;border:2px solid var(--chrome);border-radius:12px;background:#fff;color:#23312E;font:700 20px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 #seedi::placeholder{font:400 16px/1.2 system-ui;letter-spacing:0;text-transform:none;color:#6b7370}#seedi:focus-visible{outline:3px solid var(--gold)}#seedm.bad{color:#b3261e;font-weight:700}
 .seedc b{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;user-select:all;-webkit-user-select:all}#modego:disabled{opacity:.5}
+.recap{list-style:none;margin:8px 0 10px;padding:0}.recap li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid rgba(35,49,46,.14)}.recap li:last-child{border:0}.recap b{text-align:right}
+#modeb .seg{margin:0}#modeb .seedc{margin:6px 0 8px}#modeb .acts{display:flex;gap:8px;margin-bottom:8px}#modeb .acts button{flex:1;min-height:44px;margin:0}#modeb select{min-height:44px;max-width:60%;padding:6px 10px;border:2px solid var(--chrome);border-radius:12px;background:#fff;color:#23312E;font:600 16px/1.2 system-ui}
+#modeb .seg{position:static;grid-template-columns:1fr 1fr;background:none;padding:0;gap:8px}#modeb .seg button{min-height:46px;margin:0;padding:8px 6px;font-size:15px}#modeb .seg [aria-pressed=true]{background:#f2bd4b;color:#23312E}
+#modego{position:sticky;bottom:0;z-index:2}

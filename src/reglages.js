@@ -21,7 +21,7 @@ const switches=(...l)=>l.map(k=>toggleRow(k,SWITCHES[k][0],S[k],SWITCHES[k][1]))
 const seasonRows=()=>`<details class="opt list"><summary><span><b>Saison</b><small id="seasonnow">${seasonText()}</small></span></summary>${SEASON_LIST.map((v,i)=>toggleRow('season',v==='auto'?'Calendrier du jeu':v==='date'?'Date du téléphone':v==='off'?'Décor d’origine':SEASONS[v],(S.season??'auto')===v,'',i)).join('')}</details>`;
 const modeRows=st=>slideRow('rand',st)+toggleRow('mode','Nuzlocke',st.nuz,'K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.','nuz');
 // Un interrupteur touché. Renvoie vrai si c'en était un
-function flip(b){const k=b.dataset.k;if(b.getAttribute('role')!=='switch')return false;sfx('onglet');
+function flip(b){const k=b.dataset.k;if(b.getAttribute('role')!=='switch')return false;if(seedLocked(k==='mode'?b.dataset.m:k))return true;sfx('onglet');
  if(k==='season'){S.season=SEASON_LIST[+b.dataset.m];b.parentNode.querySelectorAll('[role=switch]').forEach(x=>x.setAttribute('aria-checked',x===b));$('seasonnow').textContent=seasonText()}
  else{const key=k==='mode'?b.dataset.m:k;S[key]=!S[key];b.setAttribute('aria-checked',S[key])}
  save();return true}
