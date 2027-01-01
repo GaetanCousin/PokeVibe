@@ -15,7 +15,7 @@ function upgrade(s){if(s.w===2&&ZONES[s.z]){[s.x,s.y]=toWorld(s.z,s.x,s.y);[s.fx
  if(!HEROES[s.hero])s.hero=s.hero==='maud'?'leaf':'hero';
  s.hud??=true;s.quick??=false;s.turbo=s.turbo===true?5:[2,5].includes(s.turbo)?s.turbo:false;s.shift??=true;if(!s.shiftOk){s.shift=true;s.shiftOk=1} // remis en route une fois : il a pu être coupé par mégarde
  s.fine??=true;s.roam??=true;s.music??=true;s.sky??=true;if(!Number.isFinite(s.t)||s.t<0)s.t=START;
- s.rand=s.rand==='zones'?s.rand:!!s.rand;s.nuz??=false;s.seed??=Math.random()*1e9|0;if(!s.rolls||typeof s.rolls!=='object')s.rolls={};fixSeed(s);s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);fixPen(s);if(s.f?.ligue)s.f.lw??=1;
+ s.rand=s.rand==='zones'?s.rand:!!s.rand;s.nuz??=false;s.seed??=Math.random()*1e9|0;if(!s.rolls||typeof s.rolls!=='object')s.rolls={};if(!SEASON_LIST.includes(s.season))s.season='auto';fixSeed(s);s.zones??={};s.grave??=[];s.over??=false;fixAfter(s);fixPen(s);if(s.f?.ligue)s.f.lw??=1;
  s.bag.soin??=2;for(const k in ITEM)s.bag[k]??=0;s.badges??=[];s.badges.forEach(i=>s.bag[GYM_CT[i]]=1);seenTowns(s);s.money??=1000+1500*s.badges.length; // avant l'argent : une bourse selon l'avancement
 s.badges??=[];s.box??=[];s.f??={};s.heal??=null;for(const c of[...s.team,...s.box,...s.grave])c.id=dex(c.id).id;
  const seen={};for(const k in s.seen){const n=dex(k).id;seen[n]=Math.max(seen[n]||0,s.seen[k])}s.seen=seen;

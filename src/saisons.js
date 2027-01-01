@@ -1,11 +1,10 @@
 // Saisons : herbe, arbres, chemins, fleurs et hautes herbes suivent le calendrier du jeu, ou le choix fait dans les options.
 // Calendrier : une seconde = une minute, un jour = 24 min de jeu, une saison = 4 jours, une année = 16 jours. La partie commence au printemps.
 // Planche « saisons » (assets/saisons/decor.png) : une bande de 64 px par saison. Sans elle, le décor d'origine reste en place.
-const SEASONS=['Printemps','Été','Automne','Hiver'],SEASON_LIST=['auto','date',0,1,2,3,'off'],SEASON_DAYS=4;
-const dateSeason=(d=new Date())=>[3,3,0,0,0,1,1,1,2,2,2,3][d.getMonth()];
+const SEASONS=['Printemps','Été','Automne','Hiver'],SEASON_LIST=['auto',0,1,2,3,'off'],SEASON_DAYS=4;
 const dayOf=(t=S?.t??0)=>Math.floor(t/DAY),gameSeason=t=>Math.floor(dayOf(t)/SEASON_DAYS)%4;
 // Saison des règles et de la météo à l'instant t, puis numéro de la saison affichée. -1 : décor d'origine
-const seasonAt=t=>{const s=S?.season??'auto';return s==='off'?-1:s==='auto'?gameSeason(t):s==='date'?dateSeason():s},season=()=>SHEET.saisons?seasonAt():-1;
+const seasonAt=t=>{const s=S?.season??'auto';return s==='off'?-1:s==='auto'?gameSeason(t):s},season=()=>SHEET.saisons?seasonAt():-1;
 const dateText=()=>{const s=seasonAt(),d=dayOf(),y=Math.floor(d/SEASON_DAYS/4)+1;return S.season==null||S.season==='auto'?`${SEASONS[s]}, jour ${d%SEASON_DAYS+1} sur ${SEASON_DAYS} · année ${y}`:`${s<0?'Jour':SEASONS[s]+', jour'} ${d+1}`};
 // Minute du premier matin de la saison suivante, pour dormir jusque-là
 // Cadran de l'écran de jeu : quatre quarts dans le sens des aiguilles d'une montre depuis midi. Le quart en cours est plein et déborde, l'aiguille montre l'avancée (calendrier du jeu seulement)
@@ -22,7 +21,7 @@ const seasonSky=(w,s)=>{if(s<0||w.cendres)return w;const{clair:c=0,pluie:p=0,ora
 // Annonce du changement de saison
 let toldSeason=null;
 function seasonTick(){if(mode!=='world')return;const s=seasonAt(),k=SLOT+'/'+(S.season??'auto');if(toldSeason?.k===k&&toldSeason.s!==s&&s>=0){const e=$('saison');e.textContent=['Le printemps est là','L’été est là','L’automne est là','L’hiver est là'][s];e.className='s'+s;void e.offsetWidth;e.classList.add('new')}toldSeason={k,s}}
-const seasonText=()=>{const s=S.season??'auto';return s==='auto'?`calendrier du jeu (${SEASONS[gameSeason()].toLowerCase()})`:s==='date'?`date du téléphone (${SEASONS[dateSeason()].toLowerCase()})`:s==='off'?'décor d’origine':SEASONS[s].toLowerCase()};
+const seasonText=()=>{const s=S.season??'auto';return s==='auto'?`calendrier du jeu (${SEASONS[gameSeason()].toLowerCase()})`:s==='off'?'décor d’origine':SEASONS[s].toLowerCase()};
 // Découpes, en pixels de la planche : x, y dans la bande de la saison, largeur, hauteur
 const SEA={bigTree:[64,0,64,64],pine:[128,0,32,64],cone:[160,0,32,64],road:[192,0,16,16],petal:[208,0,16,16],edge:[192,16,32,16],flowers:[192,32,32,32]};
 const seaDraw=(x,s,k,X,Y,z=1)=>{const[a,b,w,h]=SEA[k];x.imageSmoothingEnabled=false;x.drawImage(SHEET.saisons,a,b+s*64,w,h,X,Y,w*z,h*z)};

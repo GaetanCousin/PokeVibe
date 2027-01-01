@@ -18,7 +18,7 @@ function sliders(box,st,done){const put=(row,i)=>{const k=row.dataset.line,v=SLI
 const applySlide=(k)=>{if(k==='orient')lockOrient();else if(k==='view')size();save()};
 const SWITCHES={snd:['Son'],music:['Musique'],sky:['Jour, nuit et météo'],roam:['Créatures visibles','Elles se promènent dans les hautes herbes. Touche-les pour les combattre.'],quick:['Combats rapides','Animations raccourcies.'],shift:['Proposer de changer de créature','Après un K.O. adverse, contre un dresseur.'],fine:['Images détaillées','Pour les créatures.'],hud:['Infos à l’écran']};
 const switches=(...l)=>l.map(k=>toggleRow(k,SWITCHES[k][0],S[k],SWITCHES[k][1])).join('');
-const seasonRows=()=>`<details class="opt list"><summary><span><b>Saison</b><small id="seasonnow">${seasonText()}</small></span></summary>${SEASON_LIST.map((v,i)=>toggleRow('season',v==='auto'?'Calendrier du jeu':v==='date'?'Date du téléphone':v==='off'?'Décor d’origine':SEASONS[v],(S.season??'auto')===v,'',i)).join('')}</details>`;
+const seasonRows=()=>`<details class="opt list"><summary><span><b>Saison</b><small id="seasonnow">${seasonText()}</small></span></summary>${SEASON_LIST.map((v,i)=>toggleRow('season',v==='auto'?'Calendrier du jeu':v==='off'?'Décor d’origine':SEASONS[v],(S.season??'auto')===v,'',i)).join('')}</details>`;
 const modeRows=st=>slideRow('rand',st)+toggleRow('mode','Nuzlocke',st.nuz,'K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.','nuz');
 // Un interrupteur touché. Renvoie vrai si c'en était un
 function flip(b){const k=b.dataset.k;if(b.getAttribute('role')!=='switch')return false;if(seedLocked(k==='mode'?b.dataset.m:k))return true;sfx('onglet');
