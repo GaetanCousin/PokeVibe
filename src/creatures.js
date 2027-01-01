@@ -37,7 +37,7 @@ const STAT_ORDER = [0, 1, 2, 4, 5, 3]; // ordre d'affichage
 const IV_MAX = 31; // potentiel de naissance, tiré une fois pour toutes
 // EV : l'entraînement. 4 EV valent 1 point au niveau 100, 252 au plus par statistique et 510 en tout
 const EV_MAX = 252, EV_ALL = 510;
-const SHINY_RATE = 1 / 64; // chance qu'une créature sauvage soit chromatique
+const SHINY_RATE = 1 / 4096; // chance qu'une créature sauvage soit chromatique
 // Natures : up gagne 10 %, down perd 10 % (indices de STATS). Sans up ni down : neutre
 const NATURES = {
   robuste: { n: 'Hardi' },

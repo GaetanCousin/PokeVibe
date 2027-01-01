@@ -38,18 +38,23 @@ const healText=k=>ITEM[k].heal>=9999?'Rend tous les PV':`Rend ${ITEM[k].heal} PV
 
 /* ---------- En combat ---------- */
 // Boutons du sac pendant un combat
-function fightBag(opt){const c=B.me.c,own=k=>S.bag[k]>0,row=(k,off,d)=>({v:k,off:off||!own(k),cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),X={atk:'Attaque +1',def:'Défense +1',spe:'Vitesse +1',spa:'Att. Spé. +1',acc:'Précision +1',mist:'Statistiques protégées',focus:'Plus de critiques'};
+// Un soin sert à n'importe quelle créature de l'équipe ; les objets d'aide au combat, seulement à celle qui se bat
+const fightFits=(k,c)=>bagFits(k,c)||k==='soin'&&c===B.me.c&&!!B.me.cf;
+const pickFor=k=>choose(S.team.map(c=>({v:c,off:!fightFits(k,c),cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`} ${statusTag(c)}</small><small>${c===B.me.c?'Au combat':typeTags(c.id)}</small><i class="bar"><i style="width:${100*Math.max(0,c.hp)/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),1);
+function fightBag(opt){const own=k=>S.bag[k]>0,row=(k,off,d)=>({v:k,off:off||!own(k),cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),X={atk:'Attaque +1',def:'Défense +1',spe:'Vitesse +1',spa:'Att. Spé. +1',acc:'Précision +1',mist:'Statistiques protégées',focus:'Plus de critiques'};
  return[...(opt.name?[]:BALLS.filter(k=>own(k)||k==='lanterne')).map(k=>row(k,opt.locked,opt.locked?'Zone verrouillée':ITEM[k].ball>=100?'À coup sûr':ITEM[k].ball>1?`Capture ×${String(ITEM[k].ball).replace('.',',')}`:'Capture une créature')),
-  ...POTIONS.filter(k=>own(k)||k==='baume').map(k=>row(k,c.hp>=maxHp(c)&&!cures(k,c.st),healText(k))),...CURES.filter(k=>own(k)||k==='soin').map(k=>row(k,!cures(k,c.st)&&!(k==='soin'&&B.me.cf),k==='soin'?'Guérit tout statut':ITEM[k].d.replace('.',''))),
-  ...PPS.filter(own).map(k=>row(k,!lowPP(c),ITEM[k].d.replace('.',''))),...BOOSTS.filter(k=>own(k)&&(ITEM[k].x||!opt.name)).map(k=>row(k,ITEM[k].x==='mist'?B.me.mist>0:ITEM[k].x==='focus'?B.me.focus:ITEM[k].x?B.me.g[ITEM[k].x]>=6:false,X[ITEM[k].x]||'Fuite assurée'))]}
+  ...[...POTIONS,...CURES,'rappel',...PPS].filter(k=>own(k)||k==='baume'||k==='soin').map(k=>row(k,!S.team.some(c=>fightFits(k,c)),ITEM[k].heal?healText(k):k==='soin'?'Guérit tout statut':k==='rappel'?'Ranime un K.O., moitié des PV':ITEM[k].d.replace('.',''))),...BOOSTS.filter(k=>own(k)&&(ITEM[k].x||!opt.name)).map(k=>row(k,ITEM[k].x==='mist'?B.me.mist>0:ITEM[k].x==='focus'?B.me.focus:ITEM[k].x?B.me.g[ITEM[k].x]>=6:false,X[ITEM[k].x]||'Fuite assurée'))]}
 // Renvoie 'catch' ou 'run' si le combat s'arrête, false si l'objet n'a pas servi
-async function useInFight(k){const m=ITEM[k],s=B.me,c=s.c,n=dex(c.id).n;
+async function useInFight(k){const m=ITEM[k],aid=m.heal||m.cure||m.pp||k==='rappel';
+ let c=B.me.c;if(aid&&S.team.length>1){await say(`${m.n} : sur qui ?`,0);c=await pickFor(k);if(!c)return false}
+ const s=c===B.me.c?B.me:{c},n=dex(c.id).n;
  if(m.pp&&!m.all){const j=await choose(c.mv.map((q,i)=>({v:i,off:c.pp[i]>=maxPP(c,q),cls:'mv',h:`<b>${MOVES[q].n}</b><small>PP ${c.pp[i]}/${maxPP(c,q)}</small>`})),1);if(j===null)return false;S.bag[k]--;fillPP(c,j,k);if(s.mk&&j!==s.mk.i)s.mk.pp[j]=c.pp[j];son('soin',700,.12);return say(`${MOVES[c.mv[j]].n} retrouve des PP.`)}
+ if(k==='rappel'){S.bag[k]--;c.hp=Math.ceil(maxHp(c)/2);c.st=null;son('rappel',700,.2);return say(`${n} revient à lui, prêt à se battre !`,1250)}
  S.bag[k]--;if(m.ball)return await lantern(k)?'catch':0;
  if(k==='poupee'){sfx('fuite');await say('Tu lances la Poupée et tu t’éclipses pendant qu’il joue avec.');return'run'}
  if(m.x){son('soin',760,.12);if(m.x==='mist'){s.mist=5;return say(`${n} est protégé des baisses de statistiques.`)}if(m.x==='focus'){s.focus=1;return say(`${n} se concentre à fond !`)}return shift(s,m.x,1)}
  const h=c.hp;if(m.pp){c.mv.forEach((_,j)=>fillPP(c,j,k));if(s.mk)c.pp.forEach((p,j)=>{if(j!==s.mk.i)s.mk.pp[j]=p})}else{mend(c,k);if(m.cure==='*')s.cf=0;if(!c.st)s.tox=0}
- cards();lowHp();son('soin',700,.12);await playFx('rise','star','',s,s);return say(m.pp?`${m.n} : ${n} retrouve des PP.`:c.hp>h?`${m.n} : ${n} récupère des PV.`:`${n} est guéri.`)}
+ cards();lowHp();son('soin',700,.12);if(s===B.me)await playFx('rise','star','',s,s);return say(m.pp?`${m.n} : ${n} retrouve des PP.`:c.hp>h?`${m.n} : ${n} récupère des PV.`:`${n} est guéri.`)}
 
 /* ---------- Hors combat ---------- */
 // Corde Sortie : S.out garde la dernière case à l'air libre avant d'entrer quelque part

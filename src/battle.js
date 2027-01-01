@@ -14,7 +14,7 @@ function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.
 function slide(el,c,p,q){const same=el.who===c,old=same?el.hpWas:p,xo=same&&q>=el.xpWas?el.xpWas:0;for(const[s,a,b]of[['.hp',old,p],['.lost',old,p],['.exp',xo,q]]){const i=el.querySelector(s);if(!i)continue;i.style.transition='none';i.style.width=a*100+'%';void i.offsetWidth;i.style.transition='';i.style.width=b*100+'%'}el.who=c;el.hpWas=p;el.xpWas=q}
 function cards(){card($('foe'),B.foe,0);card($('me'),B.me,1)}
 const say=async(t,ms=1050)=>{$('msg').textContent=t;$('msg').hidden=false;await sleep(ms)};
-function choose(list,back,quick){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.classList.toggle('root',!!quick);p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500||list[0]?.cls?.includes('pic')?38:48}px`:'';const add=(o,to)=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{son('ok',520,.04);p.innerHTML='';B.back=null;r(o.v)};to.append(b)};list.forEach(o=>add(o,p));if(quick){const q=document.createElement('div');q.className='quick';quick.forEach(o=>add(o,q));p.append(q)}
+function choose(list,back,quick){return new Promise(r=>{const p=$('panel');p.innerHTML='';p.scrollTop=0;p.classList.toggle('root',!!quick);p.style.gridTemplateRows=back?`repeat(${Math.ceil(list.length/2)},minmax(max-content,1fr)) ${innerHeight<500||list[0]?.cls?.includes('pic')?38:48}px`:'';const add=(o,to)=>{const b=document.createElement('button');b.className=o.cls||'';if(o.tone)b.style.setProperty('--tone',o.tone);b.innerHTML=o.h;b.disabled=!!o.off;b.onclick=()=>{son('ok',520,.04);const at=p.scrollTop;p.innerHTML='';B.back=null;B.top=at;r(o.v)};to.append(b)};list.forEach(o=>add(o,p));if(quick){const q=document.createElement('div');q.className='quick';quick.forEach(o=>add(o,q));p.append(q)}
  if(back){const b=document.createElement('button');b.className='back';b.textContent='Retour';b.onclick=()=>{sfx('retour');p.innerHTML='';B.back=null;r(null)};p.append(b);B.back=()=>b.click()}
  if(KB)p.querySelector('button:not(:disabled)')?.focus()})}
 // Boutons des attaques
@@ -35,23 +35,23 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
   if(B.me.c.hp>0)return false;await faint(B.me);await say(`${dex(B.me.c.id).n} n’en peut plus.`);
   if(S.nuz){B.me.c.dead=true;save();await say(`Règle Nuzlocke : ${dex(B.me.c.id).n} rejoint le Mémorial.`,1500)}
   if(S.team.some(c=>c.hp>0))await enter(await swap(0));else end='lose';return true};
- let again=false; // le tour d'avant était une attaque : on rouvre directement les capacités (« Retour » ramène au menu)
+ let again=null,bagTop=0; // dernier menu utilisé, 'atk' ou 'bag' : il se rouvre directement au tour suivant (« Retour » ramène au menu principal)
  while(!end){
   $('bturn').textContent=B.turn=(B.turn||0)+1;B.me.fl=B.foe.fl=B.me.took=B.foe.took=0;const lock=forced(B.me);if(!lock)await say(`Que doit faire ${dex(B.me.c.id).n} ?`,0);
   // en paysage, les capacités sont déjà sous le menu : un seul appui suffit
-  const open=again&&!orient.land&&ppOf(B.me).some(p=>p);let act=lock?'lock':open?'atk':await choose([['Attaque','atk','a1'],['Sac','bag','a2'],['Équipe','team','a3'],['Fuite','run','a4']].map(([n,v,cls])=>({h:`${uiIcon(v)}${n}`,v,cls})),0,moveOpts().map((o,i)=>({...o,v:{q:i}}))),fast=null;if(act?.q!==undefined){fast=act.q;act='atk'}
+  const open=again==='atk'&&!orient.land&&ppOf(B.me).some(p=>p),deep=again==='bag'&&!window.FAST;let act=lock?'lock':open?'atk':deep?'bag':await choose([['Attaque','atk','a1'],['Sac','bag','a2'],['Équipe','team','a3'],['Fuite','run','a4']].map(([n,v,cls])=>({h:`${uiIcon(v)}${n}`,v,cls})),0,moveOpts().map((o,i)=>({...o,v:{q:i}}))),fast=null;if(act?.q!==undefined){fast=act.q;act='atk'}
   let mv=null;
   if(act==='lock')mv=lock;
   else if(act==='atk'){const ms=movesOf(B.me),pp=ppOf(B.me);
    if(ms.every((k,i)=>!pp[i]||B.me.dis?.k===k))mv=LUTTE;
-   else{const asked=fast??choose(moveOpts(),1);if(open)holdPanel(250);const i=await asked;if(i===null){again=false;B.turn--;continue}pp[i]--;if(B.me.mk&&!B.me.tf&&i!==B.me.mk.i)B.me.c.pp[i]=pp[i];mv=MOVES[ms[i]]}
+   else{const asked=fast??choose(moveOpts(),1);if(open)holdPanel(250);const i=await asked;if(i===null){again=null;B.turn--;continue}pp[i]--;if(B.me.mk&&!B.me.tf&&i!==B.me.mk.i)B.me.c.pp[i]=pp[i];mv=MOVES[ms[i]]}
   }else if(act==='bag'){
-   const it=await choose(fightBag(opt),1);if(!it){B.turn--;continue}
-   const r=await useInFight(it);if(r===false){B.turn--;continue}if(r==='catch'||r==='run'){end=r;break}
+   const asked=choose(fightBag(opt),1);if(deep){$('panel').scrollTop=bagTop;holdPanel(250)}const it=await asked;if(!it){again=null;B.turn--;continue}bagTop=B.top;
+   const r=await useInFight(it);if(r===false){again='bag';B.turn--;continue}if(r==='catch'||r==='run'){end=r;break}
   }else if(act==='team'){const c=await swap(1);if(!c){B.turn--;continue}await enter(c)}
   else{if(opt.name){await say('Pas question de fuir une épreuve !');B.turn--;continue}
    if(luck()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}
-  again=act==='atk'||act==='lock'&&again;
+  again=act==='lock'?again:act==='atk'||act==='bag'?act:null; // après un changement de créature, on revient au menu principal
   const fm=foeMove(),rush=(mv?.pr||0)-(fm.pr||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
   for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else if(opt.off&&B.turn===1)await say(`${nameOf(B.foe)} est pris par surprise et ne réagit pas !`);else await strike(B.foe,B.me,fm);
    if(B.out){end=B.out;break}
