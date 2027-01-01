@@ -15,8 +15,13 @@ function sliders(box,st,done){const put=(row,i)=>{const k=row.dataset.line,v=SLI
  box.addEventListener('input',e=>{const row=e.target.closest('[data-line]');if(row)slideShow(row,+e.target.value)});
  box.addEventListener('change',e=>{const row=e.target.closest('[data-line]');if(row)put(row,+e.target.value)});
  box.addEventListener('click',e=>{const b=e.target.closest('[data-stop]');if(!b)return;e.stopPropagation();put(b.closest('[data-line]'),+b.dataset.stop)},true)}
+// Volumes : une ligne continue, de « coupé » à 100 %. Le son suit le doigt
+const VOLUMES={vmus:['Musique','note'],vsnd:['Sons','son']},volText=v=>v>0?v+' %':'Coupé';
+const volumeRow=k=>`<div class="opt line vol" data-vol="${k}" style="--i:${S[k]};--n:100"><b>${VOLUMES[k][0]}<output>${volText(S[k])}</output></b><div class="track"><i></i><input type="range" min="0" max="100" step="5" value="${S[k]}" aria-label="${VOLUMES[k][0]}" aria-valuetext="${volText(S[k])}"></div></div>`;
+function volumes(box){const at=e=>e.target.closest('[data-vol]');box.addEventListener('input',e=>{const row=at(e);if(!row)return;const k=row.dataset.vol,v=+e.target.value;S[k]=v;setVolumes();row.style.setProperty('--i',v);row.querySelector('output').textContent=volText(v);e.target.setAttribute('aria-valuetext',volText(v))});
+ box.addEventListener('change',e=>{const row=at(e);if(!row)return;save();if(row.dataset.vol==='vsnd')son('ok',520,.06)})}
 const applySlide=(k)=>{if(k==='orient')lockOrient();else if(k==='view')size();save()};
-const SWITCHES={snd:['Son'],music:['Musique'],sky:['Jour, nuit et météo'],roam:['Créatures visibles','Elles se promènent dans les hautes herbes. Touche-les pour les combattre.'],quick:['Combats rapides','Animations raccourcies.'],shift:['Proposer de changer de créature','Après un K.O. adverse, contre un dresseur.'],fine:['Images détaillées','Pour les créatures.'],hud:['Infos à l’écran']};
+const SWITCHES={sky:['Jour, nuit et météo'],roam:['Créatures visibles','Elles se promènent dans les hautes herbes. Touche-les pour les combattre.'],quick:['Combats rapides','Animations raccourcies.'],shift:['Proposer de changer de créature','Après un K.O. adverse, contre un dresseur.'],fine:['Images détaillées','Pour les créatures.'],hud:['Infos à l’écran']};
 const switches=(...l)=>l.map(k=>toggleRow(k,SWITCHES[k][0],S[k],SWITCHES[k][1])).join('');
 const seasonRows=()=>`<details class="opt list"><summary><span><b>Saison</b><small id="seasonnow">${seasonText()}</small></span></summary>${SEASON_LIST.map((v,i)=>toggleRow('season',v==='auto'?'Calendrier du jeu':v==='off'?'Décor d’origine':SEASONS[v],(S.season??'auto')===v,'',i)).join('')}</details>`;
 const modeRows=st=>slideRow('rand',st)+toggleRow('mode','Nuzlocke',st.nuz,'K.O. définitif, une seule capture par zone, et la partie s’arrête si toute l’équipe tombe.','nuz');

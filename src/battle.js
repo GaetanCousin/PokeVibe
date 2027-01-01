@@ -94,7 +94,7 @@ async function lantern(k='lanterne',o){const c=B.foe.c;await say(`Tu lances une 
  const hold=o?luck()<o.rate?4:1+(luck()*2|0):shakes(c,k),ok=hold>3,n=Math.min(3,hold);
  for(let i=0;i<n;i++){if(i===2){await lastShake();break}B.lan.g=1;son('touche',360+i*90,.12);await sleep(280);B.lan.g=0;await sleep(330)}
  if(!ok){closeUp();B.lan.o=2;sfx('sort');await playFx('hit','boom','',B.foe,B.foe);B.foe.s=B.foe.o=1;B.lan=null;await say([`Oh non ! ${dex(c.id).n} s’est libéré !`,`${dex(c.id).n} se libère aussitôt !`,`Raté ! ${dex(c.id).n} semblait pris.`,`Zut ! ${dex(c.id).n} était presque capturé !`][n===0?1:n===1?0:n]);return false}
- caught();sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);const first=S.seen[c.id]!==2;S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;if(first)await dexCard(c);
+ caught();sfx('pris');if(!sfx('capture',{wait:.25}))beep(780,.2);await playFx('around','shine','',B.foe,B.foe);await say(`Et hop ! ${dex(c.id).n} est capturé !`,1500);const first=S.seen[c.id]!==2;S.seen[c.id]=2;if(c.shiny)S.shiny[c.id]=2;if(!await dexCard(c,first)){sfx('sortie');await say(`${dex(c.id).n} retourne dans la nature. Au revoir !`,1100);return true}
  if(S.team.length<6)S.team.push(c);else{S.box.push(c);await say('Équipe complète : il attend dans le PC.')}return true}
 
 // Places des créatures. En portrait, la plaque de la nôtre est en bas à droite : ses pieds restent au-dessus

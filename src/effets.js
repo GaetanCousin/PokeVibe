@@ -7,12 +7,16 @@ const FXVOL={texte:.1,ok:.16,retour:.16,ouvre:.16,ferme:.16,refuse:.12,mur:.1,sa
 function sfx(name,{rate=1,wait=0,from=0,dur=0}={}){if(!S?.snd||window.FAST||document.hidden||!FXSND.at?.[name]||!audio())return false;
  try{const b=FXSND.buf[name]??=(([p,q])=>{const o=ac.createBuffer(1,q-p,FXSND.rate),d=o.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=FXSND.pcm[p+i]/32768;return o})(FXSND.at[name]);
   const jingle=JINGLES.includes(name),way=jingle?'jingle':name,at=ac.currentTime+wait,old=FXSND.on[way];if(old)try{old.g.gain.setTargetAtTime(0,at,.012);old.n.stop(at+.07)}catch{}
-  const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=FXVOL[name]??.26;n.connect(g).connect(master);n.start(at,from);if(dur){g.gain.setTargetAtTime(0,at+dur/rate,.02);n.stop(at+dur/rate+.1)}FXSND.on[way]={n,g};n.onended=()=>{if(FXSND.on[way]?.n===n)delete FXSND.on[way]};
+  const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=FXVOL[name]??.26;n.connect(g).connect(soundBus());n.start(at,from);if(dur){g.gain.setTargetAtTime(0,at+dur/rate,.02);n.stop(at+dur/rate+.1)}FXSND.on[way]={n,g};n.onended=()=>{if(FXSND.on[way]?.n===n)delete FXSND.on[way]};
   if(jingle){const m=musicBus().gain;m.cancelScheduledValues(at);m.setTargetAtTime(.12,at,.04);m.setTargetAtTime(1,at+b.duration/rate,.35)}
   FXSND.last=name;return true}catch{return false}}
 // Effet, ou bip de secours
 const son=(name,f,d,w)=>sfx(name)||beep(f,d,w);
-let mbus=null;const musicBus=()=>{if(!mbus){mbus=ac.createGain();mbus.connect(master)}return mbus};
+let mbus=null,mout=null,sbus=null;
+// Volumes : S.vmus et S.vsnd, de 0 à 100. À 0, la musique ou les sons s'arrêtent vraiment (S.music, S.snd)
+const loud=v=>(Math.max(0,Math.min(100,v??100))/100)**1.7,busAt=v=>{const g=ac.createGain();g.gain.value=loud(v);g.connect(master);return g};
+const soundBus=()=>sbus??=busAt(S?.vsnd),musicOut=()=>mout??=busAt(S?.vmus),musicBus=()=>{if(!mbus){mbus=ac.createGain();mbus.connect(musicOut())}return mbus};
+const setVolumes=()=>{setVolumes.at=S.vsnd+'/'+S.vmus;S.snd=S.vsnd>0;S.music=S.vmus>0;if(ac&&master)for(const[g,v]of[[soundBus(),S.vsnd],[musicOut(),S.vmus]])g.gain.setTargetAtTime(loud(v),ac.currentTime,.03)};
 // Changement de lieu : porte pour entrer, porte pour sortir, sinon marches
 const doorSound=(from,to)=>{const out=k=>['town','route','sea'].includes(k),cave=from==='cave'||to==='cave';son(!cave&&out(from)&&!out(to)?'porte':!cave&&!out(from)&&out(to)?'sortie':'marches',500,.06)};
 // Contre un mur : au plus deux fois par seconde

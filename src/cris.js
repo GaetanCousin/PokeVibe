@@ -7,7 +7,7 @@ function cryBuffer(id){if(CRIES.buf[id])return CRIES.buf[id];const[a,b]=CRIES.at
 /* who : un seul cri à la fois par source, le nouveau coupe l'ancien. rate : 1 normal, plus bas pour un K.O. Renvoie faux si rien n'est joué */
 function cry(id,{who='x',rate=1,vol=.2}={}){if(!S?.snd||window.FAST||document.hidden||!CRIES.at?.[id-1]||!audio())return false;const b=cryBuffer(id);if(!b)return false;
  try{const old=CRIES.on[who];if(old){const t=ac.currentTime;old.g.gain.setTargetAtTime(0,t,.015);old.n.stop(t+.08)}}catch{}
- const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g).connect(master);n.start();CRIES.on[who]={n,g};n.onended=()=>{if(CRIES.on[who]?.n===n)delete CRIES.on[who]};CRIES.last=[id,who,rate];return true}
+ const n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g).connect(soundBus());n.start();CRIES.on[who]={n,g};n.onended=()=>{if(CRIES.on[who]?.n===n)delete CRIES.on[who]};CRIES.last=[id,who,rate];return true}
 // En ouvrant une fiche : une fois par créature, pas à chaque rafraîchissement
 let greeted=0;const greet=id=>{if(id!==greeted){greeted=id;cry(id)}};
 const cryButton=id=>`<button data-k="cry" data-i="${id}" aria-label="Écouter son cri">♪ Cri</button>`;

@@ -4,8 +4,8 @@
 
 /* ---------- Plein écran (#cine) ---------- */
 // Montre html, puis s'efface après ms, ou dès qu'on touche l'écran. ms = 0 : attend l'appui
-function cine(cls,html,ms,{tone='#ffdc6a',lock=350,at}={}){if(window.FAST)return Promise.resolve();return new Promise(done=>{const el=$('cine'),t0=performance.now();clearTimeout(cine.w);cine.end?.();el.className=cls+(still()?' calm':'');el.style.setProperty('--tone',tone);el.style.setProperty('--ms',ms+'ms');el.innerHTML=html;el.hidden=false;
- const end=cine.end=()=>{clearTimeout(cine.w);cine.end=null;el.onclick=null;removeEventListener('keydown',skip,true);el.hidden=true;el.innerHTML='';done()},skip=e=>{e.preventDefault?.();e.stopPropagation?.();if(performance.now()-t0>lock)end()};
+function cine(cls,html,ms,{tone='#ffdc6a',lock=350,at,pick}={}){if(window.FAST)return Promise.resolve();return new Promise(done=>{const el=$('cine'),t0=performance.now();clearTimeout(cine.w);cine.end?.();el.className=cls+(still()?' calm':'');el.style.setProperty('--tone',tone);el.style.setProperty('--ms',ms+'ms');el.innerHTML=html;el.hidden=false;
+ const end=cine.end=v=>{clearTimeout(cine.w);cine.end=null;el.onclick=null;removeEventListener('keydown',skip,true);el.hidden=true;el.innerHTML='';done(v)},skip=e=>{const b=e.target?.closest?.('[data-v]');if(pick&&e.type==='keydown')return e.stopPropagation();e.preventDefault?.();e.stopPropagation?.();if(pick&&!b)return;if(pick&&performance.now()-t0>lock&&!b.dataset.sure)return end(b.dataset.v);if(pick){if(performance.now()-t0>lock){b.textContent=b.dataset.sure;delete b.dataset.sure}return}if(performance.now()-t0>lock)end()};
  if(ms)cine.w=setTimeout(end,ms);el.onclick=skip;addEventListener('keydown',skip,true);at?.(el)})}
 const spritePic=im=>im?.toDataURL?`<img alt="" src="${im.url??=im.toDataURL()}">`:'';
 
@@ -46,8 +46,12 @@ async function lastShake(){if(still()||window.FAST){B.lan.g=1;son('touche',540,.
 const closeUp=()=>{const z=B.zoom,k=z?.k;if(!B)return;B.iris=0;if(z)tween(260,u=>z.k=k+(1-k)*easeOut(u)).then(()=>{if(B?.zoom===z)B.zoom=null})};
 function caught(){if(window.FAST)return;closeUp();B.rays={s:B.foe,c:'#ffdc6a',t:performance.now(),d:520*pace(),n:20};for(let i=0;i<34;i++){const a=i*.3696,v=2.2+i%3*.9;B.fx.push({s:B.foe,x:0,y:10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.4,l:34+i%5*4,c:['#ffdc6a','#fff6d8','#f2a93b'][i%3]})}}
 function drawIris(x,W,H,[a,b]){if(!B.iris)return;const k=(B.zoom?.k||1)-1,g=x.createRadialGradient(a,b-20,50,a,b-20,Math.max(W,H)*.6);g.addColorStop(0,'rgba(16,12,30,0)');g.addColorStop(1,`rgba(16,12,30,${Math.min(.85,k*2.9)})`);x.fillStyle=g;x.fillRect(0,0,W,H)}
-// Première capture d'une espèce : sa page du Pokédex
-const dexCard=c=>{const d=dex(c.id);if(!sfx('pcok'))beep(880,.2);return cine('dexcard',`<article><header>Nouveau dans le Pokédex</header><div class="pic">${portrait(c.id,c.shiny)}</div><h3><small>N° ${String(d.id).padStart(3,'0')}</small>${label(c)}</h3><div class="ty">${typeTags(c.id)}</div><p>${d.d}</p><footer>Touche l’écran pour continuer</footer></article>`,0,{tone:TYPES[d.ts[0]]?.[1],lock:500})};
+// Après chaque capture : la page du Pokédex, les statistiques, et le choix de la garder ou non. Renvoie faux si on la relâche
+async function dexCard(c,first){if(window.FAST)return true;if(!sfx('pcok'))beep(880,.2);const d=dex(c.id),v=statRow(c),own=[...S.team,...S.box].filter(q=>q.id===c.id).length,full=S.team.length>5&&S.box.length>=BOX_MAX,n=NATURES[c.nature],sum=c.ivs.reduce((a,b)=>a+b,0),sure=c.shiny?'Il est chromatique ! Relâcher ?':B?.opt.unique?'Il est unique ! Relâcher ?':'';
+ const where=S.team.length<6?'Il rejoindra ton équipe.':full?'Ton PC est plein : impossible de le garder.':`Il ira dans le PC (${S.box.length} sur ${BOX_MAX}).`;
+ const r=await cine('dexcard',`<article><header>${first?'Nouveau dans le Pokédex':'Capturé !'}</header><div class="pic">${portrait(c.id,c.shiny)}</div><h3><small>N° ${String(d.id).padStart(3,'0')} · Niv. ${c.l}</small>${label(c)}</h3><div class="ty">${typeTags(c.id)}</div><p>${d.d}</p>
+  <ul>${[0,3,1,4,2,5].map(i=>`<li><span>${STATS[i]}</span><b>${v[i]}</b><small class="${c.ivs[i]===IV_MAX?'max':''}">IV ${c.ivs[i]}</small></li>`).join('')}</ul><p class="in">Nature ${n.n}${n.up?` : ${STATS[n.up]} +, ${STATS[n.down]} −`:''}.<br>IV : ${sum} sur ${IV_MAX*STATS.length}.<br>${own?`Tu en as déjà ${own}. `:''}${where}</p>
+  <footer><button data-v="keep" ${full?'disabled':''}>Conserver</button><button data-v="free" class="free" ${sure?`data-sure="${sure}"`:''}>Relâcher</button></footer></article>`,0,{tone:TYPES[d.ts[0]]?.[1],lock:500,pick:true});return r!=='free'}
 
 /* ---------- 5. Chromatique ---------- */
 async function shinyShow(s){if(window.FAST)return;[1319,1568,1976,2637,2093,2637].forEach((f,i)=>setTimeout(()=>beep(f,.32,'sine'),i*95));

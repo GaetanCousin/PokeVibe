@@ -37,7 +37,7 @@ setInterval(()=>{if(S){hudTick();if(turboView.at!==S.turbo)turboView()}},120);
 $('hudg').onclick=()=>{$('hudg').blur();S.fold=!S.fold;sfx('onglet');hudTick()};
 $('menu').innerHTML=`<img alt="" src="${uiURL('reglage','#FFFDF7')}">`;$('hudo').src=uiURL('piece');$('hudq').src=uiURL('quete');$('b').querySelector('img').src=uiURL('sprint');$('bagb').querySelector('img').src=uiURL('bag');$('gear').innerHTML=`<img alt="" src="${uiURL('reglage')}">`;
 // Réglages accessibles pendant un combat
-function battleOpts(){$('bopt').innerHTML=switches('snd','music','quick','shift')+slideRow('orient',S)}
+function battleOpts(){$('bopt').innerHTML=volumeRow('vmus')+volumeRow('vsnd')+switches('quick','shift')+slideRow('orient',S)}
 $('gear').onclick=()=>{const o=$('bopt');o.hidden=!o.hidden;$('gear').setAttribute('aria-expanded',!o.hidden);sfx('onglet');if(!o.hidden)battleOpts()};
 $('bopt').onclick=e=>{const b=e.target.closest('button');if(b)flip(b)};
 // Raccourcis : le lieu ouvre la Carte Région, l'équipe ouvre l'onglet Équipe
