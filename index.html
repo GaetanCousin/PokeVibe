@@ -46,7 +46,7 @@ html{background:#12201c}#boot{position:fixed;inset:0 0 auto;height:100%;height:v
 #boot i::after{content:"";display:block;height:100%;width:var(--p,6%);background:#F2C14E;border-radius:6px;transition:width .2s}
 @media(orientation:landscape){#boot::before{background-image:url(icons/charge-paysage.jpg?v=2)}#boot i{left:auto;margin:0;right:calc(env(safe-area-inset-right) + 20px);bottom:24px;width:20%}}</style>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" crossorigin>
-<link rel="stylesheet" href="tokens.css?v=20270101e"><link rel="stylesheet" href="style.css?v=20270101e"><link rel="stylesheet" href="ui.css?v=20270101e"></head><body class="port">
+<link rel="stylesheet" href="tokens.css?v=20270101f"><link rel="stylesheet" href="style.css?v=20270101f"><link rel="stylesheet" href="ui.css?v=20270101f"></head><body class="port">
 <div id="boot" role="status" aria-label="Chargement"><i></i></div>
 <main>
  <section id="screen"><canvas id="cv" aria-label="Écran de jeu"></canvas>
@@ -66,10 +66,11 @@ html{background:#12201c}#boot{position:fixed;inset:0 0 auto;height:100%;height:v
   <div id="panel"></div>
  </section>
  <button id="turbo" aria-label="Vitesse du jeu">×1</button>
- <header id="bhead"><b>Tour <span id="bturn">1</span></b><button id="gear" aria-label="Réglages du combat" aria-expanded="false"></button></header>
+ <header id="bhead"><b>Tour <span id="bturn">1</span><span id="bclock"></span></b><button id="gear" aria-label="Réglages du combat" aria-expanded="false"></button></header>
  <div id="bopt" hidden></div>
  <section id="sheet" hidden aria-labelledby="tabh"><header><h2 id="tabh"></h2><b id="tabp"></b><button id="close" aria-label="Fermer">✕</button></header><nav aria-label="Sac"><button data-t="team"></button><button data-t="bag"></button><button data-t="dex"></button><button data-t="badges"></button></nav><div id="body"></div></section>
  <section id="over" hidden aria-labelledby="overt"><h2 id="overt">Fin du défi Nuzlocke</h2><div id="overb"></div><button id="again">Nouvelle partie</button></section>
+ <section id="liaison" hidden aria-labelledby="lkh"><header><h2 id="lkh"></h2><button id="lkx"></button></header><p id="lkm" role="status" hidden></p><div id="lkb"></div></section>
  <section id="prof" hidden aria-label="Introduction"><canvas id="profc" width="240" height="160"></canvas><p id="proft" role="status"></p><button>Suite</button></section>
  <section id="pick" hidden aria-labelledby="pickt"><h2 id="pickt">Qui es-tu ?</h2><div id="heroes"></div></section>
  <section id="modes" hidden aria-labelledby="modet"><h2 id="modet">Ta partie</h2><div id="modeb"></div><button id="modego">C’est parti</button></section>
@@ -85,12 +86,12 @@ html{background:#12201c}#boot{position:fixed;inset:0 0 auto;height:100%;height:v
    <div><button data-m="-1,0" aria-label="Décaler d’un pixel à gauche">←</button><button data-m="1,0" aria-label="Décaler d’un pixel à droite">→</button><button data-m="0,-1" aria-label="Décaler d’un pixel en haut">↑</button><button data-m="0,1" aria-label="Décaler d’un pixel en bas">↓</button><small>Décaler de 1 px</small></div></footer></section>
 </main>
 <!-- ?v= : à changer à chaque mise à jour, pour que les navigateurs rechargent les fichiers -->
-<script src="src/pokedex151.js?v=20270101e"></script>
-<script src="src/moves.js?v=20270101e"></script><script src="src/creatures.js?v=20270101e"></script><script src="src/sprites.js?v=20270101e"></script><script src="src/tilesetConfig.js?v=20270101e"></script><script src="src/starter.js?v=20270101e"></script><script src="src/donnees.js?v=20270101e"></script>
-<script src="src/rencontres-perso.js?v=20270101e"></script><script src="src/bonus.js?v=20270101e"></script>
-<script src="src/map.js?v=20270101e"></script><script src="src/lieux.js?v=20270101e"></script><script src="src/saisons.js?v=20270101e"></script><script src="src/trainers.js?v=20270101e"></script><script src="src/arenes.js?v=20270101e"></script><script src="src/story.js?v=20270101e"></script><script src="src/quests.js?v=20270101e"></script><script src="src/echanges.js?v=20270101e"></script><script src="src/rocket.js?v=20270101e"></script>
-<script src="src/pension.js?v=20270101e"></script>
-<script src="src/carte.js?v=20270101e"></script>
-<script src="src/apres.js?v=20270101e"></script><script src="src/betes.js?v=20270101e"></script><script src="src/world.js?v=20270101e"></script><script src="src/ambience.js?v=20270101e"></script><script src="src/fx.js?v=20270101e"></script><script src="src/held.js?v=20270101e"></script><script src="src/objets.js?v=20270101e"></script>
-<script src="src/poses.js?v=20270101e"></script><script src="src/effets.js?v=20270101e"></script><script src="src/cris.js?v=20270101e"></script><script src="src/attaques.js?v=20270101e"></script><script src="src/anim.js?v=20270101e"></script><script src="src/arene.js?v=20270101e"></script><script src="src/coups.js?v=20270101e"></script><script src="src/battle.js?v=20270101e"></script><script src="src/safari.js?v=20270101e"></script><script src="src/slots.js?v=20270101e"></script><script src="src/icones.js?v=20270101e"></script><script src="src/ct.js?v=20270101e"></script><script src="src/grottes.js?v=20270101e"></script><script src="src/enigmes.js?v=20270101e"></script><script src="src/sac.js?v=20270101e"></script><script src="src/orient.js?v=20270101e"></script><script src="src/reglages.js?v=20270101e"></script><script src="src/graine.js?v=20270101e"></script><script src="src/sauvages.js?v=20270101e"></script><script src="src/main.js?v=20270101e"></script><script src="src/casino.js?v=20270101e"></script><script src="src/pc.js?v=20270101e"></script><script src="src/hud.js?v=20270101e"></script><script src="src/accueil.js?v=20270101e"></script><script src="src/pwa.js?v=20270101e"></script>
+<script src="src/pokedex151.js?v=20270101f"></script>
+<script src="src/moves.js?v=20270101f"></script><script src="src/creatures.js?v=20270101f"></script><script src="src/sprites.js?v=20270101f"></script><script src="src/tilesetConfig.js?v=20270101f"></script><script src="src/starter.js?v=20270101f"></script><script src="src/donnees.js?v=20270101f"></script>
+<script src="src/rencontres-perso.js?v=20270101f"></script><script src="src/bonus.js?v=20270101f"></script>
+<script src="src/map.js?v=20270101f"></script><script src="src/lieux.js?v=20270101f"></script><script src="src/saisons.js?v=20270101f"></script><script src="src/trainers.js?v=20270101f"></script><script src="src/arenes.js?v=20270101f"></script><script src="src/story.js?v=20270101f"></script><script src="src/quests.js?v=20270101f"></script><script src="src/echanges.js?v=20270101f"></script><script src="src/rocket.js?v=20270101f"></script>
+<script src="src/pension.js?v=20270101f"></script>
+<script src="src/carte.js?v=20270101f"></script>
+<script src="src/apres.js?v=20270101f"></script><script src="src/betes.js?v=20270101f"></script><script src="src/world.js?v=20270101f"></script><script src="src/ambience.js?v=20270101f"></script><script src="src/fx.js?v=20270101f"></script><script src="src/held.js?v=20270101f"></script><script src="src/objets.js?v=20270101f"></script>
+<script src="src/poses.js?v=20270101f"></script><script src="src/effets.js?v=20270101f"></script><script src="src/cris.js?v=20270101f"></script><script src="src/attaques.js?v=20270101f"></script><script src="src/anim.js?v=20270101f"></script><script src="src/arene.js?v=20270101f"></script><script src="src/coups.js?v=20270101f"></script><script src="src/battle.js?v=20270101f"></script><script src="src/safari.js?v=20270101f"></script><script src="src/slots.js?v=20270101f"></script><script src="src/icones.js?v=20270101f"></script><script src="src/ct.js?v=20270101f"></script><script src="src/grottes.js?v=20270101f"></script><script src="src/enigmes.js?v=20270101f"></script><script src="src/sac.js?v=20270101f"></script><script src="src/orient.js?v=20270101f"></script><script src="src/reglages.js?v=20270101f"></script><script src="src/graine.js?v=20270101f"></script><script src="src/sauvages.js?v=20270101f"></script><script src="src/main.js?v=20270101f"></script><script src="src/casino.js?v=20270101f"></script><script src="src/liaison.js?v=20270101f"></script><script src="src/pc.js?v=20270101f"></script><script src="src/hud.js?v=20270101f"></script><script src="src/accueil.js?v=20270101f"></script><script src="src/pwa.js?v=20270101f"></script>
 </body></html>

@@ -351,7 +351,7 @@ function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.ran
  <p><b>Expérience donnée</b> : ${yieldName(id)}<br><b>EV donnés</b> : ${(([i,n])=>`${n} en ${STATS[i]}`)(evYield(id))}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
  <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul><h3>Par CT et CS</h3><p>${[...CT_KEYS,...CS_KEYS].filter(k=>canLearn(c.id,k)).map(k=>MOVES[ITEM[k].ct].n).join(', ')||'Aucune.'}</p>
- ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}.</p>`).join('')}
+ ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}${SWAP_EVO[id]===e.to?', ou par échange':''}.</p>`).join('')}
  <h3>Comment l’obtenir</h3><ul class="zones">${S.rand===true?`<li><span><b>${RANDOM_TEXT}</b><small>Zone sauvage · au niveau prévu dans chaque zone</small></span></li>`:''}${ways(id).map(([k,t])=>`<li><span><b>${k}</b><small>${t}</small></span></li>`).join('')}${h.map(z=>`<li><span><b>${z.zone}</b><small>Zone sauvage · ${z.where}${z.when?', <b>'+z.when+'</b>':''} · niv. ${z.min===z.max?z.min:z.min+' à '+z.max}</small></span><em class="${z.rarity}">${RARITY_NAME[z.rarity]}<br>${z.pct<10?z.pct.toFixed(1).replace('.',','):Math.round(z.pct)} %</em></li>`).join('')}</ul>`)}
 let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 // Dernier onglet ouvert : le bouton Sac y revient

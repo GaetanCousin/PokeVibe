@@ -58,7 +58,7 @@ const EFFECT={
  async mimic(a,b){const k=b.last,ms=movesOf(a),i=ms.indexOf('mimic');if(!k||i<0||a.tf||b.sub||ms.includes(k)||['metro','mirror','mimic','form'].includes(MOVES[k].f))return fail();const pp=[...ppOf(a)];pp[i]=5;a.mk={i,mv:ms.map(q=>q==='mimic'?k:q),pp};await say(`${nameOf(a)} apprend ${MOVES[k].n} pour ce combat !`)},
  async flee(a){if(B.opt.name)return fail();B.out='run';sfx('fuite');await say(`${nameOf(a)} se téléporte loin du combat !`)},
  // Hurlement, Cyclone : fin d'un combat sauvage, changement forcé contre un dresseur
- async roar(a,b){const n=nameOf(b);if(!B.opt.name){B.out='run';sfx('fuite');return say(b===B.foe?`${n} prend la fuite !`:`${nameOf(a)} te fait fuir !`)}
+ async roar(a,b){if(B.duel)return dragOut(b);const n=nameOf(b);if(!B.opt.name){B.out='run';sfx('fuite');return say(b===B.foe?`${n} prend la fuite !`:`${nameOf(a)} te fait fuir !`)}
   if(b===B.foe){if(!B.rest.length)return fail();const i=luck()*B.rest.length|0,c=B.rest[i];B.rest[i]=b.c;await recall(b);B.foe=side(c);B.foe.o=0;cards();await tossIn(B.foe);return say(`${nameOf(B.foe)} est traîné au combat !`)}
   const l=S.team.filter(c=>c!==b.c&&c.hp>0);if(!l.length)return fail();await enter(pick(l))}};
 // Attaques qui ne visent pas l'adversaire : elles ne peuvent pas rater
@@ -100,7 +100,7 @@ async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),fx=fxOf(k),show=(x=
  if(m.fix==='ohko')await say('K.O. en un coup !',900);if(anyCrit)await say('Coup critique !',800);
  if(!m.fix&&!m.f&&!sub){if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800)}
  if(m.hits)await say(`Touché ${done} fois !`,700);
- if(m.pay&&a===B.me){const c=5*a.c.l;S.money+=c;await say(`Des pièces tombent partout : ${coins(c)} !`)}
+ if(m.pay&&a===B.me&&!B.duel){const c=5*a.c.l;S.money+=c;await say(`Des pièces tombent partout : ${coins(c)} !`)}
  if(m.drain&&total&&a.c.hp<maxHp(a.c)){a.c.hp=Math.min(maxHp(a.c),a.c.hp+Math.max(1,total>>1));cards();await say(`${n} récupère des PV.`,800)}
  if(m.recoil&&total){a.c.hp=Math.max(0,a.c.hp-Math.max(1,Math.floor(total/m.recoil)));cards();await say(`${n} se blesse dans l’élan.`,800)}
  if(a.c.held==='noire'&&a.c.hp>1){a.c.hp=Math.max(1,a.c.hp-Math.ceil(maxHp(a.c)/12));cards();await say(`La Lanterne Noire puise dans les forces de ${n}.`,700)}

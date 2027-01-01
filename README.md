@@ -48,6 +48,7 @@ Puis ouvrir http://localhost:8000
 - `src/effets.js` : effets sonores et jingles (`assets/sons/effets.bin`)
 - `src/saisons.js` : calendrier, décor des quatre saisons (`assets/saisons/decor.png`) et neige sur les toits
 - `src/hud.js` : informations affichées en jeu (lieu, heure, équipe, action du bouton A), icônes
+- `src/liaison.js` : salle de liaison, duels et échanges entre deux appareils (`lib/peerjs.min.js`, licence MIT)
 - `src/main.js` : exploration, dialogues, menu, sauvegarde, commandes
 
 La sauvegarde est automatique, dans le navigateur.
