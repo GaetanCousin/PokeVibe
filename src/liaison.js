@@ -19,26 +19,27 @@ function cleanMon(c){if(!c||!Number.isInteger(c.id)||c.id<1||c.id>151)return nul
 
 /* ---------- Connexion ---------- */
 const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js?v='+LINK_V;s.onload=ok;s.onerror=()=>{s.remove();ko(Error('offline'))};document.head.append(s)});
-const LINK_ERR={offline:'Pas de connexion à internet.',network:'Le service de mise en relation ne répond pas. Vérifie ta connexion.','server-error':'Le service de mise en relation ne répond pas. Réessaie dans un instant.','socket-error':'Le service de mise en relation ne répond pas. Vérifie ta connexion.','peer-unavailable':'Aucune salle avec ce code. Vérifie-le, et garde l’écran de la salle ouvert sur l’autre appareil.','browser-incompatible':'Ce navigateur ne permet pas la connexion directe.',webrtc:'Les deux appareils n’arrivent pas à se joindre. Essayez sur le même Wi-Fi.',slow:'Les deux appareils n’arrivent pas à se joindre. Essayez sur le même Wi-Fi.'};
+const LINK_ERR={offline:'Pas de connexion à internet.',network:'Le service de mise en relation ne répond pas. Vérifie ta connexion.','server-error':'Le service de mise en relation ne répond pas. Réessaie dans un instant.','socket-error':'Le service de mise en relation ne répond pas. Vérifie ta connexion.','peer-unavailable':'Aucune salle avec ce code. Vérifie-le, et garde l’écran de la salle ouvert sur l’autre appareil.','browser-incompatible':'Ce navigateur ne permet pas la connexion directe.',webrtc:'Les deux appareils n’arrivent pas à se joindre. Essayez sur le même Wi-Fi.',full:'Cette salle est déjà prise. Demande un nouveau code.',slow:'Les deux appareils n’arrivent pas à se joindre. Essayez sur le même Wi-Fi.'};
 function openPeer(role,code){const me=L;me.role=role;me.code=code;me.view='busy';me.note='';linkDraw();
  loadPeer().then(()=>{if(L!==me)return;const opt=window.PEER_OPT||{},p=me.peer=role?new Peer(opt):new Peer(LINK_ID+code,opt);me.slow=setTimeout(()=>me.view==='busy'&&linkFail('slow'),25000);
   p.on('error',e=>{if(L!==me||me.peer!==p)return;if(e.type==='unavailable-id'&&!role){me.peer=null;p.destroy();clearTimeout(me.slow);return openPeer(0,drawCode(LINK_LEN))}
-   if(me.conn?.open&&e.type!=='webrtc')return;linkFail(e.type)}); // une fois reliés, on n'a plus besoin du service
+   if(me.foe||!role&&me.view==='wait'&&['webrtc','peer-unavailable'].includes(e.type))return;linkFail(e.type)}); // une fois reliés, on n'a plus besoin du service
   p.on('disconnected',()=>{if(L===me&&me.view==='wait'&&!p.destroyed)setTimeout(()=>{if(L===me&&!p.destroyed&&p.disconnected)p.reconnect()},1500)});
   p.on('open',()=>{if(L!==me)return;if(role)return wire(p.connect(LINK_ID+code,{reliable:true,serialization:'json'}));clearTimeout(me.slow);me.view='wait';linkDraw()});
-  p.on('connection',c=>{if(L!==me||me.conn)return c.on('open',()=>c.close());wire(c)})}).catch(()=>L===me&&linkFail('offline'))}
+  p.on('connection',c=>{if(L!==me||me.foe)return c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),400)});const old=me.conn;wire(c);clearInterval(me.beat);try{old?.close()}catch{}})}).catch(()=>L===me&&linkFail('offline'))}
 function wire(c){const me=L;me.conn=c;me.inbox=[];me.waits=[];
  c.on('open',()=>{if(L!==me)return;me.heard=Date.now();send({t:'hello',v:LINK_V,name:S.name||HEROES[S.hero].n,hero:S.hero,did:(S.swaps||[]).slice(-20)});
   me.beat=setInterval(()=>{if(L!==me||me.conn!==c)return clearInterval(me.beat);send({t:'ping'});if(Date.now()-me.heard>LINK_LOST)linkFail('lost')},3000)});
  c.on('data',m=>{if(L!==me||me.conn!==c||!m||typeof m!=='object')return;me.heard=Date.now();linkGot(m)});
- c.on('close',()=>{if(L===me&&me.conn===c)linkFail('lost')});c.on('error',()=>{if(L===me&&me.conn===c)linkFail('lost')})}
+ // Un essai raté ne ferme pas la salle : on attend le suivant
+ const cut=()=>{if(L!==me||me.conn!==c)return;if(!me.foe&&!me.role){me.conn=null;clearInterval(me.beat)}else linkFail(me.foe?'lost':'slow')};c.on('close',cut);c.on('error',cut)}
 const send=m=>{try{L?.conn?.send(m)}catch{}};
 // Attend un message précis ; rejette si la liaison tombe ou si l'autre quitte la table
 const next=(ok,ms)=>new Promise((res,rej)=>{if(!L?.conn)return rej(Error('lost'));if(L.table?.dead)return rej(Error('left'));const i=L.inbox.findIndex(ok);if(i>=0)return res(L.inbox.splice(i,1)[0]);const w={ok,res,rej};L.waits.push(w);if(ms)w.t=setTimeout(()=>{const k=L?.waits.indexOf(w)??-1;if(k>=0)L.waits.splice(k,1);rej(Error('slow'))},ms)});
 const breakWaits=why=>{const l=L?.waits||[];if(L){L.waits=[];L.inbox=[]}for(const w of l){clearTimeout(w.t);w.rej(Error(why))}};
 function unplug(){if(!L)return;clearInterval(L.beat);clearTimeout(L.slow);const{conn,peer}=L;L.conn=L.peer=null;breakWaits('lost');try{conn?.close()}catch{}setTimeout(()=>{try{peer?.destroy()}catch{}},300)}
 function linkFail(why){if(!L)return;const who=L.foe?.name;unplug();Object.assign(L,{foe:null,ask:null,got:null,table:null,view:'home',note:LINK_ERR[why]||(why==='bye'?`${who} a quitté la salle.`:why==='version'?'Vous n’avez pas la même version du jeu. Fermez et rouvrez l’appli sur les deux appareils.':'La liaison est coupée. Rien n’est perdu : recréez une salle pour continuer.')});linkDraw()}
-function linkGot(m){if(m.t==='ping')return;if(!L.foe&&m.t!=='hello')return;
+function linkGot(m){if(m.t==='ping')return;if(!L.foe&&m.t==='full')return linkFail('full');if(!L.foe&&m.t!=='hello')return;
  const i=L.waits.findIndex(w=>w.ok(m));if(i>=0){const w=L.waits.splice(i,1)[0];clearTimeout(w.t);return w.res(m)}
  if(Object.hasOwn(LINK_ON,m.t))return LINK_ON[m.t](m);if(L.inbox.length<50)L.inbox.push(m)}
 const LINK_ON={
