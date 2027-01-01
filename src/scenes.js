@@ -57,7 +57,7 @@ function drawStar(x,W,H,at){const q=B.star;if(!q)return;const u=(performance.now
 
 /* ---------- 6. Montée de niveau ---------- */
 const statRow=c=>STATS.map((_,i)=>i?Math.floor(stat(c,i)):maxHp(c));
-function levelCard(c,l0,was){if(window.FAST)return;const now=statRow(c),step=150*Math.max(.3,pace()),order=[0,1,2,4,5,3];return cine('level',`<article><h3><img alt="" src="${iconURL(c.id)}">${label(c)}<b>Niv. ${l0} → ${c.l}</b></h3><table>${order.map((i,n)=>`<tr style="--n:${n}"><th>${STATS[i]}</th><td data-i="${i}">${was[i]}</td><td class="up">+${now[i]-was[i]}</td></tr>`).join('')}</table></article>`,step*6+1500*Math.max(.35,pace()),{lock:250,at:el=>{el.style.setProperty('--step',step+'ms');
+function levelCard(c,l0,was){if(window.FAST)return;const now=statRow(c),step=150*Math.max(.3,pace()),order=[0,1,2,4,5,3];return cine('level',`<article><h3><img alt="" src="${iconURL(c.id)}">${label(c)}<b>Niv. ${l0} → ${c.l}</b></h3><table>${order.map((i,n)=>`<tr style="--n:${n}"><th>${STATS[i]}</th><td data-i="${i}">${was[i]}</td><td class="up">+${now[i]-was[i]}</td></tr>`).join('')}</table><footer>Touche l’écran pour continuer</footer></article>`,step*6+6000*Math.max(.5,pace()),{lock:450,at:el=>{el.style.setProperty('--step',step+'ms');
   order.forEach((i,n)=>{const td=el.querySelector(`[data-i="${i}"]`),t0=performance.now()+n*step,go=()=>{if(!td.isConnected)return;const u=Math.max(0,Math.min(1,(performance.now()-t0)/(step*1.3)));td.textContent=Math.round(was[i]+(now[i]-was[i])*u);if(u<1)requestAnimationFrame(go)};go();setTimeout(()=>td.isConnected&&beep(520+n*70,.05),n*step+step)})}})}
 
 /* ---------- 7. Légendaires ---------- */

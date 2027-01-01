@@ -282,3 +282,4 @@ li.obj>.it{object-fit:contain}
 @keyframes cfade{0%{opacity:0}9%,86%{opacity:1}100%{opacity:0}}@keyframes cpop{from{opacity:0}}@keyframes cband{0%{clip-path:inset(50% 0)}14%,84%{clip-path:inset(0)}100%{clip-path:inset(50% 0)}}@keyframes cslide{to{transform:translateX(96px)}}@keyframes cin{from{opacity:0;transform:translateX(-90px)}}@keyframes cinr{from{opacity:0;transform:translateX(90px)}}@keyframes cflip{from{opacity:0;transform:perspective(600px) rotateY(80deg) scale(.7)}}@keyframes cup{from{opacity:0;transform:scale(.3)}}@keyframes crise{0%{opacity:0;transform:translateY(60px) scale(.55)}30%{opacity:1}100%{transform:scale(1.18)}}
 @keyframes cshake{0%{transform:translate(4px,-2px)}25%{transform:translate(-5px,3px)}50%{transform:translate(3px,4px)}75%{transform:translate(-3px,-4px)}}
 .enter #deck,.enter #menu{opacity:0;pointer-events:none}
+#cine.level footer{margin-top:6px;text-align:center;font-size:12.5px;opacity:.65}
