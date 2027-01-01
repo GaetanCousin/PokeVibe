@@ -53,7 +53,7 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
    if(luck()<.55+(speed(B.me)-speed(B.foe))*.05){sfx('fuite');await say('Tu t’éclipses sans bruit.');end='run';break}sfx('refuse');await say('Impossible de s’échapper !')}
   again=act==='atk'||act==='lock'&&again;
   const fm=foeMove(),rush=(mv?.pr||0)-(fm.pr||0),order=mv&&(rush||speed(B.me)-speed(B.foe))>=0?[1,0]:[0,1];
-  for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else await strike(B.foe,B.me,fm);
+  for(const mine of order){if(mine){if(mv&&B.me.c.hp>0)await strike(B.me,B.foe,mv)}else if(opt.off&&B.turn===1)await say(`${nameOf(B.foe)} est pris par surprise et ne réagit pas !`);else await strike(B.foe,B.me,fm);
    if(B.out){end=B.out;break}
    if(await ko())break}
   if(!end)for(const s of[B.me,B.foe]){await suffer(s,s===B.me?B.foe:B.me);if(await ko())break;await nibble(s);await crumbs(s)}
