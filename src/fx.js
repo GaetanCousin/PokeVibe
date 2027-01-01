@@ -47,7 +47,10 @@ const itemName=(k,q)=>q>1?ITEM[k].p:ITEM[k].n;
 // Balles, flacons et étoiles dessinés par code
 const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=pixIcon(c,l);return m.url??=layer(24,24,x=>{const R=(q,a,b,w,h)=>{x.fillStyle=q;x.fillRect(a,b,w,h)},O=(q,a,b,r)=>{x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
  if(kind==='ball'){O('#241f3a',12,12,11);O('#f4f0e6',12,12,9);x.save();x.beginPath();x.rect(0,0,24,12);x.clip();O(c,12,12,9);R(l,4,5,4,5);R(l,16,5,4,5);x.restore();R('#241f3a',3,11,18,2);O('#241f3a',12,12,4);O('#fff',12,12,2)}
- else if(kind==='ct'){O('#241f3a',12,12,11);O(c,12,12,9.5);x.globalAlpha=.45;x.fillStyle='#fff';x.beginPath();x.moveTo(12,12);x.arc(12,12,9.5,-2.2,-1.2);x.fill();x.beginPath();x.moveTo(12,12);x.arc(12,12,9.5,.95,1.95);x.fill();x.globalAlpha=1;O(l,12,12,4.6);O('#241f3a',12,12,2)}
+ else if(kind==='ct'){ // disque net, pixel par pixel : bord sombre, reflets en deux éventails, étiquette claire et trou central
+  const n=parseInt(c.slice(1),16),tone=k=>`rgb(${[n>>16,n>>8&255,n&255].map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k))})`,dark=tone(-.32),soft=tone(.3),bright=tone(.62);
+  for(let b=0;b<24;b++)for(let a=0;a<24;a++){const u=a-11.5,v=b-11.5,r=Math.hypot(u,v);if(r>11.2)continue;const w=Math.abs(Math.atan2(u+v,u-v)),s=Math.min(w,Math.PI-w); // s : écart à la diagonale du reflet
+   R(r>10.1?'#241f3a':r<1.6?'#241f3a':r<2.5?'#fffdf7':r<4.3?l:r<5.2?dark:r>9.1&&u+v>0?dark:s<.2?bright:s<.45?soft:c,a,b,1,1)}}
  else if(kind==='flask'){R('#241f3a',8,1,8,6);R('#e8e2d2',10,2,4,4);R('#241f3a',4,6,16,17);R(c,6,8,12,13);R(l,7,9,3,8);R('#fff',12,12,2,6);R('#fff',10,14,6,2)}
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
 const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
