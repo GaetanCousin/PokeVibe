@@ -86,7 +86,7 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(map[y]?.[x]==='w'&&canFish(S.z))return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
  if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);
- if(h?.to)return travel(exitAt(x,y));
+ if(h?.to)return enterBy(exitAt(x,y),x,y);
  if(x===S.fx&&y===S.fy&&S.team[0]){beep(620,.1);return dialog([`${dex(S.team[0].id).n} te regarde avec curiosité.`])}}
 // Dresseur qui voit le joueur : droit devant lui, à SIGHT cases au plus, sans obstacle entre les deux
 // Un nageur ne surveille que l'eau, les autres que la terre
@@ -211,7 +211,7 @@ let FISHING=0;
 async function fish(){const own=ROD.filter(([t,f])=>S.f[f]);if(!own.length)return dialog(['L’eau est calme. Avec une canne à pêche, on pourrait attraper quelque chose.','On dit qu’un maître pêcheur en donne une, à Carmin sur Mer.']);
  const t=own.length>1?await ask('Quelle canne lancer ?',[...own.map(([t,,n])=>[n,t]).reverse(),['Aucune',0]]):own[0][0];if(!t)return;son('peche',300,.1);FISHING=performance.now();await dialog(['Tu lances ta ligne…']);const c=dice('ligne/'+t)()<.3?null:rollWild(t);if(!c)await dialog(['Rien ne mord cette fois.']);else if(!window.FAST)await dialog(['Oh ! Ça mord !']);FISHING=0;if(!c)return;
  if(await fight([c],{lieu:'peche',safari:inPark()&&!!S.saf})==='lose')await lost();if(S.saf&&S.saf.b<=0)await safariOut(['Tu as utilisé toutes tes Safari Balls.'])}
-async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1});const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Prof. Chen'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
+async function lost(){if(S.nuz)return gameOver();S.team.forEach(heal);const h=S.heal;await passage('defaite',()=>travel({...(h||{z:'village',x:18,y:17,d:3}),mute:1}));const fee=Math.floor(S.money*.1);S.money-=fee;save();await dialog(['Tout s’assombrit…',...(fee?[`Dans la panique, tu perds ${coins(fee)}.`]:[]),`${h?'Soigneuse':'Prof. Chen'} : Doucement. Ton équipe est soignée, repose-toi un peu.`])}
 let calm=0,FLOWED=false; // FLOWED : on vient d'être emporté par un courant
 // Étages hantés de la Tour Pokémon : on y rencontre des spectres partout, mais seulement avec le Scope Sylphe
 const haunted=()=>S.z.startsWith('tourpk')&&!!WILD[S.z]&&!!S.f.scope;
@@ -239,7 +239,8 @@ const VIEWS=[['proche',320,384],['normale',400,480],['large',480,576]],viewW=w=>
 function size(){const box=$('screen'),d=$('deck'),W=box.offsetWidth,H=box.offsetHeight;if(!W)return;const want=viewW(W),dpr=devicePixelRatio||1,n=Math.max(1,Math.round(W*dpr/want)),snap=Math.abs(W*dpr/n-want)/want<=.16,px=snap?n/dpr:W/want,w=Math.ceil(W/px-.01),h=Math.max(160,Math.ceil(H/px-.01));
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.style.width=w*px+'px';cv.style.height=h*px+'px';
  under=!orient.land&&!document.body.classList.contains('fight')&&d.offsetHeight?Math.max(0,Math.round((box.offsetTop+H-d.offsetTop-24)/px)):0;if(S&&map)draw(last)}
-function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration animée couvre tout (accueil.js)
+function draw(t){spinHero();drawWorld(t);if(PASS)drawPass(cx,cv.width,cv.height)}
+function drawWorld(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration animée couvre tout (accueil.js)
  const W=cv.width,H=cv.height;cx.imageSmoothingEnabled=false;
  if(B&&(document.body.classList.contains('fight'))){drawBattle(cx,W,H,t);return}
  const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=Math.round(L(mv?mv.x:S.x,S.x)*T),py=Math.round(L(mv?mv.y:S.y,S.y)*T); // pixels entiers : le héros et la caméra avancent ensemble, sans trembler
@@ -280,7 +281,7 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
   if(ld&&!sea&&!ride&&!FLYING&&map[S.fy]?.[S.fx]!=='w')
   E.push([fy+T+.1,()=>{sh(fx,fy);if(drawTail(cx,ld.id,fx|0,fy|0,t,!!mv))return;const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,ld.shiny);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
  E.push([-1e9,()=>drawTracks(cx,t)]);drawHall(cx,E,t);drawHerd(cx,E);drawDoor(cx,E);
- E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());drawDust(cx);drawBlades(cx,t);cx.setTransform(1,0,0,1,0,0);drawTint(cx,W,H);if(ZONE.dark&&mode!=='title')drawDark(cx,W,H,px+16-X,py+8-Y,t);
+ E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());drawDust(cx);drawBlades(cx,t);HEROAT=[px+16-X,py+14-Y];cx.setTransform(1,0,0,1,0,0);drawTint(cx,W,H);if(ZONE.dark&&mode!=='title')drawDark(cx,W,H,px+16-X,py+8-Y,t);
  if(bg===null&&nightness()>0){cx.setTransform(1,0,0,1,-X,-Y);const L=[[px+16,py+10,74,.3]];for(const b of BUILD)if(seen(b,3)){const a=b.door[0]*T+16,c=b.door[1]*T+6;L.push([a,c,64,.75]);if(b.w>=6)L.push([a-b.w*9,c-34,46,.45],[a+b.w*9,c-34,46,.45])}for(const[i,j]of POSTS)if(seen({x:i,y:j},3))L.push([i*T+T,j*T-6,56,.6]);drawLights(cx,L,t);cx.setTransform(1,0,0,1,0,0)}
  if(bg===null||openAir()){drawPetals(cx,W,H,t,X,Y);drawWeather(cx,W,H,t,X,Y)}
  if(B?.trans)drawTrans(cx,W,H);else if(B&&B.wipe<1){cx.fillStyle='#241f3a';for(let i=0;i<9;i++){const w=W*(1-B.wipe);cx.fillRect(i%2?W-w:0,i*H/9,w,H/9+1)}}}
@@ -311,7 +312,7 @@ async function codePanel(importing){const box=$('codet'),msg=$('codem'),go=$('co
  $('codep').hidden=!importing||!navigator.clipboard?.readText;$('code').hidden=false;box.oninput=idle;$('codex').onclick=()=>$('code').hidden=true;
  $('codep').onclick=async()=>{try{box.value=await navigator.clipboard.readText();idle();tell('Code collé. Vérifie-le avant de continuer.')}catch{tell('Collage refusé par le navigateur. Appuie longuement dans la case, puis choisis Coller.')}};
  go.onclick=async()=>{if(!importing){try{await navigator.clipboard.writeText(box.value);tell('Code copié !')}catch{box.focus();box.select();tell('Copie automatique impossible. Le code est sélectionné : copie-le à la main.')}return}
-  if(ready){const n=freeSlot(),[s,...rest]=ready;resume(s,n||SLOT,!n);for(const r of rest){const k=freeSlot();if(k)store(l=>l.setItem(slotKey(k),JSON.stringify(r)))}return}
+  if(ready){const n=freeSlot(),[s,...rest]=ready;if(mode==='title'){$('code').hidden=true;await titleBurst()}resume(s,n||SLOT,!n);for(const r of rest){const k=freeSlot();if(k)store(l=>l.setItem(slotKey(k),JSON.stringify(r)))}return}
   try{const all=await readAll(box.value),s=all[0],room=SLOTS.filter(n=>!store(l=>l.getItem(slotKey(n)))).length;ready=all;const n=s.badges.length,m=s.team.length+s.box.length;go.textContent=all.length>1?'Reprendre ces parties':'Reprendre cette partie';tell(`${all.length>1?`${all.length} parties trouvées${room<all.length?`, mais il n’y a de la place que pour ${Math.max(1,room)}`:''}. La première : `:'Partie trouvée : '}`+`${ZONES[spotOf(s.z)]?.name??ZONES[s.z].name}, ${n} badge${n>1?'s':''}, ${m} créature${m>1?'s':''}, niveau maximum ${Math.max(0,...s.team.map(c=>c.l))}. ${freeSlot()?`Elle ira dans l’emplacement ${freeSlot()}, sans toucher aux autres.`:`Les trois emplacements sont pris : elle remplacera la partie ${SLOT}.`}`)}catch(e){idle();tell(e.plain?e.message:'Ce code est illisible.')}};
  if(!importing){box.value=await exportAll()}else if(KB)box.focus()}
 $('restore').onclick=()=>codePanel(true);$('load').onclick=()=>{sfx('ouvre');slotPanel()};$('slotx').onclick=()=>{sfx('ferme');closeSlots()};$('slotl').onclick=slotClick;

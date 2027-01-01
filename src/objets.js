@@ -79,7 +79,7 @@ const freeAir=z=>['town','route','sea'].includes(ZONES[z]?.kind),goingIn=(from,t
 const canRope=()=>!!S.out&&!freeAir(S.z)&&!['ligue','pantheon','phare','etage'].includes(S.z)&&!S.z.startsWith('arene');
 const goFits=k=>k==='corde'?canRope():!(S.rep>0);
 function useGo(k){if(!(S.bag[k]>0)||!goFits(k))return;S.bag[k]--;
- if(k==='corde'){closeMenu();sfx('fuite');return travel({...S.out,mute:1})}
+ if(k==='corde'){closeMenu();return void passage('corde',()=>travel({...S.out,mute:1}))}
  S.rep=ITEM[k].rep;save();son('ok',620,.12);sheet('bag',`${ITEM[k].n} : tranquille pendant ${S.rep} pas.`)}
 // Appelée à chaque pas : vrai si la Repousse vient de se dissiper
 const repStep=()=>S.rep>0&&--S.rep===0;

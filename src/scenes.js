@@ -26,7 +26,7 @@ function drawEdge(x,W,H,t){if(!B.last)return;const g=x.createRadialGradient(W/2,
 /* ---------- 3. Entrée en combat ---------- */
 const LEGENDS=[144,145,146,150,151];
 const entryOf=(c,o)=>LEGENDS.includes(c.id)&&!o.name?'legend':o.gym?'boss':o.name?'trainer':'wild';
-async function openScene(k,name){if(window.FAST){B.wipe=0;return}document.body.classList.add('enter');B.trans={k:still()?'fade':k,u:0,c:k==='boss'?bossTone(name):'#ffdc6a'};if(k==='boss')beep(147,.7,'sawtooth');if(k==='legend')beep(55,.9,'sawtooth');
+async function openScene(k,name){if(window.FAST){B.wipe=0;return}document.body.classList.add('enter');B.trans={k:still()?'fade':k,u:0,c:k==='boss'?bossTone(name):'#ffdc6a'};fightCall(k);
  await tween({wild:620,trainer:560,boss:820,legend:950}[k],u=>B.trans.u=u);B.wipe=0}
 function revealScene(){document.body.classList.remove('enter');const q=B.trans;if(!q)return;q.out=true;q.u=0;tween(360,u=>q.u=u).then(()=>{if(B?.trans===q)B.trans=null})}
 function drawTrans(x,W,H){const{k,u,out,c}=B.trans,v=out?1-u:u,ink='#241f3a';x.save();x.setTransform(1,0,0,1,0,0);
@@ -103,6 +103,5 @@ function grassFront(x,i,j,t,put){const k=sway(i,j,t);if(!k)return put();x.save()
 function drawBlades(x,t){for(let i=BLADES.length;i--;){const q=BLADES[i],u=(t-q.t)/1000;if(u>.6||u<0){BLADES.splice(i,1);continue}x.fillStyle=q.c;x.fillRect(q.x+q.vx*u|0,q.y+q.vy*u+190*u*u|0,Math.sin(u*20+i)>0?4:2,2)}}
 // Porte d'un bâtiment : elle s'ouvre devant toi, et se referme quand tu sors
 const doorAt=(x,y)=>bg===null&&BUILD.some(b=>b.to&&b.door[0]===x&&b.door[1]===y);
-function enterBy(e,x,y){if(!doorAt(x,y)||still()||window.FAST)return travel(e);const ms=230/boost();mode='door';held=null;S.d=1;DOOR={x,y,t:performance.now(),d:ms};setTimeout(()=>{DOOR=null;if(mode==='door'){mode='world';travel(e)}},ms+70/boost())}
 const leftBy=()=>{if(!still()&&!window.FAST&&doorAt(S.x,S.y-1))DOOR={x:S.x,y:S.y-1,t:performance.now(),d:300/boost(),shut:1}};
 function drawDoor(x,E){const q=DOOR;if(!q)return;const u=Math.min(1,(performance.now()-q.t)/q.d),w=Math.round(11*(q.shut?1-u:u));if(q.shut&&u>=1){DOOR=null;return}if(w<1)return;const X=q.x*T+16,Y=q.y*T;E.push([Y+T+.1,()=>{x.fillStyle='#1b1622';x.fillRect(X-w,Y+4,w*2,28);x.fillStyle='rgba(255,214,132,.55)';x.fillRect(X-w,Y+22,w*2,10);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(X-w-1,Y+4,1,28);x.fillRect(X+w,Y+4,1,28)}])}

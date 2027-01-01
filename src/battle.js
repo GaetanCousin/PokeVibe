@@ -62,7 +62,7 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
  if(end==='win'&&!S.team.some(c=>c.hp>0))end='lose'; // les deux derniers sont tombés ensemble
  if(S.nuz)for(const c of S.team)if(c.hp<=0)c.dead=true;
  if(end==='win'&&opt.name)await salute(opt.name);
- document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;$('bopt').hidden=true;B=null;mode='world';size();if(end==='win'&&(opt.name||opt.gym))fanfare();else if(now_)play(null);save();return end}
+ $('msg').hidden=true;await fightOut();document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('bopt').hidden=true;B=null;mode='world';size();fightGone();if(end==='win'&&(opt.name||opt.gym))fanfare();else if(now_)play(null);save();return end}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
  if(B.rest.length){if(B.rest.length===1&&B.opt.gym)await lastStand(B.opt.name);B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();B.vs=new Set([B.me.c]);await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}

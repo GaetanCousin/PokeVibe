@@ -312,3 +312,10 @@ u.st.bye{animation:gbye .5s .25s ease-in both}
 .wait.face{width:96px;height:171px;padding:0;margin:0 auto}#pcbox{position:relative}.wait.wover{position:absolute;inset:0;z-index:1;pointer-events:none}
 @keyframes ballspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.wait img,.wait i{animation:ballpulse 1.6s ease-in-out infinite alternate}@keyframes ballpulse{to{opacity:.45}}}
 #lkb>.wait:not(.mini){display:grid}
+
+/* Départ de l'accueil (src/passages.js) : les boutons s'effacent, l'éclair couvre tout. .plain : sans carte graphique, la lueur grandit sur l'image fixe */
+#title::after{transition:opacity .3s}#title.burst::after{opacity:0}#title>button{transition:opacity .25s,transform .25s}#title.burst>button{opacity:0;transform:scale(.92);pointer-events:none}#flash{position:fixed;inset:0;z-index:60;background:#fff}#flash[hidden]{display:none}
+#title.plain::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(circle at 48% 44%,#fff 0 12%,rgba(255,240,190,.75) 26%,transparent 62%);opacity:var(--e,0)}
+/* Menus et boutiques : ils glissent en place au lieu d'apparaître d'un coup */
+#sheet:not([hidden]),#store:not([hidden]),#slots:not([hidden]),#liaison:not([hidden]){animation:slidein .2s cubic-bezier(.2,.8,.3,1)}@keyframes slidein{from{opacity:0;transform:translateY(26px)}}
+@media(prefers-reduced-motion:reduce){#sheet:not([hidden]),#store:not([hidden]),#slots:not([hidden]),#liaison:not([hidden]){animation:none}}

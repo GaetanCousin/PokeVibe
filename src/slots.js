@@ -10,7 +10,7 @@ function pickSlot(){const last=+store(l=>l.getItem(KEY+'-slot'))||1,all=SLOTS.ma
 // Met l'écran titre à jour d'après ce qui est enregistré
 function titleView(){const s=pickSlot();HAS=!!s;S=s||fresh();place();if(s)save(s.at||null);titleText()}
 function titleText(){const n=SLOTS.filter(n=>store(l=>l.getItem(slotKey(n)))).length;$('go').textContent=HAS?'Continuer':'Commencer';$('load').hidden=!n;$('load').textContent=`Charger une partie (${n} sur 3)`}
-async function begin(){son('ok',520,.1);if(S.over)return gameOver();const first=!HAS;if(first){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());setSlot(SLOT);HAS=true;save()}mode='world';$('title').hidden=true;document.activeElement?.blur();if(first)intro()}
+async function begin(){if(BURST)return;son('ok',520,.1);await titleBurst();if(S.over)return gameOver();const first=!HAS;if(first){await profIntro();S.hero=await pickHero();Object.assign(S,await pickModes());setSlot(SLOT);HAS=true;save()}mode='world';$('title').hidden=true;document.activeElement?.blur();if(first)intro()}
 
 /* ---------- Écran « Mes parties » ---------- */
 let sure='';
@@ -30,5 +30,5 @@ function slotClick(e){const b=e.target.closest('button');if(!b)return;const k=b.
  if(k==='save')return slotPanel(save()?`Partie ${n} sauvegardée.`:fail);
  if(k==='copy'){const ok=store(l=>{l.setItem(slotKey(n),JSON.stringify({...S,at:Date.now()}));return 1});return slotPanel(ok?`Copie faite dans la partie ${n}. Tu continues à jouer dans la partie ${SLOT}.`:fail)}
  if(k==='del'){store(l=>l.removeItem(slotKey(n)));if(title){titleView();if($('load').hidden)return closeSlots()}return slotPanel(`Partie ${n} effacée.`)}
- if(k==='load'){const s=readSlot(n);if(!s||s.bad)return slotPanel('Cette sauvegarde est illisible.');return resume(s,n)}
+ if(k==='load'){const s=readSlot(n);if(!s||s.bad)return slotPanel('Cette sauvegarde est illisible.');if(title){closeSlots();return void titleBurst().then(()=>resume(s,n))}return resume(s,n)}
  if(k==='again'||k==='new'){closeSlots();if(!title)return void newGame(n);SLOT=n;HAS=false;S=fresh();place();return void begin()}}
