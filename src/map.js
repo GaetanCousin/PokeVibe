@@ -463,7 +463,7 @@ let SPIN=null; // direction de la glissade en cours
 // Courant (flow) : il emporte tant qu'on est dessus, et lâche à la première case du bord
 const inFlow=(x,y)=>{const f=ZONE.flow;return!!f&&x>=f.x&&x<f.x+f.w&&y>=f.y&&y<f.y+f.h};
 const floorAt=(x,y)=>bg===null?undefined:ZONE.flow&&!ZONE.flow.calm()?inFlow(x,y)?ZONE.flow.d:-1:ZONE.spin?.find(s=>s[0]===x&&s[1]===y)?.[2];
-function rollWild(terrain){const all=wildTable()[ZONE.id]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));return withDice(dice(`w/${ZONE.id}/${terrain}`),()=>{let r=luck()*weigh(l);const w=l.find(w=>(r-=weightOf(w))<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(luck()*(w[2]-w[1]+1)),true)})}
+function rollWild(terrain,z=ZONE.id){const all=wildTable()[z]?.[terrain];if(!all)return null;const l=all.filter(w=>comesOut(w,isNight(),skyNow()));return withDice(dice(`w/${z}/${terrain}`),()=>{let r=luck()*weigh(l);const w=l.find(w=>(r-=weightOf(w))<0)||l[0];return make(S.rand===true?anyId():w[0],w[1]+Math.floor(luck()*(w[2]-w[1]+1)),true)})}
 
 // Couleurs et sols d'une zone, calculés une fois par dessin
 const lookOf=z=>{const[G,G1,G2]=z.pal||GRASS,cave=z.kind==='cave',room=z.kind==='room',hall=z.kind==='hall',gym=z.kind==='gym'||room||hall,inside=cave||gym,base=floorTile(z);
