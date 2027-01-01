@@ -40,7 +40,10 @@ const healText=k=>ITEM[k].heal>=9999?'Rend tous les PV':`Rend ${ITEM[k].heal} PV
 // Boutons du sac pendant un combat
 // Un soin sert à n'importe quelle créature de l'équipe ; les objets d'aide au combat, seulement à celle qui se bat
 const fightFits=(k,c)=>bagFits(k,c)||k==='soin'&&c===B.me.c&&!!B.me.cf;
-const pickFor=k=>choose(S.team.map(c=>({v:c,off:!fightFits(k,c),cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`} ${statusTag(c)}</small><small>${c===B.me.c?'Au combat':typeTags(c.id)}</small><i class="bar"><i style="width:${100*Math.max(0,c.hp)/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),1);
+const teamRows=(k,c0)=>S.team.map(c=>({v:c,off:c0?c!==c0:!fightFits(k,c),cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0&&c!==c0?'K.O.':`Niv. ${c.l} · <span data-hp>${Math.max(0,c.hp)}/${maxHp(c)}</span>`} ${statusTag(c)}</small><small>${c===B.me.c?'Au combat':typeTags(c.id)}</small><i class="bar"><i style="width:${100*Math.max(0,c.hp)/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`}));
+const pickFor=k=>choose(teamRows(k),1);
+// Garde l'équipe à l'écran pendant que l'objet agit : renvoie la case de la créature soignée
+function showTeam(k,c){if(window.FAST)return null;void choose(teamRows(k,c),1);B.back=null;const p=$('panel');p.classList.add('busy');const b=p.children[S.team.indexOf(c)];b?.scrollIntoView({block:'nearest'});return b}
 function fightBag(opt){const own=k=>S.bag[k]>0,row=(k,off,d)=>({v:k,off:off||!own(k),cls:'mv obj',h:`${itemImg(k)}<span><b>${ITEM[k].n} ×${S.bag[k]}</b><small>${d}</small></span>`}),X={atk:'Attaque +1',def:'Défense +1',spe:'Vitesse +1',spa:'Att. Spé. +1',acc:'Précision +1',mist:'Statistiques protégées',focus:'Plus de critiques'};
  return[...(opt.name?[]:BALLS.filter(k=>own(k)||k==='lanterne')).map(k=>row(k,opt.locked,opt.locked?'Zone verrouillée':S.team.length>5&&S.box.length>=BOX_MAX?'PC plein : impossible de garder':ITEM[k].ball>=100?'À coup sûr':ITEM[k].ball>1?`Capture ×${String(ITEM[k].ball).replace('.',',')}`:'Capture une créature')),
   ...[...POTIONS,...CURES,'rappel',...PPS].filter(k=>own(k)||k==='baume'||k==='soin').map(k=>row(k,!S.team.some(c=>fightFits(k,c)),ITEM[k].heal?healText(k):k==='soin'?'Guérit tout statut':k==='rappel'?'Ranime un K.O., moitié des PV':ITEM[k].d.replace('.',''))),...BOOSTS.filter(k=>own(k)&&(ITEM[k].x||!opt.name)).map(k=>row(k,ITEM[k].x==='mist'?B.me.mist>0:ITEM[k].x==='focus'?B.me.focus:ITEM[k].x?B.me.g[ITEM[k].x]>=6:false,X[ITEM[k].x]||'Fuite assurée'))]}
@@ -48,13 +51,27 @@ function fightBag(opt){const own=k=>S.bag[k]>0,row=(k,off,d)=>({v:k,off:off||!ow
 async function useInFight(k){const m=ITEM[k],aid=m.heal||m.cure||m.pp||k==='rappel';
  let c=B.me.c;if(aid&&S.team.length>1){await say(`${m.n} : sur qui ?`,0);c=await pickFor(k);if(!c)return false}
  const s=c===B.me.c?B.me:{c},n=dex(c.id).n;
- if(m.pp&&!m.all){const j=await choose(c.mv.map((q,i)=>({v:i,off:c.pp[i]>=maxPP(c,q),cls:'mv',h:`<b>${MOVES[q].n}</b><small>PP ${c.pp[i]}/${maxPP(c,q)}</small>`})),1);if(j===null)return false;S.bag[k]--;fillPP(c,j,k);if(s.mk&&j!==s.mk.i)s.mk.pp[j]=c.pp[j];son('soin',700,.12);return say(`${MOVES[c.mv[j]].n} retrouve des PP.`)}
- if(k==='rappel'){S.bag[k]--;c.hp=Math.ceil(maxHp(c)/2);c.st=null;son('rappel',700,.2);return say(`${n} revient à lui, prêt à se battre !`,1250)}
+ // L'effet se voit sur la case de la créature, puis le combat reprend
+ const show=async(text,act,kind)=>{const el=showTeam(k,c),was=giftState(c);S.bag[k]--;act();cards();lowHp();if(s===B.me&&!window.FAST)void playFx('rise','star','',s,s);await say(text(),0);await giftFx(el,c,was,kind);await sleep(el?320:900);$('panel').classList.remove('busy');$('panel').innerHTML=''};
+ if(m.pp&&!m.all){const j=await choose(c.mv.map((q,i)=>({v:i,off:c.pp[i]>=maxPP(c,q),cls:'mv',h:`<b>${MOVES[q].n}</b><small>PP ${c.pp[i]}/${maxPP(c,q)}</small>`})),1);if(j===null)return false;return show(()=>`${MOVES[c.mv[j]].n} retrouve des PP.`,()=>{fillPP(c,j,k);if(s.mk&&j!==s.mk.i)s.mk.pp[j]=c.pp[j]},'pp')}
+ if(k==='rappel')return show(()=>`${n} revient à lui, prêt à se battre !`,()=>{c.hp=Math.ceil(maxHp(c)/2);c.st=null},'up');
+ if(aid){const h=c.hp;return show(()=>m.pp?`${m.n} : ${n} retrouve des PP.`:c.hp>h?`${m.n} : ${n} récupère ${c.hp-h} PV.`:`${n} est guéri.`,()=>{if(m.pp){c.mv.forEach((_,j)=>fillPP(c,j,k));if(s.mk)c.pp.forEach((p,j)=>{if(j!==s.mk.i)s.mk.pp[j]=p})}else{mend(c,k);if(m.cure==='*')s.cf=0;if(!c.st)s.tox=0}},m.pp?'pp':'')}
  S.bag[k]--;if(m.ball)return await lantern(k)?'catch':0;
  if(k==='poupee'){sfx('fuite');await say('Tu lances la Poupée et tu t’éclipses pendant qu’il joue avec.');return'run'}
- if(m.x){son('soin',760,.12);if(m.x==='mist'){s.mist=5;return say(`${n} est protégé des baisses de statistiques.`)}if(m.x==='focus'){s.focus=1;return say(`${n} se concentre à fond !`)}return shift(s,m.x,1)}
- const h=c.hp;if(m.pp){c.mv.forEach((_,j)=>fillPP(c,j,k));if(s.mk)c.pp.forEach((p,j)=>{if(j!==s.mk.i)s.mk.pp[j]=p})}else{mend(c,k);if(m.cure==='*')s.cf=0;if(!c.st)s.tox=0}
- cards();lowHp();son('soin',700,.12);if(s===B.me)await playFx('rise','star','',s,s);return say(m.pp?`${m.n} : ${n} retrouve des PP.`:c.hp>h?`${m.n} : ${n} récupère des PV.`:`${n} est guéri.`)}
+ if(m.x){son('soin',760,.12);if(m.x==='mist'){s.mist=5;return say(`${n} est protégé des baisses de statistiques.`)}if(m.x==='focus'){s.focus=1;return say(`${n} se concentre à fond !`)}return shift(s,m.x,1)}}
+
+/* ---------- Effet d'un objet sur une case d'équipe, au combat comme dans le sac ---------- */
+// el : la case. was : giftState avant l'objet. kind : 'pp', 'up' (ranimé), 'ev', 'lv', 'hold', sinon soin ou guérison selon ce qui a changé
+const giftState=c=>({hp:Math.max(0,c.hp),m:maxHp(c),st:c.st}),CURE_TONE={psn:'#9a62b0',par:'#c99a12',slp:'#7481b5',brn:'#dd6a2c',frz:'#45a5c9'},GIFT_TONE={heal:'#2f9e5c',pp:'#3f7fd0',up:'#e0a21d',ev:'#cf4f93',lv:'#e0a21d',hold:'#8d6549'};
+async function giftFx(el,c,was,kind,text){if(!el||window.FAST)return;const now=giftState(c),up=now.hp-was.hp,cured=was.st&&!now.st,type=kind||(up>0?'heal':'cure'),tone=type==='cure'?CURE_TONE[was.st]||'#4f9fb8':GIFT_TONE[type],k=Math.max(.45,B?pace():1/Math.sqrt(boost())),ms=1150*k;
+ if(type==='heal')sfx('soin')||beep(700,.12);else if(type==='up')son('rappel',700,.2);else son('soin',760,.12);
+ const fx=document.createElement('span');fx.className='gift '+type;fx.style.cssText=`--tone:${tone};--ms:${ms}ms`;fx.setAttribute('aria-hidden','true');
+ fx.innerHTML=(still()?'':Array.from({length:type==='heal'||type==='up'?12:10},(_,i)=>`<i style="--x:${6+i*37%88}%;--d:${i*53%7*.07*k}s;--a:${i*36}deg"></i>`).join(''))+`<b>${text||(type==='heal'||type==='up'?`+${up} PV`:type==='pp'?'+ PP':type==='cure'?'Guéri !':'')}</b>`;
+ el.classList.add('gifted');el.style.setProperty('--tone',tone);el.append(fx);if(cured)el.querySelectorAll('u.st').forEach(u=>u.classList.add('bye'));if(type==='up')el.classList.remove('ko');
+ const bar=el.querySelector('.bar>i'),num=el.querySelector('[data-hp]'),t0=performance.now(),f0=was.hp/was.m,f1=now.hp/now.m;if(up)await new Promise(done=>{const go=()=>{const u=Math.min(1,(performance.now()-t0)/(ms*.72)),e=1-(1-u)**2,f=f0+(f1-f0)*e;if(bar){bar.style.transition='none';bar.style.width=f*100+'%';bar.style.background=hpTone(f)}if(num)num.textContent=`${Math.round(was.hp+up*e)}/${now.m}`;if(u<1&&el.isConnected)requestAnimationFrame(go);else done()};go()});
+ await new Promise(r=>setTimeout(r,Math.max(0,ms-(performance.now()-t0))));fx.remove();el.classList.remove('gifted')}
+// Dans le sac : joue l'effet sur la case touchée, puis redessine la page au même endroit
+async function giftCell(el,c,was,kind,note,text){const box=$('body');box.classList.add('busy');await giftFx(el,c,was,kind,text);box.classList.remove('busy');if($('sheet').hidden||el&&!el.isConnected)return;const y=box.scrollTop;sheet('bag',note);box.scrollTop=y}
 
 /* ---------- Hors combat ---------- */
 // Corde Sortie : S.out garde la dernière case à l'air libre avant d'entrer quelque part
@@ -69,8 +86,8 @@ const repStep=()=>S.rep>0&&--S.rep===0;
 const repels=w=>S.rep>0&&w.l<(S.team.find(c=>c.hp>0)?.l||0);
 // Choix de l'attaque pour une Huile ou un PP Plus
 function ppSheet(i,k){const c=S.team[i];detail('bag',`<h3>${ITEM[k].n} · ${label(c)}</h3><p>Pour quelle attaque ?</p><ul>${c.mv.map((m,j)=>`<li><span>${moveRow(m,c.pp[j],maxPP(c,m))}</span><button data-k="ppto" data-i="${i}" data-j="${j}" data-m="${k}" ${k==='ppplus'?(c.plus?.[m]||0)<3?'':'disabled':c.pp[j]<maxPP(c,m)?'':'disabled'}>${k==='ppplus'?'+20 %':'Choisir'}</button></li>`).join('')}</ul>`)}
-function ppUse(i,j,k){const c=S.team[i],m=c.mv[j];if(!(S.bag[k]>0))return;if(k==='ppplus'){if((c.plus?.[m]||0)>=3)return;const was=maxPP(c,m);(c.plus??={})[m]=(c.plus[m]||0)+1;c.pp[j]+=maxPP(c,m)-was}else fillPP(c,j,k);S.bag[k]--;if(!S.bag[k])bagUse=null;son('soin',760,.12);save();sheet('bag',`${MOVES[m].n} : ${c.pp[j]}/${maxPP(c,m)} PP.`)}
-async function candy(i){const c=S.team[i];if(!(S.bag.bonbon>0)||c.l>=100||c.dead)return;const from=c.l,h=maxHp(c);S.bag.bonbon--;if(!S.bag.bonbon)bagUse=null;c.l++;c.xp=0;if(c.hp>0)c.hp+=maxHp(c)-h;save();if(!sfx('niveau'))beep(660,.1);const e=evoAt(c);if(e)await evolve(c,e.to,true);await study(c,from);mode='menu';sheet('bag',`${dex(c.id).n} passe au niveau ${c.l} !`)}
+function ppUse(i,j,k){const c=S.team[i],m=c.mv[j];if(!(S.bag[k]>0)||k==='ppplus'&&(c.plus?.[m]||0)>=3)return;bagUse=k;sheet('bag');const el=$('body').querySelector(`.cell[data-i="${i}"]`);el?.scrollIntoView({block:'center'});if(k==='ppplus'){const was=maxPP(c,m);(c.plus??={})[m]=(c.plus[m]||0)+1;c.pp[j]+=maxPP(c,m)-was}else fillPP(c,j,k);S.bag[k]--;if(!S.bag[k])bagUse=null;save();void giftCell(el,c,giftState(c),'pp',`${MOVES[m].n} : ${c.pp[j]}/${maxPP(c,m)} PP.`,k==='ppplus'?'PP max +':'')}
+async function candy(i){const c=S.team[i];if(!(S.bag.bonbon>0)||c.l>=100||c.dead)return;const from=c.l,h=maxHp(c),was=giftState(c),el=$('body').querySelector(`.cell[data-i="${i}"]`);S.bag.bonbon--;if(!S.bag.bonbon)bagUse=null;c.l++;c.xp=0;if(c.hp>0)c.hp+=maxHp(c)-h;save();if(!sfx('niveau'))beep(660,.1);$('body').classList.add('busy');await giftFx(el,c,was,'lv',`Niv. ${c.l}`);$('body').classList.remove('busy');const e=evoAt(c);if(e)await evolve(c,e.to,true);await study(c,from);mode='menu';sheet('bag',`${dex(c.id).n} passe au niveau ${c.l} !`)}
 
 /* ---------- Boutique ---------- */
 // Stocks par ville : data/shops_kanto.json. Un objet se débloque avec les badges de la première ville qui le vend (dans le fichier).
