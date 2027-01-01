@@ -1,7 +1,7 @@
 // Grottes sombres (CS Flash) et rochers à pousser dans les trous (CS Force)
 /* Un rocher ne quitte pas sa salle (area) : il ne peut donc ni boucher un passage, ni manquer au trou voisin.
    Un trou comblé le reste (S.f). Un rocher coincé revient à sa place quand on sort : S.rk garde les positions de la grotte en cours */
-const DARK=['tunnel','taupe','grottes'];DARK.forEach(z=>ZONES[z].dark=1);
+const DARK=['tunnel','tunnel2','taupe','grottes'];DARK.forEach(z=>ZONES[z].dark=1);
 const rockArt=layer(32,32,x=>{const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
  R('rgba(30,40,50,.28)',4,27,25,4);R('#2b2838',8,2,16,28);R('#2b2838',4,5,24,22);R('#2b2838',2,9,28,16);
  R('#8d8172',8,4,16,24);R('#8d8172',5,7,22,18);R('#8d8172',4,10,24,13);R('#b5a996',8,5,13,9);R('#b5a996',6,8,12,9);R('#d8cdb8',10,6,7,3);R('#d8cdb8',8,8,4,4);

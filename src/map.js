@@ -89,7 +89,7 @@ function plantTrees(){TREES=Array.from({length:MH},()=>[]);const used=new Set(),
   TREES[j].push([i,j,1,alone?['smallTree','bush','cutTree','tree'][Math.floor(hash(i,j)*4)]:'tree'])}}
 function hedge(x,i,j){const y=(a,b)=>map[b]?.[a]==='y',u=y(i,j-1),d=y(i,j+1),l=y(i-1,j),r=y(i+1,j);
  const k=l&&r?'hedgeH':r&&d?'hedgeTL':l&&d?'hedgeTR':u&&r?'hedgeBL':u&&l?'hedgeBR':u&&d?'hedgeV':l||r?'hedgeEndR':u?'hedgeEndB':'hedgeEndT';return tile(x,k,i*T,j*T+T,T,1,0,r&&!l&&k==='hedgeEndR')}
-const seaRock=(i,j)=>bg===null&&j===REEF_Y&&i>WX+50&&map[j]?.[i]==='w'||hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
+const seaRock=(i,j)=>bg===null&&j===REEF_Y&&i>WX+84&&map[j]?.[i]==='w'||hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
 const rockTile=z=>z.kind==='cave'?tileOK('rock'+z.set)&&tileOK('floor'+z.set)?'rock'+z.set:'rockCave':z.kind==='gym'||z.kind==='hall'?'statue':z.rock?'rockCliff':'rock';
 const pathTile=z=>z.kind==='town'?'pathTown':z.rock&&z.pal===ROCKY&&tileOK('pathMount')?'pathMount':z.rock&&z.pal===ROCKY||z.pal===CLAY?'pathEarth':'path';
 const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
@@ -106,6 +106,7 @@ const WILD={};
 for(const z in ENC_BASE){WILD[z]={};for(const t in ENC_BASE[z])WILD[z][t]=ENC_BASE[z][t].map(([id,lo,hi,p])=>[id,lo,hi,rarityOf(p),undefined,p])}
 // Un ajout prend les niveaux de sa zone. Dans l'eau, il va au surf s'il y en a, sinon à la Méga Canne
 for(const[z,m,id,when,p]of ENC_PERSO){const l=WILD[z]?.[m]||WILD[z]?.super;if(l&&!l.some(w=>w[0]===id))l.push([id,Math.min(...l.map(w=>w[1])),Math.max(...l.filter(w=>!w[4]).map(w=>w[2])),rarityOf(p),when,p])}
+WILD.tunnel2=WILD.tunnel;
 const RODS=['old','good','super'],canFish=z=>RODS.some(t=>WILD[z]?.[t]);
 
 /* Arènes, dans l'ordre des badges */
@@ -152,19 +153,19 @@ const ZONES={
   build:[homeB('rouge',3,6,0),homeB('sombre',9,6,1),{k:'lab',x:14,y:12,w:7,h:4,door:[17,15]}],
   npc:[npc('solveig','solveig',19,17,0,'Prof. Chen'),npc('pecheur','pecheur',5,18,0,'Goulven'),npc('petite','petite',7,13,3,'Naïg')],
   thing:[{...sign(16,8,'BOURG PALETTE. Au nord, la Route 1. Au sud, le Chenal 21.'),pic:'signTown'}]},
- r1:{name:'Route 1',g:[4,9],kind:'route',size:[24,30],links:{s:'village',n:'v1'},
-  plan(){frame();road([[11,28],[11,24],[17,24],[17,17],[5,17],[5,11],[11,11],[11,0]]);for(const y of[20,14,8])rect(2,y,20,1,'l','g');
-   rect(3,22,7,3,'h','g');rect(14,26,7,2,'h','g');rect(9,15,7,2,'h','g');rect(14,9,7,4,'h','g');rect(3,3,6,4,'h','g');rect(15,3,6,4,'h','g');scatter(25,()=>'f')},
-  npc:[{...npc('timea','blue',13,6,2,'Blue'),si:()=>S.f.met&&!S.f.win}],
-  thing:[sign(13,27,'ROUTE 1. Au nord, Jadielle. Les rebords se sautent vers le sud, jamais dans l’autre sens.'),chest('w1',20,18,'baume',2),chest('w2',3,12,'lanterne',4),chest('w3',20,2,'baume',3)]},
+ r1:{name:'Route 1',g:[4,9],kind:'route',size:[24,36],links:{s:'village',n:'v1'},
+  plan(){frame();road([[11,34],[11,29],[17,29],[17,21],[5,21],[5,13],[14,13],[14,7],[11,7],[11,0]]);for(const y of[25,17,10])rect(2,y,20,1,'l','g');
+   for(const a of[[3,26,7,4],[14,31,7,3],[9,18,8,3],[17,8,4,7],[3,3,7,5],[15,3,6,3]])rect(...a,'h','g');scatter(25,()=>'f')},
+  npc:[{...npc('timea','blue',13,5,2,'Blue'),si:()=>S.f.met&&!S.f.win}],
+  thing:[sign(13,32,'ROUTE 1. Au nord, Jadielle. Les rebords se sautent vers le sud, jamais dans l’autre sens.'),chest('w1',20,23,'baume',2),chest('w2',3,19,'lanterne',4),chest('w3',20,2,'baume',3)]},
  v1:{name:'Jadielle',g:[4,7],kind:'town',size:[28,26],links:{s:'r1',n:'r2',w:'r22'},
   plan(){frame();P([13,0,2,26],[0,12,15,2],[13,10,9,2],[20,9,1,1],[13,15,7,1],[6,20,8,1]);rect(17,18,7,4,'w');scatter(40,()=>'f')},
   build:[soinB(4,17),shopB(17,12),gymB(8,17,4,{lock:7}),homeB('grise',4,5,2)],
   npc:[npc('petite','blond',10,15,3,'Habitant','L’arène d’ici n’ouvre qu’aux porteurs de sept badges. Commence par la Forêt, au nord.')]},
- r22:{name:'Route 22',g:[1,7],kind:'route',size:[28,22],links:{e:'v1',n:'r23'},
-  plan(){frame();rect(2,4,24,1,'t');road([[26,10],[13,10],[13,0]]);rect(4,6,7,5,'h','g');rect(17,12,7,5,'h','g');rect(4,13,8,1,'l','g');rect(18,7,6,1,'l','g');scatter(25,()=>'f')},
-  posts:[[13,4,'v']],npc:[guard(16,6,'Le Badge Roche suffit pour passer ici. Plus haut, sur la Route 23, chaque garde en demande un de plus.')],
-  thing:[barrier(13,4,1,'Barrière fermée. Il faut un badge pour entrer sur la Route 23.'),sign(20,9,'ROUTE 22. Au nord : la Route 23, la Route Victoire et le Plateau Indigo.'),chest('w4',4,18,'baume',3)]},
+ r22:{name:'Route 22',g:[1,7],kind:'route',size:[36,22],links:{e:'v1',n:'r23'},
+  plan(){frame();rect(2,4,32,1,'t');road([[34,10],[27,10],[27,15],[17,15],[17,0]]);rect(21,8,4,4,'t');for(const a of[[4,6,10,5],[4,14,10,5],[20,18,12,2],[29,13,5,4],[21,5,10,3]])rect(...a,'h','g');rect(4,12,10,1,'l','g');rect(28,12,6,1,'l','g');scatter(30,()=>'f')},
+  posts:[[17,4,'v']],npc:[guard(20,6,'Le Badge Roche suffit pour passer ici. Plus haut, sur la Route 23, chaque garde en demande un de plus.')],
+  thing:[barrier(17,4,1,'Barrière fermée. Il faut un badge pour entrer sur la Route 23.'),sign(29,9,'ROUTE 22. Au nord : la Route 23, la Route Victoire et le Plateau Indigo.'),chest('w4',4,18,'baume',3)]},
  // Sept contrôles de badges, du deuxième au huitième, dont deux sur l'eau
  r23:{name:'Route 23',g:[1,6],kind:'route',rock:1,size:[26,46],links:{s:'r22',n:'finale'},
   plan(){frame();for(const y of[42,38,34,15,6])rect(2,y,22,1,'t');rect(2,21,22,11,'w');rect(2,20,22,1,'s');rect(2,32,22,1,'s');for(const y of[24,28])rect(2,y,22,1,'r');rect(12,24,2,1,'w');rect(12,28,2,1,'w');P([12,0,2,21],[12,32,2,14]);
@@ -229,26 +230,38 @@ const ZONES={
   plan(){frame();for(const a of[[12,7,6,6],[23,3,6,6],[34,8,6,7],[44,2,3,7]])rect(...a,'r');road([[0,8],[9,8],[9,4],[20,4],[20,11],[31,11],[31,5],[41,5],[41,10],[50,10],[50,7]]);
    for(const a of[[3,11,7,5],[10,14,9,2],[22,13,9,3],[33,2,8,3],[42,13,12,3],[54,9,4,5]])rect(...a,'h','g');rect(3,10,5,1,'l','g');rect(43,12,10,1,'l','g');scatter(40,()=>'f')},
   build:[{...homeB('beige',48,4,0),room:'collection'}],thing:[sign(47,9,'ROUTE 25. Maison de Léo, le collectionneur.'),chest('w41',18,13,'superp',2),chest('mexp1',56,15,'multiexp',1)]},
- r9:{name:'Route 9',g:[15,2],kind:'route',pal:ROCKY,rock:1,size:[26,22],links:{w:'v3',e:'r10'},hub:[12,8],hg:[[4,13,8,5],[15,13,7,5],[15,3,7,4]],led:[[3,12,9],[14,12,8]],thing:[sign(4,8,'ROUTE 9. À l’est, la Grotte et la Centrale.'),chest('w42',22,19,'superb',4)]},
- r5:{name:'Route 5',g:[13,4],kind:'route',size:[24,22],links:{n:'v3',s:'v4'},hub:[6,11],hg:[[12,4,8,5],[12,13,8,4]],led:[[9,10,13]],thing:[sign(13,18,'ROUTE 5. Au sud, Safrania.'),chest('w16',20,14,'baume',3)]},
+ r9:{name:'Route 9',g:[15,2],kind:'route',pal:ROCKY,rock:1,size:[60,18],links:{w:'v3',e:'r10'},
+  plan(){frame('r');for(const a of[[11,7,7,6],[22,3,7,7],[34,8,8,6],[46,3,6,6]])rect(...a,'r');road([[0,8],[8,8],[8,4],[19,4],[19,12],[30,12],[30,5],[43,5],[43,11],[53,11],[53,8],[58,8]]);
+   for(const a of[[3,11,7,4],[21,14,11,2],[32,2,10,3],[44,14,11,2],[10,2,8,2]])rect(...a,'h','g');rect(3,10,5,1,'l','gh');rect(45,13,9,1,'l','gh');scatter(20,()=>'k');scatter(35,()=>'f')},
+  thing:[sign(4,6,'ROUTE 9. À l’est, la Grotte et la Centrale.'),chest('w42',56,14,'superb',4)]},
+ r5:{name:'Route 5',g:[13,4],kind:'route',size:[24,36],links:{n:'v3',s:'v4'},hub:[6,18],hg:[[12,4,8,5],[12,14,9,7],[13,24,8,7],[2,24,4,6]],led:[[9,12,13],[9,22,13]],thing:[sign(13,32,'ROUTE 5. Au sud, Safrania.'),chest('w16',20,28,'baume',3)]},
  v4:{name:'Safrania',g:[13,5],kind:'town',size:[34,32],links:{n:'r5',w:'r7',e:'r8',s:'r6'},
   plan(){frame();P([16,0,2,32],[0,15,34,2],[18,10,12,2],[28,9,1,1],[21,9,1,1],[4,9,13,1],[10,22,13,1]);scatter(50,()=>'f')},
   posts:[[16,3,'v'],[16,28,'v'],[3,15,'h'],[30,15,'h']],
   build:[gymB(6,25,4),bigB('dojo',19,5,5,4,{roof:'#a8402f',wall:'#e8d8b0',v:'dojo'}),soinB(8,19),shopB(20,19),homeB('violette',4,5,8),homeB('mauve',10,5,10),bigB('',24,18,7,7,{roof:'#7390ab',wall:'#d8dfe8',v:'sylphe'},{t:'Tour Sylphe. Bureaux fermés au public.'})],
   npc:[guard(19,4,'Poste nord. La Route 5 mène à Azuria.'),guard(19,27,'Poste sud. La Route 6 descend vers Carmin sur Mer.'),guard(4,18,'Poste ouest. La Route 7 mène à Céladopole.'),guard(29,13,'Poste est. La Route 8 mène à Lavanville.'),npc('petite','rousse',13,13,0,'Éleveuse','',{gift:133,gl:25,key:'don133v4'}),npc('petite','elegant',13,17,3,'Habitant','Quatre routes, quatre postes de garde. Ici, on finit toujours par repasser.')]},
- r8:{name:'Route 8',g:[15,5],kind:'route',pal:GOLD,size:[26,22],links:{w:'v4',e:'lav'},hub:[12,15],hg:[[4,4,8,5],[15,4,7,7],[15,17,7,3]],led:[[3,13,8]],thing:[sign(5,9,'ROUTE 8. À l’est, Lavanville.'),chest('w17',22,18,'lanterne',5)]},
+ r8:{name:'Route 8',g:[15,5],kind:'route',pal:GOLD,size:[60,18],links:{w:'v4',e:'lav'},
+  plan(){frame();for(const a of[[13,5,8,5],[27,8,8,4],[41,3,7,5]])rect(...a,'t');road([[0,8],[10,8],[10,13],[24,13],[24,5],[38,5],[38,11],[50,11],[50,8],[58,8]]);
+   for(const a of[[3,3,8,4],[3,11,5,4],[26,14,11,2],[40,14,13,2],[52,3,6,4],[13,2,9,3]])rect(...a,'h','g');rect(13,11,9,1,'l','g');rect(26,13,11,1,'l','g');scatter(40,()=>'f')},
+  thing:[sign(4,7,'ROUTE 8. À l’est, Lavanville.'),chest('w17',56,14,'lanterne',5)]},
  lav:{name:'Lavanville',g:[17,5],kind:'town',size:[30,28],links:{w:'r8',n:'r10',s:'cote'},
   plan(){frame();P([14,0,2,28],[0,13,16,2],[6,9,9,1],[16,12,7,1],[16,20,6,1],[5,21,10,1]);rect(3,11,8,1,'f','g');scatter(45,()=>'f')},
   build:[soinB(4,6),bigB('',19,3,7,9,{roof:'#6d5a8c',wall:'#b9aec9',v:'tour'},{to:'tourpk1'}),shopB(19,17),{...homeB('mauve',4,18,10),room:'fuji'}],
   npc:[npc('petite','fillette',11,16,3,'Habitante','Dans la Tour, on vient saluer les Pokémon qui nous ont quittés. En ce moment, plus personne n’ose monter.'),npc('mamie','ancien',24,14,2,'Ancien','M. Fuji recueille les petits abandonnés. Un cœur d’or, cet homme-là.')],
   thing:[deco0('statue',16,10,'« Reposez en paix. »')]},
- r10:{name:'Route 10',g:[17,4],kind:'route',pal:ROCKY,rock:1,size:[24,40],links:{w:'r9',s:'lav'},ex:{w:5},
+ r10:{name:'Route 10',g:[17,4],kind:'route',pal:ROCKY,rock:1,size:[24,72],links:{w:'r9',s:'lav'},ex:{w:5},
   // deux moitiés séparées par la montagne : au nord le Centre, la Centrale et l'entrée de la Grotte ; au sud, sa sortie vers Lavanville
-  plan(){frame('r');P([0,5,18,2],[11,6,2,11],[5,15,13,2],[6,12,1,3],[17,13,2,3]);rect(13,2,9,3,'r');rect(2,19,20,5,'r');P([11,24,2,16]);for(const a of[[2,8,3,6],[2,17,9,2],[13,17,9,2],[3,27,7,6],[14,29,7,6]])rect(...a,'h','g');rect(3,34,7,1,'l','g');rect(14,26,7,1,'l','g');scatter(25,()=>'f')},
+  plan(){frame('r');P([0,5,18,2],[11,6,2,11],[5,15,13,2],[6,12,1,3],[17,13,2,3],[11,17,2,12]);rect(13,2,9,3,'r');rect(2,31,20,8,'r');road([[11,39],[11,44],[5,44],[5,52],[16,52],[16,61],[11,61],[11,70]]);
+   for(const a of[[2,8,3,6],[3,19,7,9],[14,19,7,9],[13,40,8,6],[8,47,12,4],[3,54,9,5],[3,63,6,6],[14,64,7,5]])rect(...a,'h','g');rect(3,60,8,1,'l','g');rect(14,62,7,1,'l','g');rect(8,46,13,1,'l','gh');scatter(25,()=>'k');scatter(35,()=>'f')},
   build:[bigB('',13,8,8,5,{roof:'#7a7f4a',wall:'#c9c4a8',v:'centrale'},{to:'centrale'}),soinB(4,9)],
-  warps:[{x:16,y:4,z:'tunnel',tx:5,ty:6,d:0,cave:1},{x:11,y:23,z:'tunnel',tx:18,ty:19,d:1,cave:1}],
-  thing:[sign(20,14,'CENTRALE. Danger : installations encore sous tension.'),sign(18,6,'GROTTE. Un long passage sous la montagne, jusqu’à Lavanville.'),sign(14,37,'ROUTE 10. Au sud, Lavanville.')]},
- tunnel:{name:'Grotte',kind:'cave',set:'Red',at:'r10',links:{},warps:[{x:5,y:5,z:'r10',tx:16,ty:5,d:0},{x:18,y:20,z:'r10',tx:11,ty:24,d:0}],thing:[chest('w43',19,9,'superp',3),chest('w44',4,20,'soin',3)]},
+  warps:[{x:16,y:4,z:'tunnel',tx:5,ty:6,d:0,cave:1},{x:11,y:38,z:'tunnel',tx:32,ty:30,d:1,cave:1}],
+  thing:[sign(20,14,'CENTRALE. Danger : installations encore sous tension.'),sign(18,6,'GROTTE. Un long passage sous la montagne, jusqu’à Lavanville.'),sign(14,69,'ROUTE 10. Au sud, Lavanville.')]},
+ // La moitié ouest et la moitié est ne se rejoignent que par le sous-sol
+ tunnel:{name:'Grotte',kind:'cave',set:'Red',at:'r10',size:[40,36],links:{},warps:[{x:5,y:5,z:'r10',tx:16,ty:5,d:0},{x:18,y:20,z:'tunnel2',tx:9,ty:6,d:0},{x:32,y:31,z:'r10',tx:11,ty:39,d:0},{x:28,y:5,z:'tunnel2',tx:32,ty:29,d:1}],
+  plan(){for(const a of[[3,4,8,6],[14,8,7,6],[3,16,7,6],[14,17,7,5],[6,8,3,10],[9,18,7,2],[16,12,3,7],[12,20,2,7],[9,27,12,6],[26,3,12,9],[30,12,4,4],[25,16,13,8],[28,24,4,3],[25,27,13,6]])rect(...a,'c');for(const a of[[13,30,2,1],[18,29,1,2],[33,8,2,2],[28,19,2,2],[35,21,1,2],[27,30,2,1],[36,29,1,2]])rect(...a,'k')},
+  thing:[chest('w43',19,9,'superp',3),chest('w44',4,20,'soin',3)]},
+ tunnel2:{name:'Grotte · Sous-sol',kind:'cave',set:'Red',at:'r10',size:[40,36],links:{},warps:[{x:9,y:5,z:'tunnel',tx:18,ty:19,d:1},{x:32,y:30,z:'tunnel',tx:28,ty:6,d:0}],
+  plan(){for(const a of[[4,4,12,8],[18,4,16,7],[30,11,4,5],[22,16,14,8],[6,14,12,8],[8,12,3,2],[16,7,2,2],[18,18,4,3],[10,22,4,4],[6,26,14,7],[20,28,4,3],[24,26,12,7],[28,24,3,2]])rect(...a,'c');for(const a of[[7,8,2,1],[21,7,2,2],[28,6,1,2],[25,20,2,2],[32,18,2,2],[10,17,2,2],[9,29,2,2],[16,30,1,2],[27,28,2,1]])rect(...a,'k')},thing:[]},
  centrale:{name:'Centrale',g:[17,3],kind:'cave',set:'Grey',entry:[12,24],links:{s:{z:'r10',x:17,y:13}},thing:[boss('oiseau145',17,10,145,50),chest('w18',5,6,'lanterne',6),chest('w19',5,20,'baume',5)]},
  cote:{name:'Route 12',g:[17,8],kind:'sea',size:[26,40],links:{n:'lav',w:'r11',s:'r13'},ex:{w:14},// des récifs (REEF_Y, dans world.js) ferment la mer autour du dormeur
   plan(){rect(8,9,10,5,'s');rect(9,10,8,3,'g');rect(8,25,10,5,'s');rect(9,26,8,3,'g');rect(9,10,3,2,'h');rect(14,10,3,3,'h');rect(9,26,3,3,'h');rect(14,26,3,3,'h');road([[12,0],[12,38]],'d');road([[12,14],[0,14]],'d')},
@@ -269,13 +282,17 @@ const ZONES={
   plan(){rect(4,0,12,48,'s');rect(5,0,10,47,'g');P([7,0,6,46],[7,42,13,5]);for(const y of[6,18,30])rect(5,y,2,8,'h');for(const y of[12,24,36])rect(13,y,2,8,'h');rect(5,16,2,1,'l');rect(13,34,2,1,'l');rect(0,49,20,1,'w')},
   thing:[sign(13,3,'ROUTE 17, PISTE CYCLABLE. Tout y va plus vite. Au bout, la Route 18.'),chest('w23',5,40,'lanterne',6)]},
  r18:{name:'Route 18',g:[9,12],kind:'route',size:[30,16],links:{w:'piste',e:'v7'},hub:[14,7],hg:[[4,3,8,3],[17,3,9,3],[4,10,8,4],[17,10,9,4]],led:[[14,10,3]],thing:[sign(5,6,'ROUTE 18. À l’est, Parmanie. À l’ouest, la Piste Cyclable.'),chest('w48',26,12,'soin',3)]},
- r6:{name:'Route 6',g:[13,7],kind:'route',size:[24,30],links:{n:'v4',s:'v5'},hub:[16,14],hg:[[4,4,6,5],[4,18,7,5],[13,21,6,4]],led:[[3,11,11],[3,16,11]],thing:[sign(9,26,'ROUTE 6. Au sud, Carmin sur Mer et son port.'),chest('w24',3,24,'baume',5)]},
+ r6:{name:'Route 6',g:[13,7],kind:'route',size:[24,30],links:{n:'v4',s:'v5'},hub:[16,14],hg:[[4,4,6,5],[4,18,7,5],[19,12,3,8],[13,21,3,3]],led:[[3,11,11],[3,16,11]],thing:[sign(9,26,'ROUTE 6. Au sud, Carmin sur Mer et son port.'),chest('w24',3,24,'baume',5)]},
  v5:{name:'Carmin sur Mer',g:[13,8],kind:'town',pal:GOLD,size:[30,34],links:{n:'r6',e:'r11'},ex:{e:13},
   plan(){frame();rect(0,24,30,1,'s');rect(0,25,30,9,'w');P([14,0,2,25],[5,13,25,2],[6,9,9,1],[14,9,8,1]);rect(14,25,2,3,'d');rect(2,15,11,1,'y');rect(12,16,1,8,'y');rect(2,23,10,1,'y');scatter(35,()=>'f')},
   build:[soinB(4,6),shopB(19,6),gymB(3,4,16),homeB('house',19,16,5),{k:'ship',x:8,y:28,w:14,h:5,door:[14,28],to:'oceane1',sea:1,shut:()=>S.f.passe||S.f.secateur?null:'Un marin barre la passerelle : « Le Passe Bateau, s’il te plaît. Léo en distribue, au bout de la Route 25. »'}],
   npc:[npc('mamie','matelot',17,23,0,'Marin','L’Océane est à quai ! Tout le gratin des dresseurs est à bord. Il faut un Passe Bateau pour monter.'),npc('don','matelot',24,12,0,'Éleveur','',{gift:7}),npc('petite','voyageur',10,11,3,'Habitant','La haie a encore poussé devant l’arène. Le capitaine de L’Océane a de quoi tailler.')],
   thing:[shrub('haie3',12,22)]},
- r11:{name:'Route 11',g:[15,8],kind:'route',size:[24,20],links:{w:'v5',e:'cote'},hub:[11,13],hg:[[3,3,8,4],[3,14,7,4],[14,14,7,4]],led:[[3,8,8],[14,12,7]],warps:[{x:16,y:4,z:'taupe',tx:18,ty:19,d:0,cave:1}],after(){rect(14,2,6,3,'r');rect(15,5,4,2,'g');P([16,5,1,5])},thing:[sign(4,11,'ROUTE 11. À l’est, la Route 12. Au nord, la Cave Taupiqueur.'),chest('w45',20,17,'superb',3)]},
+ r11:{name:'Route 11',g:[15,8],kind:'route',size:[58,20],links:{w:'v5',e:'cote'},warps:[{x:16,y:4,z:'taupe',tx:18,ty:19,d:0,cave:1}],
+  plan(){frame();for(const a of[[17,8,8,3],[30,8,7,4],[42,3,8,5]])rect(...a,'t');road([[0,9],[14,9],[14,13],[27,13],[27,5],[39,5],[39,13],[48,13],[48,9],[56,9]]);
+   for(const a of[[3,3,8,4],[3,13,9,4],[20,2,6,5],[29,14,9,3],[41,16,12,2],[52,3,4,5],[16,16,9,2]])rect(...a,'h','g');rect(17,15,8,1,'l','g');rect(30,13,7,1,'l','g');
+   rect(14,2,6,3,'r');rect(15,5,4,2,'g');P([16,5,1,4],[15,9,2,2]);scatter(40,()=>'f')},
+  thing:[sign(4,8,'ROUTE 11. À l’est, la Route 12. Au nord, la Cave Taupiqueur.'),chest('w45',54,16,'superb',3)]},
  taupe:{name:'Cave Taupiqueur',kind:'cave',set:'Grey',at:'r11',links:{},warps:[{x:5,y:5,z:'r2',tx:18,ty:5,d:0},{x:18,y:20,z:'r11',tx:16,ty:5,d:0}]},
  v7:{name:'Parmanie',g:[12,12],kind:'town',size:[36,30],links:{e:'r15',w:'r18',s:'ch19'},
   plan(){rect(0,0,36,2,'t');rect(0,0,2,25,'t');rect(34,0,2,25,'t');rect(0,25,36,2,'s');rect(0,27,36,3,'w');P([17,12,2,14],[0,14,36,2],[2,0,2,14],[7,12,1,2],[24,12,1,2],[31,12,1,2]);scatter(50,()=>'f')},

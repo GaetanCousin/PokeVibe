@@ -2,12 +2,15 @@
 const PLAN15=(l,open)=>['###############','###############',...l,open?'#######.#######':'###############'],LEVEL=(name,at,look,l,o)=>({kind:'room',floor:'floor'+look,wall:'wall'+look,name,at,entry:[7,12],exits:[7],links:{},grid:PLAN15(l,!!o.links),...o});
 // Escaliers : ils relient deux étages au même endroit. side : case où l'on arrive, à gauche (-1) ou à droite (1)
 const flight=(x,y,z,side)=>({x,y,z,tx:x+side,ty:y,d:side<0?2:3,step:1});
-ZONES.oceane1=LEVEL('L’Océane · Pont des cabines','v5','Shop',['#....#....#...#','#....#....#...#','##.####.####.##','#.............#','#.............#','#..####.####..#','#.............#','#.............#','#.............#','#.............#'],
- {links:{s:{z:'v5',x:14,y:27}},warps:[flight(12,2,'oceane2',-1)],npc:[npc('petite','visiteuse',5,10,3,'Passagère','Le capitaine a le mal de mer. Un comble ! Sa cabine est à l’étage, par l’escalier du fond.')],
- thing:[deco('bouquet',1,2,'Une cabine de première classe.'),deco('vase',9,2),deco('drawers',6,2,'Des valises pleines d’étiquettes.'),deco('screenMap',4,5,'La route du navire : Carmin sur Mer, puis le tour du monde.'),deco('vase',1,11),deco('vase',13,11),chest('w50',1,3,'superp',2)]});
-ZONES.oceane2=LEVEL('L’Océane · Cabine du capitaine','v5','Shop',['#.............#','#.............#','#.............#','#.............#','#####.#########','#.............#','#.............#','#.............#','#.............#','#.............#'],
- {warps:[flight(12,2,'oceane1',-1)],npc:[npc('mamie','capitaine',4,3,0,'Capitaine','',{act:'secateur'})],
- thing:[deco('screenMap',7,2,'Une carte marine couverte de notes.'),deco('drawers',2,2,'Des journaux de bord. Et des sachets contre le mal de mer.'),deco('bouquet',1,2),chest('w51',12,10,'superb',5),deco('crate',2,10,'Des vivres pour six mois.'),deco('crate',3,10,'Des vivres pour six mois.')]});
+// Le paquebot : quatre cabines en haut, d'autres en bas, un long couloir. open : porte du bas, vers le quai
+const DECK=open=>['###########################','###########################','#....#....#....#....#.....#','#....#....#....#....#.....#','##.####.####.####.####....#','#.........................#','#.........................#',open?'##.####.###....##.####....#':'##.####.####.####.####....#','#....#....#....#....#.....#','#....#....#....#....#.....#',open?'#############.#############':'###########################'];
+ZONES.oceane1=LEVEL('L’Océane · Pont des cabines','v5','Shop',[],{grid:DECK(1),entry:[13,10],exits:[13],links:{s:{z:'v5',x:14,y:27}},warps:[flight(24,2,'oceane2',-1),flight(24,9,'oceane3',-1)],
+ npc:[npc('petite','visiteuse',7,9,1,'Passagère','Le capitaine a le mal de mer. Un comble ! Sa cabine est à l’étage, tout à gauche.')],
+ thing:[deco('bouquet',4,2,'Une cabine de première classe.'),deco('vase',9,2),deco('drawers',14,2,'Des valises pleines d’étiquettes.'),deco('screenMap',19,2,'La route du navire : Carmin sur Mer, puis le tour du monde.'),deco('vase',9,9),chest('w50',1,9,'superp',2)]});
+ZONES.oceane2=LEVEL('L’Océane · Pont supérieur','v5','Shop',[],{grid:DECK(0),entry:[23,2],warps:[flight(24,2,'oceane1',-1)],npc:[npc('mamie','capitaine',2,2,0,'Capitaine','',{act:'secateur'})],
+ thing:[deco('screenMap',4,2,'Une carte marine couverte de notes.'),deco('drawers',1,2,'Des journaux de bord. Et des sachets contre le mal de mer.'),deco('bouquet',9,2),deco('vase',14,2),chest('w51',13,9,'superb',5)]});
+ZONES.oceane3=LEVEL('L’Océane · Soute','v5','Shop',[],{grid:DECK(0),entry:[23,9],warps:[flight(24,9,'oceane1',-1)],
+ thing:[...[[4,2],[9,2],[14,3],[19,2],[1,8],[4,9],[9,8],[14,9],[19,9]].map(([x,y])=>deco('crate',x,y,'Des vivres pour six mois.')),chest('w58',7,9,'hyperp',1),chest('w59',18,9,'bonbon',1)]});
 // L'affiche du fond cache l'escalier tant que l'enquête n'a pas commencé
 const denOpen=()=>S.f.n2||S.f.affiche,slot=(x,y)=>deco('screenPC',x,y,'Une machine à sous.',{slot:1});
 ZONES.casino={...ZONES.oceane1,name:'Casino',at:'v6',floor:'floorShop',wall:'wallShop',...PLANS.casino,links:{s:{z:'v6',x:31,y:25}},warps:[{x:16,y:2,z:'repaire1',tx:11,ty:2,d:2}],

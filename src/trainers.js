@@ -1,6 +1,75 @@
-// Dresseurs des routes et des grottes. Jusqu'à Azuria : équipes et niveaux du jeu d'origine, répliques propres au jeu. Au-delà : contenu propre au jeu. Une ligne par dresseur :
+// Dresseurs des routes et des grottes. Jusqu'à Lavanville et à la Route 11 : équipes et niveaux du jeu d'origine, répliques propres au jeu. Au-delà : contenu propre au jeu. Une ligne par dresseur :
 // zone | x,y,regard (0 bas, 1 haut, 2 gauche, 3 droite) | sprite | nom | équipe (numéro:niveau) | défi | après la défaite
 const TRAINERS=`
+r6|15,8,3|blond|Ruben|7:20|Il sort à peine de sa coquille, et il mord déjà.|Il est rentré dans sa coquille.
+r6|18,12,2|fillette|Clémence|19:16 25:16|Un pincement de joue, et ça fait des étincelles !|Plus de jus.
+r6|15,18,3|garcon|Lucas|12:16|Regarde la poudre sur ses ailes !|Atchoum !
+r6|18,20,2|fillette|Mélisande|16:16 16:16 16:16|Trois oiseaux, un seul dresseur. Choisis ta cible.|Trois fois raté.
+r6|13,26,2|blond|Tancrède|21:16 20:16|Carmin sur Mer ? Après moi !|Après toi, finalement.
+r8|6,10,1|fillette|Séléné|35:22 35:22|J’ai rêvé de ce combat cette nuit…|Dans mon rêve, je gagnais.
+r8|12,10,2|dandy|Ambroise|58:24 37:24|Deux flammes, une mise. Tu suis ?|J’ai tout perdu. Encore.
+r8|16,12,0|assistant|Régis|88:22 89:22 88:22|Bouche-toi le nez, j’arrive !|Je vais aérer.
+r8|20,15,1|fillette|Aliénor|29:23 30:23|La petite et la grande. Inséparables.|Elles boudent toutes les deux.
+r8|26,9,2|assistant|Firmin|109:26|Attention, il est plein de gaz.|Pschitt.
+r8|31,7,1|fillette|Ninon|52:24 52:24 52:24|Mes trois chats adorent tout ce qui brille.|Ils ont filé avec ma monnaie.
+r8|40,8,2|fillette|Perrine|16:19 19:19 32:19 52:19 25:19|Cinq Pokémon ! Je suis la plus entourée de la route.|Cinq. Zéro. Ça va vite.
+r8|45,13,1|dandy|Philéas|60:22 60:22 61:22|Pile, tu perds. Face, je gagne.|La pièce est tombée sur la tranche.
+r8|54,10,1|assistant|Gédéon|100:22 109:22 100:22 81:22|Mes recherches sont explosives.|Il va falloir refaire l’expérience.
+r9|5,7,0|campeuse|Salomé|43:18 69:18 43:18 69:18|J’ai coupé la haie moi-même. Avec les dents !|Aïe. Mes dents.
+r9|10,6,2|randonneur|Baptiste|66:20 95:20|Du muscle et de la pierre. Simple et efficace.|Simple, en tout cas.
+r9|15,3,0|blond|Yann|58:21 4:21|Ça va chauffer sur la Route 9 !|Je sens le roussi.
+r9|21,8,2|garcon|Théo|15:19 15:19|Entends-tu ce bourdonnement ?|Silence. Enfin.
+r9|25,11,0|garcon|Jules|10:20 13:20 48:20|J’attends qu’ils évoluent depuis le début.|Peut-être demain.
+r9|29,8,3|randonneur|Gustave|74:21 95:21|Tu peux taper, ils ne sentent rien.|Ils ont senti.
+r9|37,7,1|blond|Rémi|19:19 50:19 23:19 27:19|Ils sortent tous du même trou !|Ils y retournent.
+r9|45,8,2|randonneur|Félicien|74:20 66:20 74:20|La Grotte est droit devant. Prends de quoi t’éclairer.|Je te laisse passer. Attention à la marche.
+r9|49,10,0|campeuse|Apolline|52:23|Il ne donne la patte à personne.|À toi, si. Incroyable.
+r10|13,24,2|campeuse|Joséphine|25:20 35:20|Les deux plus mignons de la région, et les plus forts !|Mignons, au moins.
+r10|4,48,3|campeuse|Mathilde|16:21 17:21|Mes oiseaux surveillent la sortie du tunnel.|Ils t’ont vu sortir. C’est tout.
+r10|10,54,1|randonneur|Fernand|74:21 95:21|Je sors du tunnel. Que la lumière est belle !|J’y retourne, tiens. Il y fait frais.
+r10|18,57,2|randonneur|Ulysse|95:19 75:21|Tu as failli marcher sur mon serpent !|Il boude, maintenant.
+r10|13,66,2|assistant|Côme|104:20 79:20|Je collectionne ce que personne ne regarde.|Toi, tu les as bien regardés.
+tunnel|9,7,2|assistant|Norbert|104:23 79:23|Qui a éteint la lumière ?|Personne. C’est une grotte.
+tunnel|7,13,1|assistant|Maxence|79:20 79:20 79:20|Trois fois le même ? Trois fois le meilleur !|Trois fois non.
+tunnel|18,14,2|campeuse|Victoire|43:22 1:22|Je m’entraîne dans le noir. On y voit mieux.|Tu as vu clair dans mon jeu.
+tunnel|15,28,0|assistant|Hippolyte|79:25|Chut. Il réfléchit.|Il a fini de réfléchir. Trop tard.
+tunnel|36,7,2|assistant|Edgar|4:22 105:22|La flamme de sa queue éclaire toute la salle !|Il fait de nouveau noir.
+tunnel|31,14,0|randonneur|Aristide|74:25|Un seul caillou, mais quel caillou !|Un tas de sable.
+tunnel|26,20,3|randonneur|Bernard|66:20 95:20|Écarte-toi, j’ai besoin de place.|J’ai toute la place, maintenant.
+tunnel|37,18,2|campeuse|Léonie|39:21 16:21 52:21|Ma voix résonne jusqu’au fond de la grotte !|Le silence aussi.
+tunnel|29,25,0|randonneur|Casimir|74:21 74:21 75:21|Attention aux éboulements !|L’éboulement, c’était moi.
+tunnel2|14,9,2|randonneur|Ferdinand|74:19 66:19 74:19 74:19|Plus on descend, plus ils sont solides.|Pas assez, visiblement.
+tunnel2|24,5,0|randonneur|Émilien|95:20 95:20 74:20|Mes serpents de pierre tiennent à peine dans la salle.|Ils se sont emmêlés.
+tunnel2|32,13,1|randonneur|Octave|74:21 75:21|La sortie ? Par là. Mais pas tout de suite.|Maintenant, tu peux.
+tunnel2|23,19,3|campeuse|Suzanne|69:22 35:22|Tu ne trouves pas ça romantique, une grotte ?|Un peu humide.
+tunnel2|12,24,0|campeuse|Blanche|16:19 19:19 19:19 69:19|On s’est perdus à cinq. On se bat à cinq.|On est toujours perdus.
+tunnel2|29,30,2|campeuse|Colette|52:20 43:20 16:20|L’escalier est juste derrière moi !|Monte, je t’en prie.
+r11|6,8,0|jeune|Victor|23:21|Il se faufile partout. Même dans ta poche.|Il est rentré chez lui.
+r11|11,11,1|dandy|Léonard|60:18 116:18|Parie que je gagne ! Parie !|J’aurais dû parier contre moi.
+r11|16,12,2|jeune|Simon|27:19 41:19|Un sous terre, un au plafond. Et toi au milieu.|Et moi par terre.
+r11|21,12,0|jeune|Paul|32:18 33:18|Les cornes devant !|Les cornes dans le sable.
+r11|26,9,3|dandy|Anatole|69:18 43:18|Je mise toujours sur les plantes.|Mauvaise herbe.
+r11|33,7,1|dandy|Gaétan|58:18 37:18|La Route 12 est au bout. Un petit pari ?|Tu as la main heureuse.
+r11|38,10,3|ouvrier|Lucien|81:21|Danger, haute tension ! Je parle de moi.|Court-circuit général.
+r11|41,10,2|ouvrier|Bastien|81:18 81:18 82:18|Un aimant, deux aimants, trois aimants collés !|Tout s’est décollé.
+r11|45,15,1|dandy|Sacha|100:18 81:18|Ne les touche pas. Surtout pas le rond.|Boum. Je l’avais dit.
+r11|53,11,1|jeune|Kévin|19:17 19:17 20:17|Le gros commande, les petits mordent.|Plus personne ne mord.
+oceane1|2,2,0|dandy|Armand|58:18 58:18|On ne frappe pas avant d’entrer ? Quelle époque.|Referme derrière toi, veux-tu.
+oceane1|7,2,0|dandy|Honoré|32:19 29:19|Un petit duel avant le dîner ?|J’ai perdu l’appétit.
+oceane1|12,2,0|fillette|Lise|16:18 29:18|Tu veux jouer ? Je m’ennuie, sur ce bateau.|Encore ! Encore !
+oceane1|17,2,0|jeune|Denis|32:21|J’ai gagné ma croisière dans un concours !|Je n’ai rien gagné aujourd’hui.
+oceane1|9,5,0|matelot|Ronan|66:17 72:17|Je fais ma ronde. Et ma ronde s’arrête ici.|Je reprends ma ronde.
+oceane1|20,6,1|matelot|Gildas|66:18 90:18|Les passagers à l’étage, les curieux dehors.|Passe, curieux.
+oceane2|7,2,0|dandy|Théodore|25:23|Mon petit protégé a mauvais caractère.|Il a surtout sommeil.
+oceane2|12,2,0|dandy|Edmond|58:17 77:17|Pas de fumée dans la cabine, je vous prie. Sauf la mienne.|Il faudra changer les rideaux.
+oceane2|17,2,0|fillette|Odette|19:18 25:18|Ne dis pas au steward qu’ils dorment dans mon lit.|Ils dorment vraiment, maintenant.
+oceane2|12,6,1|pecheur|Loïc|118:17 72:17 118:17|Je pêche depuis le pont. Ça mord !|Ça ne mord plus.
+oceane3|2,2,0|matelot|Erwan|116:17 90:17 72:17|La soute, c’est chez nous !|Fais comme chez toi.
+oceane3|7,2,0|matelot|Maël|90:21|Sa coquille a résisté à trois tempêtes.|Pas à la quatrième.
+oceane3|12,2,0|matelot|Yves|116:17 116:17|On les a repêchés hier, tous les deux.|À la mer.
+oceane3|17,2,0|matelot|Corentin|72:18 120:18|Attention, ça colle et ça pique.|Ça glisse, surtout.
+oceane3|9,5,0|pecheur|Alban|72:17 120:17 90:17|Ma pêche du jour, toute fraîche !|Je rentre bredouille.
+oceane3|20,6,1|matelot|Brieuc|66:20|Il porte dix caisses à la fois.|Il a tout lâché.
 foret|10,38,0|garcon|Noé|13:6 10:6|Chut ! Tu vas faire fuir mes insectes.|Tant pis. La forêt en est pleine.
 foret|20,30,1|garcon|Lucien|13:7 14:7 13:7|J’ai trois insectes, et ils piquent tous !|Aïe. Cette fois, c’est moi qui suis piqué.
 foret|11,18,1|garcon|Timothée|13:9|J’ai cherché celui-là pendant trois jours !|Trois jours de recherche, trois minutes de combat…
@@ -35,25 +104,13 @@ r25|30,8,3|randonneur|Albin|74:13 74:13 66:13 74:13|Caillou, caillou, muscles, c
 r25|37,7,1|blond|Octave|19:14 23:14|Je campe ici en attendant de rencontrer Léo.|Je replie ma tente.
 r25|43,8,2|jeune|Séraphin|23:14 27:14|L’un rampe, l’autre creuse. Et toi ?|Toi, tu gagnes.
 r25|46,12,1|fillette|Agnès|43:13 16:13 43:13|La maison de Léo est juste là. Mais d’abord, moi !|Va le voir, il adore parler.
-r5|9,6,0|fillette|Inès|52:16 58:16|Un chat, un chien, et pas une dispute !|Ils boudent. Ça leur passera.
-r5|5,18,3|blond|Aurélien|16:17 19:17|Mes compagnons vont bientôt évoluer. Ça se sent !|Il leur manque encore un peu de pratique.
-r8|3,7,0|reveuse|Séléné|96:22 92:22|J’ai rêvé de ce combat cette nuit…|Dans mon rêve, je gagnais.
-r8|14,8,0|forgeron|Tancrède|58:23 37:23|Ça chauffe, sur la Route 8 !|Me voilà refroidi.
-r8|22,13,1|costaud|Régis|109:22 88:24|Bouche-toi le nez, j’arrive !|Je vais aérer.
-r10|9,13,3|ouvrier|Lucien|100:19 81:20|Danger, haute tension ! Je parle de moi.|Court-circuit général.
-r10|13,14,2|jeune|Bastien|25:20 125:21|La centrale est juste là. Tu n’as pas peur ?|On dit qu’un grand oiseau y a fait son nid.
 centrale|8,19,0|ouvrier|Octave|101:30 82:30|Je répare tout ici. Sauf les cœurs brisés.|Il me faudra un nouveau fusible.
 centrale|14,9,0|assistant|Dr Watt|100:29 137:31|N’approche pas de mes mesures !|Fascinant. Je note tout.
-r7|11,12,1|dandy|Philéas|52:22 77:22|Céladopole n’accepte que les gens de goût.|Du goût, et du talent. Passe donc.
-r7|21,7,0|jardiniere|Aliénor|102:22 70:23|Erika m’a tout appris !|Elle, elle ne perdra pas si vite.
 r16|15,12,0|voyageur|Côme|84:27 22:28|Je cours plus vite que mon ombre !|Essoufflé, je suis essoufflé.
 r16|9,17,3|blond|Joris|108:29 20:28|Le gros dormeur ? Je le connais. Il ronfle.|Il faudrait quelqu’un avec une flûte.
 piste|6,14,3|motard|Greg|109:28 88:28|Cette piste est à nous !|D’accord, on partage.
 piste|6,28,3|motard|Malo|57:29 66:29|Pas de freins, pas de pitié !|J’aurais dû freiner.
 piste|6,43,3|motard|Rodrigue|84:30 22:29|Le dernier au bout paie sa tournée !|J’ai oublié ma bourse… Bon, tiens, voilà.
-r6|14,8,0|rousse|Clémence|16:17 21:16|Le ciel appartient à mes oiseaux !|Ils redescendent sur terre. Moi aussi.
-r6|11,21,3|jardiniere|Mélisande|43:17 69:17|Reste donc un peu, mes plantes ont faim.|Elles se contenteront d’eau.
-r6|17,26,2|garcon|Ruben|48:18 12:17|Regarde la poudre sur ses ailes !|Atchoum !
 cote|14,10,2|matelot|Erwan|72:26 118:27|Halte ! Qui va là, sur mon ponton ?|Passe, camarade. Bon vent !
 cote|15,26,2|pecheur|Alphonse|98:26 98:27|Ça mord, aujourd’hui ! Et ça pince.|Je remets tout ce petit monde à l’eau.
 cote|9,28,3|capitaine|Honorine|130:29|Mon équipage tient en une seule créature.|Quel abordage !
@@ -70,19 +127,6 @@ ruine|7,5,0|forgeron|Vulcain|126:35 59:36|Ici, le feu n’est jamais vraiment é
 finale|13,19,2|costaud|Hector|68:42 76:42|Huit badges ? Montre-moi que tu ne les as pas trouvés par terre !|Tu ne les as pas trouvés par terre.
 finale|8,9,3|reveuse|Marine|94:43 65:43|La Ligue se mérite dans l’ombre.|La lumière est toute proche.
 finale|13,3,2|elegant|Lysandre|105:42 112:43 142:44|Dernier combat avant le sommet. Savourons-le.|Va. Ils t’attendent, là-haut.
-r10|9,34,3|randonneur|Fernand|74:20 66:20|Je sors du tunnel. Que la lumière est belle !|J’y retourne, tiens. Il y fait frais.
-r9|7,7,1|rousse|Salomé|43:16 69:17|J’ai coupé la haie moi-même. Avec les dents !|Aïe. Mes dents.
-r9|18,10,1|randonneur|Baptiste|74:17 27:17 66:17|La Grotte est droit devant. Prends de quoi t’éclairer.|Je te laisse passer. Attention aux Racaillou.
-tunnel|18,12,1|ouvrier|Norbert|74:21 41:21|Qui a éteint la lumière ?|Personne. C’est une grotte.
-tunnel|7,15,0|reveuse|Victoire|96:22 79:21|Je m’entraîne dans le noir. On y voit mieux.|Tu as vu clair dans mon jeu.
-tunnel|12,19,1|randonneur|Ulysse|95:23|Tu as failli marcher sur mon serpent !|Il boude, maintenant.
-r11|9,14,0|garcon|Léonard|19:19 23:20|Parie que je gagne ! Parie !|J’aurais dû parier contre moi.
-r11|13,9,3|jeune|Victor|100:20 81:20|Mes Pokémon sont chargés à bloc.|À plat.
-r11|19,11,2|dandy|Ambroise|58:21 77:21|La Route 12 est juste derrière moi. Un petit pari ?|Tu as la main heureuse.
-oceane1|3,2,0|dandy|Armand|58:20 52:20|On ne frappe pas avant d’entrer ? Quelle époque.|Referme derrière toi, veux-tu.
-oceane1|7,2,0|fillette|Lise|39:20 35:20|Tu veux jouer ? Je m’ennuie, sur ce bateau.|Encore ! Encore !
-oceane1|4,9,3|matelot|Kévin|66:21 72:20|Je fais ma ronde. Et ma ronde s’arrête ici.|Je reprends ma ronde.
-oceane2|8,8,1|matelot|Ronan|90:21 116:21|Le capitaine ne reçoit personne ! Il est… occupé.|Bon, il est malade. Va lui parler doucement.
 tourpk1|11,8,2|reveuse|Prudence|92:22|Rends-moi… mon âme…|Hein ? Où suis-je ?
 tourpk2|6,3,0|reveuse|Hortense|92:23 92:23|Va-t’en, esprit malin !|Ma tête… J’étais possédée ?
 tourpk2|11,7,2|mamie|Célestine|93:25|Ils sont partout. Tu ne les vois pas ?|Le silence est revenu.
