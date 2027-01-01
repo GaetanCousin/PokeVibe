@@ -64,6 +64,11 @@
     "pluriel": "Grelots",
     "effet": "Expérience gagnée +30 %."
    },
+   "multiexp": {
+    "nom": "Multi Exp",
+    "pluriel": "Multi Exp",
+    "effet": "Celui qui le porte reçoit la moitié de l’expérience, sans se battre."
+   },
    "piece": {
     "nom": "Pièce Fétiche",
     "pluriel": "Pièces Fétiches",

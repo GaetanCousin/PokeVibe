@@ -8,6 +8,7 @@ const HELD={
  griffe2:{big:1,art:['px',['.x..x..x.','.x..x..x.','.xx.xx.xx','.xx.xx.xx','.xx.xx.xx','..xxxxxxx','..nnnnnn.','..nnnnnn.','...nnnn..'],'#e8e2d2']},
  pain:{art:['px',['.........','..xxxxx..','.xxxxxxx.','xxwxxwxxx','xwxxwxxwx','xxxxxxxxx','nxxxxxxxn','.nnnnnnn.','.........'],'#e0a21d']},
  grelot:{art:['px',['....n....','...nnn...','..xxxxx..','.xxwxxxx.','.xwxxxxx.','.xxxxxxx.','xxxxxxxxx','....k....','.........'],'#ffdc6a']},
+ multiexp:{ico:{img:'items',sx:308,sy:160,sw:24,sh:24}},
  piece:{art:['px',['...xxx...','..xxxxx..','.xxwwwxx.','.xxwxxxx.','.xxwxxxx.','.xxwwwxx.','.xxxxxxx.','..xxxxx..','...xxx...'],'#e0a21d']},
  focus:{art:['px',['.........','xx.....xx','xxxx.xxxx','xxwxxxwxx','xxxxkxxxx','xxwxxxwxx','xxxx.xxxx','xx.....xx','.........'],'#c4508f']},
  braisel:{boost:'braise',big:1,art:['px',['....x....','...xx....','...xxx.x.','.x.xxxxx.','.xxxyxxx.','xxxyyyxxx','xxyyyyyxx','.xxyyyxx.','..xxxxx..'],'#ee6b62']},

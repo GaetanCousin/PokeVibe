@@ -21,7 +21,7 @@ function choose(list,back,quick){return new Promise(r=>{const p=$('panel');p.inn
 const moveOpts=(s=B.me)=>movesOf(s).map((k,i)=>{const m=MOVES[k],hits=m.c!=='x',e=hits&&!m.f&&m.fix===undefined?against(m,B.foe):hits&&!against(m,B.foe)?0:1,pp=ppOf(s)[i],shut=s.dis?.k===k;return{v:i,off:!pp||shut,cls:'mv move',tone:TYPES[m.t][1],h:`<b>${typeIcon(m.t)}<span>${m.n}</span></b><small>${typeTag(m.t)}<span class="pp${pp<=m.u/4?' few':''}">PP ${pp}/${maxOf(s,i)}</span></small><small class="more">${shut?'Bloquée':m.p?`${m.c==='p'?'Phys.':'Spé.'} ${powerOf(m,B.foe)}${skyBoost(m.t)>1?' ↑':skyBoost(m.t)<1?' ↓':''}`:cap1(moveFx(k)[0]||'')}${hits&&e!==1?`<em class="${e>1?'good':'weak'}">${e>1?'Efficace':e?'Faible':'Sans effet'}</em>`:''}</small>`}});
 async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt); // safari.js
  // renvoie 'win' | 'lose' | 'run' | 'catch'
- mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
+ mode='battle';held=null;const lead=S.team.find(c=>c.hp>0);B={foe:side(foes[0]),me:side(lead),rest:foes.slice(1),fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:foes.length,sky:openAir()?{w:skyNow(),night:isNight()}:null,vs:new Set([lead])};for(const c of S.team)delete c.kept;$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');size();cards();skyChip();warmMoves(lead,...foes);beep(330,.08);
  const duo=opt.name&&await present(opt);
@@ -65,16 +65,15 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
  document.body.classList.remove('fight','duo');$('panel').innerHTML='';$('msg').hidden=true;$('bopt').hidden=true;B=null;mode='world';size();if(end==='win'||end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
- if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
-// Expérience : pleine pour la créature au combat, moitié pour le reste de l'équipe encore debout.
+ if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();B.vs=new Set([B.me.c]);await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
+// Expérience : partagée entre les créatures qui ont affronté cet adversaire (B.vs) et sont encore debout. Un Multi Exp en réserve la moitié à celui qui le porte.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
 // Rythme : au-delà du niveau du prochain champion, l'expérience ralentit ; avec les huit badges et jusqu'au titre, elle accélère pour ceux qui sont sous le niveau du maître de la Ligue
 const goalLevel=()=>{const g=GYMS.find((_,i)=>!S.badges.includes(i));return g?Math.max(...g.team.map(t=>t[1])):S.f.ligue?null:Math.max(...LIGUE.at(-1).team.map(t=>t[1]))};
 const tempo=c=>{const top=goalLevel();if(top===null)return 1;const d=c.l-top;return d>0?Math.max(.15,1/(1+d*.5)):S.badges.length===GYMS.length?1+Math.min(2,-d*.2):1};
 const worth=(f,c)=>tempo(c)*(18+f.l*5)*yieldOf(f.id)*growth(c.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
-async function reward(f){if(B.me.c.hp>0)await gain(B.me.c,Math.max(1,Math.round(worth(f,B.me.c))),train(B.me.c,f.id));const ups=[];
- for(const c of S.team){if(c===B.me.c||c.hp<=0)continue;train(c,f.id);c.xp+=Math.max(1,Math.round(worth(f,c)/2));const l=c.l;while(c.xp>=need(c.l)){c.xp-=need(c.l);const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h}if(c.l>l)ups.push(`${dex(c.id).n} (niv. ${c.l})`)}
- if(ups.length)sfx('niveau');if(ups.length)await say(`Dans l’équipe, ${ups.length>1?'montent':'monte'} de niveau : ${ups.join(', ')}.`,1300)}
+async function reward(f){const up=S.team.filter(c=>c.hp>0),in_=up.filter(c=>c===B.me.c||B.vs?.has(c)),held=up.filter(c=>c.held==='multiexp'),half=held.length&&in_.length?.5:1;
+ for(const c of[...in_,...held.filter(c=>!in_.includes(c))]){const part=(in_.includes(c)?half/in_.length:0)+(held.includes(c)?half/held.length:0);await gain(c,Math.max(1,Math.round(worth(f,c)*part)),train(c,f.id))}}
 async function gain(c,x,ev){await say(`${dex(c.id).n} gagne ${x} points d’expérience${ev?.[1]?` et ${ev[1]} EV en ${STATS[ev[0]]}`:''}.`,700);
  for(;;){const n=need(c.l),q=c.xp/n,add=Math.min(x,n-c.xp);c.xp+=add;x-=add;if(c===B.me.c)await fillXp(q,c.xp/n);if(c.xp<n)break;
   c.xp-=n;const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,1250)}cards()}
@@ -88,7 +87,7 @@ function holdPanel(ms=450){const p=$('panel');p.style.pointerEvents='none';setTi
 async function relay(){if(!S.shift||window.FAST||B.me.c.hp<=0||!S.team.some(c=>c!==B.me.c&&c.hp>0))return;
  for(;;){await say(`${dex(B.foe.c.id).n} arrive. Veux-tu changer ?`,0);const asked=choose([{h:'Changer',v:1,cls:'a3'},{h:`Garder ${dex(B.me.c.id).n}`,v:0,cls:'a2'}]);holdPanel();if(await asked!==1)return;const c=await swap(1);if(c)return enter(c)}}
 function swap(back){return choose((B.teams?.[B.role]||S.team).map(c=>({v:c,off:c.hp<=0||c===B.me.c,cls:'mv pic',h:`<img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>${c.hp<=0?'K.O.':`Niv. ${c.l} · ${c.hp}/${maxHp(c)}`}</small><small>${typeTags(c.id)}</small><i class="bar"><i style="width:${100*c.hp/maxHp(c)}%;background:${hpTone(c.hp/maxHp(c))}"></i></i></span>`})),back)}
-async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.me.o=0;warmMoves(c);cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
+async function enter(c){if(B.me.c.hp>0&&B.me.o){await Promise.all([recall(B.me),say(`Reviens, ${dex(B.me.c.id).n} !`,300)])}B.me=side(c);B.vs?.add(c);B.me.o=0;warmMoves(c);cards();await Promise.all([tossIn(B.me),say(`À toi, ${dex(c.id).n} !`,850)])}
 // Chance de capture : PV restants, statut, force de la balle et rareté de l'espèce (les plus puissantes résistent)
 const tame=id=>Math.min(1.1,(CATCH[dex(id).id-1]/190)**.35); // 190 = 1 ; 45 = 0,6 ; 3 = 0,23
 const catchRate=(c,k)=>ITEM[k].ball>=100?1:Math.min(.98,(.24+.68*(1-c.hp/maxHp(c))+(c.st?.1:0))*ITEM[k].ball*tame(c.id));
