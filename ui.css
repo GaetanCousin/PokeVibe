@@ -171,7 +171,7 @@ nav button img.icc{filter:none;width:26px;height:26px;object-fit:contain}.port n
 #bagb img.icc{width:24px;height:24px}#panel .ui.icc,.port #panel .ui.icc{width:28px;height:28px}.land #panel .ui.icc{width:22px;height:22px}
 #body .seg button{display:grid;justify-items:center;gap:2px;padding:5px 2px}.seg .it{width:24px;height:24px;margin:0}.topc{display:flex;align-items:center;justify-content:center;gap:8px}.topc .it{width:26px;height:24px;object-fit:contain;margin:0}
 li.obj>.it{object-fit:contain}
-.medal{flex:none;display:grid;place-items:center;width:58px;height:64px}.medal img{height:58px;width:auto}.medal.off img{filter:grayscale(1) brightness(.82);opacity:.5}
+.medal{flex:none;display:grid;place-items:center;width:58px;height:64px}.medal img{height:52px;width:52px;image-rendering:pixelated}.medal.off img{filter:grayscale(1) brightness(.82);opacity:.5}
 .medals .medal{width:auto;margin:auto}
 @media(max-width:369px){.port nav button{display:grid;justify-items:center;gap:1px;font-size:13px;padding:4px 1px}.port nav button img.icc{display:block;width:22px;height:22px}}
 .port .card .ln{flex-wrap:wrap}.card u.ty{flex:none}
@@ -253,7 +253,7 @@ li.obj>.it{object-fit:contain}
 #badgefx .rays{width:170vmax;height:170vmax;background:repeating-conic-gradient(color-mix(in srgb,var(--tone) 55%,transparent) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 4%,transparent 46%);mask:radial-gradient(circle,#000 4%,transparent 46%);opacity:.6;animation:bturn 16s linear infinite}
 #badgefx .flash{width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#fff,transparent 68%);animation:bflash calc(.9s*var(--k)) ease-out both}
 #badgefx .coin{display:grid;place-items:center;transform-style:preserve-3d;animation:bspin calc(4.6s*var(--k)) both}
-#badgefx .coin>*{grid-area:1/1}#badgefx .coin img{height:min(300px,42vh);image-rendering:pixelated}#badgefx .coin svg{width:200px;height:200px}
+#badgefx .coin>*{grid-area:1/1}#badgefx .coin img{height:min(240px,36vh);image-rendering:pixelated}#badgefx .coin svg{width:200px;height:200px}
 #badgefx .spark{width:8px;height:8px;background:#fff6d8;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:bspark calc(1.1s*var(--k)) var(--w) 2 both}
 #badgefx p{margin:min(400px,62vh) 0 0;color:#fff6d8;font-size:26px;font-weight:800;text-shadow:0 2px 0 #241f3a;animation:bname calc(.5s*var(--k)) calc(1.1s*var(--k)) both}
 #badgefx.calm .coin,#badgefx.calm .rays,#badgefx.calm .flash,#badgefx.calm p,#badgefx.calm{animation:none}#badgefx.calm .flash{display:none}
@@ -303,3 +303,12 @@ u.st.bye{animation:gbye .5s .25s ease-in both}
 /* iPhone : la barre d'état floute un peu plus bas que la zone réservée, le bandeau du haut descend d'autant */
 .port #hud,.port #menu,.port #foe,.port #bhead,.port.fight #turbo,.port #field,.port #bopt{--st:calc(env(safe-area-inset-top) + min(14px,env(safe-area-inset-top)))}
 #b img{width:27px;height:18px}#b img,#bagb img{image-rendering:pixelated}#bagb img,#bagb img.icc{width:24px;height:24px}
+
+/* Attente (src/attente.js) : une Ball qui tourne sur elle-même */
+.wait{display:grid;justify-items:center;align-content:center;gap:10px;padding:14px;text-align:center}.wait img,.wait i{width:44px;height:44px;object-fit:contain;image-rendering:pixelated;animation:ballspin 1s linear infinite}
+.wait i{border-radius:50%;border:3px solid #241f3a;background:linear-gradient(#d8483d 46%,#241f3a 46% 54%,#fff 54%)}.wait span:empty{display:none}
+.wait.wcard{aspect-ratio:256/168;max-width:460px;margin:0 auto 8px;border-radius:14px;background:rgba(30,91,83,.1);padding:0}.wait.wcard img{width:64px;height:64px}
+.wait.mini{display:flex;align-items:center;justify-content:center;padding:6px}.wait.mini img,.wait.mini i{flex:none;width:26px;height:26px;margin:0 8px 0 0;vertical-align:middle}
+.wait.face{width:96px;height:171px;padding:0;margin:0 auto}#pcbox{position:relative}.wait.wover{position:absolute;inset:0;z-index:1;pointer-events:none}
+@keyframes ballspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.wait img,.wait i{animation:ballpulse 1.6s ease-in-out infinite alternate}@keyframes ballpulse{to{opacity:.45}}}
+#lkb>.wait:not(.mini){display:grid}

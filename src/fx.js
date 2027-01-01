@@ -12,15 +12,15 @@ function lift(img,sx,sy,w,h){const x0=SHEET[img]?.getContext('2d');if(!x0)return
 
 /* ---------- Objets ---------- */
 /* Icônes de la planche « objets », grille de 41 px : [ligne, colonne]. Sans la planche, on garde les dessins par code */
-const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],fanal:[0,10],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],vitpv:[4,3],vitatk:[4,4],vitdef:[4,5],vitspd:[4,6],
- baie:[8,4],prune:[8,10],bandeau:[15,11],plastron:[13,7],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],fiole:[4,10],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8],pepite:[7,2]};
+const OBJ={lanterne:[0,3],superb:[0,2],hyperb:[0,1],baume:[1,0],superp:[1,2],hyperp:[1,1],rappel:[2,0],soin:[1,10],pfeu:[6,4],peau:[6,6],pfoudre:[6,5],pplante:[6,7],vitpv:[4,3],vitatk:[4,4],vitdef:[4,5],vitspd:[4,6],
+ baie:[8,4],prune:[8,10],bandeau:[15,11],plume:[37,0],griffe2:[12,4],pain:[21,9],grelot:[37,4],piece:[13,10],focus:[32,1],braisel:[25,1],perle:[31,7],graine:[44,5],pile:[44,6],galet:[13,3],miroir:[31,8],argile:[47,9],ecaille:[13,9],noire:[38,10],flamme:[44,8],pepite:[7,2]};
 const objCache={},objURL=k=>{const o=OBJ[k];if(!o||!SHEET.objets)return'';return objCache[k]??=lift('objets',5+41*o[1],5+41*o[0],25,25).toDataURL()};
 /* Objets. price : prix en coins, need : badges requis en boutique, ball : force de capture, heal : PV rendus */
 const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegardes
  lanterne:{n:'Poké Ball',p:'Poké Balls',d:'À lancer en combat sur une créature sauvage affaiblie.',price:200,ball:1,ico:{img:'items',sx:83,sy:42,sw:24,sh:24}},
  superb:{n:'Super Ball',p:'Super Balls',d:'Capture mieux qu’une Poké Ball.',price:600,need:2,ball:1.5,art:['ball','#3f7fc4','#d8483d']},
  hyperb:{n:'Hyper Ball',p:'Hyper Balls',d:'La meilleure pour les créatures rares.',price:1200,need:5,ball:2,art:['ball','#33304a','#ffdc6a']},
- fanal:{n:'Master Ball',p:'Master Balls',d:'Attrape n’importe quelle créature sauvage, à coup sûr.',ball:100,art:['ball','#7c4f9c','#ffdc6a']},
+ fanal:{n:'Master Ball',p:'Master Balls',d:'Attrape n’importe quelle créature sauvage, à coup sûr.',ball:100,ico:{img:'items',sx:8,sy:42,sw:24,sh:24}},
  baume:{n:'Potion',p:'Potions',d:'Rend 20 PV à une créature.',price:200,heal:20,ico:{img:'items',sx:8,sy:76,sw:24,sh:24}},
  superp:{n:'Super Potion',p:'Super Potions',d:'Rend 50 PV à une créature.',price:600,need:2,heal:50,art:['flask','#e08a3c','#ffd9a0']},
  hyperp:{n:'Hyper Potion',p:'Hyper Potions',d:'Rend 200 PV à une créature.',price:1200,need:5,heal:200,art:['flask','#c4508f','#ffc4e2']},
@@ -29,13 +29,13 @@ const ITEM={ // les clés (lanterne, baume) sont celles des anciennes sauvegarde
  pfeu:{n:'Pierre Feu',p:'Pierres Feu',d:'Fait évoluer certaines créatures.',price:2500,gem:['#d2553a','#ff9a5c','#ffe08a']},
  peau:{n:'Pierre Eau',p:'Pierres Eau',d:'Fait évoluer certaines créatures.',price:2500,gem:['#2f86b8','#7cc8ea','#e2f6ff']},
  pfoudre:{n:'Pierre Foudre',p:'Pierres Foudre',d:'Fait évoluer certaines créatures.',price:2500,gem:['#b98a12','#ffdc6a','#fffbe0']},
- plune:{n:'Pierre Lune',p:'Pierres Lune',d:'Fait évoluer certaines créatures.',price:2500,gem:['#4a4a78','#a9a9dc','#f4f1ff']},
+ plune:{n:'Pierre Lune',p:'Pierres Lune',d:'Fait évoluer certaines créatures.',price:2500,ico:{img:'items',sx:208,sy:135,sw:24,sh:24}},
  pplante:{n:'Pierre Plante',p:'Pierres Plante',d:'Fait évoluer certaines créatures.',price:2500,gem:['#3d8249','#8fcf7e','#e4f7c8']},
  // Vitamines : vit = rang de la statistique. +10 EV, jusqu'à 100 par statistique ; au-delà, seuls les combats comptent
  vitpv:{n:'PV Plus',p:'PV Plus',d:'+10 EV en PV, jusqu’à 100.',price:2500,big:1,vit:0,art:['flask','#4f9a4a','#c7ecb8']},
  vitatk:{n:'Protéine',p:'Protéines',d:'+10 EV en Attaque, jusqu’à 100.',price:2500,big:1,vit:1,art:['flask','#d8483d','#ffc9b8']},
- vitats:{n:'Calcium',p:'Calciums',d:'+10 EV en Attaque Spéciale, jusqu’à 100.',price:2500,big:1,vit:4,art:['flask','#5a7fd0','#ffc9b8']},
- vitdfs:{...BONUS.objets.vitdfs,big:1,vit:5,art:['flask','#5f9a4a','#ffc9b8']},
+ vitats:{n:'Calcium',p:'Calciums',d:'+10 EV en Attaque Spéciale, jusqu’à 100.',price:2500,big:1,vit:4,ico:{img:'items',sx:108,sy:101,sw:24,sh:24}},
+ vitdfs:{...BONUS.objets.vitdfs,big:1,vit:5,ico:{img:'items',sx:158,sy:101,sw:24,sh:24}},
  vitdef:{n:'Fer',p:'Fers',d:'+10 EV en Défense, jusqu’à 100.',price:2500,big:1,vit:2,art:['flask','#b98a12','#ffe9a8']},
  vitspd:{n:'Carbone',p:'Carbones',d:'+10 EV en Vitesse, jusqu’à 100.',price:2500,big:1,vit:3,art:['flask','#2f86b8','#bfe6f7']}
 };
@@ -51,7 +51,7 @@ const artURL=k=>{const m=ITEM[k],[kind,c,l]=m.art;if(kind==='px')return m.url??=
  else if(kind==='flask'){R('#241f3a',8,1,8,6);R('#e8e2d2',10,2,4,4);R('#241f3a',4,6,16,17);R(c,6,8,12,13);R(l,7,9,3,8);R('#fff',12,12,2,6);R('#fff',10,14,6,2)}
  else{x.fillStyle='#241f3a';const s=(q,r)=>{x.fillStyle=q;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?r*.45:r;x.lineTo(12+Math.cos(a)*d,12.5+Math.sin(a)*d)}x.fill()};s('#241f3a',12);s(c,9);s(l,4)}}).toDataURL()};
 const BALLS=Object.keys(ITEM).filter(k=>ITEM[k].ball),POTIONS=Object.keys(ITEM).filter(k=>ITEM[k].heal);
-const itemImg=k=>{const u=objURL(k)||(ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico));return u?`<img class="it" alt="" src="${u}">`:''};
+const itemImg=k=>{const u=GEAR[k]?gearURL(k):objURL(k)||(ITEM[k].art?artURL(k):ITEM[k].gem?gemURL(k):imgURL(ITEM[k].ico));return u?`<img class="it" alt="" src="${u}">`:''};
 const BAG={hero:{img:'bag',sx:192,sy:32,sw:64,sh:64},leaf:{img:'bag',sx:32,sy:32,sw:64,sh:64}};
 const BALL=cells('balls',[[34,21,12,12],[34,38,12,13],[34,55,12,16]]); // fermée, entrouverte, ouverte
 

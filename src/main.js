@@ -316,7 +316,9 @@ function closeStore(){$('store').hidden=true;mode='world';save()}$('storex').onc
 // Nouvelle partie : l'ancienne n'est effacée qu'une fois tous les choix faits
 async function newGame(n=SLOT){const{snd,music,vsnd,vmus,sky,hud,quick,shift,fine,view=1,season='auto'}=S;await profIntro();const hero=await pickHero(),m=await pickModes(S);if(n!==SLOT)save();S=Object.assign(fresh(),{hero,view,season,snd,music,vsnd,vmus,sky,hud,quick,shift,fine,...m});setSlot(n);HAS=true;loadZone(S.z);$('over').hidden=true;closeMenu();intro()}
 sliders($('modeb'),()=>picking,()=>picking.changed());sliders($('body'),()=>S,applySlide);sliders($('bopt'),()=>S,applySlide);volumes($('body'));volumes($('bopt'));
-const portrait=(id,shiny)=>{const c=S?.fine!==false&&grand(id,false,shiny)||monster(id,'front',shiny);return`<img class="face" alt="" src="${c?c.url??=c.toDataURL():iconURL(id)}">`};
+// Portrait : la planche des chromatiques n'arrive qu'au premier besoin, la Ball tient sa place en attendant
+const portrait=(id,shiny)=>{const k=shiny?'frontS':'front';if(S?.fine!==false&&!SHEET[k]&&!SHEET_ERR[k]){whenSheet(k,()=>{for(const w of document.querySelectorAll(`.wait[data-f="${id}${shiny?'s':''}"]`))w.outerHTML=portrait(id,shiny)});return ballWait('','face').replace('<div',`<div data-f="${id}${shiny?'s':''}"`)}
+ const c=S?.fine!==false&&grand(id,false,shiny)||monster(id,'front',shiny);return`<img class="face" alt="" src="${c?c.url??=c.toDataURL():iconURL(id)}">`};
 let backTo=0; // position de la liste, pour y revenir
 // En paysage, la liste reste à gauche et la fiche s'ouvre à droite
 let listHTML='';const detail=(tab,html,solo)=>{const s=$('body');const back=`<button data-k="back" data-tab="${tab==='team'?ficheHome:tab}">← Retour</button>${html}`;s.innerHTML=orient.land&&!solo&&ficheHome!=='pc'&&listHTML?`<div class="split"><div class="pane list">${listHTML}</div><div class="pane">${back}</div></div>`:back;s.scrollTop=0;if(KB)s.querySelector('[data-k=back]').focus()};
@@ -410,7 +412,7 @@ function openTiles(){$('tiles').hidden=false;tilesView()}
 function tilesView(){const im=SHEET[insp.k],ok=!!im,z=insp.z,box=$('tbox');
  document.querySelectorAll('#tiles [data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===insp.k));
  $('text').setAttribute('aria-pressed',insp.ext);$('tzoom').textContent='×'+z;
- box.hidden=!ok;if(!ok){$('tout').textContent=SHEET_ERR[insp.k]||'Chargement de la planche…';wantSheet(insp.k);if(!SHEET_ERR[insp.k])setTimeout(()=>{if(!$('tiles').hidden)tilesView()},300);return}
+ box.hidden=!ok;if(!ok){$('tout').innerHTML=SHEET_ERR[insp.k]||ballWait('Chargement de la planche…','mini');wantSheet(insp.k);if(!SHEET_ERR[insp.k])setTimeout(()=>{if(!$('tiles').hidden)tilesView()},300);return}
  box.style.cssText=`width:${im.width*z}px;height:${im.height*z}px;--g:${16*z}px`;
  const frame=(m,cls,t='')=>`<i class="${cls}" style="left:${m.sx*z}px;top:${m.sy*z}px;width:${m.sw*z}px;height:${m.sh*z}px">${t}</i>`;
  box.innerHTML=`<i class="grid"></i>`+Object.entries(TILE_MAP).filter(([,m])=>m?.img===insp.k).map(([n,m])=>frame(m,'used',n)).join('')+(insp.s?frame(insp.s,'sel'):'');box.prepend(im);
