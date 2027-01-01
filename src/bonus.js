@@ -1,7 +1,7 @@
 // Écrit par outils/donnees.py à partir de data/mods_and_overrides_gen1.json. Ne pas modifier à la main
 // ct : voir CT_FROM (ct.js). objets : textes, prix, badges. lots : [espèce, niveau, jetons] en plus au Casino
 const BONUS={
- ct:{"ct51":{"k":"rock-tomb","to":"RSCDA","at":["r3",2,19]},"ct52":{"k":"brick-break","to":"CNRSE","at":["r9",23,19]},"ct53":{"k":"aerial-ace","to":"VBNC","at":["r6",6,25]},"ct54":{"k":"shadow-ball","to":"HYPNM","at":["r8",2,19]},"ct55":{"k":"will-o-wisp","to":"FH","at":["ruine",9,21]},"ct56":{"k":"flamethrower","to":"FDN","p":9000,"need":4}},
+ ct:{"ct51":{"k":"rock-tomb","to":"RSCDA","at":["r3",3,17]},"ct52":{"k":"brick-break","to":"CNRSE","at":["r9",23,19]},"ct53":{"k":"aerial-ace","to":"VBNC","at":["r6",6,25]},"ct54":{"k":"shadow-ball","to":"HYPNM","at":["r8",2,19]},"ct55":{"k":"will-o-wisp","to":"FH","at":["ruine",9,21]},"ct56":{"k":"flamethrower","to":"FDN","p":9000,"need":4}},
  objets:{
   baie:{"n":"Baie Rouge","p":"Baies Rouges","d":"Rend 30 % des PV quand ils sont bas. Se mange une seule fois.","price":150},
   prune:{"n":"Baie Claire","p":"Baies Claires","d":"Guérit un statut dès qu’il apparaît. Se mange une seule fois.","price":200},

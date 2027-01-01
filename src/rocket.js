@@ -1,8 +1,8 @@
 // Team Rocket, d'après le jeu d'origine : sbires du repaire, de la tour et de la Tour Sylphe, recruteur de la Route 24, voleur d'Azuria, affiche du Casino, ascenseur et portes
 /* Drapeaux dans S.f : affiche, cleasc et liftok pour le repaire ; cartem et porte pour la Tour Sylphe ; pep, nr et nv pour la Route 24 et Azuria */
 const GRUNT=(f,zone,tr,x,y,d,s,say,after,o)=>NF(f,zone,tr,x,y,d,s,'Sbire Rocket',ROCKET_TEAMS[tr],say,after,o);
-GRUNT('n1','mont2','na1',8,18,0,'rocket','Encore un gamin ! On ramasse les fossiles, pas les enfants.','Tu n’as rien vu, compris ?');
-GRUNT('n1','mont2','na2',16,13,1,'rocket','Un seul Rattatac me suffit. Il mord pour quatre.','Il ne mord plus du tout.');
+GRUNT('n1','mont2','na1',8,20,0,'rocket','Encore un gamin ! On ramasse les fossiles, pas les enfants.','Tu n’as rien vu, compris ?');
+GRUNT('n1','mont2','na2',17,10,1,'rocket','Un seul Rattatac me suffit. Il mord pour quatre.','Il ne mord plus du tout.');
 GRUNT('n2','repaire1','nb1',1,2,0,'rocket','Tu t’es perdu ? Tu vas l’être.','Je n’ai vu personne. Personne !');
 GRUNT('n2','repaire1','nb2',9,2,2,'rocket','Ça sent le gaz ? C’est normal, c’est mon équipe.','Il faudrait aérer.');
 GRUNT('n2','repaire1','nb3',13,3,0,'rockette','Quatre contre un, c’est notre façon de compter.','Zéro. Je sais compter jusque-là aussi.');
@@ -30,7 +30,7 @@ async function liftTap(){if(!S.f.cleasc&&!S.f.n2)return dialog(['Un ascenseur. I
 async function cardTap(){if(!S.f.cartem)return dialog(['Une porte verrouillée. Il faut une Carte Magnétique.']);S.f.porte=1;save();son('porte',420,.2);await dialog(['Bip ! La Carte Magnétique ouvre la porte.'])}
 
 /* ---------- Route 24 : le recruteur du pont ---------- */
-ZONES.cap.npc.push({k:'don',s:'elegant',x:13,y:16,d:2,n:'Recruteur',act:'recrue'});
+ZONES.cap.npc.push({k:'don',s:'elegant',x:13,y:13,d:2,n:'Recruteur',act:'recrue'});
 QACT.recrue=async n=>{const w=TRAINERS.filter(t=>t.zone==='cap'),left=w.filter(t=>!S.f[t.tr]).length;
  if(S.f.nr)return dialog([`${n.n} : Avec ton talent, tu serais devenu un grand chef de la Team Rocket. Quel gâchis.`]);
  if(left)return dialog([`${n.n} : Bats les ${w.length} dresseurs de la Route 24, et tu gagneras un prix fabuleux !`,`Il en reste ${left}.`]);

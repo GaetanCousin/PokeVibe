@@ -1,28 +1,40 @@
-// Dresseurs des routes et des grottes : contenu propre au jeu, déclaré dans data/mods_and_overrides_gen1.json. Une ligne par dresseur :
+// Dresseurs des routes et des grottes. Jusqu'à Azuria : équipes et niveaux du jeu d'origine, répliques propres au jeu. Au-delà : contenu propre au jeu. Une ligne par dresseur :
 // zone | x,y,regard (0 bas, 1 haut, 2 gauche, 3 droite) | sprite | nom | équipe (numéro:niveau) | défi | après la défaite
 const TRAINERS=`
-r1|14,23,1|garcon|Loan|16:3|Hé ! Tes chaussures sont neuves. Ça se voit !|Bon, je retourne attraper des insectes.
-r1|4,10,3|fillette|Maëlle|19:4 21:4|On fait un petit combat ? Juste un !|Encore perdu… Je m’entraînerai demain.
-r22|24,7,1|jeune|Tristan|32:6 29:6|Cette route mène à la Ligue. Tu crois être prêt ?|Moi non plus, je ne suis pas prêt.
-r22|15,8,1|costaud|Bruno|56:8|Ici, on s’échauffe avant de rêver !|Belle énergie. Garde-la pour les arènes.
-r2|6,16,3|blond|Eliott|16:7 19:7|Je m’entraîne ici tous les matins !|Demain, je me lève encore plus tôt.
-r2|11,6,2|rousse|Capucine|10:6 13:6|Attention où tu marches, il y a des chenilles partout.|Elles vont grandir, tu verras.
-foret|4,25,3|garcon|Noé|10:7 11:8|Chut ! Tu vas faire fuir mes insectes.|Tant pis. La forêt en est pleine.
-foret|22,18,1|jardiniere|Ysaure|13:7 14:9|Les aiguilles piquent, et mes amis aussi !|Tu as la peau dure.
-foret|25,8,2|jeune|Timothée|25:9|J’ai cherché celui-là pendant trois jours !|Trois jours de recherche, trois minutes de combat…
-r3|3,8,0|randonneur|Gaspard|74:10 27:10|Le chemin monte, et moi aussi en puissance !|Ouf. Je vais m’asseoir un peu.
-r3|16,6,0|visiteuse|Romane|39:11 52:11|Un combat avec vue sur la montagne, ça te dit ?|La vue reste belle, au moins.
-r3|31,8,0|blond|Hugo|23:11 56:12|J’ai perdu contre Pierre. Pas question de perdre deux fois !|Deux fois. Bon.
-mont1|8,17,0|ouvrier|Marcel|74:12 41:12|Tu entends ? C’est la roche qui travaille.|Je retourne creuser.
-mont1|18,12,1|randonneur|Anselme|46:13 27:13|On y voit mal, mais je t’ai bien vu !|Prends l’escalier au sud, il mène au deuxième étage.
-mont2|17,15,0|ouvrier|Firmin|66:14 74:14|Dernière galerie avant l’air libre !|La sortie est à l’est. Tu l’as méritée.
-mont2|3,19,3|ermite|Albin|104:15|Personne n’était passé ici depuis des semaines…|Le silence me va aussi.
-mont2|7,5,0|jeune|Sylvain|81:14 100:14|Mes aimants s’affolent dès que quelqu’un arrive.|Ils sont tout ramollis, maintenant.
-r4|12,8,0|elegant|Honoré|63:16|Un combat courtois, je vous prie.|Quelle leçon. Et quelle élégance.
-r4|26,13,1|garcon|Mathis|23:15 27:16|Du haut de ce rebord, je vois tout !|Je n’avais pas vu venir ça.
-cap|8,23,3|matelot|Yvon|60:14 118:14|Ici, le vent décide de tout. Sauf des combats !|Vent contraire, voilà tout.
-cap|14,18,2|rousse|Élodie|43:14 69:15|Je cueille des fleurs. Certaines mordent.|Ne marche pas sur mes plates-bandes !
-cap|8,8,3|voyageur|Lazare|98:14 120:16|Le collectionneur t’attend ? Moi d’abord !|Il va adorer ta façon de combattre.
+foret|10,38,0|garcon|Noé|13:6 10:6|Chut ! Tu vas faire fuir mes insectes.|Tant pis. La forêt en est pleine.
+foret|20,30,1|garcon|Lucien|13:7 14:7 13:7|J’ai trois insectes, et ils piquent tous !|Aïe. Cette fois, c’est moi qui suis piqué.
+foret|11,18,1|garcon|Timothée|13:9|J’ai cherché celui-là pendant trois jours !|Trois jours de recherche, trois minutes de combat…
+r3|12,7,1|fillette|Romane|16:9 16:9|Mes oiseaux ont repéré tes chaussures de loin !|Ils volent moins haut, d’un coup.
+r3|16,4,0|garcon|Gaspard|10:10 13:10 10:10|Une chenille, deux chenilles, trois chenilles !|Zéro chenille.
+r3|22,9,2|jeune|Hugo|19:11 23:11|J’ai perdu contre Pierre. Pas question de perdre deux fois !|Deux fois. Bon.
+r3|27,15,1|garcon|Armand|13:9 14:9 10:9 11:9|J’ai rempli mes quatre Balls ce matin.|Il faudra que je vise plus gros.
+r3|32,10,3|fillette|Louise|19:10 32:10|Tu regardes où tu marches ? Moi, je te regarde toi.|J’aurais dû regarder ton équipe.
+r3|40,8,1|jeune|Basil|21:14|Un seul Pokémon, mais le plus rapide de la route !|Rapide à tomber, aussi.
+r3|48,10,2|garcon|Émile|10:11 11:11|Les miens vont bientôt se transformer. Regarde bien !|Encore un peu de patience…
+r3|53,13,0|fillette|Lison|39:14|Elle chante si bien que tu vas t’endormir.|Elle a perdu sa voix.
+mont1|24,5,0|fillette|Inès|35:14|Tu as vu comme il fait sombre ? Heureusement, je ne suis pas seule.|On va chercher la sortie, maintenant.
+mont1|13,15,2|garcon|Marius|13:11 14:11|Il y a des insectes même sous terre !|Ils préfèrent l’herbe, finalement.
+mont1|32,8,2|assistant|Anselme|81:11 100:14|Le magnétisme de cette roche est fascinant. Ton équipe aussi.|Mes calculs étaient faux.
+mont1|13,4,0|garcon|Eugène|10:10 11:10 10:10|Je me suis perdu en suivant une chenille.|Tu connais la sortie, au moins ?
+mont1|10,30,1|jeune|Sylvain|19:10 19:10 41:10|Ça couine, ça grouille, et c’est à moi !|Plus rien ne couine.
+mont1|23,30,2|randonneur|Marcel|74:10 74:10 95:10|Tu entends ? C’est la roche qui travaille.|Je retourne creuser.
+mont1|33,16,2|fillette|Flora|69:11 43:11|Mes plantes n’ont pas vu le soleil depuis hier.|Il leur faut un peu de lumière.
+mont2|28,8,0|assistant|Miguel|88:12 100:12 109:12|Hé, stop ! Ces deux fossiles, c’est moi qui les ai trouvés !|D’accord, d’accord. On partage : un chacun.
+r4|85,15,2|fillette|Odile|46:31 46:31 47:31|Je m’entraîne ici depuis très longtemps. Tu es sûr de toi ?|Ça alors. Tu l’étais vraiment.
+cap|11,28,3|garcon|Firmin|10:14 13:14|Bienvenue sur le pont ! Cinq combats, et pas un de moins.|Un de moins, alors.
+cap|12,25,2|fillette|Élodie|16:16 29:16|Le deuxième combat, c’est moi !|Le suivant est plus coriace.
+cap|11,22,3|jeune|Lazare|19:14 23:14 41:14|Trois Pokémon pour le troisième combat. Logique, non ?|Logique implacable.
+cap|12,19,2|blond|Yvon|56:18|Un seul, mais il a mauvais caractère.|Il boude.
+cap|7,27,0|blond|Mathis|19:14 23:14|Tu as quitté le pont pour venir me chercher ? Ça me va !|J’étais bien, dans mon herbe.
+r25|6,7,0|randonneur|Edmond|66:15 74:15|Les collines, c’est mon terrain !|Je m’assois. Cinq minutes.
+r25|13,3,0|jeune|Achille|19:15 21:15|Léo ne reçoit que les bons dresseurs. Moi, il m’a mis dehors.|Bon. Toi, il te recevra.
+r25|17,6,1|randonneur|Honoré|95:17|Dix-sept niveaux de pierre, tout en longueur.|Il s’est cassé en deux. Façon de parler.
+r25|22,8,2|jeune|Barnabé|79:17|Il va attaquer. Attends. Attends encore…|Il vient de comprendre qu’il a perdu.
+r25|26,10,0|fillette|Camille|32:15 29:15|Ces deux-là ne se quittent jamais.|Ils se consolent ensemble.
+r25|30,8,3|randonneur|Albin|74:13 74:13 66:13 74:13|Caillou, caillou, muscles, caillou !|Gravier.
+r25|37,7,1|blond|Octave|19:14 23:14|Je campe ici en attendant de rencontrer Léo.|Je replie ma tente.
+r25|43,8,2|jeune|Séraphin|23:14 27:14|L’un rampe, l’autre creuse. Et toi ?|Toi, tu gagnes.
+r25|46,12,1|fillette|Agnès|43:13 16:13 43:13|La maison de Léo est juste là. Mais d’abord, moi !|Va le voir, il adore parler.
 r5|9,6,0|fillette|Inès|52:16 58:16|Un chat, un chien, et pas une dispute !|Ils boudent. Ça leur passera.
 r5|5,18,3|blond|Aurélien|16:17 19:17|Mes compagnons vont bientôt évoluer. Ça se sent !|Il leur manque encore un peu de pratique.
 r8|3,7,0|reveuse|Séléné|96:22 92:22|J’ai rêvé de ce combat cette nuit…|Dans mon rêve, je gagnais.
@@ -59,10 +71,6 @@ finale|13,19,2|costaud|Hector|68:42 76:42|Huit badges ? Montre-moi que tu ne les
 finale|8,9,3|reveuse|Marine|94:43 65:43|La Ligue se mérite dans l’ombre.|La lumière est toute proche.
 finale|13,3,2|elegant|Lysandre|105:42 112:43 142:44|Dernier combat avant le sommet. Savourons-le.|Va. Ils t’attendent, là-haut.
 r10|9,34,3|randonneur|Fernand|74:20 66:20|Je sors du tunnel. Que la lumière est belle !|J’y retourne, tiens. Il y fait frais.
-mont2|18,10,0|jeune|Miguel|88:15 81:15 109:16|Hé, stop ! Ces deux fossiles, c’est moi qui les ai trouvés !|D’accord, d’accord. On partage : un chacun.
-r25|8,12,1|fillette|Camille|43:14 16:14|Tu as traversé tout le pont pour venir ici ?|Le collectionneur est au bout. Il parle beaucoup.
-r25|15,14,1|randonneur|Edmond|74:15 95:15|Les collines, c’est mon terrain !|Je m’assois. Cinq minutes.
-r25|25,10,1|jeune|Achille|19:15 23:16|Léo ne reçoit que les bons dresseurs. Moi, il m’a mis dehors.|Bon. Toi, il te recevra.
 r9|7,7,1|rousse|Salomé|43:16 69:17|J’ai coupé la haie moi-même. Avec les dents !|Aïe. Mes dents.
 r9|18,10,1|randonneur|Baptiste|74:17 27:17 66:17|La Grotte est droit devant. Prends de quoi t’éclairer.|Je te laisse passer. Attention aux Racaillou.
 tunnel|18,12,1|ouvrier|Norbert|74:21 41:21|Qui a éteint la lumière ?|Personne. C’est une grotte.

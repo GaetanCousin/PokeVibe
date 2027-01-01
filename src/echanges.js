@@ -1,6 +1,6 @@
 // Échanges, dons, cannes et bicyclette. Les échanges viennent de TRADES (src/donnees.js) : [donné, reçu, lieu]
 /* Drapeaux dans S.f : troc1 à troc9, canne1 à canne3, bon (Bon Commande), velo */
-const TRADERS=[['r2',5,3,'jeune','Marcelin','petite'],['r5',9,3,'rousse','Zélie','petite'],['r11',18,6,'voyageur','Thierry','don'],['v3',15,6,'fillette','Lola','petite'],['v5',19,3,'dandy','Lucas','don'],['r18',24,6,'garcon','Marc','don'],['volcan',10,4,'assistant','Doris','petite'],['volcan',19,4,'jardiniere','Capucine','mamie'],['volcan',14,20,'matelot','Marin','don']];
+const TRADERS=[['r2',8,7,'jeune','Marcelin','petite'],['r5',9,3,'rousse','Zélie','petite'],['r11',18,6,'voyageur','Thierry','don'],['v3',15,6,'fillette','Lola','petite'],['v5',19,3,'dandy','Lucas','don'],['r18',24,6,'garcon','Marc','don'],['volcan',10,4,'assistant','Doris','petite'],['volcan',19,4,'jardiniere','Capucine','mamie'],['volcan',14,20,'matelot','Marin','don']];
 TRADERS.forEach(([z,x,y,s,n,k],i)=>{const[a,b]=TRADES[i];(ZONES[z].npc??=[]).push({k,s,x,y,d:0,n,act:'troc',tq:i});(OTHER_WAYS[b]??=[]).push(['Échange',`${n}, ${ZONES[z].name} · contre un n° ${a}, au même niveau`])});
 QACT.troc=async n=>{const[a,b]=TRADES[n.tq],f='troc'+(n.tq+1),A=dex(a).n,Z=dex(b).n;if(S.f[f])return dialog([`${n.n} : ${A} se plaît beaucoup avec moi. Et ${Z}, il va bien ?`]);
  const l=[...S.team,...S.box].filter(c=>c.id===a&&!c.dead);if(!l.length)return dialog([`${n.n} : Je cherche un ${A}. Si tu m’en apportes un, je te donne mon ${Z} !`]);
@@ -9,7 +9,7 @@ QACT.troc=async n=>{const[a,b]=TRADES[n.tq],f='troc'+(n.tq+1),A=dex(a).n,Z=dex(b
 // Lokhlass, offert par un employé de la Tour Sylphe
 ZONES.tour2.npc=[...(ZONES.tour2.npc||[]),{k:'don',s:'assistant',x:3,y:10,d:0,n:'Employé',gift:131,gl:15}];(OTHER_WAYS[131]??=[]).push(['Don',`Employé, ${ZONES.tour2.name} · niv. 15`]);
 // Le vendeur de Magicarpe, devant le Mont Sélénite
-ZONES.r3.npc=[...(ZONES.r3.npc||[]),{k:'don',s:'dandy',x:29,y:3,d:0,n:'Vendeur',act:'magi'}];(OTHER_WAYS[129]??=[]).push(['Achat','Vendeur, Route 3 · 500 coins · niv. 5']);
+ZONES.r3.npc=[...(ZONES.r3.npc||[]),{k:'don',s:'dandy',x:61,y:8,d:0,n:'Vendeur',act:'magi'}];(OTHER_WAYS[129]??=[]).push(['Achat','Vendeur, Route 3 · 500 coins · niv. 5']);
 QACT.magi=async n=>{const c=dex(129).n;if(S.f.magi)return dialog([`${n.n} : Ni repris, ni échangé !`]);if(!await ask(`${n.n} : Une affaire en or ! Un superbe ${c}, pour 500 coins seulement. Tu le prends ?`,[['Oui',1],['Non',0]]))return;
  if(S.money<500)return dialog([`${n.n} : Reviens quand tu auras de quoi payer.`]);if(S.team.length>5&&S.box.length>=BOX_MAX)return dialog([`${n.n} : Tu n’as plus de place pour lui.`]);S.money-=500;S.f.magi=1;(S.team.length<6?S.team:S.box).push(make(129,5));S.seen[129]=2;save();son('capture',780,.2);return dialog([`Tu reçois ${c}, niveau 5 !`,`${n.n} : Je t’ai bien eu… Euh, bonne route !`])};
 /* Cannes : chacune attire d'autres créatures */

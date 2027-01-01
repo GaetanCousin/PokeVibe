@@ -3,7 +3,7 @@
  "ct_bonus": {
   "note": "CT hors du catalogue officiel (CT01 à CT50). types : lettres de TYPE_KEY (src/creatures.js), pour les espèces qui peuvent l'apprendre. Provenance : tresor, ou prix et badges au magasin de Céladopole.",
   "liste": {
-   "CT51": {"attaque": "rock-tomb", "types": "RSCDA", "tresor": { "zone": "r3", "x": 2, "y": 19 }},
+   "CT51": {"attaque": "rock-tomb", "types": "RSCDA", "tresor": { "zone": "r3", "x": 3, "y": 17 }},
    "CT52": {"attaque": "brick-break", "types": "CNRSE", "tresor": { "zone": "r9", "x": 23, "y": 19 }},
    "CT53": {"attaque": "aerial-ace", "types": "VBNC", "tresor": { "zone": "r6", "x": 6, "y": 25 }},
    "CT54": {"attaque": "shadow-ball", "types": "HYPNM", "tresor": { "zone": "r8", "x": 2, "y": 19 }},
@@ -163,7 +163,7 @@
   "statut": "custom",
   "routes": {
    "fichier": "src/trainers.js",
-   "nombre": 88
+   "nombre": 96
   },
   "team_rocket": {"fichier": "src/story.js", "nombre": 3, "note": "Amos (deux combats) et Ariane. Les 31 sbires et les deux combats de Giovanni ont leurs équipes officielles."},
   "note": "Dresseurs de route, Amos et Ariane : équipes et niveaux propres au jeu. Les niveaux restent proches des originaux. Dresseurs d'arène et sbires : officiels, dans gym_and_rocket_trainers_gen1.json.",

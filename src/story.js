@@ -43,8 +43,8 @@ ZONES.tour3={...TOWER,name:'Tour Sylphe · Bureau du président',links:{},warps:
  grid:FLOOR('#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#','#.............#').map((l,i)=>i===12?'###############':l)};
 {const b=ZONES.v4.build.find(b=>b.t);b.to='tour1';delete b.t;b.shut=()=>S.f.n3||chapter()?.f==='n3'?null:'Tour Sylphe. Un écriteau : « Bureaux fermés au public. »'}
 
-NF('n1','mont1','nf1',6,9,0,'rocket','Sbire Rocket',ROCKET_TEAMS.nf1,'On cherche des fossiles, et on n’aime pas les curieux. Team Rocket, tu connais ?','Le chef va me passer un de ces savons…');
-NF('n1','mont1','nf2',18,18,0,'rockette','Sbire Rocket',ROCKET_TEAMS.nf2,'Des Pokémon rares, des fossiles… Tout ce qui se vend nous intéresse. Le tien aussi !','Garde-le, va. Il mord.');
+NF('n1','mont1','nf1',6,13,0,'rocket','Sbire Rocket',ROCKET_TEAMS.nf1,'On cherche des fossiles, et on n’aime pas les curieux. Team Rocket, tu connais ?','Le chef va me passer un de ces savons…');
+NF('n1','mont1','nf2',26,15,0,'rockette','Sbire Rocket',ROCKET_TEAMS.nf2,'Des Pokémon rares, des fossiles… Tout ce qui se vend nous intéresse. Le tien aussi !','Garde-le, va. Il mord.');
 NF('n2','casino','nf3',11,2,0,'rocket','Sbire Rocket',ROCKET_TEAMS.nf3,'Je surveille cette affiche ! Euh… je veux dire, je la regarde. Circule !','Notre repaire risque d’être découvert ! Je file prévenir le chef.',{quits:1,si:()=>!S.f.nf3&&chapter()?.f==='n2'});
 NF('n2','repaire1','nf4',5,6,1,'rockette','Sbire Rocket',ROCKET_TEAMS.nf4,'Un intrus au sous-sol ! Qui t’a laissé descendre ?','Le chef est en bas. Il n’aime pas être dérangé.');
 NF('n2','repaire2','nfa',7,8,1,'dandy','Amos','109:22 48:22 88:24','Amos, bras droit du chef. La Team Rocket vole, revend et recommence. Et tu gênes.','… Passe. Le chef s’occupera de toi.',{lead:1});
