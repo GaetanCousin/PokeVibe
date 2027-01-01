@@ -1,9 +1,11 @@
 // Villes à la bonne taille : on écarte leurs quartiers en doublant des colonnes et des lignes sans bâtiment
 /* Chaque ville reste dessinée sur son petit plan (map.js). GROW : [dernière case avant l'élargissement, cases ajoutées]. Tout ce qui s'y trouve ou y mène est déplacé d'autant, une seule fois, au chargement */
-const GROW={v1:{x:[[8,3],[15,3]],y:[[9,2],[16,1],[23,1]]},v2:{x:[[12,3],[24,6]],y:[[2,1],[16,2],[22,1]]},v3:{x:[[12,6],[15,6]],y:[[5,4],[14,3],[21,3]]},v4:{x:[[15,3],[18,3]],y:[[12,2],[25,2]]},
- v5:{x:[[13,5],[17,5]],y:[[10,2]]},v6:{x:[[3,4],[12,5],[23,5]],y:[[11,4],[16,4]]},v7:{x:[[13,4]],y:[[5,2],[16,4]]}};
-const grown=(z,k,v)=>GROW[z][k].reduce((s,[c,n])=>s+(v>c?n:0),v);
-function stretchMap(z){const ext=(l,k,f)=>l.flatMap((v,i)=>{const n=GROW[z][k].find(([c])=>c===i)?.[1]||0;return[v,...Array.from({length:n},()=>f(v))]}),lawn=c=>'fk'.includes(c)?'g':c;
+const GROW={v1:{x:[[8,3],[15,3]],y:[[9,2],[16,1],[23,1]]},v2:{x:[[12,3],[24,6]],y:[[2,1],[16,2],[22,1]]},v3:{x:[[12,3],[15,3]],y:[[5,2],[14,1],[21,1]]},v4:{x:[],y:[]},
+ v5:{x:[[13,2],[17,2]],y:[]},v6:{x:[[3,1],[12,2],[23,3]],y:[[11,1],[16,1]]},v7:{x:[],y:[]},
+ // un nombre négatif retire des cases
+ lav:{x:[[16,-2],[25,-2]],y:[[14,-1],[22,-2]]},volcan:{x:[],y:[[4,-1],[14,-1],[20,-1]]}};
+const grown=(z,k,v)=>GROW[z][k].reduce((s,[c,n])=>s+(v>c?Math.max(n,c-v):0),v);
+function stretchMap(z){const ext=(l,k,f)=>l.flatMap((v,i)=>{const n=GROW[z][k].find(([c])=>c===i)?.[1]||0;if(GROW[z][k].some(([c,q])=>q<0&&i>c&&i<=c-q))return[];return[v,...Array.from({length:Math.max(0,n)},()=>f(v))]}),lawn=c=>'fk'.includes(c)?'g':c;
  map=ext(map.map(r=>ext(r,'x',lawn)),'y',r=>r.map(lawn));[MH,MW]=[map.length,map[0].length];
  for(let y=3;y<MH-3;y++)for(let x=3;x<MW-3;x++)if(map[y][x]==='g'&&hash(x+5,y+9)<.035)map[y][x]='f';}
 /* Garniture des villes et des routes : vergers, jardins, mares, bosquets, rochers, posés sur les pelouses nues.

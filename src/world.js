@@ -1,14 +1,11 @@
 // Monde continu : toutes les zones extérieures sont posées sur une seule grande carte, reliées par des chemins et entourées de forêt, de montagne ou de mer.
 // Les intérieurs (maisons, arènes, grottes à l'écart) restent des cartes à part, chargées par loadZone.
 /* Position du coin haut-gauche de chaque zone, en cases. Deux zones voisines se touchent, sauf si un chemin les relie */
-const AT={cap:[6,-182],r25:[30,-181],
- v2:[-279,-143],r3:[-242,-139],mont1:[-172,-147],mont2:[-132,-147],r4:[-92,-139],v3:[-2,-146],r9:[38,-138],r10:[101,-132],
- plateau:[-309,-151],foret:[-279,-113],r5:[6,-100],
- finale:[-309,-129],vroute:[-310,-103],r23:[-310,-63],r2:[-274,-65],r16:[-120,-55],v6:[-76,-64],r7:[-26,-57],v4:[-2,-64],r8:[38,-55],lav:[98,-60],
- r22:[-315,-17],v1:[-279,-21],piste:[-119,-37],r6:[6,-28],cote:[100,-32],
- r1:[-274,9],v5:[-2,2],r11:[38,8],r13:[62,80],parc:[-70,70],
- village:[-277,45],r14:[58,98],r15:[-16,130],v7:[-60,122],r18:[-115,118],
- ch21:[-277,67],volcan:[-279,167],chenal:[-168,164],ch19:[-56,158]};
+const AT={cap:[6,-168],r25:[30,-167],v2:[-276,-131],r3:[-239,-127],mont1:[-169,-135],mont2:[-129,-135],r4:[-89,-127],v3:[1,-132],r9:[35,-126],
+ r10:[98,-132],plateau:[-306,-139],foret:[-276,-101],r5:[6,-98],finale:[-306,-117],vroute:[-307,-91],r23:[-307,-51],r2:[-271,-53],r16:[-109,-55],
+ v6:[-65,-61],r7:[-23,-57],v4:[1,-62],r8:[35,-55],lav:[95,-60],r22:[-312,-5],v1:[-276,-9],piste:[-108,-37],r6:[6,-30],
+ cote:[97,-35],r1:[-271,21],v5:[1,0],r11:[35,4],r13:[59,77],parc:[-59,70],village:[-274,57],r14:[55,95],r15:[-9,127],
+ v7:[-49,121],r18:[-104,118],ch21:[-274,79],volcan:[-276,169],chenal:[-161,164],ch19:[-49,151]};
 const WX=328,WY=192,WW=466,WH=406,REEF_Y=AT.cote[1]+56+WY,REEF_X=AT.chenal[0]+47+WX; // décalage vers des coordonnées positives, taille du monde, lignes de récifs
 for(const id in AT)AT[id]=[AT[id][0]+WX,AT[id][1]+WY];
 const outdoor=id=>Object.hasOwn(AT,id),toWorld=(id,x,y)=>outdoor(id)?[x+AT[id][0],y+AT[id][1]]:[x,y];
@@ -17,14 +14,14 @@ let WORLDMAP=null;
 const bump=(x,y,s,k=0)=>{const u=x/s,v=y/s,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,q=t=>t*t*(3-2*t),h=(a,b)=>hash(a+k*31,b+k*17);
  return(h(i,j)*(1-q(f))+h(i+1,j)*q(f))*(1-q(g))+(h(i,j+1)*(1-q(f))+h(i+1,j+1)*q(f))*q(g)};
 // Terres du sud : Route 18 et Parmanie, Parc Safari, Routes 15 et 14, Route 13. Une baie les sépare de Carmin sur Mer
-const SOUTH=[[-122,112,-14,161],[-77,64,-8,126],[-28,124,90,161],[52,74,130,161]],south=(x,y,n)=>SOUTH.some(([a,b,c,d])=>x>a+n&&x<c+n&&y>b+n*.5&&y<d+n*.6);
+const SOUTH=[[-111,112,-3,154],[-66,64,3,126],[-20,121,88,154],[49,71,127,154]],south=(x,y,n)=>SOUTH.some(([a,b,c,d])=>x>a+n&&x<c+n&&y>b+n*.5&&y<d+n*.6);
 // Mer, montagne ou forêt entre les zones (x, y comptés depuis le coin de Carmin sur Mer)
-const LINE=[[-999,64],[-253,64],[-234,43],[-226,-30],[-76,-30],[-72,17],[-2,30],[94,30],[98,-12],[99,-33],[999,-33]];
+const LINE=[[-999,76],[-250,76],[-234,43],[-226,-30],[-65,-30],[-61,17],[-2,28],[91,28],[95,-15],[96,-36],[999,-36]];
 function biome(x,y){const n=(bump(x,y,7,1)-.5)*6;
- if(y<-149+n*.4&&x>-9+n)return'w';
+ if(y<-135+n*.4&&x>-9+n)return'w';
  if(south(x,y,n))return bump(x,y,9,2)>.8?'r':'t';
  let i=1;while(x>LINE[i][0])i++;const[a,b]=LINE[i-1],[c,d]=LINE[i];if(y>b+(d-b)*(x-a)/(c-a)+n*.6)return'w';
- return y<-126+n||x<-284&&y<-10+n?'r':bump(x,y,9,2)>.8?'r':'t'}
+ return y<-114+n||x<-281&&y<-4+n?'r':bump(x,y,9,2)>.8?'r':'t'}
 
 function buildWorld(){const W={map:Array.from({length:WH},()=>Array(WW).fill('t')),build:[],npc:[],thing:[],warps:[],posts:[]},ids=Object.keys(AT),box=ids.map(id=>[...AT[id],...dims(ZONES[id])]);
  // 1. terrain de remplissage et région de chaque case (la zone la plus proche)
