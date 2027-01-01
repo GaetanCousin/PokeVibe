@@ -27,7 +27,7 @@ async function safariFight(c,opt){mode='battle';held=null;const n=dex(c.id).n;B=
    const k=2+(luck()*4|0);mood=good?Math.max(mood,0)+k:Math.min(mood,0)-k}
   if(luck()<fleeOdds(c.id,mood)){sfx('fuite');for(let i=0;i<10;i++){B.foe.o=1-i/10;await sleep(28)}B.foe.o=0;await say(`${n} s’est enfui !`);end='run'}
   mood-=Math.sign(mood)}
- document.body.classList.remove('fight','safari');$('panel').innerHTML='';$('msg').hidden=true;$('bopt').hidden=true;B=null;mode='world';size();if(end==='catch'&&!FXSND.on.jingle)fanfare();save();return end}
+ document.body.classList.remove('fight','safari');$('panel').innerHTML='';$('msg').hidden=true;$('bopt').hidden=true;B=null;mode='world';size();if(now_)play(null);save();return end}
 
 /* ---------- Fossiles ---------- */
 // Un seul des deux au Mont Sélénite ; le Vieil Ambre au musée d'Argenta. On les réveille au laboratoire de Cramois'Île

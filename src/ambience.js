@@ -107,7 +107,7 @@ let gesture=false,wanted='',since=0;
 setInterval(()=>{if(!gesture||window.FAST||!S||document.hidden)return;if(setVolumes.at!==S.vsnd+'/'+S.vmus)setVolumes();if(S.music===false){if(now_)play(null);return}const k=themeNow(),t=performance.now();if(k!==wanted){wanted=k;since=t}
  if(now_?.key!==k&&(t-since>(B||!now_?0:700))&&t>hush)play(k);musicTick()},90); // le thème d'un lieu attend un peu, pour ne pas changer à chaque frontière frôlée
 let hush=0;
-// Petite fanfare de victoire, puis la musique du lieu reprend
+// Petite fanfare de victoire, contre un dresseur seulement, puis la musique du lieu reprend
 function fanfare(){if(!gesture||window.FAST||S.music===false||!audio()||ac.state!=='running')return;play(null);hush=performance.now()+1700;const th={lead:'square'},g=ac.createGain();g.connect(musicOut());[[0,67,.12],[.13,67,.12],[.26,67,.12],[.39,72,.34],[.74,69,.18],[.93,74,.6]].forEach(([t,m,l])=>{note(g,th,[0,m,0,'lead'],ac.currentTime+.05+t,l);note(g,th,[0,m-12,0,'bass'],ac.currentTime+.05+t,l)});setTimeout(()=>g.disconnect(),2500)}
 function rainSound(v){if(!gesture||window.FAST||!ac||!master)return;if(S.snd===false||document.hidden)v=0;if(!rain){if(!v)return;const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.4;g.gain.value=0;n.connect(f).connect(g).connect(soundBus());n.start();rain=g}
  const to=B?v*.4:v;if(Math.abs((rain.v||0)-to)>.02||!to&&rain.v){rain.v=to;rain.gain.setTargetAtTime(to*.028,ac.currentTime,.4)}}
