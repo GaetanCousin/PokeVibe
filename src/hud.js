@@ -35,7 +35,7 @@ function hudTick(){aimTick();sacIcons();const on=S&&S.hud!==false&&['world','tal
 setInterval(()=>{if(S){hudTick();if(turboView.at!==S.turbo)turboView()}},120);
 // Objectif : un appui le replie en pastille, un autre le rouvre
 $('hudg').onclick=()=>{$('hudg').blur();S.fold=!S.fold;sfx('onglet');hudTick()};
-$('menu').innerHTML=`<img alt="" src="${uiURL('reglage','#FFFDF7')}">`;$('hudo').src=uiURL('piece');$('hudq').src=uiURL('quete');$('b').querySelector('img').src=uiURL('sprint');$('bagb').querySelector('img').src=uiURL('bag');$('gear').innerHTML=`<img alt="" src="${uiURL('reglage')}">`;
+$('menu').innerHTML=`<img alt="" src="${uiURL('reglage','#FFFDF7')}">`;$('hudo').src=uiURL('piece');$('hudq').src=uiURL('quete');$('b').querySelector('img').src=gearURL('course');$('bagb').querySelector('img').src=gearURL('sac');$('gear').innerHTML=`<img alt="" src="${uiURL('reglage')}">`;
 // Réglages accessibles pendant un combat
 function battleOpts(){$('bopt').innerHTML=volumeRow('vmus')+volumeRow('vsnd')+switches('quick','shift')+slideRow('orient',S)}
 $('gear').onclick=()=>{const o=$('bopt');o.hidden=!o.hidden;$('gear').setAttribute('aria-expanded',!o.hidden);sfx('onglet');if(!o.hidden)battleOpts()};

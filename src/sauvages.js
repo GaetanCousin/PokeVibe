@@ -8,12 +8,14 @@ const herdAt=(x,y)=>HERD.find(r=>r.x===x&&r.y===y);
 const herdCell=(x,y,z=S.z)=>map[y]?.[x]==='h'&&regionAt(x,y)===z&&!thingAt(x,y)&&!NPC.some(n=>n.x===x&&n.y===y)&&!herdAt(x,y);
 /* ---------- Caractères ----------
    Fixés par espèce : agressif (fonce sur toi), peureux (s'enfuit puis disparaît), calme pour toutes les autres.
-   Les espèces rares dans la zone ne se montrent pas : une ombre au sol, qui file quand elle t'entend. Le Radar à Ombres (S.f.radar) les repère de loin
+   Les espèces très rares dans la zone ne se montrent pas : une ombre au sol, qui file quand elle t'entend. Le Radar à Ombres (S.f.radar) les repère de loin
    r.st : état (rien, 'alert', 'run' course ou fuite, 'gone' disparition). r.until : fin de l'état. r.dash : cases de fuite restantes d'une ombre, r.tired : ses fuites déjà faites */
 const FIERCE=new Set([15,20,22,23,24,33,34,51,56,57,58,59,62,66,67,68,88,89,95,99,105,106,107,109,110,111,112,115,123,125,126,127,128,130,142]);
 const SHY=new Set([25,26,27,29,35,36,37,39,40,43,46,50,63,64,77,78,84,98,102,113,122,129,133]);
 const HERD_SEE=4,SHADE_NEAR=2,SHADE_RADAR=6,SHADE_DASHES=3;let herdLast=0,herdRest=0;
-const shadeSort=(c,z=S.z)=>{const w=(wildTable()[z]?.land||[]).filter(w=>w[0]===c.id);return S.rand===true||!w.length?CATCH[c.id-1]<=45:w.every(w=>w[3]==='rare'||w[3]==='veryRare')};
+// Ombre : très rare dans la zone (moins de 4 % des rencontres), ou rare et recherchée. Une seule à la fois autour du joueur, et au moins une minute entre deux
+const PRIZED=new Set([25,35,63,113,115,123,127,128,131,147]),SHADE_REST=60000;let shadeAt=-1e9;
+const shadeSort=(c,z=S.z)=>{const w=(wildTable()[z]?.land||[]).filter(w=>w[0]===c.id);return S.rand===true||!w.length?CATCH[c.id-1]<=45:w.every(w=>w[3]==='veryRare'||w[3]==='rare'&&PRIZED.has(c.id))};
 const temper=c=>{const top=S.team.find(c=>c.hp>0)?.l||0;return FIERCE.has(c.id)&&top<c.l+10?'fierce':SHY.has(c.id)&&!c.shiny?'shy':''};
 const herdDist=(x,y)=>Math.abs(x-S.x)+Math.abs(y-S.y),inGrass=()=>map[S.y]?.[S.x]==='h';
 // Voit le joueur : à 4 cases, devant ou sur les côtés, jamais dans son dos
@@ -27,7 +29,7 @@ const inBox=([a,b,c,d],x,y,m=0)=>x>=a-m&&x<=c+m&&y>=b-m&&y<=d+m;
 function herdSpawn(t,v,fresh){const near=[],edge=[],m=HERD_EDGE;
  for(let y=Math.max(0,v[1]-m);y<=Math.min(MH-1,v[3]+m);y++)for(let x=Math.max(0,v[0]-m);x<=Math.min(MW-1,v[2]+m);x++)if(map[y][x]==='h')(inBox(v,x,y,1)?near:edge).push([x,y]);
  const add=(l,far)=>{for(let n=0;n<14&&l.length;n++){const[x,y]=pick(l),z=regionAt(x,y);if(!wildTable()[z]?.land||herdDist(x,y)<far||!herdCell(x,y,z)||HERD.some(r=>Math.abs(r.x-x)+Math.abs(r.y-y)<HERD_GAP))continue;
-   const c=rollWild('land',z);if(!c||repels(c))return;HERD.push({c,x,y,z,d:Math.random()*4|0,next:t+500+Math.random()*1500,born:fresh?t-700:t,shade:shadeSort(c,z),tired:0});return}};
+   const c=rollWild('land',z);if(!c||repels(c))return;const shade=shadeSort(c,z);if(shade){if(HERD.some(r=>r.shade)||t-shadeAt<SHADE_REST)return;shadeAt=t}HERD.push({c,x,y,z,d:Math.random()*4|0,next:t+500+Math.random()*1500,born:fresh?t-700:t,shade,tired:0});return}};
  if(fresh)for(let n=0;n<HERD_MAX*2&&HERD.length<HERD_MAX;n++)add([...near,...edge],5);
  for(let n=0;n<3&&HERD.length<HERD_MAX;n++)add(edge,0);
  if(HERD.some(r=>inBox(v,r.x,r.y))||!near.length)herdVoid=t;else if(t-herdVoid>3000){herdVoid=t;add(near,5)}}
@@ -64,7 +66,7 @@ function herdHit(){const i=HERD.findIndex(r=>r.x===S.x&&r.y===S.y&&r.st!=='gone'
  return{c:r.c,how:r.shade?{arrive:'surgit de l’ombre'}:kind==='fierce'&&r.st==='run'?{arrive:'te fonce dessus'}:kind==='shy'&&!r.st&&r.d===S.d?{arrive:'sursaute',off:true}:{}}}
 // Première ombre croisée sans radar : on apprend où en trouver un
 function shadeHint(){if(S.f.radar||S.f.vuombre)return null;const r=nearShade();if(!r||herdDist(r.x,r.y)>SHADE_NEAR)return null;S.f.vuombre=1;save();return dialog(['Une ombre glisse sous les hautes herbes… Quelque chose de rare s’y cache !','Elle file dès qu’elle t’entend courir. Approche en marchant.','À Argenta, devant le musée, un chercheur étudie ces ombres.'])}
-QACT.radar=n=>S.badges.length||S.f.radar?give(n,'radar',['Le Badge Roche ! Tu sais te défendre. Alors écoute : les Pokémon rares ne se montrent pas. Ils se cachent sous l’herbe, comme une ombre.','Mon radar t’indique leur direction dans les hautes herbes. Plus il y a d’ondes, plus tu es près.','Tu reçois le Radar à Ombres !'],'Ces ombres détalent si tu cours. Approche en marchant, par-derrière. Après trois fuites, elles sont épuisées.'):dialog([`${n.n} : J’étudie les ombres des hautes herbes. Des Pokémon rares, j’en suis sûr ! Gagne le Badge Roche, et je te confierai mon radar.`]);
+QACT.radar=n=>S.badges.length||S.f.radar?give(n,'radar',['Le Badge Roche ! Tu sais te défendre. Alors écoute : les Pokémon très rares ne se montrent pas. Ils se cachent sous l’herbe, comme une ombre.','Mon radar t’indique leur direction dans les hautes herbes. Plus il y a d’ondes, plus tu es près.','Tu reçois le Radar à Ombres !'],'Ces ombres détalent si tu cours. Approche en marchant, par-derrière. Après trois fuites, elles sont épuisées.'):dialog([`${n.n} : J’étudie les ombres des hautes herbes. Des Pokémon rares, j’en suis sûr ! Gagne le Badge Roche, et je te confierai mon radar.`]);
 // Bulle au-dessus d'une créature : ! rouge ou goutte bleue
 function herdMood(x,y,shy){cx.fillStyle='#241f3a';cx.fillRect(x+6,y,20,22);cx.fillStyle='#fff3d9';cx.fillRect(x+8,y+2,16,18);if(shy){cx.fillStyle='#2F86B8';cx.fillRect(x+15,y+4,2,3);cx.fillRect(x+13,y+7,6,4);cx.fillRect(x+12,y+10,8,5);cx.fillRect(x+14,y+15,4,2)}else{cx.fillStyle='#d8483d';cx.fillRect(x+14,y+4,4,8);cx.fillRect(x+14,y+14,4,4)}}
 // Radar : une flèche tourne autour du héros, avec une à trois ondes selon la distance

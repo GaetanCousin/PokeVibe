@@ -299,3 +299,7 @@ li.obj>.it{object-fit:contain}
 u.st.bye{animation:gbye .5s .25s ease-in both}
 @keyframes grise{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-58px) scale(1.1)}}@keyframes gring{0%{opacity:1;transform:rotate(var(--a)) translateX(6px) scale(1.3)}100%{opacity:0;transform:rotate(var(--a)) translateX(64px) scale(.4)}}@keyframes gwipe{from{background-position:-90% 0}to{background-position:190% 0}}@keyframes gtext{0%{opacity:0;transform:translate(-50%,10%) scale(.6)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}30%,85%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-90%)}}@keyframes gbye{to{opacity:0;transform:scale(1.8);filter:brightness(2)}}
 @media(prefers-reduced-motion:reduce){.gift>b,.gift.cure::before,u.st.bye{animation:none}.gift.cure::before{display:none}u.st.bye{opacity:0}}
+
+/* iPhone : la barre d'état floute un peu plus bas que la zone réservée, le bandeau du haut descend d'autant */
+.port #hud,.port #menu,.port #foe,.port #bhead,.port.fight #turbo,.port #field,.port #bopt{--st:calc(env(safe-area-inset-top) + min(14px,env(safe-area-inset-top)))}
+#b img{width:27px;height:18px}#b img,#bagb img{image-rendering:pixelated}#bagb img,#bagb img.icc{width:24px;height:24px}
