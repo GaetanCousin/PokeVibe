@@ -96,7 +96,8 @@ function play(key){if(now_?.key===key)return;const old=now_;now_=null;if(old){ol
  if(!key||!audio())return;const th=THEMES[key],g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=3800;g.gain.value=0;g.gain.setTargetAtTime(1,ac.currentTime+.05,.3);f.connect(g).connect(musicBus());
  now_={key,th,g,f,song:SONG[key]??=compose(th),i:0,t0:ac.currentTime+.12}}
 // Programme les notes un peu à l'avance ; la nuit, le son est plus doux et plus lent
-function musicTick(){const p=now_;if(!p||ac.state!=='running')return;const night=openAir()&&!B?nightness():0;if(p.i===0||p.step===undefined){p.step=60/(p.th.bpm*(1-.08*night))/4;p.f.frequency.setTargetAtTime(3800-2200*night,ac.currentTime,.5)}
+function musicTick(){const p=now_;if(!p||ac.state!=='running')return;const night=openAir()&&!B?nightness():0;if(p.i===0||p.step===undefined){p.fast=B?.last?1.18:1;p.step=60/(p.th.bpm*p.fast*(1-.08*night))/4;p.f.frequency.setTargetAtTime(3800-2200*night,ac.currentTime,.5)}
+ if(p.fast!==(B?.last?1.18:1)){const k=p.fast;p.fast=B?.last?1.18:1;const was=p.step;p.step*=k/p.fast;p.t0=ac.currentTime-(ac.currentTime-p.t0)*p.step/was} // dernier Pokémon du champion : la musique accélère
  if(ac.currentTime-p.t0>p.step*300)p.t0=ac.currentTime-p.step*(p.song[p.i]?.[0]??0)+.05; // retour d'une longue pause
  for(let n=0;n<80;n++){const e=p.song[p.i],at=p.t0+e[0]*p.step;if(at>ac.currentTime+.35)return;if(at>ac.currentTime-.03)note(p.f,p.th,e,Math.max(at,ac.currentTime),e[2]*p.step);if(++p.i>=p.song.length){p.i=0;p.t0+=256*p.step;p.step=undefined;return}}}
 // Quel thème pour la situation actuelle ?

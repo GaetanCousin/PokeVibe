@@ -196,7 +196,7 @@ async function wake(o){const c=dex(o.sp).n;
  if(o.ghost&&!S.f.scope)return dialog(['Un spectre se dresse devant toi… « Va-t’en… Va-t’en d’ici… »','Tes Pokémon tremblent. Impossible de voir ce que c’est. Il faudrait un appareil spécial, un Scope Sylphe.']);
  if(o.ghost)await dialog(['Le Scope Sylphe révèle l’identité du spectre !']);
  if(o.sleep&&!S.f.flute)return dialog([`${c} dort profondément et bloque tout le passage.`,'Il faudrait de la musique pour le réveiller.']);
- await dialog(o.trap?['Tu ramasses la Ball…',`Elle ouvre un œil ! C’est ${c} !`]:o.sleep?['Tu joues un air de flûte…',`${c} se réveille, de très mauvaise humeur !`]:[`${c} te fixe sans bouger…`]);
+ await dialog(o.trap?['Tu ramasses la Ball…',`Elle ouvre un œil ! C’est ${c} !`]:o.sleep?['Tu joues un air de flûte…',`${c} se réveille, de très mauvaise humeur !`]:[`${c} te fixe sans bouger…`]);if(LEGENDS.includes(o.sp))await legendScene(o.sp);
  const foe=make(o.sp,o.l,true),r=await fight([foe],{lieu:ZONE.kind==='cave'?'grotte':ZONE.kind==='sea'?'eau':'herbe',arrive:'se dresse devant toi',unique:1});if(r==='lose')return lost();
  if(r==='catch'||r==='win'&&(o.sleep&&!o.si||o.ghost||o.trap)){S.f[o.id]=1;save();if(o.ghost)await dialog(['L’esprit de la mère Ossatueur s’apaise. Il s’élève et disparaît.']);if(o.sleep&&r==='win')await dialog([`${c} s’éloigne en bâillant. La voie est libre.`])}
  else if(r==='win')await dialog([`${c} disparaît. Il reviendra sûrement ici.`])}
@@ -210,7 +210,7 @@ async function league(n){const m=LIGUE[n.l4],last=n.l4===LIGUE.length-1;
 let toast=0;
 // En marchant dans le monde : change de région sans rien recharger, et affiche son nom
 function cross(){if(bg!==null)return;const z=regionAt(S.x,S.y);if(z===S.z)return;if(mv)goingIn(S.z,z,mv.x,mv.y);S.z=z;ZONE=ZONES[z];ZONE.id=z;homeRocks();toast=performance.now()}
-function travel(e){const from=ZONE?.kind;if(e.z==='ligue')S.run=0;held=null;mv=null;SPIN=null;pad.dataset.d='';goingIn(S.z,e.z,S.x,S.y);loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();if(!e.mute)doorSound(from,ZONE.kind);save()}
+function travel(e){const from=ZONE?.kind;if(e.z==='ligue')S.run=0;held=null;mv=null;SPIN=null;pad.dataset.d='';goingIn(S.z,e.z,S.x,S.y);loadZone(e.z);const[x,y]=toWorld(e.z,e.x,e.y);Object.assign(S,{z:e.z,x,y,d:e.d,fx:x,fy:y});calm=3;toast=performance.now();if(!e.mute)doorSound(from,ZONE.kind);if(!['town','route','sea'].includes(from)&&openAir())leftBy();save()}
 // Pose de pêche : heure du lancer, 0 sinon
 let FISHING=0;
 async function fish(){const own=ROD.filter(([t,f])=>S.f[f]);if(!own.length)return dialog(['L’eau est calme. Avec une canne à pêche, on pourrait attraper quelque chose.','On dit qu’un maître pêcheur en donne une, à Carmin sur Mer.']);
@@ -234,7 +234,7 @@ let press0=0,dir0=null,walked=false,free0=-1e9,cruise=false;
 function walkTick(dt,t){if(held!==dir0){if(held===null){cruise=walked&&t-press0>=180;free0=t}else if(dir0===null){if(!cruise||t-free0>350)press0=t}else if(walked&&press0>t-180)press0=t-180;dir0=held;walked=false}
  if(mode==='world'){if(mv){mv.t+=dt/((mv.glide?80:biking()?95:run||ZONE.fast?125:215)*(mv.jump?1.7:1));if(mv.t>=1){mv=null;const f=floorAt(S.x,S.y);if(f>=0){if(SPIN===null){son('fuite',500,.12);if(ZONE.flow)FLOWED=true}SPIN=f}else if(f===-1)SPIN=null;const[a,b]=SPIN===null?[0,0]:DIR[SPIN];if(SPIN!==null&&!blocked(S.x+a,S.y+b)){S.d=[2,3,1,0][S.d];mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,glide:1};S.fx=S.x;S.fy=S.y;S.x+=a;S.y+=b}else{SPIN=null;step()}}}
   if(!mv&&held!==null&&mode==='world'&&!(S.turbo&&walked&&t-press0<180)){walked=true;S.d=held;const[a,b]=DIR[held],x=S.x+a,y=S.y+b;const e=exitAt(x,y);const go=(x,y,jump)=>{mv={x:S.x,y:S.y,fx:S.fx,fy:S.fy,t:0,jump};S.fx=S.x;S.fy=S.y;S.x=x;S.y=y;cross();if(jump)son('saut',520,.08)};
-   if(e)travel(e);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y)||thingAt(x,y)?.k==='rock'&&pushRock(thingAt(x,y),held)&&!blocked(x,y))go(x,y);else thud()}}}
+   if(e)enterBy(e,x,y);else if(!S.team.length&&!blocked(x,y)&&tooSoon(x,y))warnAlone();else if(map[y]?.[x]==='l'&&!held&&!blocked(x,y+1))go(x,y+1,1);else if(!blocked(x,y)||thingAt(x,y)?.k==='rock'&&pushRock(thingAt(x,y),held)&&!blocked(x,y))go(x,y);else thud()}}}
 // under : hauteur, en pixels du jeu, recouverte par les commandes en portrait. Le héros est au centre de l'écran ; en bas de carte, on défile assez pour qu'il ne passe pas sous les commandes
 let under=0;
 // Largeur vue sur la carte, en pixels du jeu (32 par case). Les combats gardent la vue rapprochée
@@ -250,7 +250,7 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
  const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+8-H/2; // +8 : milieu du corps, plus haut que la case
  if(mode==='title')X+=Math.sin(t/5000)*20;
  const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,V); // carte plus petite que l'écran : centrée
- cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);drawGround(cx,X,Y,W,H);
+ cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);drawGround(cx,X,Y,W,H);treadWorld(t);
  const x0=Math.floor(X/T),x1=(X+W)/T|0,y0=Math.floor(Y/T),y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
  for(let j=y0;j<=y1+2;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
   if(c==='w'||c==='d'){if(!tile(cx,'water',i*T,j*T+T,T,1,t))cx.drawImage(WATER[(f+i+j)%4],i*T,j*T);if(ZONE.flow&&inFlow(i,j)&&!ZONE.flow.calm()){cx.fillStyle='rgba(255,255,255,.75)';for(let n=0;n<3;n++)cx.fillRect(i*T+5+n*10,j*T+(t/9+n*13+i*7)%T|0,2,9)}if(c==='w'&&seaRock(i,j))tile(cx,'seaRock',i*T,j*T+T,T,1,t+i*400);const fo=1+(f%2);cx.fillStyle='#e6f7ee';const sh=tileOK('shore');if(!sh&&map[j][i-1]==='s')cx.fillRect(i*T,j*T,fo+2,T);if(!sh&&map[j-1]?.[i]==='s')cx.fillRect(i*T,j*T,T,fo+2);if(map[j][i-1]&&'gfpt'.includes(map[j][i-1])&&!inBuild(i-1,j))cx.fillRect(i*T,j*T,3,T)}
@@ -260,7 +260,7 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
   if(c==='k'){const k=rockTile(zoneOf(i,j));if(tileOK(k))E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T)])}
   if(c==='y')E.push([j*T+T,()=>hedge(cx,i,j)||cx.drawImage(snowArt(PINE[(i*3+j)%2]),i*T-4,j*T-28)]);
   if(c==='d'&&!tile(cx,dockTile(i,j),i*T,j*T+T)){cx.fillStyle='#5d4334';cx.fillRect(i*T,j*T,T,T);for(let n=0;n<4;n++){cx.fillStyle=n%2?'#a57f5c':'#b98f68';cx.fillRect(i*T,j*T+n*8,T,7)}}
-  if(c==='h'&&tile(cx,'tallGrass',i*T,j*T+T))E.push([j*T+T+.5,()=>tile(cx,'tallGrass',i*T,j*T+T,T,.4)]); // le bas repasse devant les pieds
+  if(c==='h'&&tile(cx,'tallGrass',i*T,j*T+T))E.push([j*T+T+.5,()=>grassFront(cx,i,j,t,()=>tile(cx,'tallGrass',i*T,j*T+T,T,.4))]); // le bas repasse devant les pieds
   else if(c==='h'){const h=HEATH[(i+j)%3],w=Math.sin(t/700+i)>.6?1:0;cx.drawImage(h,i*T+w,j*T-2);E.push([j*T+T+.5,()=>cx.drawImage(h,0,20,T,16,i*T+w,j*T+18,T,16)])}}
  const seen=(o,m=1)=>o.x+(o.w||1)+m>=x0&&o.x-m<=x1&&o.y+(o.h||1)>=y0&&o.y<=y1+7; // seulement ce qui peut être à l'écran
  for(let r=Math.max(0,y0);r<=y1+2&&r<MH;r++)for(const[i,j,w,k]of TREES[r])if(i+w>=x0&&i<=x1+1)E.push([j*T+T,()=>tile(cx,k,i*T,j*T+T,w*T)||cx.drawImage(snowArt(PINE[(i*3+j)%2]),i*T-4,j*T-28)]);
@@ -283,11 +283,11 @@ function draw(t){if(mode==='title'&&!$('title').hidden)return; // l'illustration
   else E.push([1e9,()=>drawBird(px,py)]);
   if(ld&&!sea&&!ride&&!FLYING&&map[S.fy]?.[S.fx]!=='w')
   E.push([fy+T+.1,()=>{sh(fx,fy);if(drawTail(cx,ld.id,fx|0,fy|0,t,!!mv))return;const up=S.y<S.fy&&S.d===1,step=(t/(mv?160:420)|0)%2,icon=monster(ld.id,step?'bag':'dex'),hop=icon?0:Math.abs(Math.sin(mv?mv.t*6.28:t/500))*(mv?4:1.5)|0,s=icon||creature(ld.id,up,ld.shiny);cx.save();cx.translate((fx|0)+16,(fy|0)-6-hop);if(S.x>S.fx&&!up)cx.scale(-1,1);icon?cx.drawImage(s,-16,4):cx.drawImage(s,-17,0,34,34);cx.restore()}])}
- drawHall(cx,E,t);drawHerd(cx,E);
- E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());drawDust(cx);cx.setTransform(1,0,0,1,0,0);drawTint(cx,W,H);if(ZONE.dark&&mode!=='title')drawDark(cx,W,H,px+16-X,py+8-Y,t);
+ E.push([-1e9,()=>drawTracks(cx,t)]);drawHall(cx,E,t);drawHerd(cx,E);drawDoor(cx,E);
+ E.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());drawDust(cx);drawBlades(cx,t);cx.setTransform(1,0,0,1,0,0);drawTint(cx,W,H);if(ZONE.dark&&mode!=='title')drawDark(cx,W,H,px+16-X,py+8-Y,t);
  if(bg===null&&nightness()>0){cx.setTransform(1,0,0,1,-X,-Y);const L=[[px+16,py+10,74,.3]];for(const b of BUILD)if(seen(b,3)){const a=b.door[0]*T+16,c=b.door[1]*T+6;L.push([a,c,64,.75]);if(b.w>=6)L.push([a-b.w*9,c-34,46,.45],[a+b.w*9,c-34,46,.45])}for(const[i,j]of POSTS)if(seen({x:i,y:j},3))L.push([i*T+T,j*T-6,56,.6]);drawLights(cx,L,t);cx.setTransform(1,0,0,1,0,0)}
  if(bg===null||openAir()){drawPetals(cx,W,H,t,X,Y);drawWeather(cx,W,H,t,X,Y)}
- if(B&&B.wipe<1){cx.fillStyle='#241f3a';for(let i=0;i<9;i++){const w=W*(1-B.wipe);cx.fillRect(i%2?W-w:0,i*H/9,w,H/9+1)}}}
+ if(B?.trans)drawTrans(cx,W,H);else if(B&&B.wipe<1){cx.fillStyle='#241f3a';for(let i=0;i<9;i++){const w=W*(1-B.wipe);cx.fillRect(i%2?W-w:0,i*H/9,w,H/9+1)}}}
 
 // Menu
 // Badge gagné en couleur, sinon grisé

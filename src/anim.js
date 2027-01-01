@@ -32,7 +32,7 @@ const settle=a=>{const x=a.x,y=a.y,sx=a.sx,sy=a.sy;return tween(180,u=>{const k=
 // Impact : arrêt bref, secousse, recul et dégâts affichés. part = part des PV enlevée
 async function impact(b,dm,{e=1,crit,t,last}){const part=Math.min(1,dm/maxHp(b.c)),d=away(b),heavy=last||crit||e>1||part>.4,w=still()?0:Math.min(26,8+part*30+(crit?6:0));
  pop(b,String(dm),e>1?'#ffdc6a':e<1?'#cfd3dc':'#ffffff',crit||e>1);b.white=still()?.4:1;quake(Math.min(9,1.5+part*9+(crit?2:0)+(e>1?1.5:0)),heavy?380:230);if(heavy)burst(b,t);if(!sfx(e>1?'fort':e<1?'faible':'normal')){beep(e>1?140:200,.12,'square');if(heavy)beep(80,.22,'sawtooth')}if(b===B.me)lowHp();
- await tween(last?130:heavy?80:45,()=>{});await tween(310,u=>{const k=(1-u)**2;b.x=d*w*Math.sin(Math.min(1,u*3)*1.57)*(1-easeIn(u));b.white=Math.max(0,1-u*3.2)*(still()?.4:1);b.sx=1-.12*k;b.sy=1+.06*k});Object.assign(b,NEUTRAL)}
+ await(crit||e>1?hitStop(b,{crit,e,last,t}):tween(last?130:heavy?80:45,()=>{}));await tween(310,u=>{const k=(1-u)**2;b.x=d*w*Math.sin(Math.min(1,u*3)*1.57)*(1-easeIn(u));b.white=Math.max(0,1-u*3.2)*(still()?.4:1);b.sx=1-.12*k;b.sy=1+.06*k});Object.assign(b,NEUTRAL)}
 // Esquive
 const dodge=b=>still()?Promise.resolve():tween(320,u=>b.x=away(b)*34*Math.sin(u*3.14));
 // K.O. : un sursaut, puis elle s'enfonce derrière le sol dans un nuage de poussière

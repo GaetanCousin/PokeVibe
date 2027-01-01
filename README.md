@@ -28,6 +28,7 @@ Puis ouvrir http://localhost:8000
 - `src/story.js` : histoire (Timéa, Naufrageurs), tour, objectif affiché
 - `src/world.js` : monde continu (position des zones, chemins, relief, sol dessiné par blocs)
 - `src/villes.js` : agrandissement des villes, bosquets et parterres
+- `src/scenes.js` : scènes et animations (coups, champions, entrées, captures, niveaux, légendaires, monde)
 - `src/badge.js` : scène du badge gagné
 - `src/etages.js` : Îles Écume, Manoir et Tour Sylphe, étage par étage
 - `src/ambience.js` : musiques composées par code, cycle jour/nuit, météo

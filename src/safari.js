@@ -14,9 +14,9 @@ async function safariStep(){if(!inPark()){if(S.saf)return await safariOut(['Tu q
 // Humeur : au-dessus de 0, il mange ; en dessous, il est énervé
 const fleeOdds=(id,mood)=>Math.min(.75,(.07+dex(id).s[3]/420)*(mood>0?.25:mood<0?1.25:1)),safariRate=(c,mood)=>{const r=Object.values(WILD.parc).flat().find(w=>w[0]===c.id)?.[3];return Math.min(.85,({common:.38,uncommon:.3,rare:.2,veryRare:.13}[r]||.25)*(mood>0?.8:mood<0?2.4:1))};
 async function safariFight(c,opt){mode='battle';held=null;const n=dex(c.id).n;B={foe:side(c),me:side(S.team[0]),rest:[],fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:1,sky:{w:skyNow(),night:isNight()}};$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
- for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
- document.body.classList.add('fight','safari');B.duo={f:null,m:true,fx:0,mx:0,k:0};size();cards();skyChip();const come=slideIn(B.foe);await say(`Un ${n}${c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;
- if(c.shiny){burst(B.foe);beep(1240,.25);await playFx('around','shine','',B.foe,B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${n} est chromatique !`,1900)}
+ await openScene(entryOf(c,opt));
+ document.body.classList.add('fight','safari');revealScene();B.duo={f:null,m:true,fx:0,mx:0,k:0};size();cards();skyChip();const come=slideIn(B.foe);await say(`Un ${n}${c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;
+ if(c.shiny){await shinyShow(B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${n} est chromatique !`,1900)}
  if(opt.first)await say('Première rencontre de la zone : c’est ta seule chance de capture !',1500);else if(opt.locked)await say('Zone verrouillée : capture impossible ici.',1100);
  let end=null,mood=0;const wave=async()=>{for(let k=1;k<5;k++){B.duo.k=k;await sleep(55)}B.duo.k=0};
  while(!end){$('bturn').textContent=B.turn=(B.turn||0)+1;await say(mood>0?`${n} mange tranquillement.`:mood<0?`${n} est énervé !`:`${n} t’observe avec méfiance.`,0);
