@@ -1,5 +1,5 @@
 // Team Rocket, d'après le jeu d'origine : sbires du repaire, de la tour et de la Tour Sylphe, recruteur de la Route 24, voleur d'Azuria, affiche du Casino, ascenseur et portes
-/* Drapeaux dans S.f : affiche, cleasc et liftok pour le repaire ; cartem et porte pour la Tour Sylphe ; pep, nr et nv pour la Route 24 et Azuria */
+/* Drapeaux dans S.f : affiche, cleasc et liftok pour le repaire ; cartem, porte et porteN (N : étage) pour la Tour Sylphe ; pep, nr et nv pour la Route 24 et Azuria */
 const GRUNT=(f,zone,tr,x,y,d,s,say,after,o)=>NF(f,zone,tr,x,y,d,s,'Sbire Rocket',ROCKET_TEAMS[tr],say,after,o);
 GRUNT('n1','mont2','na1',8,20,0,'rocket','Encore un gamin ! On ramasse les fossiles, pas les enfants.','Tu n’as rien vu, compris ?');
 GRUNT('n1','mont2','na2',17,10,1,'rocket','Un seul Rattatac me suffit. Il mord pour quatre.','Il ne mord plus du tout.');
@@ -14,20 +14,30 @@ GRUNT('n2','repaire3','nkey',3,11,3,'rocket','Comment as-tu traversé les flèch
 GRUNT('n2','repaire2','nb8',8,3,0,'rocket','Personne n’entre dans le bureau du chef !','Entre. De toute façon, tu entres.');
 GRUNT('n2','repaire2','nb9',12,4,0,'rocket','Le chef n’aime pas le bruit. Tombe en silence.','Chut. J’ai perdu.');
 GRUNT('nt','tourpk3','nt4',5,10,3,'rocket','Quatre Pokémon, et pas un seul qui a peur des fantômes !','C’est moi qui ai peur, en fait.');
-GRUNT('n3','tour2','ns1',12,9,2,'rocket','La tour est à nous, du hall jusqu’au toit.','Presque jusqu’au toit.');
-GRUNT('n3','tour4','ns5',9,3,0,'rocket','Cette porte est fermée. Et sans carte, elle le restera.','La carte ? Quelque part dans les laboratoires.');
-GRUNT('n3','tour4','ns2',9,11,2,'rocket','Un pas de travers, et tu te retrouves à l’autre bout de l’étage.','Ça m’arrive tous les jours.');
-GRUNT('n3','tour4','ns3',13,9,2,'rockette','Tu sais où mènent ces dalles ? Moi non plus.','Je suis coincée ici depuis hier.');
-GRUNT('n3','tour4','ns4',3,9,1,'rocket','Pas touche à la Carte Magnétique !','Prends-la. Je dirai que je l’ai perdue.');
-GRUNT('n3','tour3','ns6',5,4,0,'rocket','Le chef négocie. Fais demi-tour.','Il va mal le prendre.');
-GRUNT('n3','tour3','ns7',11,7,2,'rocket','Cinq Pokémon pour garder un bureau. Ça te suffit ?','Il m’en faudrait un sixième.');
+GRUNT('n3','tour2','ns1',14,9,1,'rocket','La tour est à nous, du hall jusqu’au toit.','Presque jusqu’au toit.');
+GRUNT('n3','tour4','ns8',25,8,1,'rocket','Un étage de laboratoires, et pas un seul distributeur.','Tu n’aurais pas une pièce ?');
+GRUNT('n3','tour5','ns2',6,15,2,'rocket','Pas touche à la Carte Magnétique !','Prends-la. Je dirai que je l’ai perdue.');
+GRUNT('n3','tour5','ns3',23,8,1,'rockette','Dodo… Tu as sommeil, non ?','C’est moi qui vais aller me coucher.');
+GRUNT('n3','tour6','ns9',12,8,1,'rocket','Cinquième étage, tout le monde descend !','Je descends, je descends.');
+GRUNT('n3','tour6','ns10',14,15,2,'rocket','Tu viens sauver les employés ? Comme c’est mignon.','Sauve-moi aussi, tant que tu y es.');
+GRUNT('n3','tour7','ns11',13,3,3,'rocket','Un gamin est passé avant toi. Il est bien plus grossier.','Lui, au moins, il m’a ignoré.');
+GRUNT('n3','tour7','ns12',13,12,1,'rocket','Deux os valent mieux qu’un.','Deux os, zéro victoire.');
+GRUNT('n3','tour7','ns13',21,12,1,'rockette','Mes griffes sont aiguisées, et je ne parle pas des miennes.','On les range.');
+GRUNT('n3','tour8','ns14',14,8,3,'rocket','Septième étage ! Tu transpires, non ?','Moi, oui.');
+GRUNT('n3','tour8','ns4',20,14,2,'rocket','Respire un grand coup. Enfin, à ta place, j’éviterais.','Ouvre une fenêtre, s’il te plaît.');
+GRUNT('n3','tour9','ns5',4,8,1,'rocket','Cette porte est fermée. Et sans carte, elle le restera.','La carte ? Au 4e, sûrement. On perd tout, ici.');
+GRUNT('n3','tour9','ns15',12,15,1,'rocket','Plus tu montes, plus on est méchants.','Plus tu montes, plus je descends.');
+GRUNT('n3','tour10','ns16',4,8,1,'rocket','Un seul Pokémon, mais quel Pokémon.','Il fait de la musculation depuis, promis.');
+GRUNT('n3','tour11','ns7',4,11,1,'rocket','Cinq Pokémon pour garder un palier muré. Ça te suffit ?','Il m’en faudrait un sixième. Et une porte.');
+GRUNT('n3','tour11','ns6',11,14,3,'rocket','Le chef négocie. Fais demi-tour.','Il va mal le prendre.');
+for(let n=2;n<11;n++)furnish('tour'+n,n<6?9:7);
 
 /* ---------- Casino : le bouton derrière l'affiche ---------- */
 async function posterTap(){if(denOpen())return dialog(['Une affiche. Derrière, un bouton enfoncé.']);if(!S.f.nf3)return dialog(['Une affiche. On dirait qu’il y a un courant d’air derrière…']);
  if(!await ask('Un bouton est caché derrière l’affiche ! Appuyer dessus ?',[['Oui',1],['Non',0]]))return;S.f.affiche=1;save();son('porte',300,.25);await dialog(['Clic ! Les caisses glissent, un escalier apparaît.'])}
 /* ---------- Ascenseur du repaire, porte des laboratoires ---------- */
 async function liftTap(){if(!S.f.cleasc&&!S.f.n2)return dialog(['Un ascenseur. Il ne marche qu’avec une clé.']);S.f.liftok=1;save();son('porte',420,.2);await dialog(['Tu tournes la Clé Ascenseur. Les portes s’ouvrent !'])}
-async function cardTap(){if(!S.f.cartem)return dialog(['Une porte verrouillée. Il faut une Carte Magnétique.']);S.f.porte=1;save();son('porte',420,.2);await dialog(['Bip ! La Carte Magnétique ouvre la porte.'])}
+async function cardTap(id='porte'){if(!S.f.cartem)return dialog(['Une porte verrouillée. Il faut une Carte Magnétique.']);S.f[id]=1;save();son('porte',420,.2);await dialog(['Bip ! La Carte Magnétique ouvre la porte.'])}
 
 /* ---------- Route 24 : le recruteur du pont ---------- */
 ZONES.cap.npc.push({k:'don',s:'elegant',x:13,y:13,d:2,n:'Recruteur',act:'recrue'});

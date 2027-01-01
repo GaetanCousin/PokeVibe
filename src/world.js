@@ -9,7 +9,7 @@ const AT={cap:[6,-182],r25:[30,-181],
  r1:[-274,19],v5:[-2,2],r11:[38,8],r13:[62,80],parc:[-70,70],
  village:[-277,55],r14:[58,98],r15:[-16,130],v7:[-60,122],r18:[-115,118],
  ch21:[-277,77],volcan:[-279,167],chenal:[-168,164],ch19:[-56,158]};
-const WX=328,WY=192,WW=466,WH=406,REEF_Y=AT.cote[1]+56+WY; // décalage vers des coordonnées positives, taille du monde, ligne de récifs
+const WX=328,WY=192,WW=466,WH=406,REEF_Y=AT.cote[1]+56+WY,REEF_X=AT.chenal[0]+47+WX; // décalage vers des coordonnées positives, taille du monde, lignes de récifs
 for(const id in AT)AT[id]=[AT[id][0]+WX,AT[id][1]+WY];
 const outdoor=id=>Object.hasOwn(AT,id),toWorld=(id,x,y)=>outdoor(id)?[x+AT[id][0],y+AT[id][1]]:[x,y];
 let WORLDMAP=null;

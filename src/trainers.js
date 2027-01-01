@@ -184,11 +184,11 @@ ch21|16,56,2|pecheur|Gaspard|129:27 129:27 129:27 129:27 129:27 129:27|Six ! J�
 ch21|9,65,1|nageur|Samuel|72:31 72:31 73:31|Cramois’Île fume encore. J’adore.|Je replonge me consoler.
 ch21|8,76,0|pecheur|Léandre|119:28 118:28 119:28 119:28|Dernier rocher avant le volcan, meilleure pêche du monde.|La mer est vide.
 ruine|18,18,0|assistant|Edgar|101:29 110:29|Je suis venu voir ce qu’il reste du laboratoire.|Il reste surtout des courants d’air.
-ruine|7,5,0|forgeron|Vulcain|4:34 5:34|Je fouille les ruines. Tu n’as rien vu.|Je n’ai rien trouvé non plus.
-ruine|19,12,2|forgeron|Lazare|38:38|Neuf queues, et une belle collection de bijoux.|Garde-les, tes badges.
-ruine|4,20,3|assistant|Basile|81:33 82:33 100:33|Les notes du docteur valent une fortune !|Il manque des pages.
-ruine2|9,3,2|forgeron|Aimé|58:34 77:34|Deux bêtes de feu dans un manoir brûlé. Logique.|Tout est éteint.
-ruine2|3,9,1|assistant|Ernest|81:34 101:34|Ne touche pas aux statues !|Tu as touché aux statues.
+ruine3|8,11,2|forgeron|Vulcain|4:34 5:34|Je fouille les ruines. Tu n’as rien vu.|Je n’ai rien trouvé non plus.
+ruine4|8,7,1|forgeron|Lazare|38:38|Neuf queues, et une belle collection de bijoux.|Garde-les, tes badges.
+ruine4|19,13,3|assistant|Basile|81:33 82:33 100:33|Les notes du docteur valent une fortune !|Il manque des pages.
+ruine2|18,22,2|forgeron|Aimé|58:34 77:34|Deux bêtes de feu dans un manoir brûlé. Logique.|Tout est éteint.
+ruine2|24,7,2|assistant|Ernest|81:34 101:34|Ne touche pas aux statues !|Tu as touché aux statues.
 vroute|8,30,1|elegant|Marine|53:44 38:44|Tu crois pouvoir battre la Ligue ? Bats-moi d’abord.|Tu as tes chances.
 vroute|19,31,2|elegant|Lysandre|2:42 8:42 5:42 6:42|Trois débutants ont bien grandi. Regarde.|Ils ont encore à apprendre.
 vroute|6,21,3|costaud|Kenji|67:43 66:43 67:43|La force se travaille dans le noir.|Je retourne au travail.
@@ -212,7 +212,18 @@ tourpk5|8,10,0|mamie|Sidonie|93:23|Les morts ne dorment pas, ici.|Je vais dormir
 tourpk5|13,4,2|reveuse|Isolde|92:24|Redescends… redescends…|Monte, finalement. Je me sens mieux.
 tourpk2|6,3,0|reveuse|Ombeline|92:22 92:22|Une ombre te suit depuis le rez-de-chaussée.|Elle a renoncé.
 tourpk2|11,7,2|reveuse|Edwige|92:24|La mère Ossatueur pleure encore.|Apaise-la, toi.
-tourpk2|8,10,0|reveuse|Gersende|92:24|Plus personne ne monte. Plus personne.|Sauf toi.`.trim().split('\n').map(l=>{const[zone,at,s,n,team,say,after]=l.split('|'),[x,y,d]=at.split(',').map(Number);return{zone,s,n,x,y,d,say,after,team:team.split(' ').map(t=>t.split(':').map(Number))}});
+tourpk2|8,10,0|reveuse|Gersende|92:24|Plus personne ne monte. Plus personne.|Sauf toi.
+tour2|5,8,1|assistant|Anselme|88:26 110:26 109:26 110:26|La Team Rocket paie mieux que la Sylphe.|Mais elle ne paie pas les défaites.
+tour2|4,14,3|assistant|Évariste|81:28 100:28 82:28|Tu viens visiter les laboratoires ? Ils sont fermés.|Je vais chercher un autre travail.
+tour3|8,9,2|assistant|Hector|101:29 110:29|Je travaille pour qui commande. Aujourd’hui, c’est eux.|Et demain, ce sera toi ?
+tour4|15,9,1|assistant|Gaspard|101:33|Ne secoue pas mon équipe !|Je t’avais dit de ne pas la secouer.
+tour5|4,5,3|assistant|Norbert|82:26 109:26 110:26 81:26|J’ai promis de garder cette pièce.|J’ai surtout promis trop vite.
+tour5|13,8,1|elegant|Dorian|64:29 122:29|Un tour pour passer le temps ? Ta victoire va disparaître !|C’est la mienne qui a disparu.
+tour6|4,9,1|assistant|Fulbert|100:25 109:25 82:25 81:25 109:25|Cinq prototypes, tous volontaires.|Ils demandent des vacances.
+tour7|21,5,2|assistant|Achille|101:29 89:29|Mes recherches valent plus que ta morale.|Je les reprendrai à zéro.
+tour8|4,3,3|assistant|Lucius|88:29 101:29|Glissant d’un côté, explosif de l’autre.|Il faut que je nettoie tout ça.
+tour9|20,15,2|assistant|Théodule|100:28 109:28 82:28|On m’a dit que personne n’arrivait jusqu’ici.|On m’a menti.
+tour10|12,9,1|assistant|Urbain|81:29 109:29|Je suis à un étage de la promotion de ma vie.|Je reprends l’escalier, dans l’autre sens.`.trim().split('\n').map(l=>{const[zone,at,s,n,team,say,after]=l.split('|'),[x,y,d]=at.split(',').map(Number);return{zone,s,n,x,y,d,say,after,team:team.split(' ').map(t=>t.split(':').map(Number))}});
 const SIGHT=4; // nombre de cases devant lui qu'un dresseur surveille
 // tr : drapeau de victoire, gardé dans S.f. La clé suit l'ordre des lignes d'une zone : ajouter un dresseur à la fin de sa zone
 const bodyOf=s=>({fillette:'petite',rousse:'petite',visiteuse:'petite',reveuse:'petite',jardiniere:'mamie',ancien:'mamie',ermite:'mamie',capitaine:'mamie',costaud:'pecheur',forgeron:'pecheur',cuisinier:'pecheur',assistant:'assistant'}[s]||(['garcon','jeune','blond'].includes(s)?'timea':'don'));

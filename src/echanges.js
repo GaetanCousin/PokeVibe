@@ -7,7 +7,7 @@ QACT.troc=async n=>{const[a,b]=TRADES[n.tq],f='troc'+(n.tq+1),A=dex(a).n,Z=dex(b
  l.sort((x,y)=>y.l-x.l);const c=await ask(`${n.n} : Oh, un ${A} ! Tu me l’échanges contre mon ${Z} ? Il aura le même niveau.`,[...l.slice(0,4).map(c=>[`Donner ${A}, niv. ${c.l}${c.shiny?' ★':''}`,c]),['Non merci',0]]);if(!c)return;
  if(c.held)S.bag[c.held]++;const in_=S.team.includes(c)?S.team:S.box;in_[in_.indexOf(c)]=make(b,c.l);S.f[f]=1;S.seen[b]=2;save();son('capture',780,.2);return dialog([`Tu échanges ${A} contre ${Z}, niveau ${c.l} !`,`${n.n} : Merci ! Prends bien soin de ${Z}.`])};
 // Lokhlass, offert par un employé de la Tour Sylphe
-ZONES.tour2.npc=[...(ZONES.tour2.npc||[]),{k:'don',s:'assistant',x:3,y:10,d:0,n:'Employé',gift:131,gl:15}];(OTHER_WAYS[131]??=[]).push(['Don',`Employé, ${ZONES.tour2.name} · niv. 15`]);
+ZONES.tour7.npc=[...(ZONES.tour7.npc||[]),{k:'don',s:'assistant',x:7,y:13,d:0,n:'Employé',gift:131,gl:15}];(OTHER_WAYS[131]??=[]).push(['Don',`Employé, ${ZONES.tour7.name} · niv. 15`]);
 // Le vendeur de Magicarpe, devant le Mont Sélénite
 ZONES.r3.npc=[...(ZONES.r3.npc||[]),{k:'don',s:'dandy',x:61,y:8,d:0,n:'Vendeur',act:'magi'}];(OTHER_WAYS[129]??=[]).push(['Achat','Vendeur, Route 3 · 500 coins · niv. 5']);
 QACT.magi=async n=>{const c=dex(129).n;if(S.f.magi)return dialog([`${n.n} : Ni repris, ni échangé !`]);if(!await ask(`${n.n} : Une affaire en or ! Un superbe ${c}, pour 500 coins seulement. Tu le prends ?`,[['Oui',1],['Non',0]]))return;

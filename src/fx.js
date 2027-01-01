@@ -157,7 +157,7 @@ const SCENE={neutre:0,herbe:1,mer:2,grotte:3,etang:4};
 const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='hall'||ZONE.id==='etage'?0:ZONE.kind==='cave'?3:lieu==='peche'?4:lieu==='eau'?2:1;
 /* Sols de combat, planche « sols » : cases de 128 x 64 */
 const SOL=Object.fromEntries(Object.entries({herbe:[0,0],eau:[1,0],terre:[2,0],glace:[3,0],roche:[0,1],neige:[1,1],beton:[2,1],sable:[3,1],grotte:[0,2],lave:[1,2],tapis:[3,2],psy:[0,3],phare:[3,3],feu:[2,4],foudre:[3,4],poison:[3,5]}).map(([k,[c,r]])=>[k,[272+136*c,8+72*r]]));
-const GYMFLOOR=['roche','eau','foudre','herbe','poison','psy','feu','sable'],PALFLOOR=[[ROCKY,'roche'],[ASH,'lave'],[GOLD,'terre'],[CLAY,'terre']],CAVEFLOOR={grottes:'glace',centrale:'beton',ruine:'feu'};
+const GYMFLOOR=['roche','eau','foudre','herbe','poison','psy','feu','sable'],PALFLOOR=[[ROCKY,'roche'],[ASH,'lave'],[GOLD,'terre'],[CLAY,'terre']],CAVEFLOOR={grottes:'glace',ecume0:'glace',ecume1:'glace',ecume2:'glace',ruine2:'feu',ruine3:'feu',ruine4:'feu',centrale:'beton',ruine:'feu'};
 const floorFor=lieu=>{const z=ZONE;if(z.kind==='gym')return GYMFLOOR[Number(z.id.slice(5))-1]||'beton';if(z.kind==='hall')return'tapis';if(z.id==='etage')return'phare';if(z.kind==='cave')return CAVEFLOOR[z.id]||'grotte';if(!openAir())return'beton';
  if(lieu==='eau'||lieu==='peche')return'eau';if(skyNow()==='neige')return'neige';if('ds'.includes(map[S.y]?.[S.x]))return'sable';return PALFLOOR.find(([p])=>p===z.pal)?.[1]||(season()===3?'neige':'herbe')};
 const floorCache={},floorIm=k=>SHEET.sols?floorCache[k]??=lift('sols',...SOL[k],128,64):null;

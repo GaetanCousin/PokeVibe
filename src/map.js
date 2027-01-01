@@ -89,7 +89,7 @@ function plantTrees(){TREES=Array.from({length:MH},()=>[]);const used=new Set(),
   TREES[j].push([i,j,1,alone?['smallTree','bush','cutTree','tree'][Math.floor(hash(i,j)*4)]:'tree'])}}
 function hedge(x,i,j){const y=(a,b)=>map[b]?.[a]==='y',u=y(i,j-1),d=y(i,j+1),l=y(i-1,j),r=y(i+1,j);
  const k=l&&r?'hedgeH':r&&d?'hedgeTL':l&&d?'hedgeTR':u&&r?'hedgeBL':u&&l?'hedgeBR':u&&d?'hedgeV':l||r?'hedgeEndR':u?'hedgeEndB':'hedgeEndT';return tile(x,k,i*T,j*T+T,T,1,0,r&&!l&&k==='hedgeEndR')}
-const seaRock=(i,j)=>bg===null&&j===REEF_Y&&i>WX+92&&map[j]?.[i]==='w'||hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
+const seaRock=(i,j)=>bg===null&&(j===REEF_Y&&i>WX+92||i===REEF_X&&j>WY+158)&&map[j]?.[i]==='w'||hash(i,j)<.05&&[-1,0,1].every(a=>[-1,0,1].every(b=>map[j+b]?.[i+a]==='w'));
 const rockTile=z=>z.kind==='cave'?tileOK('rock'+z.set)&&tileOK('floor'+z.set)?'rock'+z.set:'rockCave':z.kind==='gym'||z.kind==='hall'?'statue':z.rock?'rockCliff':'rock';
 const pathTile=z=>z.kind==='town'?'pathTown':z.rock&&z.pal===ROCKY&&tileOK('pathMount')?'pathMount':z.rock&&z.pal===ROCKY||z.pal===CLAY?'pathEarth':'path';
 const dockTile=(i,j)=>{const d=a=>map[j]?.[a]==='d';return d(i-1)===d(i+1)?'dock':d(i+1)?'dockLeft':'dockRight'};
@@ -266,7 +266,9 @@ const ZONES={
   thing:[chest('w43',19,9,'superp',3),chest('w44',4,20,'soin',3)]},
  tunnel2:{name:'Grotte · Sous-sol',kind:'cave',set:'Red',at:'r10',size:[40,36],links:{},warps:[{x:9,y:5,z:'tunnel',tx:18,ty:19,d:1},{x:32,y:30,z:'tunnel',tx:28,ty:6,d:0}],
   plan(){for(const a of[[4,4,12,8],[18,4,16,7],[30,11,4,5],[22,16,14,8],[6,14,12,8],[8,12,3,2],[16,7,2,2],[18,18,4,3],[10,22,4,4],[6,26,14,7],[20,28,4,3],[24,26,12,7],[28,24,3,2]])rect(...a,'c');for(const a of[[7,8,2,1],[21,7,2,2],[28,6,1,2],[25,20,2,2],[32,18,2,2],[10,17,2,2],[9,29,2,2],[16,30,1,2],[27,28,2,1]])rect(...a,'k')},thing:[]},
- centrale:{name:'Centrale',g:[17,3],kind:'cave',set:'Grey',entry:[12,24],links:{s:{z:'r10',x:17,y:13}},thing:[boss('oiseau145',17,10,145,50),chest('w18',5,6,'lanterne',6),chest('w19',5,20,'baume',5)]},
+ centrale:{name:'Centrale',g:[17,3],kind:'cave',set:'Grey',size:[40,36],entry:[5,34],links:{s:{z:'r10',x:17,y:13}},
+  plan(){for(const a of[[4,30,3,6],[3,24,12,7],[9,15,3,9],[3,9,10,6],[13,11,5,2],[18,8,10,9],[22,17,3,7],[17,24,12,8],[15,27,2,2],[29,28,4,2],[32,24,6,9],[34,15,2,9],[29,4,9,11],[4,2,12,5],[7,7,2,2],[18,2,8,4],[21,6,2,2]])rect(...a,'c');for(const a of[[6,26,2,1],[11,28,2,1],[5,11,2,2],[20,10,2,1],[25,13,1,2],[20,26,1,2],[25,28,2,1],[34,27,2,1],[32,8,2,1],[8,4,2,1]])rect(...a,'k')},
+  thing:[boss('oiseau145',34,6,145,50),chest('w18',5,3,'lanterne',6),chest('w19',4,25,'baume',5),chest('w70',24,3,'ppplus',1),...[[9,20,100,40],[36,18,100,40],[20,29,100,40],[26,15,101,43],[28,25,100,40],[13,29,100,40],[19,15,101,43],[33,31,100,40]].map(([x,y,sp,l],i)=>({k:'boss',trap:1,w:1,id:'piege'+i,x:x===36?35:x,y,sp,l}))]},
  cote:{name:'Route 12',g:[17,8],kind:'sea',size:[26,108],links:{n:'lav',w:'r11',s:'r13'},ex:{w:49},// des récifs (REEF_Y, dans world.js) ferment la mer autour du dormeur
   plan(){for(const y of[9,25])rect(8,y,10,5,'s'),rect(9,y+1,8,3,'g');rect(8,62,10,7,'s');rect(9,63,8,5,'g');rect(7,82,13,9,'s');rect(8,83,11,7,'g');for(const a of[[9,10,3,2],[14,10,3,3],[9,26,3,3],[14,26,3,3],[9,63,3,5],[14,65,3,3],[8,83,4,3],[15,84,4,6]])rect(...a,'h');road([[12,0],[12,106]],'d');road([[12,49],[0,49]],'d')},
   npc:[npc('pecheur','pecheur',16,11,3,'Pêcheur','Plus au sud, une grosse bête dort sur le ponton depuis des jours. M. Fuji, à Lavanville, aurait une flûte qui réveille tout le monde.')],
@@ -320,14 +322,14 @@ const ZONES={
  ch19:{name:'Chenal 19',g:[12,14],kind:'sea',size:[36,44],links:{n:'v7',w:'chenal'},
   plan(){rect(24,8,6,5,'s');rect(25,9,4,3,'g');rect(6,12,4,3,'s');rect(9,27,8,6,'s');rect(10,28,6,4,'h')},thing:[sign(26,10,'CHENAL 19. Au nord, Parmanie. À l’ouest, les Îles Écume.'),chest('w49',8,13,'hyperp',2)]},
  chenal:{name:'Chenal 20',g:[8,14],kind:'sea',size:[100,26],links:{e:'ch19',w:'volcan'},
-  plan(){rect(40,6,15,12,'s');rect(41,7,13,10,'g');rect(42,7,10,4,'r');rect(70,17,5,4,'s');rect(10,4,5,4,'s')},rock:1,
-  warps:[{x:47,y:10,z:'grottes',tx:12,ty:24,d:1,cave:1}],thing:[sign(50,12,'ÎLES ÉCUME. À l’ouest, Cramois’Île. À l’est, le Chenal 19.'),chest('w26',12,5,'baume',6),chest('w27',72,18,'lanterne',8)]},
- grottes:{name:'Îles Écume',g:[10,14],kind:'cave',set:'Grey',eau:[[8,4,3,3],[6,10,3,6]],roc:[[11,18],[15,20],[16,17],[20,18]],links:{s:{z:'chenal',x:47,y:11}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
+  plan(){rect(40,6,15,12,'s');rect(41,7,13,10,'g');rect(42,7,10,4,'r');rect(47,6,2,12,'r');rect(70,17,5,4,'s');rect(10,4,5,4,'s')},rock:1,// la falaise et une ligne de récifs (seaRock) coupent la route : on passe par la grotte
+  warps:[{x:44,y:10,z:'ecume0',tx:7,ty:14,d:1,cave:1},{x:50,y:10,z:'ecume0',tx:22,ty:14,d:1,cave:1}],thing:[sign(52,13,'ÎLES ÉCUME. La grotte traverse l’île, jusqu’à Cramois’Île.'),sign(42,13,'ÎLES ÉCUME. La grotte traverse l’île, jusqu’au Chenal 19.'),chest('w26',12,5,'baume',6),chest('w27',72,18,'lanterne',8)]},
+ grottes:{name:'Îles Écume · Grotte du courant',g:[10,14],kind:'cave',set:'Grey',eau:[[8,4,3,3],[6,10,3,6]],roc:[[11,18],[15,20],[16,17],[20,18]],links:{s:{z:'ecume2',x:5,y:6}},thing:[boss('oiseau144',5,6,144,50),chest('w28',19,9,'soin',4)]},
  volcan:{name:'Cramois’Île',g:[4,14],kind:'town',pal:ASH,size:[28,26],links:{e:'chenal',n:'ch21'},
   plan(){rect(0,0,28,26,'w');rect(2,3,24,20,'s');rect(3,4,22,18,'g');P([4,12,21,2],[20,11,1,1],[8,11,1,1],[13,3,2,10],[12,13,2,7],[8,19,9,1]);scatter(35,()=>'f')},
   build:[gymB(7,17,6,{shut:()=>S.f.cles||S.badges.includes(6)?null:'La porte est fermée à clé. Un mot : « J’ai perdu ma clé dans le manoir, à l’ouest. Auguste »'}),bigB('',4,6,8,5,{roof:'#4a4456',wall:'#8d8172',v:'ruine'},{to:'ruine'}),soinB(6,16),shopB(14,16),{...homeB('brique',19,16,9),room:'genese'}],
   npc:[npc('pecheur','forgeron',10,14,0,'Habitant','Le sol est tiède toute l’année. Le manoir à l’ouest a brûlé, et il y a encore du monde dedans.')]},
- ruine:{name:'Manoir Pokémon',kind:'cave',set:'Red',entry:[12,24],links:{s:{z:'volcan',x:8,y:11}},thing:[sign(9,7,'Journal, 5 juillet. « Au fond de la jungle, en Guyane, nous avons découvert un Pokémon inconnu. »'),sign(17,10,'Journal, 6 février. « Mew a donné naissance à un petit. Nous l’avons baptisé Mewtwo. »'),sign(6,19,'Journal, 10 juillet. « Nous avons baptisé ce nouveau Pokémon : Mew. »'),chest('w29',5,6,'baume',8),chest('w30',19,20,'lanterne',8)]},
+ ruine:{name:'Manoir Pokémon',kind:'cave',set:'Red',entry:[12,24],links:{s:{z:'volcan',x:8,y:11}},thing:[sign(9,7,'Journal, 5 juillet. « Au fond de la jungle, en Guyane, nous avons découvert un Pokémon inconnu. »'),sign(17,10,'Journal, 6 février. « Mew a donné naissance à un petit. Nous l’avons baptisé Mewtwo. »'),chest('w29',5,6,'baume',8),chest('w30',19,20,'lanterne',8)]},
  ch21:{name:'Chenal 21',g:[4,13],kind:'sea',size:[24,90],links:{n:'village',s:'volcan'},
   plan(){rect(4,8,5,5,'s');rect(15,12,6,5,'s');rect(16,13,4,3,'h');rect(4,32,8,6,'s');rect(5,33,6,4,'h');rect(13,55,8,7,'s');rect(14,56,6,5,'g');rect(15,57,4,3,'h');rect(5,74,6,5,'s')},thing:[chest('w31',6,10,'baume',6),sign(17,14,'CHENAL 21. Au nord, Bourg Palette. Au sud, Cramois’Île.')]}
 };
