@@ -11,7 +11,7 @@ const BONUS={
   griffe2:{"n":"Griffe Fine","p":"Griffes Fines","d":"Coups critiques bien plus fréquents.","price":4500,"need":4},
   pain:{"n":"Miche Dorée","p":"Miches Dorées","d":"Rend un peu de PV à chaque tour."},
   grelot:{"n":"Grelot","p":"Grelots","d":"Expérience gagnée +30 %."},
-  multiexp:{"n":"Multi Exp","p":"Multi Exp","d":"Celui qui le porte reçoit la moitié de l’expérience, sans se battre."},
+  multiexp:{"n":"Multi Exp","p":"Multi Exp","d":"Son porteur reçoit 50 % de l’expérience en plus, sans se battre. À partager s’il y a deux porteurs."},
   piece:{"n":"Pièce Fétiche","p":"Pièces Fétiches","d":"Coins gagnés en combat +50 %, si la créature est dans l’équipe."},
   focus:{"n":"Ruban Tenace","p":"Rubans Tenaces","d":"À pleins PV, survit une fois par combat à un coup fatal."},
   braisel:{"n":"Braise Éternelle","p":"Braises Éternelles","d":"Attaques Feu +15 %.","price":3000,"need":3},

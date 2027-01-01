@@ -82,7 +82,7 @@ async function press(){if(talk)return talk();if(mode!=='world'||mv)return;
  if(o?.k==='starter')return lookStarter(o);
  if(o?.k==='boss')return wake(o);
  if(o?.k==='lost'){S.f[o.id]=1;son('objet',700,.15);save();return dialog([o.t])}
- if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;son('objet',700,.15);save();return dialog(ITEM[o.it].ct?[`Tu trouves la ${ITEM[o.it].n} !`,'Elle est dans ton sac, au rayon CT/CS.']:[`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`,...(o.it==='multiexp'?['Le Pokémon qui le porte reçoit la moitié de l’expérience, sans se battre. Donne-le depuis sa fiche.']:[])])}
+ if(o){S.f[o.id]=1;S.bag[o.it]+=o.q;son('objet',700,.15);save();return dialog(ITEM[o.it].ct?[`Tu trouves la ${ITEM[o.it].n} !`,'Elle est dans ton sac, au rayon CT/CS.']:[`Tu trouves ${o.q} ${itemName(o.it,o.q)} !`,...(o.it==='multiexp'?['Son porteur gagne de l’expérience sans se battre, et le combattant n’y perd rien. Donne-le depuis sa fiche.']:[])])}
  if(map[y]?.[x]==='w'&&canFish(S.z))return fish();
  if(h?.lock>S.badges.length)return dialog([`La porte est verrouillée. Un mot est affiché : « De retour quand tu auras ${h.lock} badges. »`]);
  if(h?.t||h?.shut?.())return dialog([h.t||h.shut()]);

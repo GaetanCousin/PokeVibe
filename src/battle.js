@@ -66,14 +66,14 @@ async function battle(foes,opt={}){if(opt.safari)return safariFight(foes[0],opt)
 function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const a=Math.random()*6.3,v=1+Math.random()*2.6;B.fx.push({s,x:0,y:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,l:26,c:i%3?c:'#fff6d8'})}}
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
  if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();B.vs=new Set([B.me.c]);await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
-// Expérience : partagée entre les créatures qui ont affronté cet adversaire (B.vs) et sont encore debout. Un Multi Exp en réserve la moitié à celui qui le porte.
+// Expérience : partagée entre les créatures qui ont affronté cet adversaire (B.vs) et sont encore debout. Ceux qui portent un Multi Exp sans se battre se partagent 50 % en plus, sans rien leur enlever.
 // Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
 // Rythme : au-delà du niveau du prochain champion, l'expérience ralentit ; avec les huit badges et jusqu'au titre, elle accélère pour ceux qui sont sous le niveau du maître de la Ligue
 const goalLevel=()=>{const g=GYMS.find((_,i)=>!S.badges.includes(i));return g?Math.max(...g.team.map(t=>t[1])):S.f.ligue?null:Math.max(...LIGUE.at(-1).team.map(t=>t[1]))};
 const tempo=c=>{const top=goalLevel();if(top===null)return 1;const d=c.l-top;return d>0?Math.max(.15,1/(1+d*.5)):S.badges.length===GYMS.length?1+Math.min(2,-d*.2):1};
 const worth=(f,c)=>tempo(c)*(18+f.l*5)*yieldOf(f.id)*growth(c.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
-async function reward(f){const up=S.team.filter(c=>c.hp>0),in_=up.filter(c=>c===B.me.c||B.vs?.has(c)),held=up.filter(c=>c.held==='multiexp'),half=held.length&&in_.length?.5:1;
- for(const c of[...in_,...held.filter(c=>!in_.includes(c))]){const part=(in_.includes(c)?half/in_.length:0)+(held.includes(c)?half/held.length:0);await gain(c,Math.max(1,Math.round(worth(f,c)*part)),train(c,f.id))}}
+async function reward(f){const up=S.team.filter(c=>c.hp>0),in_=up.filter(c=>c===B.me.c||B.vs?.has(c)),held=up.filter(c=>c.held==='multiexp'&&!in_.includes(c));
+ for(const[l,all]of[[in_,1],[held,.5]])for(const c of l)await gain(c,Math.max(1,Math.round(worth(f,c)*all/l.length)),train(c,f.id))}
 async function gain(c,x,ev){await say(`${dex(c.id).n} gagne ${x} points d’expérience${ev?.[1]?` et ${ev[1]} EV en ${STATS[ev[0]]}`:''}.`,700);
  for(;;){const n=need(c.l),q=c.xp/n,add=Math.min(x,n-c.xp);c.xp+=add;x-=add;if(c===B.me.c)await fillXp(q,c.xp/n);if(c.xp<n)break;
   c.xp-=n;const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,1250)}cards()}

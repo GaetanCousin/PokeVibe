@@ -67,7 +67,7 @@
    "multiexp": {
     "nom": "Multi Exp",
     "pluriel": "Multi Exp",
-    "effet": "Celui qui le porte reçoit la moitié de l’expérience, sans se battre."
+    "effet": "Son porteur reçoit 50 % de l’expérience en plus, sans se battre. À partager s’il y a deux porteurs."
    },
    "piece": {
     "nom": "Pièce Fétiche",
