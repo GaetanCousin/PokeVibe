@@ -125,14 +125,6 @@ async function speak(n){
 // Les créatures tombées quittent l'équipe pour le Mémorial. S'il ne reste personne, le défi est perdu
 function bury(){if(!S.team.some(c=>c.dead))return;if(S.team.every(c=>c.dead))S.over=true;if(S.over)return;
  S.team=S.team.filter(c=>{if(c.dead&&c.held){S.bag[c.held]++;c.held=null}if(c.dead)S.grave.push({...c,hp:0,st:null,lieu:ZONES[spotOf(S.z)]?.name??ZONE.name});return!c.dead})}
-async function evolve(c,to){const from=c.id,h=maxHp(c);c.id=to;if(c.hp>0)c.hp=Math.max(1,c.hp+maxHp(c)-h);S.seen[to]=2;if(c.shiny)S.shiny[to]=2;save();if(!window.FAST)await evoScene(from,to,c.shiny)}
-function evoScene(from,to,shiny){return new Promise(done=>{cry(from);let sung=false;const was=mode,x=$('profc').getContext('2d'),t0=performance.now(),calmMotion=matchMedia('(prefers-reduced-motion:reduce)').matches,LEN=(calmMotion?600:3000)/boost();mode='talk';talk=null;held=null;let over=false;
- const shade=id=>{const im=creature(id,false,shiny),z=im.width===96?96:64;return layer(z,z,g=>{g.drawImage(im,0,0,z,z);g.globalCompositeOperation='source-in';g.fillStyle='#fff6d8';g.fillRect(0,0,z,z)})};
- const draw=()=>{const t=performance.now()-t0,end=t>=LEN;if(end&&!sung){sung=true;cry(to)}x.imageSmoothingEnabled=false;x.fillStyle=end?'#a9dcc4':'#33456b';x.fillRect(0,0,240,160);for(let i=0;i<12;i++){const a=i*.52+t/2600,r=end?70:90-(t/14+i*23)%80;x.fillStyle=i%2?'#ffdc6a':'#fff6d8';x.fillRect(120+Math.cos(a)*r*1.3|0,82+Math.sin(a)*r*.8|0,3,3)}
-  const im=end?creature(to,false,shiny):t<500?creature(from,false,shiny):shade(calmMotion||(t/400|0)%2?to:from),z=im.width===96?96:128;x.drawImage(im,120-z/2,144-z,z,z);
-  if(end&&!over){over=true;setTimeout(()=>son('capture',880,.35),window.FAST?0:700);$('proft').textContent=`${dex(from).n} a évolué en ${dex(to).n} !`}};
- $('proft').textContent=`Quoi ? ${dex(from).n} évolue !`;beep(440,.3);const w=setInterval(draw,60);draw();$('prof').hidden=false;
- $('prof').onclick=()=>{if(!over)return;clearInterval(w);$('prof').hidden=true;mode=was;done()}})}
 // Attaques apprises entre le niveau from (exclu) et le niveau actuel
 async function study(c,from){for(const[l,k]of dex(c.id).learn){if(l<=from||l>c.l||c.mv.includes(k))continue;
  if(c.mv.length<4){c.mv.push(k);c.pp.push(maxPP(c,k));save();son('attaque',780,.15);await dialog([`${dex(c.id).n} apprend ${MOVES[k].n} !`]);continue}
@@ -152,7 +144,7 @@ async function fight(foes,opt){for(const c of foes){S.seen[c.id]??=1;if(c.shiny)
  if(S.nuz&&!opt.name&&!opt.unique){opt.first=!S.zones[S.z];opt.locked=!opt.first;S.zones[S.z]=1;save()}
  // Un tirage par combat : mêmes choix, même déroulement
  DICE=dice('b/'+(opt.name||S.z));let r;try{r=await battle(foes,opt)}finally{DICE=null}if(S.nuz){if(r==='lose')S.over=true;bury();save()}
- if(r!=='lose')for(const c of[...S.team])if(c.up){const from=c.up;delete c.up;const e=evoAt(c);if(e)await evolve(c,e.to);await study(c,from)}
+ if(r!=='lose')for(const c of[...S.team])if(c.up){const from=c.up;delete c.up;const e=evoAt(c);if(e)await evolve(c,e.to,true);await study(c,from)}
  return r}
 async function challenge(i){const g=GYMS[i];
  if(S.badges.includes(i)&&S.f.ligue)return rematch(i);

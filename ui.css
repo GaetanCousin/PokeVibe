@@ -284,3 +284,4 @@ li.obj>.it{object-fit:contain}
 .enter #deck,.enter #menu{opacity:0;pointer-events:none}
 #cine.level footer{margin-top:6px;text-align:center;font-size:12.5px;opacity:.65}
 #cine.level .top td{font-size:12px;font-weight:700;opacity:.6;padding:0}#cine.level .iv.max{color:#a06a08}#cine.level p{margin:8px 0 0;font-size:12px;line-height:1.35;opacity:.75}
+#prof button[hidden]{display:none}#prof .halt{min-height:48px;padding:0 20px;background:#fffdf7;color:#a8332b;border:3px solid #a8332b;font-weight:700}

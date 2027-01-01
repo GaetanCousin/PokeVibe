@@ -70,7 +70,7 @@ const repels=w=>S.rep>0&&w.l<(S.team.find(c=>c.hp>0)?.l||0);
 // Choix de l'attaque pour une Huile ou un PP Plus
 function ppSheet(i,k){const c=S.team[i];detail('bag',`<h3>${ITEM[k].n} · ${label(c)}</h3><p>Pour quelle attaque ?</p><ul>${c.mv.map((m,j)=>`<li><span>${moveRow(m,c.pp[j],maxPP(c,m))}</span><button data-k="ppto" data-i="${i}" data-j="${j}" data-m="${k}" ${k==='ppplus'?(c.plus?.[m]||0)<3?'':'disabled':c.pp[j]<maxPP(c,m)?'':'disabled'}>${k==='ppplus'?'+20 %':'Choisir'}</button></li>`).join('')}</ul>`)}
 function ppUse(i,j,k){const c=S.team[i],m=c.mv[j];if(!(S.bag[k]>0))return;if(k==='ppplus'){if((c.plus?.[m]||0)>=3)return;const was=maxPP(c,m);(c.plus??={})[m]=(c.plus[m]||0)+1;c.pp[j]+=maxPP(c,m)-was}else fillPP(c,j,k);S.bag[k]--;if(!S.bag[k])bagUse=null;son('soin',760,.12);save();sheet('bag',`${MOVES[m].n} : ${c.pp[j]}/${maxPP(c,m)} PP.`)}
-async function candy(i){const c=S.team[i];if(!(S.bag.bonbon>0)||c.l>=100||c.dead)return;const from=c.l,h=maxHp(c);S.bag.bonbon--;if(!S.bag.bonbon)bagUse=null;c.l++;c.xp=0;if(c.hp>0)c.hp+=maxHp(c)-h;save();if(!sfx('niveau'))beep(660,.1);const e=evoAt(c);if(e)await evolve(c,e.to);await study(c,from);mode='menu';sheet('bag',`${dex(c.id).n} passe au niveau ${c.l} !`)}
+async function candy(i){const c=S.team[i];if(!(S.bag.bonbon>0)||c.l>=100||c.dead)return;const from=c.l,h=maxHp(c);S.bag.bonbon--;if(!S.bag.bonbon)bagUse=null;c.l++;c.xp=0;if(c.hp>0)c.hp+=maxHp(c)-h;save();if(!sfx('niveau'))beep(660,.1);const e=evoAt(c);if(e)await evolve(c,e.to,true);await study(c,from);mode='menu';sheet('bag',`${dex(c.id).n} passe au niveau ${c.l} !`)}
 
 /* ---------- Boutique ---------- */
 // Stocks par ville : data/shops_kanto.json. Un objet se débloque avec les badges de la première ville qui le vend (dans le fichier).
