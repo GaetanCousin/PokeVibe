@@ -77,7 +77,7 @@ async function strike(a,b,m){const n=nameOf(a),k=moveKey(m);
  a.charge=null;a.semi=false;a.o=1;if(k)a.last=k;if(m.ramp&&!a.ramp)a.ramp={k,n:2+(luck()*2|0)};
  await say(`${n} : ${m.n} !`,520);await perform(a,b,m);
  if(a.ramp&&--a.ramp.n<=0){a.ramp=null;if(a.c.hp>0&&!a.cf){a.cf=2+(luck()*3|0);await say(`${n} est épuisé et devient confus.`)}}}
-async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),fx=fxOf(k),show=(x=b)=>fx[0]==='bite'?playFx('bite','','',a,x):playFx(fx[0],fx[1],fx[2]||'',a,x),heard=()=>moveSound(k||'tackle');
+async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),fx=fxOf(k),show=(x=b)=>SHOWS[k]?playShow(k,a,x):fx[0]==='bite'?playFx('bite','','',a,x):playFx(fx[0],fx[1],fx[2]||'',a,x),heard=()=>moveSound(k||'tackle');
  if(m.f==='metro'||m.f==='mirror'){const q=m.f==='metro'?pick(Object.keys(MOVES).filter(q=>!['metro','mirror','counter','mimic','bide'].includes(MOVES[q].f))):b.last;if(!q||['mirror','metro'].includes(MOVES[q].f))return fail();await show(a);await say(`${n} lance ${MOVES[q].n} !`,700);return perform(a,b,MOVES[q])}
  const self=onSelf(m),crash=async()=>{if(!m.crash)return;const d=maxHp(a.c)>>1;a.c.hp=Math.max(0,a.c.hp-d);cards();await say(`${n} s’écrase au sol !`)},boom=()=>{if(m.boom){a.c.hp=0;cards()}};
  const acc=m.fix==='ohko'?(a.c.l<b.c.l?0:30+a.c.l-b.c.l):m.a?m.a*step3(Math.max(-6,Math.min(6,a.g.acc-b.g.eva)))*(B.sky?.w==='brume'?FOGGY:1):1e3;

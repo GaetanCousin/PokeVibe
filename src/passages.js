@@ -59,6 +59,10 @@ const spinHero=()=>{if(PASS&&!PASS.out&&!still()&&(PASS.k==='dalle'||PASS.k==='c
 /* ---------- Sons d'entrée en combat (scenes.js) ---------- */
 const fightCall=k=>{if(k==='wild'){gust(260,2600,.5,.13,{att:.8});glide(180,620,.5,.03,{type:'sawtooth',att:.7})}else if(k==='trainer'){gust(400,1800,.32,.14,{att:.7});thump(.3,.26);glide(247,247,.3,.04,{type:'square',wait:.32})}else if(k==='boss'){thump(0,.32);thump(.3,.32);gust(200,3000,.75,.13,{att:.9});chimes([147,196,233],.1,.5,.035,{type:'sawtooth',wait:.35})}else{glide(58,40,1.2,.22,{type:'sine',att:.5});gust(140,700,.95,.2,{type:'lowpass',att:.8});chimes([311,294,233],.22,.6,.03,{wait:.2})}};
 
+/* ---------- Vitesse du jeu ---------- */
+// Un moteur qui s'emballe : plus vite et plus haut à ×5, et qui retombe quand on revient à la vitesse normale
+const turboSound=()=>{const n=S.turbo;if(!n){glide(620,210,.28,.06);gust(1800,300,.26,.09);return}const hi=n===5,f=hi?520:380;gust(hi?700:500,hi?4200:2600,hi?.34:.24,.11,{att:.7});for(let i=0;i<(hi?5:2);i++)glide(f*1.19**i,f*1.19**(i+1),.07,.05,{type:'square',wait:i*(hi?.05:.085)})};
+
 /* ---------- Départ de l'écran d'accueil ---------- */
 // Les trois jets montent en puissance, explosent, et un éclair blanc mène à la partie ou au discours du Prof. Un appui abrège la montée
 let BURST=false;

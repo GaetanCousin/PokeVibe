@@ -60,7 +60,10 @@ function beep(f,d,w='triangle'){if(!S?.snd||window.FAST)return;try{if(!audio())r
 
 // Affiche une réplique ; « Nom : texte » devient une étiquette et son texte
 function tellLine(t){const m=$('msg'),q=/^([^:.,«!?]{2,24}) : (?!«)([^]*)$/.exec(t);m.textContent=q?q[2]:t;if(q){const b=document.createElement('b');b.className='who';b.textContent=q[1];m.prepend(b)}}
-function dialog(lines){held=null;return new Promise(r=>{let i=0;mode='talk';const show=()=>{if(i>=lines.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{tellLine(lines[i++]);$('msg').hidden=false;$('msg').classList.add('more');son('texte',420,.03)}};talk=show;show()})}
+// La bulle garde toujours la même taille : une réplique trop longue continue sur une autre page, coupée de préférence à la fin d'une phrase
+function pagesOf(t){const m=$('msg');if(window.FAST)return[t];const fits=s=>{tellLine(s);return m.scrollHeight<=m.clientHeight+1};if(fits(t))return[t];const q=/^([^:.,«!?]{2,24}) : (?!«)([^]*)$/.exec(t),who=q?q[1]+' : ':'',w=(q?q[2]:t).split(' ');let n=w.length-1;while(n>1&&!fits(who+w.slice(0,n).join(' ')))n--;
+ for(let k=n;k>n*.4;k--)if(/[.!?…]$/.test(w[k-1])){n=k;break}if(w.length-n<5&&!/[.!?…]$/.test(w[n-1]))n=Math.ceil(w.length*.6);return[who+w.slice(0,n).join(' '),who+w.slice(n).join(' ')]}
+function dialog(lines){held=null;return new Promise(r=>{const l=[...lines];mode='talk';const show=()=>{if(!l.length){$('msg').hidden=true;$('msg').classList.remove('more');talk=null;mode='world';r()}else{$('msg').hidden=false;$('msg').classList.add('more');const[p,rest]=pagesOf(l.shift());if(rest)l.unshift(rest);tellLine(p);son('texte',420,.03)}};talk=show;show()})}
 // Question à choix, dans la bulle de dialogue
 function ask(q,opts){held=null;return new Promise(r=>{const m=$('msg');mode='talk';tellLine(q);m.classList.remove('more');m.hidden=false;const box=document.createElement('span');box.className='asks';
  opts.forEach(([t,v])=>{const b=document.createElement('button');b.textContent=t;b.onclick=e=>{e.stopPropagation();son('ok',520,.05);talk=null;m.hidden=true;mode='world';r(v)};box.append(b)});m.append(box);
@@ -246,7 +249,7 @@ function drawWorld(t){if(mode==='title'&&!$('title').hidden)return; // l'illustr
  const p=mv?mv.t:1,L=(a,b)=>a+(b-a)*p,px=Math.round(L(mv?mv.x:S.x,S.x)*T),py=Math.round(L(mv?mv.y:S.y,S.y)*T); // pixels entiers : le héros et la caméra avancent ensemble, sans trembler
  const fx=L(mv?mv.fx:S.fx,S.fx)*T,fy=L(mv?mv.fy:S.fy,S.fy)*T;const V=H-(mode==='title'?0:under);let X=px+16-W/2,Y=py+8-H/2; // +8 : milieu du corps, plus haut que la case
  if(mode==='title')X+=Math.sin(t/5000)*20;
- const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,V); // carte plus petite que l'écran : centrée
+ const fit=(v,m,s)=>Math.round(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v)));X=fit(X,MW*T,W);Y=fit(Y,MH*T,V);if(MH*T<V)Y=Math.max(Math.round((MH*T-H)/2),MH*T-V); // carte plus petite que l'écran : centrée, sans passer sous les commandes
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#241f3a';cx.fillRect(0,0,W,H);cx.setTransform(1,0,0,1,-X,-Y);drawGround(cx,X,Y,W,H);treadWorld(t);
  const x0=Math.floor(X/T),x1=(X+W)/T|0,y0=Math.floor(Y/T),y1=(Y+H)/T|0,f=(t/260|0)%4,E=[];
  for(let j=y0;j<=y1+2;j++)for(let i=Math.max(0,x0-1);i<=x1+1;i++){const c=map[j]?.[i];
@@ -357,7 +360,7 @@ let baseMax=0;const BASE_MAX=()=>baseMax||=Math.max(...DEX.flatMap(c=>c.s));
 let bagLast='bag';
 function sheet(tab,sel=null){if(tab==='pc')return pcSheet();if(tab!=='opt')bagLast=tab;$('sheet').classList.toggle('solo',tab==='opt');ficheHome='team';const s=$('body'),row=(c,i,k)=>`<li class="mon${c.hp<=0?' ko':''}"><button class="open" data-k="mon" data-from="${k}" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)} <em>Niv. ${c.l}</em></b>${bar(c.hp,maxHp(c),hpTone(c.hp/maxHp(c)))}<small>${c.hp<=0?'K.O.':`${c.hp}/${maxHp(c)} PV`} ${statusTag(c)} ${typeTags(c.id)}</small></span></button><button data-k="${k}" data-i="${i}">${k==='team'?i?'En tête':S.team.length>1?'En tête ✓':'Compagnon':''}</button></li>`;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));$('tabh').textContent=tab==='opt'?'Options':'Sac';$('tabp').textContent=tab==='bag'?coins(S.money):tab==='team'?`${S.team.length} sur 6`:tab==='dex'?`${DEX.filter(c=>known(c.id)===2).length} sur ${DEX.length}`:tab==='badges'?`${S.badges.length} sur ${GYMS.length}`:'';
- if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}</ul><button data-k="pc" class="topc">${sacImg('pc')}<b>PC</b> <small>${S.box.length} sur ${BOX_MAX}</small></button>${eggBox()}${S.grave.length?`<h3>Mémorial</h3><p>Tombées au combat. Elles ne peuvent plus être soignées.</p><ul class="grave">${S.grave.map((c,i)=>`<li><button class="open" data-k="mon" data-from="grave" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.lieu}</small>${typeTags(c.id)}</span></button></li>`).join('')}</ul>`:''}`;
+ if(tab==='team')s.innerHTML=`<ul>${S.team.map((c,i)=>row(c,i,'team')).join('')}${'<li class="mon vide">Place libre</li>'.repeat(Math.max(0,6-S.team.length))}</ul><button data-k="pc" class="topc">${sacImg('pc')}<b>PC</b> <small>${S.box.length} sur ${BOX_MAX}</small></button>${eggBox()}${S.grave.length?`<h3>Mémorial</h3><p>Tombées au combat. Elles ne peuvent plus être soignées.</p><ul class="grave">${S.grave.map((c,i)=>`<li><button class="open" data-k="mon" data-from="grave" data-i="${i}"><img alt="" src="${iconURL(c.id)}"><span><b>${label(c)}</b><small>Niv. ${c.l} · ${c.lieu}</small>${typeTags(c.id)}</span></button></li>`).join('')}</ul>`:''}`;
  if(tab==='bag')s.innerHTML=bagHTML(sel);
  if(tab==='dex')s.innerHTML=`<ul>${DEX.map(c=>known(c.id)?`<li><button class="open" data-k="species" data-i="${c.id}"><img alt="" src="${iconURL(c.id,'dex')}"><span><b>${c.n}${S.shiny[c.id]?' '+STAR:''}</b>${typeTags(c.id)}<small>${known(c.id)===2?'Apprivoisée':'Aperçue'} · ${wayHint(c.id)}</small></span></button></li>`:`<li><i class="unk">?</i><span><b>N° ${c.id} · Inconnue</b><small>${wayHint(c.id)}</small></span></li>`).join('')}</ul>`;
  if(tab==='badges')s.innerHTML=`${cardBox()}<h3>Badges</h3><ul>${GYMS.map((g,i)=>{const on=S.badges.includes(i);return`<li>${medal(g,on)}<span><b>Badge ${g.b}</b><small>${on?'Obtenu':'À gagner'} · ${ZONES[g.town].name}, arène ${g.type}${wonAgain(i)?`<br>Revanches gagnées : ${wonAgain(i)}`:''}</small></span></li>`}).join('')}</ul>${hallBox()}`;
@@ -400,7 +403,7 @@ $('body').onclick=e=>{if(e.target.id==='region'){const[u,v]=inside(e.target,e),i
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{sfx('onglet');sheet(b.dataset.t)});$('close').onclick=closeMenu;$('menu').onclick=()=>{$('menu').blur();menu('opt')};$('bagb').onclick=()=>{$('bagb').blur();menu(bagLast)};
 const turboView=()=>{const on=!!S?.turbo;$('turbo').setAttribute('aria-pressed',on);$('turbo').textContent='×'+boost();document.body.classList.toggle('turbo',on);turboView.at=S?.turbo};
 // ×1, ×2, ×5
-$('turbo').onclick=()=>{S.turbo=!S.turbo?2:S.turbo===2?5:false;turboView();if(!S.turbo||!sfx('sonnette'))beep(S.turbo?660+S.turbo*44:440,.08);save();$('turbo').blur()};
+$('turbo').onclick=()=>{S.turbo=!S.turbo?2:S.turbo===2?5:false;turboView();turboSound();save();$('turbo').blur()};
 
 // Choix du personnage : la partie en cours n'est touchée qu'une fois le choix fait
 function pickHero(){return new Promise(done=>{const box=$('heroes');box.innerHTML='';held=null;

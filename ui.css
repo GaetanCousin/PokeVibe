@@ -42,7 +42,7 @@ u.ty.wild{background:none;color:#2F7F4E;box-shadow:inset 0 0 0 1.5px #2F7F4E}
 #ab #a img{width:30px;height:30px;object-fit:contain;flex:none;opacity:.55}#a span{display:block}#ab #aim,#ab #aimw{position:static;transform:none;display:block;padding:0;background:none;color:inherit;text-shadow:none;pointer-events:none}#ab #aim{font:700 18px/1.1 var(--ui);text-transform:uppercase}#ab #aim:empty::after{content:"Agir";opacity:.6}#ab #aimw{font:400 14px/1.2 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ab #aimw:empty{display:none}
 #ab #a.ready{background:var(--gold);border:4px solid var(--chrome);box-shadow:0 0 0 3px rgba(255,253,247,.75),0 4px 10px rgba(22,71,65,.35)}#ab #a.ready img{opacity:1}#ab #a:active{scale:.96;background:#E5B235}
 #b,#bagb,body:not(.fight) #turbo{position:absolute;bottom:calc(var(--sb) + 14px);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--edge);background:rgba(255,253,247,.72);color:var(--chrome);box-shadow:none;font:700 15px/1 var(--ui);text-shadow:none}#b img,#bagb img{width:22px;height:20px;object-fit:contain}
-#b{left:calc(var(--sl) + 16px);width:auto;height:auto}#b span::after{content:" : non"}#b[aria-pressed=true] span::after{content:" : oui"}#b[aria-pressed=true]{background:var(--chrome);color:var(--card);border-color:var(--card)}#b[aria-pressed=true] img{filter:brightness(0) invert(1)}
+#b{left:calc(var(--sl) + 16px);width:auto;height:auto}
 #bagb{right:calc(var(--sr) + 14px)}body:not(.fight) #turbo{left:auto;right:calc(var(--sr) + 106px);transform:none;width:52px;height:auto;padding:0;justify-content:center}#turbo[aria-pressed=true],body:not(.fight) #turbo[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--chrome);box-shadow:none}
 .fight #b,.fight #bagb{display:none}
 .port:not(.fight) #msg{bottom:calc(var(--dh) - 4px)}
@@ -319,3 +319,12 @@ u.st.bye{animation:gbye .5s .25s ease-in both}
 /* Menus et boutiques : ils glissent en place au lieu d'apparaître d'un coup */
 #sheet:not([hidden]),#store:not([hidden]),#slots:not([hidden]),#liaison:not([hidden]){animation:slidein .2s cubic-bezier(.2,.8,.3,1)}@keyframes slidein{from{opacity:0;transform:translateY(26px)}}
 @media(prefers-reduced-motion:reduce){#sheet:not([hidden]),#store:not([hidden]),#slots:not([hidden]),#liaison:not([hidden]){animation:none}}
+
+/* Sprint : un interrupteur dont le bouton est la chaussure */
+#b{width:82px;padding:0;justify-content:flex-start}#b i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fffdf7;box-shadow:0 1px 4px rgba(22,71,65,.45);transition:transform .18s cubic-bezier(.3,1.4,.5,1);transform:translateX(2px)}#b[aria-pressed=true]{background:#3da35d;border-color:#fffdf7}#b[aria-pressed=true] i{transform:translateX(38px)}@media(prefers-reduced-motion:reduce){#b i{transition:none}}
+/* Cadres de taille fixe : ni le nombre de Pokémon ou d'objets, ni la longueur du texte ne les font changer */
+.port.fight #panel:is(:has(.pic),:has(.obj)){height:calc(304px + var(--sb));max-height:56vh}.port.fight main:is(:has(#panel .pic),:has(#panel .obj)) #me{visibility:hidden}
+#panel .vide,#body .vide{border:2px dashed var(--line);border-radius:7px;opacity:.7}#body .mon.vide{display:grid;place-items:center;min-height:67px;box-sizing:border-box;border:2px dashed var(--line)!important;border-radius:14px;background:none;font-size:14px;opacity:.6}#body .cell.vide{border-radius:12px;background:none;box-shadow:none;border:2px dashed var(--line)}
+body:not(.fight) #msg{box-sizing:border-box;min-height:120px;line-height:1.4}body:not(.fight) #msg.more{height:120px;overflow:hidden}.land:not(.fight) #msg{min-height:96px}.land:not(.fight) #msg.more{height:96px}
+.pile{display:grid!important}.pile span{grid-area:1/1;visibility:hidden}.pile span[aria-hidden=false]{visibility:visible}
+.port #hud:not(.fold) #hudg{min-height:50px}#storem{box-sizing:border-box;min-height:66px}#proft{min-height:5.6em}

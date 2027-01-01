@@ -1,15 +1,16 @@
 // Réglages : un interrupteur pour deux choix, une ligne avec un curseur pour trois, une liste d'interrupteurs au-delà
 /* k : réglage dans S (data-k), m : valeur ou défi (data-m) */
 const toggleRow=(k,t,on,d,m)=>`<button class="opt" role="switch" aria-checked="${!!on}" data-k="${k}"${m===undefined?'':` data-m="${m}"`}><span><b>${t}</b>${d?`<small>${d}</small>`:''}</span><i class="sw"></i></button>`;
+// Les explications (d) sont empilées, une seule visible : le cadre a toujours la taille de la plus longue
 // v : valeurs dans l'ordre de la ligne. def : valeur par défaut. d : explication sous la ligne
 const SLIDERS={
  rand:{t:'Créatures sauvages',o:['Normal','Par zone','Partout'],v:[false,'zones',true],def:false,d:v=>v==='zones'?'Aléatoire par zone : chaque zone tire sa propre liste au début de la partie, et les 151 sont toutes quelque part. Les équipes des dresseurs changent aussi.':v?'Aléatoire partout : les 151 créatures peuvent apparaître n’importe où. Les équipes des dresseurs changent aussi.':'Chaque créature vit dans ses zones habituelles.'},
  orient:{t:'Orientation',o:['Portrait','Automatique','Paysage'],v:['port','auto','land'],def:'auto'},
  view:{t:'Vue de la carte',o:['Proche','Normale','Large'],v:[0,1,2],def:1}};
 const slideAt=(k,st)=>{const s=SLIDERS[k];return Math.max(0,s.v.indexOf(st[k]??s.def))};
-const slideRow=(k,st)=>{const s=SLIDERS[k],i=slideAt(k,st);return`<div class="opt line" data-line="${k}" style="--i:${i};--n:${s.o.length-1}"><b>${s.t}</b><div class="track"><i></i>${s.o.map((_,j)=>`<u style="--j:${j}"></u>`).join('')}<input type="range" min="0" max="${s.o.length-1}" step="1" value="${i}" aria-label="${s.t}" aria-valuetext="${s.o[i]}"></div><div class="marks">${s.o.map((n,j)=>`<button data-stop="${j}" aria-pressed="${i===j}" tabindex="-1">${n}</button>`).join('')}</div>${s.d?`<small>${s.d(s.v[i])}</small>`:''}</div>`};
+const slideRow=(k,st)=>{const s=SLIDERS[k],i=slideAt(k,st);return`<div class="opt line" data-line="${k}" style="--i:${i};--n:${s.o.length-1}"><b>${s.t}</b><div class="track"><i></i>${s.o.map((_,j)=>`<u style="--j:${j}"></u>`).join('')}<input type="range" min="0" max="${s.o.length-1}" step="1" value="${i}" aria-label="${s.t}" aria-valuetext="${s.o[i]}"></div><div class="marks">${s.o.map((n,j)=>`<button data-stop="${j}" aria-pressed="${i===j}" tabindex="-1">${n}</button>`).join('')}</div>${s.d?`<small class="pile">${s.v.map((v,j)=>`<span aria-hidden="${j!==i}">${s.d(v)}</span>`).join('')}</small>`:''}</div>`};
 // Déplace le curseur sans redessiner la page : le doigt ne lâche pas la ligne
-function slideShow(row,i){const s=SLIDERS[row.dataset.line],r=row.querySelector('input');row.style.setProperty('--i',i);r.value=i;r.setAttribute('aria-valuetext',s.o[i]);row.querySelectorAll('[data-stop]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));if(s.d)row.querySelector('small').textContent=s.d(s.v[i])}
+function slideShow(row,i){const s=SLIDERS[row.dataset.line],r=row.querySelector('input');row.style.setProperty('--i',i);r.value=i;r.setAttribute('aria-valuetext',s.o[i]);row.querySelectorAll('[data-stop]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));row.querySelectorAll('.pile span').forEach((p,j)=>p.setAttribute('aria-hidden',j!==i))}
 // box : conteneur, st : objet réglé (la partie, ou les choix d'une nouvelle partie), done : après chaque changement
 function sliders(box,st,done){const put=(row,i)=>{const k=row.dataset.line,v=SLIDERS[k].v[i],o=st();slideShow(row,i);if((o[k]??SLIDERS[k].def)===v)return;o[k]=v;sfx('onglet');done?.(k,v)};
  box.addEventListener('input',e=>{const row=e.target.closest('[data-line]');if(row)slideShow(row,+e.target.value)});
