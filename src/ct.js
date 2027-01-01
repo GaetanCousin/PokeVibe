@@ -14,8 +14,10 @@ const NO_CT=[10,11,13,14,129,132]; // trop simples pour une CT bonus
 const CT_KEYS=Object.keys(CT_FROM),CS_KEYS=CS_LIST.map((c,i)=>'cs0'+(i+1)),GYM_CT=['ct34','ct11','ct24','ct21','ct06','ct46','ct38','ct27'];
 // Espèces compatibles : un bit par numéro
 const fitMask=k=>BigInt('0x'+MACHINES[k][1]);
-CT_KEYS.forEach((k,i)=>{const c=CT_FROM[k],q=c.k||MACHINES[k][0],m=MOVES[q],z=c.at&&ZONES[c.at[0]].name;ITEM[k]={n:`${k.toUpperCase()} · ${m.n}`,p:'CT',d:moveInfo(q),ct:q,to:c.to,fit:c.to?0n:fitMask(k),ou:[z,c.ou,c.p&&'Grand magasin de Céladopole',c.jet&&'Casino de Céladopole'].filter(Boolean).join(', ou '),jet:c.jet,big:1,need:c.need,art:['ct',TYPES[m.t][1],'#e8e2d2'],...c.p&&{price:c.p}}});
-CS_KEYS.forEach((k,i)=>{const c=CS_LIST[i],m=MOVES[c.k];ITEM[k]={n:`${k.toUpperCase()} · ${m.n}`,p:'CS',d:c.d,ct:c.k,cs:c.f,fit:fitMask(k),ou:c.ou,big:1,art:['ct',TYPES[m.t][1],'#ffdc6a']}});
+// Couleur du disque : celle du type, sauf Normal, argenté pour ne pas paraître terne
+const discTone=t=>t==='normal'?'#b9c3d3':TYPES[t][1];
+CT_KEYS.forEach((k,i)=>{const c=CT_FROM[k],q=c.k||MACHINES[k][0],m=MOVES[q],z=c.at&&ZONES[c.at[0]].name;ITEM[k]={n:`${k.toUpperCase()} · ${m.n}`,p:'CT',d:moveInfo(q),ct:q,to:c.to,fit:c.to?0n:fitMask(k),ou:[z,c.ou,c.p&&'Grand magasin de Céladopole',c.jet&&'Casino de Céladopole'].filter(Boolean).join(', ou '),jet:c.jet,big:1,need:c.need,art:['ct',discTone(m.t),'#e8e2d2'],...c.p&&{price:c.p}}});
+CS_KEYS.forEach((k,i)=>{const c=CS_LIST[i],m=MOVES[c.k];ITEM[k]={n:`${k.toUpperCase()} · ${m.n}`,p:'CS',d:c.d,ct:c.k,cs:c.f,fit:fitMask(k),ou:c.ou,big:1,art:['ct',discTone(m.t),'#ffdc6a']}});
 const hasCT=k=>ITEM[k].cs?!!S.f[ITEM[k].cs]:S.bag[k]>0;
 const canLearn=(id,k)=>{const c=dex(id),m=ITEM[k];return m.to?!NO_CT.includes(c.id)&&(c.ts.some(t=>[...m.to].some(l=>TYPE_KEY[l]===t))||c.learn.some(e=>e[1]===m.ct)):!!(m.fit>>BigInt(c.id)&1n)};
 const ctFits=(k,c)=>!c.dead&&canLearn(c.id,k)&&!c.mv.includes(ITEM[k].ct);
