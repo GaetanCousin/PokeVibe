@@ -156,12 +156,12 @@ const ZONES={
  r1:{name:'Route 1',g:[4,9],kind:'route',size:[24,36],links:{s:'village',n:'v1'},
   plan(){frame();road([[11,34],[11,29],[17,29],[17,21],[5,21],[5,13],[14,13],[14,7],[11,7],[11,0]]);for(const y of[25,17,10])rect(2,y,20,1,'l','g');
    for(const a of[[3,26,7,4],[14,31,7,3],[9,18,8,3],[17,8,4,7],[3,3,7,5],[15,3,6,3]])rect(...a,'h','g');scatter(25,()=>'f')},
-  npc:[{...npc('timea','blue',13,5,2,'Blue'),si:()=>S.f.met&&!S.f.win}],
+  npc:[{...npc('timea','blue',13,5,2,'Blue'),si:()=>S.f.met&&!S.f.win},npc('timea','jeune',8,27,3,'Jeune','Les rebords, c’est pratique pour rentrer. Pour monter à Jadielle, il faut faire le tour.'),npc('petite','fillette',12,15,0,'Promeneuse','Reste sur le chemin si ton équipe est fatiguée. Dans l’herbe, on ne fait pas toujours ce qu’on veut.')],
   thing:[sign(13,32,'ROUTE 1. Au nord, Jadielle. Les rebords se sautent vers le sud, jamais dans l’autre sens.'),chest('w1',20,23,'baume',2),chest('w2',3,19,'lanterne',4),chest('w3',20,2,'baume',3)]},
  v1:{name:'Jadielle',g:[4,7],kind:'town',size:[28,26],links:{s:'r1',n:'r2',w:'r22'},
   plan(){frame();P([13,0,2,26],[0,12,15,2],[13,10,9,2],[20,9,1,1],[13,15,7,1],[6,20,8,1]);rect(17,18,7,4,'w');scatter(40,()=>'f')},
-  build:[soinB(4,17),shopB(17,12),gymB(8,17,4,{lock:7}),homeB('grise',4,5,2)],
-  npc:[npc('petite','blond',10,15,3,'Habitant','L’arène d’ici n’ouvre qu’aux porteurs de sept badges. Commence par la Forêt, au nord.')]},
+  build:[soinB(4,17),shopB(17,12),gymB(8,17,4,{lock:7}),homeB('grise',4,5,2),homeB('olive',9,5,6)],
+  npc:[npc('petite','blond',10,15,3,'Habitant','L’arène d’ici n’ouvre qu’aux porteurs de sept badges. Commence par la Forêt, au nord.'),npc('petite','fillette',20,23,1,'Fillette','Mon reflet dans la mare est plus grand que moi. Je ne sais pas comment il fait.'),npc('mamie','ancien',6,13,0,'Vieil homme','Il me faut mon café le matin. Sans lui, je bloque la route et je grogne.'),npc('timea','garcon',21,15,2,'Élève','À l’école des dresseurs, on apprend les types par cœur. L’Eau bat le Feu, le Feu bat la Plante, et moi je rate le contrôle.')]},
  r22:{name:'Route 22',g:[1,7],kind:'route',size:[36,22],links:{e:'v1',n:'r23'},
   plan(){frame();rect(2,4,32,1,'t');road([[34,10],[27,10],[27,15],[17,15],[17,0]]);rect(21,8,4,4,'t');for(const a of[[4,6,10,5],[4,14,10,5],[20,18,12,2],[29,13,5,4],[21,5,10,3]])rect(...a,'h','g');rect(4,12,10,1,'l','g');rect(28,12,6,1,'l','g');scatter(30,()=>'f')},
   posts:[[17,4,'v']],npc:[guard(20,6,'Le Badge Roche suffit pour passer ici. Plus haut, sur la Route 23, chaque garde en demande un de plus.')],
@@ -199,8 +199,8 @@ const ZONES={
   thing:[sign(18,44,'FORÊT DE JADE. Argenta est au nord.'),chest('w8',24,35,'lanterne',4),chest('w9',20,23,'soin',2)]},
  v2:{name:'Argenta',g:[4,2],kind:'town',pal:ROCKY,size:[28,26],links:{s:'foret',e:'r3'},
   plan(){frame();P([13,8,2,18],[13,12,15,2],[6,14,8,2],[7,13,1,1],[13,9,6,1],[18,8,1,1],[13,20,8,1],[7,21,7,1]);scatter(40,()=>'f')},
-  build:[gymB(1,4,8),bigB('musee',14,3,9,5,{roof:'#6b7f96',wall:'#efe8da',v:'musee'}),soinB(18,17),shopB(5,18),homeB('brune',4,3,3)],
-  npc:[npc('don','garde',11,17,0,'Éleveur','',{gift:1}),npc('don','assistant',16,10,0,'Chercheur','',{act:'radar'}),npc('petite','rousse',21,10,0,'Habitante','Pierre ? Ses créatures de pierre détestent la Plante, l’Eau et le Combat. Cherche dans la forêt ! La Route 3 commence à l’est, vers la montagne.')]},
+  build:[gymB(1,4,8),bigB('musee',14,3,9,5,{roof:'#6b7f96',wall:'#efe8da',v:'musee'}),soinB(18,17),shopB(5,18),homeB('brune',4,3,3),homeB('olive',9,3,7)],
+  npc:[npc('don','garde',11,17,0,'Éleveur','',{gift:1}),npc('don','assistant',16,10,0,'Chercheur','',{act:'radar'}),npc('petite','rousse',21,10,0,'Habitante','Pierre ? Ses créatures de pierre détestent la Plante, l’Eau et le Combat. Cherche dans la forêt ! La Route 3 commence à l’est, vers la montagne.'),npc('mamie','jardiniere',16,23,0,'Jardinière','Ici, tout pousse entre deux cailloux. Il faut juste être plus têtu qu’eux.'),npc('pecheur','costaud',8,15,0,'Carrier','On taille la pierre depuis mon arrière-grand-père. Elle, elle s’en moque.'),npc('petite','visiteuse',23,10,2,'Visiteuse','Deux heures au musée, et j’ai encore envie d’y retourner. Le fossile me regarde, je t’assure.')]},
  r3:{name:'Route 3',g:[7,2],kind:'route',pal:ROCKY,rock:1,size:[70,20],links:{w:'v2',e:'mont1'},
   plan(){frame('r');for(const a of[[11,8,8,7],[24,2,7,9],[37,9,7,9],[50,2,6,10]])rect(...a,'r');
    road([[0,9],[8,9],[8,5],[20,5],[20,13],[33,13],[33,6],[46,6],[46,14],[58,14],[58,9],[68,9]]);P([64,7,2,2]);
@@ -404,7 +404,7 @@ const dims=z=>z.size||z.grid?z.size||[z.grid[0].length,z.grid.length]:DIMS[z.kin
 function genZone(id){ZONE=ZONES[id];ZONE.id=id;[MW,MH]=dims(ZONE);map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));
  BUILD=ZONE.build||[];NPC=(ZONE.npc||[]).filter(n=>n.l4===undefined||n.l4>=(S.run||0));THING=ZONE.thing||[];
  seed=71;for(const c of id)seed=seed*31+c.charCodeAt(0)|0;
- if(ZONE.small)[MW,MH]=ZONE.small,map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));KIND[ZONE.kind]();if(ZONE.small)stretchMap(id);for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');for(const[x,y,w,h]of ZONE.eau||[])rect(x,y,w,h,'w');for(const[x,y]of ZONE.roc||[])map[y][x]='k';
+ if(ZONE.small)[MW,MH]=ZONE.small,map=Array.from({length:MH},()=>Array(MW).fill(BASE[ZONE.kind]||'g'));KIND[ZONE.kind]();if(ZONE.small)stretchMap(id);if(outdoor(id)&&['town','route'].includes(ZONE.kind)&&!['parc','piste','plateau'].includes(id))dress(id);for(const[x,y,w,h]of ZONE.dig||[])rect(x,y,w,h,'c');for(const[x,y,w,h]of ZONE.eau||[])rect(x,y,w,h,'w');for(const[x,y]of ZONE.roc||[])map[y][x]='k';
  if(ZONE.kind==='gym')rect(ZONE.mid??5,MH-1,2,1,'i');
  const floor=c=>walk(c)?c:({cave:'c',sea:'s',gym:'i',room:'i',hall:'i'})[ZONE.kind]||'g';
  for(const[x,y,d]of ZONE.posts||[])for(const k of[-1,2])d==='v'?map[y][x+k]='b':map[y+k][x]='b';
