@@ -1,4 +1,4 @@
-// Dresseurs des routes et des grottes. Jusqu'à Lavanville et à la Route 11 : équipes et niveaux du jeu d'origine, répliques propres au jeu. Au-delà : contenu propre au jeu. Une ligne par dresseur :
+// Dresseurs des routes et des grottes. Équipes et niveaux du jeu d'origine, répliques propres au jeu. Une ligne par dresseur :
 // zone | x,y,regard (0 bas, 1 haut, 2 gauche, 3 droite) | sprite | nom | équipe (numéro:niveau) | défi | après la défaite
 const TRAINERS=`
 r6|15,8,3|blond|Ruben|7:20|Il sort à peine de sa coquille, et il mord déjà.|Il est rentré dans sa coquille.
@@ -104,44 +104,116 @@ r25|30,8,3|randonneur|Albin|74:13 74:13 66:13 74:13|Caillou, caillou, muscles, c
 r25|37,7,1|blond|Octave|19:14 23:14|Je campe ici en attendant de rencontrer Léo.|Je replie ma tente.
 r25|43,8,2|jeune|Séraphin|23:14 27:14|L’un rampe, l’autre creuse. Et toi ?|Toi, tu gagnes.
 r25|46,12,1|fillette|Agnès|43:13 16:13 43:13|La maison de Léo est juste là. Mais d’abord, moi !|Va le voir, il adore parler.
-centrale|8,19,0|ouvrier|Octave|101:30 82:30|Je répare tout ici. Sauf les cœurs brisés.|Il me faudra un nouveau fusible.
-centrale|14,9,0|assistant|Dr Watt|100:29 137:31|N’approche pas de mes mesures !|Fascinant. Je note tout.
-r16|15,12,0|voyageur|Côme|84:27 22:28|Je cours plus vite que mon ombre !|Essoufflé, je suis essoufflé.
-r16|9,17,3|blond|Joris|108:29 20:28|Le gros dormeur ? Je le connais. Il ronfle.|Il faudrait quelqu’un avec une flûte.
-piste|6,14,3|motard|Greg|109:28 88:28|Cette piste est à nous !|D’accord, on partage.
-piste|6,28,3|motard|Malo|57:29 66:29|Pas de freins, pas de pitié !|J’aurais dû freiner.
-piste|6,43,3|motard|Rodrigue|84:30 22:29|Le dernier au bout paie sa tournée !|J’ai oublié ma bourse… Bon, tiens, voilà.
-cote|14,10,2|matelot|Erwan|72:26 118:27|Halte ! Qui va là, sur mon ponton ?|Passe, camarade. Bon vent !
-cote|15,26,2|pecheur|Alphonse|98:26 98:27|Ça mord, aujourd’hui ! Et ça pince.|Je remets tout ce petit monde à l’eau.
-cote|9,28,3|capitaine|Honorine|130:29|Mon équipage tient en une seule créature.|Quel abordage !
-ch21|6,8,0|matelot|Malo-Yann|73:33 121:34|Un naufragé ? Non, un challenger !|Prends des forces avant Cramois’Île.
-ch21|12,6,0|nageur|Bastian|116:31 117:34|On voit Bourg Palette d’ici. J’y habite !|Je rentre à la nage, du coup.
-ch21|11,18,3|nageuse|Perle|98:27 99:33 119:34|Cramois’Île fume encore. J’adore.|Je replonge me consoler.
-chenal|28,14,1|pecheur|Gwendal|86:33 91:33|Tu m’as fait peur, j’ai failli tomber à l’eau !|La mer est calme, au moins.
-chenal|18,9,0|baigneur|Isidore|117:33 55:34|J’ai fait le tour de la région à la nage !|Encore un tour, et je m’arrête.
-chenal|37,11,3|nageur|Titouan|72:29 73:33|Des Îles Écume jusqu’ici sans m’arrêter !|Une crampe… Ça tombe mal.
-chenal|13,13,2|nageuse|Marina|61:33 90:33|Attention, il y a du courant par ici.|C’est toi, le courant !
-grottes|11,16,0|ermite|Théodule|42:34 124:35|Le froid conserve. Regarde-moi !|Au fond, quelque chose de plus froid encore t’attend.
-ruine|18,18,0|ancien|Edgar|109:34 88:34|Je suis venu voir ce qu’il reste du laboratoire.|Il reste surtout des courants d’air.
-ruine|7,5,0|forgeron|Vulcain|126:35 59:36|Ici, le feu n’est jamais vraiment éteint.|Une braise suffit pour repartir.
-finale|13,19,2|costaud|Hector|68:42 76:42|Huit badges ? Montre-moi que tu ne les as pas trouvés par terre !|Tu ne les as pas trouvés par terre.
-finale|8,9,3|reveuse|Marine|94:43 65:43|La Ligue se mérite dans l’ombre.|La lumière est toute proche.
-finale|13,3,2|elegant|Lysandre|105:42 112:43 142:44|Dernier combat avant le sommet. Savourons-le.|Va. Ils t’attendent, là-haut.
-tourpk1|11,8,2|reveuse|Prudence|92:22|Rends-moi… mon âme…|Hein ? Où suis-je ?
-tourpk2|6,3,0|reveuse|Hortense|92:23 92:23|Va-t’en, esprit malin !|Ma tête… J’étais possédée ?
-tourpk2|11,7,2|mamie|Célestine|93:25|Ils sont partout. Tu ne les vois pas ?|Le silence est revenu.
-r13|11,9,0|rousse|Agathe|17:28 21:28|La mer d’un côté, les oiseaux de l’autre !|Ils reviennent toujours vers moi.
-r13|18,9,0|voyageur|Gustave|84:29 48:28|Trois jours que je tourne dans ce labyrinthe de haies.|La sortie est au sud ? Merci !
-r14|10,8,3|motard|Damien|109:29 109:30|On roule, ici. Descends du chemin !|Panne sèche.
-r14|10,15,0|blond|Félix|22:29 84:30|Mes oiseaux chassent en bande.|La bande est dispersée.
-r15|9,10,1|jardiniere|Violette|70:29 45:29|Parmanie est tout près. Respire ces fleurs !|Elles manquent d’eau, ce n’est pas ma faute.
-r15|18,6,0|jeune|Gabriel|77:29 77:30|Une dernière course avant la ville ?|Tu as une longueur d’avance.
-r18|11,8,1|blond|Octavio|22:29 17:29|Les cyclistes font peur à mes oiseaux.|Toi aussi, tu leur fais peur.
-r18|20,6,0|costaud|Raoul|57:30 67:30|La ville est à moi. Enfin, l’entrée.|Entre, entre.
-ch19|27,10,0|pecheur|Yann|118:31 73:32|Une île rien que pour moi. Ou presque.|Elle est assez grande pour deux.
-ch19|17,7,0|nageur|Nérée|72:29 90:31|Tu surfes ? Moi, je nage. Tout le temps.|Je bois la tasse.
-ch19|11,10,3|nageuse|Coralie|118:31 120:31|L’eau est bonne, et mon équipe aussi !|Bon, je retourne faire la planche.`.trim().split('\n').map(l=>{const[zone,at,s,n,team,say,after]=l.split('|'),[x,y,d]=at.split(',').map(Number);return{zone,s,n,x,y,d,say,after,team:team.split(' ').map(t=>t.split(':').map(Number))}});
+cote|15,12,2|pecheur|Alphonse|60:21 90:21 118:21 116:21|Ça mord, aujourd’hui ! Et ça pince.|Je remets tout ce petit monde à l’eau.
+cote|10,28,3|pecheur|Firmin|118:27|Je l’attends depuis ce matin, celle-là.|Elle est repartie avec l’hameçon.
+cote|15,64,2|pecheur|Yann|72:24 118:24|Chut. Tu fais peur aux poissons.|Ils ont eu peur, en effet.
+cote|9,86,3|pecheur|Gwendal|118:22 60:22 118:22|Un ponton, trois prises, un adversaire.|Zéro prise.
+r13|45,5,3|blond|Octavio|16:26 17:26 21:26 22:26|Mes oiseaux connaissent chaque haie d’ici.|Ils se sont cognés dans la dernière.
+r13|40,7,0|campeuse|Agathe|16:27 52:27 16:27 17:27|La mer d’un côté, les oiseaux de l’autre !|Ils reviennent toujours vers moi.
+r13|35,11,2|campeuse|Lucile|60:30 60:30|Ils tournent, ils tournent… Tu as le tournis ?|C’est moi qui l’ai.
+r13|30,11,0|reveuse|Marjolaine|35:29 52:29|La lune nous va si bien au teint.|Il fait encore jour, dommage.
+r13|25,14,1|reveuse|Capucine|19:27 25:27 19:27|Ne te fie pas à leurs joues toutes douces.|Ni à leurs dents, visiblement.
+r13|22,9,2|campeuse|Manon|16:24 52:24 19:24 25:24 52:24|Ma famille au complet !|On rentre tous les six.
+r13|15,4,0|blond|Gustave|16:29 17:29|Trois jours que je tourne dans ce labyrinthe de haies.|La sortie est au sud ? Merci !
+r13|10,9,2|campeuse|Nora|118:28 60:28|J’ai appris à nager avant de marcher.|Et à perdre juste après.
+r13|12,4,0|blond|Robin|32:29 33:29|Deux fois plus de cornes, deux fois plus de charges.|Zéro corne d’abondance.
+r13|7,14,1|pecheur|Marius|129:24 129:24|Un jour, ils seront immenses. Un jour.|Pas aujourd’hui.
+r13|6,15,2|motard|Enzo|100:29 101:29|Mon groupe joue fort. Très fort. Boum.|Rappel annulé.
+r14|10,5,2|motard|Damien|88:28 88:28 109:28|On roule, ici. Descends du chemin !|Panne sèche.
+r14|12,10,1|motard|Steeve|109:29 88:29|Tu sens cette odeur ? C’est la liberté.|C’est surtout le gaz.
+r14|18,13,2|motard|Jordan|109:26 109:26 88:26 109:26|La bande au complet !|La bande est à plat.
+r14|10,17,0|blond|Félix|83:33|Son poireau est une arme redoutable.|On en fera une soupe.
+r14|8,24,2|motard|Brandon|109:29 89:29|Il colle aux pneus, et il colle aux gens.|Il me reste sur les bras.
+r14|12,28,0|blond|Lucas|21:28 84:28 21:28|Deux têtes valent mieux qu’une. Quatre, c’est encore mieux.|Quatre têtes basses.
+r14|13,38,1|blond|Éric|17:29 22:29|Ils volent bas, c’est qu’il va pleuvoir.|Il pleut des coups.
+r15|53,7,0|campeuse|Violette|69:29 43:29 114:29|Respire ces fleurs, elles ne mordent presque pas.|Elles manquent d’eau, ce n’est pas ma faute.
+r15|46,6,1|blond|Antoine|17:26 83:26 84:26 16:26|J’ai appris à chacun à voler. Ou presque.|L’un des quatre ne sait que courir.
+r15|42,3,0|blond|Joris|85:28 84:28 84:28|Sept têtes te regardent !|Sept têtes se détournent.
+r15|40,8,2|campeuse|Estelle|44:28 43:28 43:28|Ça sent fort, mais on s’habitue.|Moi, je ne m’habitue pas à perdre.
+r15|34,11,0|motard|Kylian|109:28 88:28 110:28|Le péage, c’est un combat.|Passe. C’est gratuit.
+r15|29,14,1|motard|Dylan|109:28 109:28 110:28 109:28 88:28|Cinq contre un, c’est notre façon de dire bonjour.|Au revoir.
+r15|27,9,2|campeuse|Justine|25:29 26:29|Mon chargeur à moi a des oreilles pointues.|Batterie vide.
+r15|20,5,0|reveuse|Ophélia|17:29 40:29|Écoute-la chanter, et bonne nuit.|C’est moi qui bâille.
+r15|16,8,1|blond|Gabriel|21:29 22:29|Une dernière course avant la ville ?|Tu as une longueur d’avance.
+r15|8,7,0|campeuse|Lætitia|35:33|Je l’ai rencontrée un soir de pleine lune.|Elle a besoin d’un câlin.
+r16|32,7,0|motard|Greg|88:29 109:29|Sans vélo, pas de Piste. Avec moi, pas de passage.|Bon. Passe.
+r16|28,6,2|costaud|Bruno|66:28 56:28 66:28|J’ai rasé mes cheveux, je vais raser ton équipe.|C’est moi qui suis rasé.
+r16|24,3,0|costaud|Momo|56:29 66:29|Regarde-moi ces muscles !|Regarde-moi ces bleus.
+r16|17,6,1|costaud|Raoul|66:33|Un seul suffit, pour les gars comme toi.|Il en fallait deux.
+r16|13,7,3|motard|Malo|110:33|Plein gaz !|Plus de gaz.
+r16|9,11,3|motard|Rodrigue|88:26 88:26 88:26 88:26|Quatre fois la même chose. C’est une stratégie !|C’était une stratégie.
+piste|6,14,3|motard|Tony|110:28 109:28 109:28|Cette piste est à nous !|D’accord, on partage.
+piste|13,27,2|motard|Franck|89:33|Tu glisses, tu as perdu.|J’ai glissé.
+piste|6,40,3|costaud|Marco|56:26 56:26 66:26 67:26|Ma bande tape fort et pédale vite !|Elle pédale surtout vers la sortie.
+piste|13,53,2|motard|Jimmy|110:29 89:29|Pas de freins, pas de pitié !|J’aurais dû freiner.
+piste|6,66,3|costaud|Igor|66:29 67:29|Je soulève mon vélo d’une main.|De l’autre, je m’éponge.
+piste|13,79,2|costaud|Dédé|56:29 57:29|Ne le regarde pas dans les yeux !|Il s’est calmé. C’est une première.
+piste|6,92,3|motard|Ringo|100:29 100:29|Mes phares explosent !|Il fait tout noir.
+piste|13,105,2|costaud|Boris|67:33|Le dernier au bout paie sa tournée !|J’ai oublié ma bourse… Bon, tiens, voilà.
+piste|6,118,3|costaud|Hector|57:29 67:29|L’un cogne, l’autre cogne aussi.|Ils se reposent, maintenant.
+piste|13,131,2|motard|Alan|109:25 110:25 109:25 109:25 110:25|La ligne d’arrivée, c’est moi.|Tu l’as franchie.
+r18|12,8,0|blond|Théo|21:29 22:29|Les cyclistes font peur à mes oiseaux.|Toi aussi, tu leur fais peur.
+r18|24,7,1|blond|Damas|21:26 21:26 22:26 21:26|Ils attaquent en formation !|La formation est à revoir.
+r18|31,9,3|blond|Ulric|85:34|Trois têtes, trois avis, une seule attaque.|Elles se disputent, maintenant.
+ch19|17,6,0|nageur|Nérée|118:29 116:29 120:29|Tu surfes ? Moi, je nage. Tout le temps.|Je bois la tasse.
+ch19|21,11,2|nageur|Timéo|72:30 90:30|Attention aux tentacules !|Attention à moi.
+ch19|13,15,3|nageur|Achille|116:30 116:30|Les courants n’ont pas de secret pour nous.|Si, un.
+ch19|23,18,1|nageur|Loris|60:30 60:30 61:30|Spirale, spirale, et grande spirale !|J’ai la tête qui tourne.
+ch19|10,21,3|nageur|Killian|116:27 72:27 72:27 118:27|J’ai toute la mer derrière moi.|La mer se retire.
+ch19|27,23,2|nageur|Tom|118:29 90:29 119:29|Sa corne fend les vagues.|Elle a fendu l’air.
+ch19|19,27,0|nageur|Ismaël|72:27 72:27 120:27 116:27 73:27|Cinq nageurs, une seule ligne d’eau !|Faux départ.
+ch19|29,32,2|nageuse|Coralie|60:27 118:27 119:27 118:27 60:27|L’eau est bonne, et mon équipe aussi !|Bon, je retourne faire la planche.
+ch19|20,37,1|nageuse|Océane|118:30 119:30|Regarde ces couleurs sous l’eau !|Elles ont pâli.
+ch19|8,36,3|nageuse|Stella|120:29 120:29 120:29|Trois étoiles pour un beau spectacle.|Étoiles filantes.
+chenal|90,10,2|nageur|Titouan|116:28 116:28 117:28 116:28|Des Îles Écume jusqu’ici sans m’arrêter !|Une crampe… Ça tombe mal.
+chenal|82,15,0|nageur|Morgan|90:31 91:31|Rien ne perce leur coquille.|Presque rien.
+chenal|64,8,1|nageuse|Marina|117:30 116:30 117:30|Attention, il y a du courant par ici.|C’est toi, le courant !
+chenal|60,17,2|nageuse|Perle|119:35|Elle a remonté toute la rivière pour te rencontrer.|Elle redescend.
+chenal|44,13,3|blond|Cyril|22:30 22:30 17:30|J’ai volé jusqu’ici, moi. Enfin, eux.|Je suis coincé sur l’île, maintenant.
+chenal|34,12,0|nageuse|Isaure|72:30 116:30 86:30|L’eau est glacée, près de la grotte !|Je vais me réchauffer.
+chenal|27,7,3|nageur|Bastian|120:35|Son cœur brille quand il se bat.|Il clignote.
+chenal|20,16,2|nageuse|Nausicaa|118:31 119:31|Cramois’Île est juste derrière moi.|Vas-y, la voie est libre.
+chenal|8,13,1|nageuse|Ondella|60:31 119:31|Dernière baignade avant le volcan !|L’eau est plus chaude que toi.
+ch21|16,8,2|nageur|Évan|120:33 8:33|On voit Bourg Palette d’ici. J’y habite !|Je rentre à la nage, du coup.
+ch21|7,11,0|pecheur|Malo|119:33 118:33|J’étais là avant toi. Et avant la marée.|Je plie ma canne.
+ch21|8,24,3|nageur|Isidore|61:32 72:32 117:32|J’ai fait le tour de la région à la nage !|Encore un tour, et je m’arrête.
+ch21|15,31,1|nageur|Lenny|121:37|Une étoile pareille, tu n’en verras pas deux.|Je n’en ai plus, moi non plus.
+ch21|10,35,0|pecheur|Octave|90:31 91:31|De l’huître au dîner ?|Du pain sec.
+ch21|8,47,3|nageur|Adam|117:33 73:33|Les profondeurs m’ont tout appris.|Je remonte respirer.
+ch21|16,56,2|pecheur|Gaspard|129:27 129:27 129:27 129:27 129:27 129:27|Six ! J’en ai six ! Tu te rends compte ?|Six fois rien.
+ch21|9,65,1|nageur|Samuel|72:31 72:31 73:31|Cramois’Île fume encore. J’adore.|Je replonge me consoler.
+ch21|8,76,0|pecheur|Léandre|119:28 118:28 119:28 119:28|Dernier rocher avant le volcan, meilleure pêche du monde.|La mer est vide.
+ruine|18,18,0|assistant|Edgar|101:29 110:29|Je suis venu voir ce qu’il reste du laboratoire.|Il reste surtout des courants d’air.
+ruine|7,5,0|forgeron|Vulcain|4:34 5:34|Je fouille les ruines. Tu n’as rien vu.|Je n’ai rien trouvé non plus.
+ruine|19,12,2|forgeron|Lazare|38:38|Neuf queues, et une belle collection de bijoux.|Garde-les, tes badges.
+ruine|4,20,3|assistant|Basile|81:33 82:33 100:33|Les notes du docteur valent une fortune !|Il manque des pages.
+ruine2|9,3,2|forgeron|Aimé|58:34 77:34|Deux bêtes de feu dans un manoir brûlé. Logique.|Tout est éteint.
+ruine2|3,9,1|assistant|Ernest|81:34 101:34|Ne touche pas aux statues !|Tu as touché aux statues.
+vroute|8,30,1|elegant|Marine|53:44 38:44|Tu crois pouvoir battre la Ligue ? Bats-moi d’abord.|Tu as tes chances.
+vroute|19,31,2|elegant|Lysandre|2:42 8:42 5:42 6:42|Trois débutants ont bien grandi. Regarde.|Ils ont encore à apprendre.
+vroute|6,21,3|costaud|Kenji|67:43 66:43 67:43|La force se travaille dans le noir.|Je retourne au travail.
+vroute|9,13,2|assistant|Merlin|96:41 97:41 64:41 64:41|Tes paupières sont lourdes…|Les miennes aussi.
+vroute|13,14,0|costaud|Vincent|53:44 55:44|Je les ai domptés moi-même !|Ils n’en font qu’à leur tête.
+vroute|21,15,2|assistant|Zacharie|122:48|Il va te barrer la route sans même bouger.|Le mur est tombé.
+vroute|17,4,2|assistant|Dimitri|5:40 131:40 108:40|J’ai les plus rares de la région !|Ils sont rares, pas invincibles.
+finale|13,19,2|elegant|Rolland|103:43 91:43 59:43|Huit badges ? Montre-moi que tu ne les as pas trouvés par terre !|Tu ne les as pas trouvés par terre.
+finale|8,9,3|elegant|Hélène|47:43 87:43 113:43|La Ligue se mérite dans l’ombre.|La lumière est toute proche.
+finale|18,19,2|elegant|Tristan|99:43 73:43 9:43|Trois marées, une seule vague.|Marée basse.
+finale|13,3,2|elegant|Aurore|69:43 70:43 71:43|Dernier combat avant le sommet. Savourons-le.|Va. Ils t’attendent, là-haut.
+tourpk4|6,3,0|reveuse|Prudence|92:22|Rends-moi… mon âme…|Hein ? Où suis-je ?
+tourpk4|10,7,2|reveuse|Hortense|92:23|Va-t’en, esprit malin !|Ma tête… J’étais possédée ?
+tourpk4|3,9,3|mamie|Célestine|92:24|Ils sont partout. Tu ne les vois pas ?|Le silence est revenu.
+tourpk4|13,6,2|reveuse|Mélusine|92:22|Donne… ton… sang…|Je ferais mieux de manger quelque chose.
+tourpk4|7,9,0|reveuse|Apolline|92:23 92:23|Ils étaient deux. Ils sont toujours deux.|Ils sont partis tous les deux.
+tourpk5|5,3,0|reveuse|Morgause|92:24|Kwa ! Kwa ! Kwa !|Pardon, j’avais un esprit dans la gorge.
+tourpk5|11,6,2|reveuse|Cassandre|92:22|Je vois ta défaite…|J’avais mal vu.
+tourpk5|4,7,3|reveuse|Ermeline|93:22|Il passe à travers les murs. Et à travers toi.|Il est passé à travers.
+tourpk5|8,10,0|mamie|Sidonie|93:23|Les morts ne dorment pas, ici.|Je vais dormir, moi.
+tourpk5|13,4,2|reveuse|Isolde|92:24|Redescends… redescends…|Monte, finalement. Je me sens mieux.
+tourpk2|6,3,0|reveuse|Ombeline|92:22 92:22|Une ombre te suit depuis le rez-de-chaussée.|Elle a renoncé.
+tourpk2|11,7,2|reveuse|Edwige|92:24|La mère Ossatueur pleure encore.|Apaise-la, toi.
+tourpk2|8,10,0|reveuse|Gersende|92:24|Plus personne ne monte. Plus personne.|Sauf toi.`.trim().split('\n').map(l=>{const[zone,at,s,n,team,say,after]=l.split('|'),[x,y,d]=at.split(',').map(Number);return{zone,s,n,x,y,d,say,after,team:team.split(' ').map(t=>t.split(':').map(Number))}});
 const SIGHT=4; // nombre de cases devant lui qu'un dresseur surveille
 // tr : drapeau de victoire, gardé dans S.f. La clé suit l'ordre des lignes d'une zone : ajouter un dresseur à la fin de sa zone
 const bodyOf=s=>({fillette:'petite',rousse:'petite',visiteuse:'petite',reveuse:'petite',jardiniere:'mamie',ancien:'mamie',ermite:'mamie',capitaine:'mamie',costaud:'pecheur',forgeron:'pecheur',cuisinier:'pecheur',assistant:'assistant'}[s]||(['garcon','jeune','blond'].includes(s)?'timea':'don'));
-{const count={};for(const t of TRAINERS){const i=count[t.zone]=(count[t.zone]||0)+1;t.tr='tr_'+t.zone+i;(ZONES[t.zone].npc??=[]).push({k:bodyOf(t.s),...t,d0:t.d})}}
+{const count={};for(const t of TRAINERS){const i=count[t.zone]=(count[t.zone]||0)+1;t.tr='tr_'+t.zone+i;const z=ZONES[t.zone];if(z)(z.npc??=[]).push({k:bodyOf(t.s),...t,d0:t.d})}}

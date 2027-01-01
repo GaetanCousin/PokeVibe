@@ -8,8 +8,8 @@ const side=c=>({c,g:newStages(),o:1,...NEUTRAL});
 function card(el,s,mine){const c=s.c,m=maxHp(c),p=Math.max(0,c.hp)/m,name=B.opt.name,total=B.total||1;
  // Adversaire : créatures restantes du dresseur, ou « Sauvage » et une coche si l'espèce est déjà apprivoisée
  const top=mine?'':name?`<span class="team"><em>${name}</em>${Array.from({length:total},(_,i)=>`<i class="${i<total-B.rest.length-1||i===total-B.rest.length-1&&c.hp<=0?'out':''}"></i>`).join('')}</span>`:'',row=(l,h,k='')=>`<span class="gauge ${k}"><em>${l}</em>${h}</span>`,num=(v,m,u)=>`<small class="num"><b>${v}</b> / ${m}${u}</small>`,pv=num(Math.max(0,c.hp),m,' PV');
- el.innerHTML=`${top}<b class="nm">${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}${sexTag(c)}</span>${row('PV',`<i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>`)}${mine?pv+row('XP','<i class="bar xp"><i class="exp"></i></i>','x')+num(c.xp,need(c.l),' XP'):''}<small class="ln">${!mine&&!name?'<u class="ty wild">Sauvage</u> ':''}${typeTags(c.id)} ${statusTag(c)}${s.cf?' <u class="ty st" style="background:#A8620E">Confus</u>':''}${!mine&&c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>${mine?'':pv}`;
- el.classList.toggle('low',!!mine&&p>0&&p<=.22);slide(el,c,p,c.xp/need(c.l))}
+ el.innerHTML=`${top}<b class="nm">${label(c)}${!mine&&!name&&S.seen[c.id]===2?'<i class="own" role="img" aria-label="déjà apprivoisée">✓</i>':''}</b><span class="lv">Niv. ${c.l}${sexTag(c)}</span>${row('PV',`<i class="bar"><i class="lost"></i><i class="hp" style="background:${hpTone(p)}"></i></i>`)}${mine?pv+row('XP','<i class="bar xp"><i class="exp"></i></i>','x')+num(c.xp,need(c),' XP'):''}<small class="ln">${!mine&&!name?'<u class="ty wild">Sauvage</u> ':''}${typeTags(c.id)} ${statusTag(c)}${s.cf?' <u class="ty st" style="background:#A8620E">Confus</u>':''}${!mine&&c.held?itemImg(c.held).replace('class="it" alt=""',`class="it own-it" alt="Tient : ${ITEM[c.held].n}"`):''}</small>${mine?'':pv}`;
+ el.classList.toggle('low',!!mine&&p>0&&p<=.22);slide(el,c,p,c.xp/need(c))}
 // Fait glisser une jauge de son ancienne valeur vers la nouvelle ; la partie perdue s'efface avec un temps de retard
 function slide(el,c,p,q){const same=el.who===c,old=same?el.hpWas:p,xo=same&&q>=el.xpWas?el.xpWas:0;for(const[s,a,b]of[['.hp',old,p],['.lost',old,p],['.exp',xo,q]]){const i=el.querySelector(s);if(!i)continue;i.style.transition='none';i.style.width=a*100+'%';void i.offsetWidth;i.style.transition='';i.style.width=b*100+'%'}el.who=c;el.hpWas=p;el.xpWas=q}
 function cards(){card($('foe'),B.foe,0);card($('me'),B.me,1)}
@@ -67,16 +67,13 @@ function burst(s,t){const c=TYPES[t]?.[1]||'#ffffff';for(let i=0;i<18;i++){const
 async function foeDown(){const f=B.foe.c;await faint(B.foe);await say(`${dex(f.id).n} est hors de combat.`);await reward(f);
  if(B.rest.length){B.foe=side(B.rest.shift());B.foe.o=0;cards();await relay();B.vs=new Set([B.me.c]);await Promise.all([tossIn(B.foe),say(`${B.opt.name} envoie ${dex(B.foe.c.id).n} !`)]);return null}return'win'}
 // Expérience : partagée entre les créatures qui ont affronté cet adversaire (B.vs) et sont encore debout. Ceux qui portent un Multi Exp se partagent 50 % en plus, sans rien enlever aux autres ; pas de bonus pour un porteur qui s'est battu seul.
-// Chaque espèce a sa propre valeur (yieldOf). Battre plus fort que soi rapporte plus, battre plus faible rapporte moins : les niveaux s'équilibrent d'eux-mêmes
-// Rythme : au-delà du niveau du prochain champion, l'expérience ralentit ; avec les huit badges et jusqu'au titre, elle accélère pour ceux qui sont sous le niveau du maître de la Ligue
-const goalLevel=()=>{const g=GYMS.find((_,i)=>!S.badges.includes(i));return g?Math.max(...g.team.map(t=>t[1])):S.f.ligue?null:Math.max(...LIGUE.at(-1).team.map(t=>t[1]))};
-const tempo=c=>{const top=goalLevel();if(top===null)return 1;const d=c.l-top;return d>0?Math.max(.15,1/(1+d*.5)):S.badges.length===GYMS.length?1+Math.min(2,-d*.2):1};
-const worth=(f,c)=>tempo(c)*(18+f.l*5)*yieldOf(f.id)*growth(c.id)*(B.opt.name?1.4:1)*((2*f.l+10)/(f.l+c.l+10))**2*(c.held==='grelot'?1.3:1);
+// Formule officielle : expérience de base de l'espèce × niveau / 7, et moitié plus contre un dresseur
+const worth=(f,c)=>Math.floor(yieldOf(f.id)*f.l/7)*(B.opt.name?1.5:1)*(c.held==='grelot'?1.3:1);
 async function reward(f){const up=S.team.filter(c=>c.hp>0),in_=up.filter(c=>c===B.me.c||B.vs?.has(c)),held=up.filter(c=>c.held==='multiexp'&&!(in_.length===1&&in_[0]===c));
  for(const c of[...in_,...held.filter(c=>!in_.includes(c))]){const part=(in_.includes(c)?1/in_.length:0)+(held.includes(c)?.5/held.length:0);await gain(c,Math.max(1,Math.round(worth(f,c)*part)),train(c,f.id))}}
-async function gain(c,x,ev){await say(`${dex(c.id).n} gagne ${x} points d’expérience${ev?.[1]?` et ${ev[1]} EV en ${STATS[ev[0]]}`:''}.`,700);
- for(;;){const n=need(c.l),q=c.xp/n,add=Math.min(x,n-c.xp);c.xp+=add;x-=add;if(c===B.me.c)await fillXp(q,c.xp/n);if(c.xp<n)break;
-  c.xp-=n;const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,1250)}cards()}
+async function gain(c,x,ev){if(c.l>=100)return;await say(`${dex(c.id).n} gagne ${x} points d’expérience${ev?.[1]?` et ${ev[1]} EV en ${STATS[ev[0]]}`:''}.`,700);
+ for(;;){const n=need(c),q=c.xp/n,add=Math.min(x,n-c.xp);c.xp+=add;x-=add;if(c===B.me.c)await fillXp(q,c.xp/n);if(c.xp<n)break;
+  c.xp-=n;if(c.l>=100){c.xp=0;break}const h=maxHp(c);c.up??=c.l;c.l++;c.hp+=maxHp(c)-h;if(!sfx('niveau',{wait:.3})){beep(660,.1);setTimeout(()=>beep(880,.16),110)}if(c===B.me.c)shine(B.me);cards();await say(`${dex(c.id).n} passe au niveau ${c.l} !`,1250)}cards()}
 // La barre d'expérience se remplit à vitesse régulière ; le son monte avec elle, puis tinte quand elle est pleine
 const XPRISE=1.7;
 async function fillXp(a,b){const e=$('me').querySelector('.exp');if(!e||window.FAST||b<=a)return;const ms=Math.max(260,(b-a)*1500),part=Math.max(.12,(b-a)*XPRISE);e.style.transition=`width ${ms*pace()}ms linear`;void e.offsetWidth;e.style.width=b*100+'%';$('me').xpWas=b;const n=$('me').querySelectorAll('.num b')[1];if(n)n.textContent=B.me.c.xp;

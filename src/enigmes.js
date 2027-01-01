@@ -9,7 +9,7 @@ const bars=(cells,open)=>cells.map(([x,y])=>({k:'deco',x,y,art:barsArt,si:()=>!o
 const manOn=()=>!!S.f.ms,manOff=()=>!S.f.ms,idol=(x,y)=>deco('statue',x,y,'',{run:async()=>{if(!await ask('Un interrupteur secret, dans la statue ! Appuyer dessus ?',[['Oui',1],['Non',0]]))return;S.f.ms=S.f.ms?0:1;save();son('porte',300,.25);await dialog(['Clac ! Des grilles s’ouvrent, d’autres se ferment.'])}});
 ZONES.ruine.warps=[{x:9,y:4,z:'ruine2',tx:2,ty:3,d:0}];
 ZONES.ruine.thing.push(idol(18,8),idol(9,16),...bars([[16,15],[17,15],[18,15],[6,13],[7,13],[8,13]],manOff),...bars([[11,15],[12,15],[13,15],[10,18],[10,19]],manOn));
-ZONES.ruine2={name:'Manoir Pokémon · Sous-sol',kind:'cave',set:'Red',at:'volcan',links:{},warps:[{x:2,y:2,z:'ruine',tx:9,ty:5,d:0}],
+ZONES.ruine2={npc:TRAINERS.filter(t=>t.zone==='ruine2').map(t=>({k:bodyOf(t.s),...t,d0:t.d})),name:'Manoir Pokémon · Sous-sol',kind:'cave',set:'Red',at:'volcan',links:{},warps:[{x:2,y:2,z:'ruine',tx:9,ty:5,d:0}],
  grid:['###############','###############','#.....#.......#','#.....#.......#','#.............#','#.....#.......#','#.....####.####','#.....#.......#','#.....#.......#','#.....#.......#','#.....#.......#','###############'],
  thing:[idol(4,8),idol(12,3),...bars([[6,4]],manOn),...bars([[10,6]],manOff),{k:'lost',id:'cles',x:12,y:9,t:'Tu trouves la Clé Secrète ! Elle ouvre l’arène de Cramois’Île.'},sign(8,9,'Journal, 1er septembre. « Mewtwo est trop puissant. Nous avons échoué… Personne n’a pu l’arrêter. »')]};
 

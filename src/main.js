@@ -4,7 +4,7 @@ const DIR=[[0,1],[0,-1],[-1,0],[1,0]],KEY='estran-1'; // clé des sauvegardes : 
 let mode='title',held=null,run=false,KB=false,S,talk=null,ac=null,mv=null,last=0,cam={x:0,y:0};
 const STARTBALL=layer(20,20,x=>{const O=(c,r)=>{x.fillStyle=c;x.beginPath();x.arc(10,10,r,0,7);x.fill()};O('#241f3a',9.5);O('#f4f0e6',8);x.save();x.beginPath();x.rect(0,0,20,10);x.clip();O('#d8483d',8);x.restore();x.fillStyle='#241f3a';x.fillRect(2,9,16,2);O('#241f3a',3.4);O('#fff',1.8)});
 const BOX_MAX=240,BOX=pix(32,32,32,g=>{g.R(3,8,26,22,'#5d4334');g.R(5,10,22,18,'#b18a66');g.R(5,10,22,4,'#d8b48c')}); // meuble de secours sans planche
-const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=8; // WORLD : version du monde, à changer si les zones bougent
+const HOMEPOS=(([x,y])=>({z:'village',x,y,d:0,fx:x,fy:y-1}))(toWorld('village',14,9)),WORLD=9; // WORLD : version du monde, à changer si les zones bougent
 const fresh=()=>({iv31:1,...HOMEPOS,w:WORLD,run:0,team:[],box:[],money:1000,bag:{...Object.fromEntries(Object.keys(ITEM).map(k=>[k,0])),lanterne:6,baume:3,soin:2},seen:{},shiny:{},pen:[],eggs:[],nid:0,play:0,f:{},badges:[],heal:null,rand:false,nuz:false,seed:Math.random()*1e9|0,zones:{},grave:[],over:false,snd:true,music:true,sky:true,hud:true,roam:true,quick:false,turbo:false,shift:true,shiftOk:1,fine:true,t:START,hero:'hero'});
 // Remet une sauvegarde d'une ancienne version au format actuel. Si le monde a changé, on repart du village avec toute son équipe
 function upgrade(s){if(s.heal&&!ZONES[s.heal.z])s.heal=null;
@@ -329,7 +329,7 @@ let listHTML='';const detail=(tab,html,solo)=>{const s=$('body');const back=`<bu
 // Fiche d'un individu : nature, valeurs individuelles, statistiques réelles
 function monSheet(c){tuned=c;greet(c.id);const n=NATURES[c.nature],num=v=>v.toFixed(1).replace('.',','),val=i=>i?num(stat(c,i)):maxHp(c);
  detail('team',`<div class="fiche">${portrait(c.id,c.shiny)}<h3>${label(c)}</h3><p>Niv. ${c.l} ${typeTags(c.id)} ${statusTag(c)}</p>${cryButton(c.id)}</div>
- <p><b>PV</b> ${c.hp}/${maxHp(c)}${bar(c.hp,maxHp(c),'#3f9f62')}<b>Expérience</b> ${c.xp}/${need(c.l)}${bar(c.xp,need(c.l),'#6b7ff0')}</p>
+ <p><b>PV</b> ${c.hp}/${maxHp(c)}${bar(c.hp,maxHp(c),'#3f9f62')}<b>Expérience</b> ${c.xp}/${need(c)}${bar(c.xp,need(c),'#6b7ff0')}</p>
  <h3>Attaques</h3><ul>${c.mv.map((k,j)=>`<li><span>${moveRow(k,c.pp[j],maxPP(c,k))}</span><button data-k="hear" data-m="${k}" aria-label="Écouter ${MOVES[k].n}">♪</button></li>`).join('')}</ul>${c.dead?'':'<button data-k="moves">Changer les attaques</button>'}
  <h3>Objet tenu</h3>${c.held?`<ul><li class="obj">${itemImg(c.held)}<span><b>${ITEM[c.held].n}</b><small>${ITEM[c.held].d}</small></span></li></ul>`:'<p>Rien pour l’instant.</p>'}${c.dead?'':`<button data-k="holds">${c.held?'Changer d’objet':'Donner un objet'}</button>`}
  <h3>Nature : ${n.n}</h3><p>${n.up?`+10 % ${STATS[n.up]}, −10 % ${STATS[n.down]}`:'Neutre : aucun bonus, aucun malus'}</p>
@@ -346,7 +346,7 @@ const matchups=id=>[[4,'Très faible ×4'],[2,'Faible ×2'],[.5,'Résiste ×0,5'
 function speciesSheet(id,shiny){greet(id);const c=dex(id),sh=S.shiny[id],h=S.rand===true?[]:habitats(id);
  detail('dex',`<div class="fiche">${portrait(id,shiny)}<h3>${c.n}${sh?' '+STAR:''}</h3><p>N° ${c.id} ${typeTags(c.id)} ${known(id)===2?'Apprivoisée':'Aperçue'}${sh?` · chromatique ${sh===2?'capturée':'aperçue'}`:''}</p>${cryButton(id)}${sh?`<button data-k="species" data-i="${id}" data-s="${shiny?'':1}">${shiny?'Couleurs normales':'Voir en chromatique'}</button>`:''}</div>
  <p>${c.d}</p><h3>Statistiques de base</h3><table>${STAT_ORDER.map(i=>[STATS[i],i]).map(([s,i])=>`<tr><th>${s}</th><td>${c.s[i]}</td><td>${bar(c.s[i],BASE_MAX())}</td></tr>`).join('')}</table>
- <p><b>Expérience donnée</b> : ${yieldName(id)}<br><b>EV donnés</b> : ${(([i,n])=>`${n} en ${STATS[i]}`)(evYield(id))}</p>
+ <p><b>Expérience donnée</b> : ${yieldOf(id)} × niveau ÷ 7<br><b>EV donnés</b> : ${(([i,n])=>`${n} en ${STATS[i]}`)(evYield(id))}</p>
  <h3>Face aux attaques</h3>${matchups(id)}
  <h3>Attaques par niveau</h3><ul class="zones">${c.learn.map(([l,k])=>`<li><span><b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${moveInfo(k)}</small></span><em>Niv. ${l}</em></li>`).join('')}</ul><h3>Par CT et CS</h3><p>${[...CT_KEYS,...CS_KEYS].filter(k=>canLearn(c.id,k)).map(k=>MOVES[ITEM[k].ct].n).join(', ')||'Aucune.'}</p>
  ${(EVO[id]||[]).map(e=>`<p><b>Évolue</b> en ${known(e.to)?dex(e.to).n:'créature inconnue'} (n° ${e.to}) ${e.stone?`avec une ${ITEM[e.stone].n}`:`au niveau ${e.lv}`}${SWAP_EVO[id]===e.to?', ou par échange':''}.</p>`).join('')}

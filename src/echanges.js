@@ -1,6 +1,6 @@
 // Échanges, dons, cannes et bicyclette. Les échanges viennent de TRADES (src/donnees.js) : [donné, reçu, lieu]
 /* Drapeaux dans S.f : troc1 à troc9, canne1 à canne3, bon (Bon Commande), velo */
-const TRADERS=[['r2',8,7,'jeune','Marcelin','petite'],['r5',9,3,'rousse','Zélie','petite'],['r11',18,6,'voyageur','Thierry','don'],['v3',15,6,'fillette','Lola','petite'],['v5',19,3,'dandy','Lucas','don'],['r18',24,6,'garcon','Marc','don'],['volcan',10,4,'assistant','Doris','petite'],['volcan',19,4,'jardiniere','Capucine','mamie'],['volcan',14,20,'matelot','Marin','don']];
+const TRADERS=[['r2',8,7,'jeune','Marcelin','petite'],['r5',9,3,'rousse','Zélie','petite'],['r11',18,6,'voyageur','Thierry','don'],['v3',15,6,'fillette','Lola','petite'],['v5',19,3,'dandy','Lucas','don'],['r18',24,3,'garcon','Marc','don'],['volcan',10,4,'assistant','Doris','petite'],['volcan',19,4,'jardiniere','Capucine','mamie'],['volcan',14,20,'matelot','Marin','don']];
 TRADERS.forEach(([z,x,y,s,n,k],i)=>{const[a,b]=TRADES[i];(ZONES[z].npc??=[]).push({k,s,x,y,d:0,n,act:'troc',tq:i});(OTHER_WAYS[b]??=[]).push(['Échange',`${n}, ${ZONES[z].name} · contre un n° ${a}, au même niveau`])});
 QACT.troc=async n=>{const[a,b]=TRADES[n.tq],f='troc'+(n.tq+1),A=dex(a).n,Z=dex(b).n;if(S.f[f])return dialog([`${n.n} : ${A} se plaît beaucoup avec moi. Et ${Z}, il va bien ?`]);
  const l=[...S.team,...S.box].filter(c=>c.id===a&&!c.dead);if(!l.length)return dialog([`${n.n} : Je cherche un ${A}. Si tu m’en apportes un, je te donne mon ${Z} !`]);

@@ -11,7 +11,7 @@ let L=null; // salle ouverte. view : écran affiché
 const whole=(v,a,b,d=a)=>Number.isInteger(v)?Math.max(a,Math.min(b,v)):d;
 function cleanMon(c){if(!c||!Number.isInteger(c.id)||c.id<1||c.id>151)return null;const o={id:c.id,l:whole(c.l,1,100)};
  o.ivs=STATS.map((_,i)=>whole(c.ivs?.[i],0,IV_MAX));let left=EV_ALL;o.evs=STATS.map((_,i)=>{const v=Math.min(left,whole(c.evs?.[i],0,EV_MAX));left-=v;return v});
- o.nature=['string','number'].includes(typeof c.nature)&&Object.hasOwn(NATURES,c.nature)?c.nature:Object.keys(NATURES)[0];o.shiny=c.shiny===true;o.xp=whole(c.xp,0,need(o.l)-1);
+ o.nature=['string','number'].includes(typeof c.nature)&&Object.hasOwn(NATURES,c.nature)?c.nature:Object.keys(NATURES)[0];o.shiny=c.shiny===true;o.xp=whole(c.xp,0,need(o)-1);
  o.mv=[...new Set(Array.isArray(c.mv)?c.mv.filter(k=>typeof k==='string'&&Object.hasOwn(MOVES,k)):[])].slice(0,4);if(!o.mv.length)o.mv=movesAt(o.id,o.l);
  if(c.plus&&typeof c.plus==='object'){const p={};for(const k of o.mv)if(Object.hasOwn(c.plus,k))p[k]=whole(c.plus[k],0,3);if(Object.keys(p).length)o.plus=p}
  o.held=typeof c.held==='string'&&Object.hasOwn(ITEM,c.held)&&ITEM[c.held].hold?c.held:null;if(typeof c.u==='string')o.u=c.u.slice(0,12).replace(/\W/g,'');

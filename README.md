@@ -27,6 +27,7 @@ Puis ouvrir http://localhost:8000
 - `src/trainers.js` : dresseurs des routes et des grottes
 - `src/story.js` : histoire (Timéa, Naufrageurs), tour, objectif affiché
 - `src/world.js` : monde continu (position des zones, chemins, relief, sol dessiné par blocs)
+- `src/villes.js` : agrandissement des villes, bosquets et parterres
 - `src/ambience.js` : musiques composées par code, cycle jour/nuit, météo
 - `src/fx.js` : objets et prix, effets d'attaque, statuts, décors de combat, intro du professeur
 - `src/battle.js` : combat, capture, expérience

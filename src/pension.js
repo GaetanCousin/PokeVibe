@@ -14,7 +14,7 @@ function newEgg(){if(!DICE)return withDice(dice('oeuf'),newEgg);const[a,b]=S.pen
  for(const m of new Set([...mum.mv.filter(m=>dad.mv.includes(m)&&learn.has(m)),...dad.mv.filter(m=>cts.includes(m))]))if(!mv.includes(m))mv.push(m);
  const tot=Math.min(1400,Math.max(400,Math.round(dex(id).s.reduce((x,y)=>x+y,0)*2.5)));return{id,ivs,nature:rollNature(),mv:mv.slice(-4),shiny:luck()<SHINY_RATE*(S.f.charme?3:1),left:tot,tot}}
 // À chaque pas : 1 point d'expérience par pensionnaire, et parfois un œuf
-function penStep(){for(const{c}of S.pen){if(c.l>=100)continue;c.xp++;while(c.l<100&&c.xp>=need(c.l)){c.xp-=need(c.l);c.l++}}
+function penStep(){for(const{c}of S.pen){if(c.l>=100)continue;c.xp++;while(c.l<100&&c.xp>=need(c)){c.xp-=need(c);c.l++}}
  if(S.pen.length>1&&!S.nid&&(S.nidn=(S.nidn||0)+1)>=150){S.nidn=0;if(dice('nid')()*100<bond(S.pen[0].c,S.pen[1].c))S.nid=1}}
 // Ne renvoie une promesse que si un œuf éclot : le reste du pas ne doit pas attendre
 function eggStep(){penStep();for(const e of S.eggs)e.left--;return S.eggs.some(e=>e.left<=0)?hatchReady():null}

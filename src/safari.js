@@ -1,13 +1,13 @@
 // Parc Safari : on paie l'entrée, on reçoit 30 Safari Balls, et la visite s'arrête après 500 pas. Pas de combat : balle, appât, caillou ou fuite
 /* S.saf = { b : balles, n : pas } pendant une visite, sinon null */
 const SAFARI={price:500,balls:30,steps:500};
-const inPark=()=>{if(S.z!=='parc'||bg!==null)return false;const[a,b]=AT.parc,x=S.x-a,y=S.y-b;return x>=0&&x<30&&y>=0&&y<26};
+const inPark=()=>{if(S.z!=='parc'||bg!==null)return false;const[a,b]=AT.parc,x=S.x-a,y=S.y-b;return x>=0&&x<56&&y>=0&&y<46};
 async function safariGate(){const n='Garde du Parc',fee=Math.min(SAFARI.price,S.money);
  const v=await ask(`${n} : Bienvenue au Parc Safari ! ${fee?`Pour ${coins(fee)}`:'Tu n’as pas un sou ? Allez, c’est offert.'}${fee?', attrape':' Attrape'} autant de Pokémon que tu veux. Tu entres ?`,[['Entrer',1],['Comment ça marche ?',2],['Non merci',0]]);
  if(v===2){await dialog([`${n} : Je te prête ${SAFARI.balls} Safari Balls. La visite dure ${SAFARI.steps} pas.`,`${n} : Ici, on ne se bat pas. Un appât calme le Pokémon : il reste plus longtemps, mais il est plus dur à attraper.`,`${n} : Un caillou l’énerve : il est plus facile à attraper, mais il risque de filer.`]);return safariGate()}
  if(!v)return dialog([`${n} : Une autre fois, peut-être !`]);
- S.money-=fee;S.saf={b:SAFARI.balls,n:SAFARI.steps};save();son('cle',780,.2);await dialog([`Tu reçois ${SAFARI.balls} Safari Balls.`,`${n} : Bonne visite ! Je t’appelle quand c’est fini.`]);travel({z:'parc',x:14,y:25,d:1})}
-async function safariOut(lines){const got=S.saf?.got||0;S.saf=null;travel({z:'parc',x:14,y:27,d:0});save();await dialog([...lines,`Garde du Parc : ${got?`${got} Pokémon attrapé${got>1?'s':''} ! Belle visite.`:'Rien cette fois ? Reviens tenter ta chance !'}`])}
+ S.money-=fee;S.saf={b:SAFARI.balls,n:SAFARI.steps};save();son('cle',780,.2);await dialog([`Tu reçois ${SAFARI.balls} Safari Balls.`,`${n} : Bonne visite ! Je t’appelle quand c’est fini.`]);travel({z:'parc',x:12,y:45,d:1})}
+async function safariOut(lines){const got=S.saf?.got||0;S.saf=null;travel({z:'parc',x:12,y:47,d:0});save();await dialog([...lines,`Garde du Parc : ${got?`${got} Pokémon attrapé${got>1?'s':''} ! Belle visite.`:'Rien cette fois ? Reviens tenter ta chance !'}`])}
 // Appelée à chaque pas. Renvoie true si la visite vient de se terminer
 async function safariStep(){if(!inPark()){if(S.saf)return await safariOut(['Tu quittes le Parc Safari.']),true;return false}
  S.saf??={b:SAFARI.balls,n:SAFARI.steps};if(--S.saf.n>0)return false;son('badge',880,.25);await safariOut(['Ding-dong ! « La visite est terminée. »']);return true}

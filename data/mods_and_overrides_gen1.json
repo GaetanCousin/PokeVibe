@@ -163,7 +163,7 @@
   "statut": "custom",
   "routes": {
    "fichier": "src/trainers.js",
-   "nombre": 140
+   "nombre": 212
   },
   "team_rocket": {"fichier": "src/story.js", "nombre": 3, "note": "Amos (deux combats) et Ariane. Les 31 sbires et les deux combats de Giovanni ont leurs équipes officielles."},
   "note": "Dresseurs de route, Amos et Ariane : équipes et niveaux propres au jeu. Les niveaux restent proches des originaux. Dresseurs d'arène et sbires : officiels, dans gym_and_rocket_trainers_gen1.json.",
