@@ -140,7 +140,7 @@ async function playDuel(t){const raw=JSON.parse(JSON.stringify(t.picks));let r=n
  if(r==='win'){L.won++;fanfare()}else if(r==='lose')L.lost++;
  const f=L.foe.name;L.note=r==='win'?`Tu remportes le duel contre ${f} !`:r==='lose'?`${f} remporte le duel.`:r==='draw'?'Égalité : tout le monde est tombé.':why==='left'?L.note||'Duel annulé.':'Le duel s’est arrêté : les deux appareils ne sont plus d’accord. Rien n’a changé dans ta partie.';if(why&&why!=='left')send({t:'leave',no:t.no});toLobby()}
 async function duel(t,T,role,who){const Z=i=>i===role?B.me:B.foe,foe=1-role;mode='battle';held=null;DICE=linkDice(t.seed);
- B={duel:true,role,teams:T,foe:side(T[foe][0]),me:side(T[role][0]),rest:T[foe].slice(1),fx:[],anims:[],pops:[],duo:null,shake:null,toss:null,scene:1,floor:'tapis',lan:null,wipe:1,opt:{name:who.name,look:HEROES[who.hero].face},total:T[foe].length,sky:null};
+ B={duel:true,role,teams:T,foe:side(T[foe][0]),me:side(T[role][0]),rest:T[foe].slice(1),fx:[],pops:[],duo:null,shake:null,toss:null,scene:1,floor:'tapis',lan:null,wipe:1,opt:{name:who.name,look:HEROES[who.hero].face},total:T[foe].length,sky:null};
  $('foe').who=$('me').who=null;B.foe.o=B.me.o=0;for(let i=0;i<=20;i++){B.wipe=1-i/20;await sleep(22)}
  document.body.classList.add('fight');size();cards();skyChip();warmMoves(...T[0],...T[1]);beep(330,.08);
  const duo=await present(B.opt),come=(duo?foeSteps():Promise.resolve()).then(()=>tossIn(B.foe)).then(()=>duo&&heroThrows()).then(()=>tossIn(B.me));await say(`${who.name} envoie ${nameOf(B.foe)} !`);await come;

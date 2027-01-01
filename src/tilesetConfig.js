@@ -30,8 +30,6 @@ const TILE_SHEETS={
  saisons:  {src:'assets/saisons/decor.png'}, // décor des quatre saisons, découpe dans saisons.js
  monsters: {src:'assets/sprites/Monster151.png',read:1}, // chaque case a sa propre couleur de fond, effacée à la découpe
  // clearAt : le fond est la couleur du pixel [x, y]. Découpes de ces planches dans fx.js
- fx:       {src:'assets/fx/Attack_effect1.png',clearAt:[60,0]},
- fx2:      {src:'assets/fx/Move_effect2.png'},
  items:    {src:'assets/items/Items.png',clear:'#ff7f27'},
  balls:    {src:'assets/items/Balls.png',clearAt:[0,0]},
  intro:    {src:'assets/sprites/Intro_screen.png',clearAt:[0,0]},

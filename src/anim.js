@@ -23,7 +23,6 @@ async function tossIn(s){s.o=0;B.toss={s,u:0,k:0};son('lance',300,.1);await twee
  await tween(300,u=>{s.s=Math.max(.05,back(u));s.white=1-easeIn(u);if(u>.35)B.toss=null});B.toss=null;dust(s,8);Object.assign(s,NEUTRAL,{o:1})}
 // Retour dans la balle
 async function recall(s){son('rappel',500,.1);await tween(240,u=>{s.white=Math.min(1,u*2);s.s=1-easeIn(u)*.95;s.y=-30*u});Object.assign(s,NEUTRAL,{o:0})}
-const CONTACT=['hit','bite'];
 // Élan : au contact, elle recule puis fond sur la cible ; à distance, elle se ramasse puis se détend
 async function windup(a,contact){const d=-away(a);if(still())return;
  if(contact){await tween(120,u=>{a.x=-12*d*easeOut(u);a.sx=1+.07*u;a.sy=1-.07*u});await tween(110,u=>{a.x=d*(-12+58*easeIn(u));a.y=-10*Math.sin(u*3.14);a.sx=1.07-.13*u;a.sy=.93+.13*u})}
@@ -44,7 +43,7 @@ function shine(s,c='#ffdc6a'){sparks(s,c,1,20);if(!still())tween(420,u=>s.white=
 /* Dessin : appelé par drawBattle */
 function shakeXY(){const q=B.shake,u=q?(performance.now()-q.t)/q.d:1;if(u>=1)return[0,0];const k=q.p*(1-u);return[Math.sin(u*47)*k|0,Math.cos(u*39)*k*.6|0]}
 // (a, b) : pieds de la créature, z : taille à l'écran
-function drawSide(x,s,im,a,b,z,bob){const w=z*s.s*s.sx,h=z*s.s*s.sy,X=a+s.x-w/2|0,Y=b+s.y-h+bob+s.sink*h|0,put=(i,o)=>{if(i&&o>0){x.globalAlpha=s.o*Math.min(1,o);x.drawImage(i,X,Y,w,h)}};x.save();if(s.sink){x.beginPath();x.rect(a-z,0,z*2,b+4);x.clip()}
+function drawSide(x,s,im,a,b,z,bob){const p=s.pose||NEUTRAL,w=z*s.s*s.sx*p.sx,h=z*s.s*s.sy*p.sy,X=a+s.x+p.x-w/2|0,Y=b+s.y+p.y-h+bob+s.sink*h|0,put=(i,o)=>{if(i&&o>0){x.globalAlpha=s.o*Math.min(1,o);x.drawImage(i,X,Y,w,h)}};x.save();if(s.sink){x.beginPath();x.rect(a-z,0,z*2,b+4);x.clip()}
  put(im,1);if(s.white>0)put(veil(im,'#fffdf2'),s.white);if(s.dark>0)put(veil(im,'#241f3a'),s.dark);x.restore()}
 function drawToss(x,at,W){const q=B.toss;if(!q)return;const ball=spr(BALL[q.k]),[a,b]=at(q.s),m=q.s===B.me,from=m?-20:W+20,X=from+(a-from)*q.u,Y=b-40+(1-q.u)*(m?10:-20)-Math.sin(q.u*3.14)*(m?90:60);x.save();x.translate(X|0,Y|0);x.rotate((m?1:-1)*q.u*14);
  if(ball)x.drawImage(ball,-ball.width|0,-ball.height|0,ball.width*2,ball.height*2);else{x.fillStyle='#241f3a';x.beginPath();x.arc(0,0,10,0,7);x.fill();x.fillStyle='#fff6d8';x.beginPath();x.arc(0,0,7,0,7);x.fill();x.fillStyle='#ee6b62';x.beginPath();x.arc(0,0,7,3.14,6.28);x.fill()}x.restore()}

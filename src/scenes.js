@@ -55,7 +55,7 @@ async function dexCard(c,first){if(window.FAST)return true;if(!sfx('pcok'))beep(
 
 /* ---------- 5. Chromatique ---------- */
 async function shinyShow(s){if(window.FAST)return;[1319,1568,1976,2637,2093,2637].forEach((f,i)=>setTimeout(()=>beep(f,.32,'sine'),i*95));
- B.star={s,t:performance.now(),d:1500*pace()};const z=B.zoom=still()?null:{s,k:1};sparks(s,'#ffdc6a',1,26);burst(s);const fx=playFx('around','shine','',s,s);if(z)await tween(420,u=>z.k=1+.16*easeOut(u));await fx;sparks(s,'#bfe8ff',1,18);await sleep(260);if(z)await tween(260,u=>z.k=1.16-.16*easeOut(u));B.zoom=null}
+ B.star={s,t:performance.now(),d:1500*pace()};const z=B.zoom=still()?null:{s,k:1};sparks(s,'#ffdc6a',1,26);burst(s);const fx=playShow('fx-shine',s);if(z)await tween(420,u=>z.k=1+.16*easeOut(u));await fx;sparks(s,'#bfe8ff',1,18);await sleep(260);if(z)await tween(260,u=>z.k=1.16-.16*easeOut(u));B.zoom=null}
 function drawStar(x,W,H,at){const q=B.star;if(!q)return;const u=(performance.now()-q.t)/q.d;if(u>=1){B.star=null;return}const[a,b]=at(q.s),Y=b-50;x.save();x.globalCompositeOperation='lighter';if(!still()){x.translate(a,Y);x.rotate(u*1.6);for(let i=0;i<12;i++){x.rotate(.5236);const l=(i%2?90:190)*Math.sin(Math.min(1,u*1.6)*3.1416/1.6);x.globalAlpha=.34*(1-u);x.fillStyle=i%2?'#bfe8ff':'#ffe79a';x.beginPath();x.moveTo(0,0);x.lineTo(-13,l);x.lineTo(13,l);x.fill()}}x.restore();
  if(u<.3){x.globalAlpha=(still()?.3:.8)*(1-u/.3);x.fillStyle='#fffdf2';x.fillRect(0,0,W,H);x.globalAlpha=1}}
 

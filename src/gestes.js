@@ -1,35 +1,83 @@
-// Attaques dessinées par code, à la place des images de la planche d'effets (fx.js). Chaque geste peint sur une petite toile aux gros pixels, comme les créatures
-/* SHOWS[attaque] : ms durée totale, hit moment où les dégâts tombent, draw(g, q) avec q = {u avancée 0-1, t temps en ms, A bouche du lanceur, E cible, F sol sous la cible, dir sens} */
-const DISCS={},disc=(g,x,y,r,c)=>{r=Math.max(0,Math.round(r*2)/2);const k=r+c,n=Math.ceil(r)*2+1,d=DISCS[k]??=layer(n,n,p=>{p.fillStyle=c;const m=n>>1;for(let j=0;j<n;j++)for(let i=0;i<n;i++)if((i-m)**2+(j-m)**2<=r*r+.3)p.fillRect(i,j,1,1)});g.drawImage(d,Math.round(x)-(n>>1),Math.round(y)-(n>>1))};
-// Goutte : cernée, avec un reflet
-const drop=(g,x,y,r,[ink,body,,white])=>{disc(g,x,y,r+1,ink);disc(g,x,y,r,body);if(r>=1)disc(g,x-r*.35,y-r*.35,r*.3,white)};
+// Attaques dessinées par code. Tout est peint sur une petite toile aux gros pixels, comme les créatures, puis agrandi
+/* gestes.js : les outils de dessin et le déroulement. gestes-liste.js : une entrée par attaque.
+   SHOWS[attaque] = {ms, hit, draw(q)} et au besoin : touch (le lanceur va au contact), each (rejoué à chaque coup d'une rafale),
+   sky [couleur, force] (le décor s'assombrit derrière les créatures), jolt [avancée, force] (le sol tremble), act(u, cible, lanceur, sens) (déforme ou déplace les créatures, en plus du recul : champ pose, anim.js), calm (la cible ne tremble pas)
+   q : u avancée de 0 à 1, t temps en ms, A bouche du lanceur, C son centre, G son sol, E centre de la cible, F son sol, dir 1 vers la droite, W et H la toile */
+const SHOWS={};
+// Teintes : [contour, corps, clair, éclat]
+const INKS={normal:['#5a5346','#e6d6b0','#fff0cc','#ffffff'],braise:['#8a1f14','#f0582a','#ffb13b','#fff3b0'],maree:['#1c4b96','#3c92e4','#86cffb','#f2fdff'],seve:['#1f5a2c','#4fb04c','#a5e06a','#f4ffd6'],foudre:['#8f5a08','#ffc21f','#ffe978','#fffef0'],glace:['#2d6fa8','#74c6ee','#c4efff','#ffffff'],combat:['#7a1f1a','#e0533a','#ffb48a','#fff4e0'],poison:['#4a1f6e','#9a4fc4','#cf90ee','#fbeaff'],sol:['#5e3d1c','#b98545','#e3c07e','#fff2d0'],vent:['#56739f','#a3c3ea','#dcebfb','#ffffff'],psy:['#8a1f62','#ee5f9e','#ffa8cf','#fff0f8'],insecte:['#4a5a12','#9cb52c','#d2e36a','#fbffdc'],roche:['#4a3d2c','#94805e','#c4b08a','#efe4c8'],spectre:['#1f1640','#5b4596','#9a82d6','#e6dcff'],dragon:['#2a2080','#5f5ae0','#9fc0ff','#f2f5ff'],tenebres:['#16121f','#463c56','#857a98','#e8e2f0'],acier:['#3e4a5c','#9fb0c4','#d6e0ea','#ffffff'],brume:['#9a3c78','#f59ac8','#ffd0e6','#ffffff'],or:['#8a5a10','#f2b632','#ffe28a','#fffbe0'],blanc:['#8a94a8','#e8edf5','#ffffff','#ffffff'],rouge:['#6e1414','#d93636','#ff8a7a','#fff0ea']};
 const ramp01=(u,a,b)=>Math.max(0,Math.min(1,(u-a)/(b-a)));
-// Anneau plat, pixel par pixel
-const ringAt=(g,x,y,rx,ry,c,a=1)=>{g.globalAlpha=a;g.fillStyle=c;const n=Math.ceil(rx*5);for(let i=0;i<n;i++){const k=i/n*6.2832;g.fillRect(Math.round(x+Math.cos(k)*rx),Math.round(y+Math.sin(k)*ry),1,1)}g.globalAlpha=1};
-const WATER_INK=['#1c4b96','#3c92e4','#86cffb','#f2fdff'];
-/* Jet sous pression : il se charge à la bouche, file en s'élargissant, éclate sur la cible, puis s'égoutte */
-function waterJet(g,{u,t,A,E,F,dir},size=1){const C=WATER_INK,dx=E[0]-A[0],dy=E[1]-A[1],len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len,head=easeOut(ramp01(u,.2,.36)),tail=easeIn(ramp01(u,.68,.84)),n=Math.ceil(len/1.6);
- const at=v=>{const w=Math.sin(v*10-t*.022)*1.5*v*size,s=Math.sin(v*3.1416)*-len*.07;return[A[0]+dx*v+nx*w,A[1]+dy*v+ny*w+s]},wide=v=>(2.3+2.4*v+Math.sin(v*24-t*.045)*.55)*size;
- // charge
- const c=ramp01(u,0,.2);if(c>0&&u<.24){for(let i=0;i<9;i++){const k=(c*1.5+hash(i,3))%1,a=i*.698+1,r=(1-k)*17*size;disc(g,A[0]+Math.cos(a)*r,A[1]+Math.sin(a)*r*.8,.5+k,C[i%2+1])}drop(g,A[0],A[1],(1+c*3.4)*size,C)}
- // jet : contour, corps, reflet, cœur blanc haché qui défile
- if(head>0&&tail<1){const l=[];for(let i=0;i<=n;i++){const v=i/n;if(v>=tail&&v<=head)l.push([v,...at(v)])}
-  for(const[v,x,y]of l)disc(g,x,y,wide(v)+1,C[0]);for(const[v,x,y]of l)disc(g,x,y,wide(v),C[1]);for(const[v,x,y]of l)disc(g,x-nx*.9*dir,y-Math.abs(ny)*.9,Math.max(.5,wide(v)-1.4),C[2]);for(const[v,x,y]of l)if(Math.sin(v*34-t*.06)>-.15)disc(g,x-nx*.6*dir,y-Math.abs(ny)*.6,Math.max(0,wide(v)-2.9),C[3]);
-  if(head<1){const[x,y]=at(head);drop(g,x,y,wide(head)+1.2,C)}
-  // embruns le long du jet
-  for(let i=0;i<14;i++){const k=(t*.0032+i/14)%1,v=.12+hash(i,9)*.8;if(v>head||v<tail)continue;const[x,y]=at(v),s=i%2?1:-1;disc(g,x+nx*s*(3+k*9)*size+dx/len*k*8,y+ny*s*(3+k*9)*size+k*k*9,1-k*.6,C[i%3?2:3])}}
- // choc : écume, onde, gerbe de gouttes
- const hit=ramp01(u,.34,.84);if(hit>0){const on=u<.8;
-  if(on){const b=Math.sin(t*.05)*.8;for(let i=0;i<7;i++){const a=i*.9+Math.floor(t/60)*.7,r=(5+hash(i,Math.floor(t/60)%9)*6)*size;disc(g,E[0]+Math.cos(a)*r,E[1]+Math.sin(a)*r*.9,(3+b+i%3)*size,C[i%3===0?2:3])}disc(g,E[0],E[1],(4+b)*size,C[3])}
-  const w=ramp01(u,.35,.52);if(w>0&&w<1){ringAt(g,E[0],E[1],(5+w*24)*size,(5+w*20)*size,C[3],1-w);ringAt(g,E[0],E[1],(3+w*21)*size,(3+w*17)*size,C[2],1-w)}
-  for(let i=0;i<46;i++){const b=.35+i/46*.4,k=(u-b)/.2;if(k<=0||k>=1)continue;const a=Math.atan2(-dy,-dx)+(hash(i,1)-.5)*3.5,v=(22+hash(i,2)*30)*size,x=E[0]+Math.cos(a)*v*k,y=E[1]+Math.sin(a)*v*k*.9-14*k+44*k*k;if(y>F+3)continue;i%3?drop(g,x,y,(hash(i,4)*1.8+.4)*(1-k*.45)*size,C):disc(g,x,y,(1+hash(i,4))*(1-k*.5)*size,C[i%2?2:3])}}
- // flaque : des ronds au sol
- for(let i=0;i<3;i++){const k=ramp01(u,.5+i*.11,.78+i*.11);if(k>0&&k<1)ringAt(g,E[0]+(i-1)*9,F,(3+k*17)*size,(1+k*4)*size,i%2?C[3]:C[2],.9*(1-k))}}
-const SHOWS={'water-gun':{ms:1150,hit:660,draw:waterJet}};
+const GX=(()=>{let g=null;const DISCS={},TAU=6.2832,R=Math.round;
+const disc=(x,y,r,c)=>{if(r<0)return;r=R(r*2)/2;const k=r+c,n=Math.ceil(r)*2+1,d=DISCS[k]??=layer(n,n,p=>{p.fillStyle=c;const m=n>>1;for(let j=0;j<n;j++)for(let i=0;i<n;i++)if((i-m)**2+(j-m)**2<=r*r+.3)p.fillRect(i,j,1,1)});g.drawImage(d,R(x)-(n>>1),R(y)-(n>>1))};
+const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(R(x),R(y),R(w),R(h))};
+const fade=(a,f)=>{const o=g.globalAlpha;g.globalAlpha=o*Math.max(0,Math.min(1,a));f();g.globalAlpha=o};
+// Boule cernée avec reflet
+const ball=(x,y,r,P)=>{disc(x,y,r+1,P[0]);disc(x,y,r,P[1]);if(r>=1)disc(x-r*.3,y-r*.3,r*.5,P[2]);if(r>=2.5)disc(x-r*.38,y-r*.42,r*.22,P[3])};
+const line=(x0,y0,x1,y1,r,c)=>{const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/Math.max(.9,r*.8)));for(let i=0;i<=n;i++)disc(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,r,c)};
+const ring=(x,y,rx,ry,c,a=1,w=1)=>fade(a,()=>{g.fillStyle=c;const n=Math.ceil(Math.max(rx,ry)*5.5)+6;for(let i=0;i<n;i++){const k=i/n*TAU;g.fillRect(R(x+Math.cos(k)*rx),R(y+Math.sin(k)*ry),w,w)}});
+// Polygone plein sans bord flou
+const poly=(p,c)=>{let y0=1e9,y1=-1e9;for(const[,y]of p){y0=Math.min(y0,y);y1=Math.max(y1,y)}g.fillStyle=c;for(let y=Math.ceil(y0);y<=y1;y++){const l=[];for(let i=0;i<p.length;i++){const[a,b]=p[i],[d,e]=p[(i+1)%p.length];if(b<=y&&e>y||e<=y&&b>y)l.push(a+(y-b)/(e-b)*(d-a))}l.sort((a,b)=>a-b);for(let i=0;i+1<l.length;i+=2){const a=R(l[i]);g.fillRect(a,y,Math.max(1,R(l[i+1])-a),1)}}};
+const shape=(p,c,ink)=>{if(ink)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])poly(p.map(([x,y])=>[x+a,y+b]),ink);poly(p,c)};
+// Étincelle en croix
+const spark=(x,y,r,c,c2='#ffffff')=>{r=R(r);if(r<0)return;px(x-r,y,r*2+1,1,c);px(x,y-r,1,r*2+1,c);if(r>1){const q=r>>1;px(x-q,y,q*2+1,1,c2);px(x,y-q,1,q*2+1,c2);if(r>3)px(x-1,y-1,3,3,c2)}};
+const twinkle=(q,x,y,rx,ry,n,P,sp=.004)=>{for(let i=0;i<n;i++){const k=q.t*sp+i*.37,c=Math.floor(k),f=k%1;spark(x+(hash(i,c%97)-.5)*2*rx,y+(hash(c%97,i+5)-.5)*2*ry,Math.sin(f*3.14)*(2+i%3),P[i%2+1],P[3])}};
+// Éclat d'impact à pointes
+const burstAt=(x,y,r,P,seed=0,n=9)=>{const p=[],s=[];for(let i=0;i<n*2;i++){const a=i/n/2*TAU+seed,k=i%2?.46:.8+hash(i,seed*7+1)*.3;p.push([x+Math.cos(a)*r*k,y+Math.sin(a)*r*k]);s.push([x+Math.cos(a)*r*k*.58,y+Math.sin(a)*r*k*.58])}shape(p,P[2],P[0]);poly(s,P[3])};
+// Éclats projetés : k avancée 0-1, v portée, g pesanteur, draw(x,y,k,i) remplace la boule
+const spray=(x,y,k,n,v,P,{grav=30,up=8,seed=0,r=1.6,from=0,wide=TAU,floor=1e9,draw}={})=>{if(k<=0||k>=1)return;for(let i=0;i<n;i++){const a=from+(hash(i,seed+1)-.5)*wide,s=v*(.45+hash(seed+2,i)*.75),e=1-(1-k)**2,X=x+Math.cos(a)*s*e,Y=Math.min(floor,y+Math.sin(a)*s*e-up*k+grav*k*k);if(draw)draw(X,Y,k,i);else{const q=r*(.6+hash(i,3)*.8)*(1-k*.7);i%3?ball(X,Y,q,P):disc(X,Y,q,P[i%2+2])}}};
+// Choc complet entre k0 et k1
+const smack=(q,k0,P,s=1,{x=q.E[0],y=q.E[1],seed=0,len=.3,bits=10,rings=1}={})=>{const k=ramp01(q.u,k0,k0+len);if(k<=0||k>=1)return;if(k<.62)burstAt(x,y,(6+easeOut(Math.min(1,k*2.4))*12)*s,P,seed+Math.floor(k*6)*.2);if(rings){ring(x,y,(6+k*26)*s,(6+k*22)*s,P[3],1-k,s>1.2?2:1)}spray(x,y,k,bits,30*s,P,{seed:seed+3,floor:q.F+2,grav:24});for(let i=0;i<6;i++){const a=i*1.05+seed,r0=(12+k*18)*s,r1=r0+(1-k)*8*s;line(x+Math.cos(a)*r0,y+Math.sin(a)*r0,x+Math.cos(a)*r1,y+Math.sin(a)*r1,0,P[2])}};
+const flame=(x,y,s,ph,P=INKS.braise)=>{const pass=(z,c,d=0)=>{for(let j=0;j<7;j++)disc(x+Math.sin(ph+j*.85)*j*s*.11,y-j*s*.34*(z*.35+.65)+(1-z)*s*.3,s*z*(1-j/7.5)**.85+d,c)};pass(1,P[0],1);pass(1,P[1]);pass(.64,P[2]);if(s>3)pass(.32,P[3])};
+const puff=(x,y,r,P,a=1,seed=0)=>{if(r<.5||a<=0)return;fade(a,()=>{const l=[[0,0,1],[-.7,.15,.7],[.72,.1,.72],[-.25,-.55,.68],[.4,-.45,.6]];for(const[i,j,k]of l)disc(x+i*r*(1+seed*.1),y+j*r,r*k+1,P[0]);for(const[i,j,k]of l)disc(x+i*r*(1+seed*.1),y+j*r,r*k,P[1]);disc(x-r*.3,y-r*.5,r*.45,P[2]);disc(x+r*.45,y-r*.3,r*.3,P[2])})};
+// Lame, aiguille, cristal ou feuille : losange orienté
+const shard=(x,y,len,a,w,P,mid=.35)=>{const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[x+c*u-s*v,y+s*u+c*v];shape([at(len/2,0),at(len*(.5-mid),w/2),at(-len/2,0),at(len*(.5-mid),-w/2)],P[1],P[0]);poly([at(len/2,0),at(len*(.5-mid),-w/2),at(-len/2,0)],P[2]);if(w>4)line(...at(len*.3,0),...at(-len*.35,0),0,P[3])};
+const leaf=(x,y,len,a,P=INKS.seve)=>{const c=Math.cos(a),s=Math.sin(a),at=(u,v)=>[x+c*u-s*v,y+s*u+c*v],w=len*.42;shape([at(len/2,0),at(len*.15,w*.5),at(-len*.3,w*.42),at(-len/2,0),at(-len*.3,-w*.42),at(len*.15,-w*.5)],P[1],P[0]);poly([at(len/2,0),at(len*.15,-w*.5),at(-len*.3,-w*.42),at(-len/2,0)],P[2]);line(...at(len*.35,0),...at(-len*.5,0),0,P[0])};
+const rock=(x,y,r,seed=0,P=INKS.roche)=>{const p=[],h=[];for(let i=0;i<7;i++){const a=i/7*TAU+seed,k=r*(.8+hash(i,R(seed*10)+3)*.35);p.push([x+Math.cos(a)*k,y+Math.sin(a)*k]);h.push([x-r*.18+Math.cos(a)*k*.55,y-r*.22+Math.sin(a)*k*.5])}shape(p,P[1],P[0]);poly(h,P[2]);if(r>4)px(x-r*.45,y-r*.45,2,1,P[3])};
+// Éclair en zigzag
+const bolt=(x0,y0,x1,y1,seed,r=1.6,P=INKS.foudre,amp=7)=>{const n=Math.max(4,R(Math.hypot(x1-x0,y1-y0)/11)),l=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/l,ny=(x1-x0)/l,p=[];for(let i=0;i<=n;i++){const o=i===0||i===n?0:(hash(i,seed)-.5)*2*amp;p.push([x0+(x1-x0)*i/n+nx*o,y0+(y1-y0)*i/n+ny*o])}for(const[w,c]of[[r+1,P[0]],[r,P[1]],[r*.35,P[3]]])for(let i=0;i<n;i++)line(...p[i],...p[i+1],w,c);return p};
+// Coup de lame en croissant, k : avancée
+const sweep=(cx,cy,r,a0,a1,w,P,k)=>{if(k<=0||k>=1)return;const h=easeOut(Math.min(1,k*1.7)),t=easeIn(ramp01(k,.35,1)),n=Math.ceil(Math.abs(a1-a0)*r/1.1);for(const[d,c]of[[1,P[0]],[0,P[2]],[-1.1,P[3]]])for(let i=0;i<=n;i++){const v=i/n;if(v<t||v>h)continue;const a=a0+(a1-a0)*v,z=w*Math.sin(3.1416*(v-t)/Math.max(.01,h-t))+d;if(z>=0)disc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,z,c)}};
+// Griffure droite de (x0,y0) à (x1,y1)
+const gash=(x0,y0,x1,y1,w,P,k)=>{if(k<=0||k>=1)return;const h=easeOut(Math.min(1,k*2)),t=easeIn(ramp01(k,.4,1)),n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(const[d,c]of[[1,P[0]],[0,P[2]],[-1,P[3]]])for(let i=0;i<=n;i++){const v=i/n;if(v<t||v>h)continue;const z=w*Math.sin(3.1416*(v-t)/Math.max(.01,h-t))+d,b=Math.sin(v*3.14)*3;if(z>=0)disc(x0+(x1-x0)*v+b,y0+(y1-y0)*v,z,c)}};
+/* Rayon de A vers E : se charge, file, frappe, s'éteint. w largeur, core cœur haché, arc courbure, wob ondulation, k0..k3 départ, arrivée, fin de tenue, extinction */
+const beam=(q,P,{w=1,arc=0,wob=1,k0=.2,k1=.34,k2=.72,k3=.86,core=1,from=q.A,to=q.E,charge=1,tint}={})=>{const{u,t}=q,[x0,y0]=from,dx=to[0]-x0,dy=to[1]-y0,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,head=easeOut(ramp01(u,k0,k1)),tail=easeIn(ramp01(u,k2,k3)),n=Math.ceil(len/1.5);
+ const at=v=>{const o=Math.sin(v*10-t*.022)*1.5*v*wob,s=-Math.sin(v*3.1416)*len*arc;return[x0+dx*v+nx*o,y0+dy*v+ny*o+s]},wide=v=>(2.3+2.2*v+Math.sin(v*24-t*.045)*.55)*w;
+ if(charge){const c=ramp01(u,0,k0);if(c>0&&u<k0+.05){for(let i=0;i<9;i++){const k=(c*1.5+hash(i,3))%1,a=i*.698+1,r=(1-k)*17*(.7+w*.4);disc(x0+Math.cos(a)*r,y0+Math.sin(a)*r*.8,.5+k,P[i%2+2])}ball(x0,y0,(1+c*3.4)*w,P)}}
+ if(head<=0||tail>=1)return at;const l=[];for(let i=0;i<=n;i++){const v=i/n;if(v>=tail&&v<=head)l.push([v,...at(v)])}
+ for(const[v,x,y]of l)disc(x,y,wide(v)+1,P[0]);for(const[v,x,y]of l)disc(x,y,wide(v),tint?tint(v):P[1]);for(const[v,x,y]of l)disc(x-Math.abs(nx)*.8,y-Math.abs(ny)*.8,Math.max(.5,wide(v)-1.5*w**.5),tint?tint(v,1):P[2]);if(core)for(const[v,x,y]of l)if(core>1||Math.sin(v*34-t*.06)>-.15)disc(x,y,Math.max(0,wide(v)-2.7*w**.6),P[3]);if(head<1){const[x,y]=at(head);ball(x,y,wide(head)+1.2,P)}return at};
+// Particules qui vont de p à r en courbe
+const stream=(q,p,r,P,{n=10,k0=.1,k1=.8,size=2,bend=18,draw}={})=>{for(let i=0;i<n;i++){const b=k0+(k1-k0)*.62*i/n,k=ramp01(q.u,b,b+(k1-k0)*.38);if(k<=0||k>=1)continue;const e=k*k*(3-2*k),o=(hash(i,2)-.5)*2*bend*Math.sin(k*3.14),l=Math.hypot(r[0]-p[0],r[1]-p[1])||1,x=p[0]+(r[0]-p[0])*e-(r[1]-p[1])/l*o,y=p[1]+(r[1]-p[1])*e+(r[0]-p[0])/l*o;draw?draw(x,y,k,i):ball(x,y,size*(.7+hash(i,4)*.6),P)}};
+const tornado=(x,y,h,w,P,t,a=1)=>fade(a,()=>{for(let j=0;j<h;j+=2){const v=j/h,r=(3+w*v**1.3),o=Math.sin(t*.008+v*5)*3*v,ph=t*.02+v*9;ring(x+o,y-j,r+1,r*.24+1,P[0],.5);for(let i=0;i<r*1.5;i++){const k=ph+i*.9;disc(x+o+Math.cos(k)*r,y-j+Math.sin(k)*r*.24,1+v,P[i%3+1])}}});
+// Mur de lumière devant une créature
+const wall=(x,y,w,h,P,k,t)=>{const a=Math.sin(Math.min(1,k*3)*1.57)*(1-ramp01(k,.8,1)),H=h*easeOut(Math.min(1,k*3));if(a<=0)return;fade(a*.42,()=>px(x-w/2,y-H,w,H,P[1]));fade(a,()=>{for(const[i,j,a,b]of[[x-w/2,y-H,w,1],[x-w/2,y,w,1],[x-w/2,y-H,1,H],[x+w/2-1,y-H,1,H]])px(i,j,a,b,P[3]);for(let i=1;i<4;i++)fade(.5,()=>{px(x-w/2+w*i/4,y-H,1,H,P[2]);px(x-w/2,y-H*i/4,w,1,P[2])});const s=(t*.06)%(w+h);for(let j=0;j<H;j++){const X=x-w/2+s-j;if(X>x-w/2&&X<x+w/2-4)px(X,y-H+j,4,1,P[3])}})};
+// Images en pixels. 0 à 3 : teinte du type
+const ART={fist:['..22.22.22.','.3303303303','.3303303303','33303303303','33311311311','3333333333.','3000000333.','3333330333.','.33333333..','..1111111..'],foot:['..3331.....','..3331.....','..3331.....','..33331....','..33333333.','.3333333333','33333333033','11111111111'],palm:['...33.33...','.3.33.33.33','33.33.33.33','33033033033','33333333333','33333333333','.3333333333','..33333333.','..1111111..'],chop:['...33..','..3330.','..3303.','..3303.','..3303.','3.3303.','333333.','.33333.','..3333.','..1111.'],bone:['.33......33.','3333....3333','333333333333','.3222222223.','333333333333','3333....3333','.33......33.'],heart:['.11..11.','13311111','13111111','11111111','.111111.','..1111..','...11...'],note:['....11..','....111.','....1.11','....1..1','....1...','.1111...','11111...','.111....'],skull:['..33333..','.3333333.','333333333','300333003','300333003','333303333','.3333333.','..30303..','..33333..'],quest:['.3333.','33..33','....33','...33.','..33..','......','..33..'],zed:['33333','...3.','..3..','.3...','33333'],anger:['.11..11.','111..111','11....11','........','11....11','111..111','.11..11.'],egg:['...33...','..3333..','.333332.','.333332.','33333322','33333322','.333322.','..2222..'],beak:['33........','33333.....','33333333..','3333333333','22222222..','22222.....','22........'],finger:['...33...','...33...','...33...','.3.3333.','.3333333','.3333333','..333333','..33333.','..22222.'],shell:['....33....','..332233..','.33322333.','.32332323.','3323323323','3323323323','1111111111'],feather:['.......33','.....3333','...33332.','..333322.','.333322..','.33222...','.322.....','1........']};
+const stamps={},stamp=(k,x,y,{s=1,rot=0,flip,P=INKS.normal}={})=>{const a=ART[k],id=k+P[1],im=stamps[id]??=layer(a[0].length+2,a.length+2,c=>{const at=(i,j)=>(a[j]?.[i]??'.')!=='.';for(let j=-1;j<=a.length;j++)for(let i=-1;i<=a[0].length;i++){const f=at(i,j)?P[+a[j][i]]:at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1)?P[0]:null;if(f){c.fillStyle=f;c.fillRect(i+1,j+1,1,1)}}});g.save();g.imageSmoothingEnabled=false;g.translate(R(x),R(y));if(rot)g.rotate(rot);if(flip)g.scale(-1,1);const w=im.width*s,h=im.height*s;g.drawImage(im,-R(w/2),-R(h/2),R(w),R(h));g.restore()};
+// Mâchoires autour de (x,y), gap : ouverture
+const jaws=(x,y,gap,w,P)=>{for(const s of[-1,1]){const Y=y+s*(gap+5),n=5;poly([[x-w/2-1,Y+s*5],[x+w/2+1,Y+s*5],[x+w/2+1,Y-1],[x-w/2-1,Y-1]].map(([a,b])=>[a,b]),P[0]);px(x-w/2,Math.min(Y,Y+s*4),w,4,P[1]);for(let i=0;i<n;i++){const a=x-w/2+w*(i+.5)/n,h=i===0||i===n-1?9:i===2?5:6,b=w/n/2-.3;shape([[a-b,Y],[a+b,Y],[a,Y-s*h]],P[3],P[0])}}};
+// Lignes de vitesse vers la cible
+const dashes=(q,P,k,n=9)=>{if(k<=0||k>=1)return;const{C,E}=q,dx=E[0]-C[0],dy=E[1]-C[1],l=Math.hypot(dx,dy);for(let i=0;i<n;i++){const o=(hash(i,7)-.5)*34,v=(k*1.5+hash(i,8)*.6-.3),a=Math.max(0,Math.min(1,v-.22)),b=Math.max(0,Math.min(1,v));if(b>a)line(C[0]+dx*a-dy/l*o,C[1]+dy*a+dx/l*o,C[0]+dx*b-dy/l*o,C[1]+dy*b+dx/l*o,i%3?0:1,P[i%2+2])}};
+// Fissure au sol
+const crack=(x,y,len,k,P=INKS.sol,seed=1)=>{if(k<=0)return;for(const s of[-1,1]){let a=x,b=y;const n=7;for(let i=0;i<n*k;i++){const c=a+s*len/n,d=y+(hash(i,seed+s+2)-.5)*7;line(a,b,c,d,2-i*.2,P[0]);line(a,b,c,d,.5,'#1a0f08');a=c;b=d}}};
+const rays=(x,y,k,n,len,P,t)=>{for(let i=0;i<n;i++){const a=i/n*TAU+t*.0016,r=len*(i%2?.62:1)*(.85+.3*hash(i,4))*k,b=r*.2,w=.34;fade(.85,()=>poly([[x+Math.cos(a-w)*b,y+Math.sin(a-w)*b],[x+Math.cos(a)*r,y+Math.sin(a)*r],[x+Math.cos(a+w)*b,y+Math.sin(a+w)*b]],P[i%2+2]))}};
+const flash=(q,c,a)=>{if(a>0&&!still())fade(a,()=>px(0,0,q.W,q.H,c))};
+return{use:c=>g=c,disc,px,fade,ball,line,ring,poly,shape,spark,twinkle,burstAt,spray,smack,flame,puff,shard,leaf,rock,bolt,sweep,gash,beam,stream,tornado,wall,stamp,jaws,dashes,crack,rays,flash}})();
 
-// Joue le geste de a vers b. Rend la main au moment du choc ; les dernières gouttes retombent pendant que les dégâts s'affichent
-async function playShow(k,a,b){const q=SHOWS[k];if(!B||window.FAST)return true;const s=B.show={q,a,b,t0:performance.now(),d:q.ms*pace()},d=away(b);if(!still())setTimeout(()=>{if(B?.show===s)tween(q.hit-q.ms*.36,u=>{b.x=u<1?d*(3+Math.sin(u*60)*2):0;b.white=u<1?.18+.12*Math.sin(u*48):0})},q.ms*.36*pace());await sleep(q.hit);return true}
-// Bouche : à l'avant de la créature, vers l'adversaire
+/* ---------- Déroulement ---------- */
+// Joue le geste k de a vers b. Rend la main au moment du choc ; la fin se joue pendant que les dégâts s'affichent. Renvoie faux si le geste n'existe pas
+let SHOWNO=0;
+async function playShow(k,a,b=a){const q=SHOWS[k];if(!q||!B)return false;if(window.FAST)return true;const s={q,a,b,no:SHOWNO++,t0:performance.now(),d:q.ms*pace()},d=away(b),on=()=>B?.shows?.includes(s),later=(u,f)=>setTimeout(()=>on()&&f(),q.ms*u*pace());(B.shows??=[]).push(s);
+ if(q.jolt)for(let i=0;i<q.jolt.length;i+=2)later(q.jolt[i],()=>quake(q.jolt[i+1],300+q.jolt[i+1]*25));
+ if(!still()){if(q.act){const p={x:0,y:0,sx:1,sy:1},r={...p};b.pose=p;if(a!==b)a.pose=r;void tween(q.ms,u=>q.act(u,p,a===b?p:r,d)).then(()=>{if(b.pose===p)b.pose=null;if(a.pose===r)a.pose=null})}
+  else if(!q.calm&&a!==b&&q.hit/q.ms>.42){const from=q.hit*.62;later(from/q.ms,()=>tween(q.hit-from,u=>{b.x=u<1?d*(2+Math.sin(u*40)*2):0;b.white=u<1?.14+.1*Math.sin(u*30):0}))}}
+ await sleep(q.hit);return true}
 let SHOWCV=null;
-function drawShow(x,W,H,pos,now){const s=B.show;if(!s)return;const u=(now-s.t0)/s.d;if(u>=1){B.show=null;return}const z=H>=300?2:1,w=Math.ceil(W/z),h=Math.ceil(H/z);if(SHOWCV?.width!==w||SHOWCV.height!==h)SHOWCV=layer(w,h,()=>{});const g=SHOWCV.getContext('2d');g.clearRect(0,0,w,h);
- const me=s.a===B.me,[ax,ay]=pos(s.a),[bx,by]=pos(s.b),m=me?[24,-24]:[-22,2];s.q.draw(g,{u,t:now-s.t0,A:[(ax+m[0])/z,(ay+m[1])/z],E:[bx/z,(by-2)/z],F:(by+46)/z,dir:me?1:-1});x.imageSmoothingEnabled=false;x.drawImage(SHOWCV,0,0,w*z,h*z)}
+function drawShows(x,W,H,pos,now){const l=B.shows;if(!l?.length)return;const z=H>=300?2:1,w=Math.ceil(W/z),h=Math.ceil(H/z);if(SHOWCV?.width!==w||SHOWCV.height!==h)SHOWCV=layer(w,h,()=>{});const g=SHOWCV.getContext('2d');g.globalAlpha=1;g.clearRect(0,0,w,h);GX.use(g);B.shows=l.filter(s=>now-s.t0<s.d);
+ for(const s of B.shows){const u=Math.max(0,(now-s.t0)/s.d),me=s.a===B.me,[ax,ay]=pos(s.a),[bx,by]=pos(s.b),m=me?[24,-24]:[-22,2];g.globalAlpha=1;s.q.draw({u,no:s.no,t:u*s.q.ms,A:[(ax+m[0])/z,(ay+m[1])/z],C:[ax/z,(ay+2)/z],G:(ay+50)/z,E:[bx/z,by/z],F:(by+48)/z,dir:me?1:-1,W:w,H:h})}
+ x.imageSmoothingEnabled=false;x.drawImage(SHOWCV,0,0,w*z,h*z)}
+// Son d'une attaque. Les grandes attaques montent en puissance d'abord : leur son tombe au moment du choc, avec un coup sourd
+function showSound(k){const q=SHOWS[k];if(!q||q.hit<900)return moveSound(k);const p=pace(),s=q.hit*p/1000;gust(140,2400,s,.13,{att:.92});glide(60,190,s,.05,{type:'sawtooth',att:.9});setTimeout(()=>B&&moveSound(k),Math.max(0,q.hit-320)*p);thump(s,.4);return!!S?.snd}
+// Bloc de glace sur une créature gelée
+let ICEBLOCK=null;const iceBlock=()=>ICEBLOCK??=layer(46,58,p=>{GX.use(p);const P=INKS.glace;GX.shape([[6,14],[18,3],[32,2],[41,15],[43,44],[35,55],[10,55],[3,42]],P[1],P[0]);GX.poly([[9,16],[19,6],[22,6],[13,50],[10,50],[6,41]],P[2]);GX.poly([[28,6],[32,5],[38,17],[36,30]],P[2]);GX.line(12,20,10,38,.5,P[3]);GX.line(30,34,36,46,0,P[3]);GX.spark(33,14,4,P[3])});
+// Derrière les créatures : le décor change de teinte le temps d'une grande attaque
+function drawShowSky(x,W,H,now){for(const s of B.shows||[]){if(!s.q.sky)continue;const u=(now-s.t0)/s.d;if(u>=1||u<0)continue;x.save();x.globalAlpha=s.q.sky[1]*Math.min(1,u*6,(1-u)*6);x.fillStyle=s.q.sky[0];x.fillRect(0,0,W,H);x.restore()}}

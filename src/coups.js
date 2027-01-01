@@ -24,9 +24,9 @@ async function ready(a){const c=a.c,n=nameOf(a);
  if(c.st==='slp'){if((c.sn=(c.sn??1)-1)<0){c.st=null;cards();await say(`${n} se réveille !`)}else{await say(`${n} dort profondément.`);return false}}
  if(c.st==='frz'){if(luck()<.25){c.st=null;cards();await say(`${n} n’est plus gelé !`)}else{await say(`${n} est gelé !`);return false}}
  if(a.fl){a.fl=0;await say(`${n} a peur, il n’ose pas attaquer !`);return false}
- if(a.cf){if(--a.cf<=0){a.cf=0;cards();await say(`${n} n’est plus confus !`)}else{await playFx('around','star','',a,a);await say(`${n} est confus…`,700);
+ if(a.cf){if(--a.cf<=0){a.cf=0;cards();await say(`${n} n’est plus confus !`)}else{await playShow('st-cnf',a);await say(`${n} est confus…`,700);
   if(luck()<.33){const d=Math.max(1,Math.floor((2*c.l/5+2)*40*nowStat(a,'atk')/nowStat(a,'def')/50+2));c.hp=Math.max(0,c.hp-d);cards();await impact(a,d,{t:'normal',last:c.hp<=0});await say('Il se blesse dans sa confusion !');return false}}}
- if(c.st==='par'&&luck()<.25){await playFx('around','spark','',a,a);await say(`${n} est paralysé ! Il ne peut pas attaquer.`);return false}
+ if(c.st==='par'&&luck()<.25){await playShow('st-par',a);await say(`${n} est paralysé ! Il ne peut pas attaquer.`);return false}
  return true}
 
 /* ---------- Effets ---------- */
@@ -73,29 +73,29 @@ async function strike(a,b,m){const n=nameOf(a),k=moveKey(m);
  // Patience : encaisse deux tours, puis rend le double
  if(m.f==='bide'&&k==='bide'){if(!a.bide){a.bide={n:2,d:0};a.last=k;return say(`${n} : ${m.n} ! Il se prépare à encaisser.`)}
   if(--a.bide.n>0)return say(`${n} patiente…`);const d=a.bide.d*2;a.bide=null;await say(`${n} libère toute son énergie !`);return d?perform(a,b,{...m,f:undefined,fix:d}):fail()}
- if(m.ch&&a.charge!==k){a.charge=a.last=k;await say(`${n} ${m.ch}…`);if(m.semi){a.semi=true;a.o=.3}if(m.chdef)await shift(a,'def',1);return}
+ if(m.ch&&a.charge!==k){a.charge=a.last=k;void playShow('ch-'+k,a,a);await say(`${n} ${m.ch}…`);if(m.semi){a.semi=true;a.o=.3}if(m.chdef)await shift(a,'def',1);return}
  a.charge=null;a.semi=false;a.o=1;if(k)a.last=k;if(m.ramp&&!a.ramp)a.ramp={k,n:2+(luck()*2|0)};
  await say(`${n} : ${m.n} !`,520);await perform(a,b,m);
  if(a.ramp&&--a.ramp.n<=0){a.ramp=null;if(a.c.hp>0&&!a.cf){a.cf=2+(luck()*3|0);await say(`${n} est épuisé et devient confus.`)}}}
-async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),fx=fxOf(k),show=(x=b)=>SHOWS[k]?playShow(k,a,x):fx[0]==='bite'?playFx('bite','','',a,x):playFx(fx[0],fx[1],fx[2]||'',a,x),heard=()=>moveSound(k||'tackle');
+async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),show=(x=b)=>playShow(SHOWS[k]?k:'tackle',a,x),heard=()=>showSound(k||'tackle');
  if(m.f==='metro'||m.f==='mirror'){const q=m.f==='metro'?pick(Object.keys(MOVES).filter(q=>!['metro','mirror','counter','mimic','bide'].includes(MOVES[q].f))):b.last;if(!q||['mirror','metro'].includes(MOVES[q].f))return fail();await show(a);await say(`${n} lance ${MOVES[q].n} !`,700);return perform(a,b,MOVES[q])}
  const self=onSelf(m),crash=async()=>{if(!m.crash)return;const d=maxHp(a.c)>>1;a.c.hp=Math.max(0,a.c.hp-d);cards();await say(`${n} s’écrase au sol !`)},boom=()=>{if(m.boom){a.c.hp=0;cards()}};
  const acc=m.fix==='ohko'?(a.c.l<b.c.l?0:30+a.c.l-b.c.l):m.a?m.a*step3(Math.max(-6,Math.min(6,a.g.acc-b.g.eva)))*(B.sky?.w==='brume'?FOGGY:1):1e3;
  if(!self&&(b.semi||luck()*100>=acc)){await windup(a,false);settle(a);pop(b,'Raté','#cfd3dc');await dodge(b);await say('Raté !',800);await crash();return boom()}
  // Statut
- if(m.c==='x'){await windup(a,false);if(!heard())beep(600,.15);settle(a);if(!await show())burst(self?a:b,m.t);
+ if(m.c==='x'){await windup(a,false);if(!heard())beep(600,.15);settle(a);await show(self?a:b);
   if(m.up)for(const u of m.up.split(' ')){const[q,d]=cran(u);await shift(a,q,d)}
   if(m.dn){const[q,d]=cran(m.dn);await shift(b,q,-d,true)}
   if(m.st)await infect(b,m.st,m,true);if(m.f)await EFFECT[m.f](a,b);await nibble(a);return nibble(b)}
  const e=against(m,b);if(m.f==='counter'&&!a.took||m.asleep&&b.c.st!=='slp')return fail();
  if(!e){await say(`Aucun effet sur ${nameOf(b)}…`);await crash();return boom()}
  // Dégâts
- const contact=CONTACT.includes(fx[0]),times=m.hits?m.hits[0]===m.hits[1]?m.hits[0]:pick([2,2,2,3,3,3,4,5]):1;let total=0,done=0,anyCrit=false,sub=false;
- await windup(a,contact);heard();if(!contact)settle(a);const shown=await show();
- for(let i=0;i<times&&b.c.hp>0;i++){const crit=!m.fix&&!m.f&&luck()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0)+(a.focus?.25:0);let dm=m.f==='counter'?a.took*2:m.fix?fixed(a,b,m):damage(a,b,m,crit),kept=false;anyCrit||=crit;done++;
-  if(b.sub){sub=true;b.sub-=dm;if(!shown&&!i)burst(b,m.t);if(b.sub<=0){b.sub=0;await say('Le clone est détruit !',700)}else await say('Le clone encaisse le coup.',600);continue}
+ const contact=!!SHOWS[k||'tackle']?.touch,times=m.hits?m.hits[0]===m.hits[1]?m.hits[0]:pick([2,2,2,3,3,3,4,5]):1;let total=0,done=0,anyCrit=false,sub=false;
+ await windup(a,contact);heard();if(!contact)settle(a);await show();
+ for(let i=0;i<times&&b.c.hp>0;i++){if(i&&SHOWS[k]?.each){heard();await show()}const crit=!m.fix&&!m.f&&luck()<(m.crit?.25:.07)+(a.c.held==='griffe2'?.12:0)+(a.focus?.25:0);let dm=m.f==='counter'?a.took*2:m.fix?fixed(a,b,m):damage(a,b,m,crit),kept=false;anyCrit||=crit;done++;
+  if(b.sub){sub=true;b.sub-=dm;if(b.sub<=0){b.sub=0;await say('Le clone est détruit !',700)}else await say('Le clone encaisse le coup.',600);continue}
   dm=Math.min(dm,b.c.hp);if(b.c.held==='focus'&&!b.c.kept&&b.c.hp===maxHp(b.c)&&dm>=b.c.hp){dm=b.c.hp-1;kept=b.c.kept=true}
-  b.c.hp-=dm;total+=dm;if(b.bide)b.bide.d+=dm;if(m.c==='p')b.took=dm;if(!shown)burst(b,m.t);cards();const last=b.c.hp<=0,blow=impact(b,dm,{e:m.fix?1:e,crit,t:m.t,last});if(contact&&!i)settle(a);await blow;if(kept)await say(`${nameOf(b)} s’accroche à son Ruban Tenace !`)}
+  b.c.hp-=dm;total+=dm;if(b.bide)b.bide.d+=dm;if(m.c==='p')b.took=dm;cards();const last=b.c.hp<=0,blow=impact(b,dm,{e:m.fix?1:e,crit,t:m.t,last});if(contact&&!i)settle(a);await blow;if(kept)await say(`${nameOf(b)} s’accroche à son Ruban Tenace !`)}
  if(contact&&sub)settle(a);
  if(m.fix==='ohko')await say('K.O. en un coup !',900);if(anyCrit)await say('Coup critique !',800);
  if(!m.fix&&!m.f&&!sub){if(e>1)await say(e>2?'C’est dévastateur !':'C’est très efficace !',800);else if(e<1)await say('Ce n’est pas très efficace.',800)}
@@ -111,11 +111,11 @@ async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),fx=fxOf(k),show=(x=
  boom();await nibble(b);await nibble(a)}
 
 /* ---------- Fin de tour ---------- */
-async function suffer(s,o){const c=s.c,n=nameOf(s),lose=async(d,f,k,t)=>{d=Math.min(c.hp,Math.max(1,Math.floor(d)));c.hp-=d;await playFx(f,k,'',s,s);cards();beep(180,.12);await say(t);return d};if(c.hp<=0)return;const m=maxHp(c);
- if(c.st==='psn')await lose(s.tox?m*Math.min(15,s.tox++)/16:m/8,'rise','toxic',`${n} souffre du poison.`);
- if(c.st==='brn')await lose(m/16,'around','ember',`${n} souffre de sa brûlure.`);
- if(c.hp>0&&s.seed&&o.c.hp>0){const d=await lose(m/8,'swirl','leaf',`La graine vole l’énergie de ${n}.`);o.c.hp=Math.min(maxHp(o.c),o.c.hp+d);cards()}
- if(c.hp>0&&s.trap){if(--s.trap.n<0){s.trap=null;await say(`${n} se libère !`,700)}else await lose(m/8,'around','whip',`${n} est blessé par ${s.trap.m}.`)}}
+async function suffer(s,o){const c=s.c,n=nameOf(s),lose=async(d,k,t)=>{d=Math.min(c.hp,Math.max(1,Math.floor(d)));c.hp-=d;await playShow(k,s);cards();beep(180,.12);await say(t);return d};if(c.hp<=0)return;const m=maxHp(c);
+ if(c.st==='psn')await lose(s.tox?m*Math.min(15,s.tox++)/16:m/8,'st-psn',`${n} souffre du poison.`);
+ if(c.st==='brn')await lose(m/16,'st-brn',`${n} souffre de sa brûlure.`);
+ if(c.hp>0&&s.seed&&o.c.hp>0){const d=await lose(m/8,'st-seed',`La graine vole l’énergie de ${n}.`);o.c.hp=Math.min(maxHp(o.c),o.c.hp+d);cards()}
+ if(c.hp>0&&s.trap){if(--s.trap.n<0){s.trap=null;await say(`${n} se libère !`,700)}else await lose(m/8,'st-trap',`${n} est blessé par ${s.trap.m}.`)}}
 function turnEnds(){for(const s of[B.me,B.foe]){if(s.dis&&--s.dis.n<=0)s.dis=null;if(s.mist)s.mist--;const w=wallOf(s);if(w.ls)w.ls--;if(w.rf)w.rf--}}
 
 /* ---------- Choix de l'adversaire ---------- */

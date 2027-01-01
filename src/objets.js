@@ -52,7 +52,7 @@ async function useInFight(k){const m=ITEM[k],aid=m.heal||m.cure||m.pp||k==='rapp
  let c=B.me.c;if(aid&&S.team.length>1){await say(`${m.n} : sur qui ?`,0);c=await pickFor(k);if(!c)return false}
  const s=c===B.me.c?B.me:{c},n=dex(c.id).n;
  // L'effet se voit sur la case de la créature, puis le combat reprend
- const show=async(text,act,kind)=>{const el=showTeam(k,c),was=giftState(c);S.bag[k]--;act();cards();lowHp();if(s===B.me&&!window.FAST)void playFx('rise','star','',s,s);await say(text(),0);await giftFx(el,c,was,kind);await sleep(el?320:900);$('panel').classList.remove('busy');$('panel').innerHTML=''};
+ const show=async(text,act,kind)=>{const el=showTeam(k,c),was=giftState(c);S.bag[k]--;act();cards();lowHp();if(s===B.me&&!window.FAST)void playShow('fx-heal',s);await say(text(),0);await giftFx(el,c,was,kind);await sleep(el?320:900);$('panel').classList.remove('busy');$('panel').innerHTML=''};
  if(m.pp&&!m.all){const j=await choose(c.mv.map((q,i)=>({v:i,off:c.pp[i]>=maxPP(c,q),cls:'mv',h:`<b>${MOVES[q].n}</b><small>PP ${c.pp[i]}/${maxPP(c,q)}</small>`})),1);if(j===null)return false;return show(()=>`${MOVES[c.mv[j]].n} retrouve des PP.`,()=>{fillPP(c,j,k);if(s.mk&&j!==s.mk.i)s.mk.pp[j]=c.pp[j]},'pp')}
  if(k==='rappel')return show(()=>`${n} revient à lui, prêt à se battre !`,()=>{c.hp=Math.ceil(maxHp(c)/2);c.st=null},'up');
  if(aid){const h=c.hp;return show(()=>m.pp?`${m.n} : ${n} retrouve des PP.`:c.hp>h?`${m.n} : ${n} récupère ${c.hp-h} PV.`:`${n} est guéri.`,()=>{if(m.pp){c.mv.forEach((_,j)=>fillPP(c,j,k));if(s.mk)c.pp.forEach((p,j)=>{if(j!==s.mk.i)s.mk.pp[j]=p})}else{mend(c,k);if(m.cure==='*')s.cf=0;if(!c.st)s.tox=0}},m.pp?'pp':'')}

@@ -2,7 +2,6 @@
 // Coordonnées en pixels source : [x, y, largeur, hauteur]. Planche absente : le jeu garde son ancien rendu.
 const spr=m=>m&&inSheet(m)?cut(m):null;
 const cells=(img,list,o)=>list.map(([sx,sy,sw,sh])=>({img,sx,sy,sw,sh,...o}));
-const strip=(n,x,y,w,h,dy)=>Array.from({length:n},(_,i)=>[x,y+i*dy,w,h]);
 const imgURL=m=>{const c=spr(m);return c?c.url??=c.toDataURL():''};
 
 // Copie une case d'une planche et efface son fond en partant des bords : la même couleur au milieu du dessin reste en place
@@ -73,41 +72,6 @@ const STATUS={
 const STATUS_TONE={brn:'#C8512F',par:'#A87A0E',psn:'#8A4A9C',frz:'#3E8E9A',slp:'#66627E'};
 function statusTag(c){const s=STATUS[c.st];return s?`<u class="ty st" style="background:${STATUS_TONE[c.st]}">${s.n}</u>`:''}
 
-/* ---------- Effets d'attaque ---------- */
-const FRAMES={
- impact:cells('fx',[[757,250,16,15],[750,216,25,29],[744,350,29,25],[746,389,15,16]]),
- slash:cells('fx',[[51,562,17,15],[50,594,24,27],[53,631,28,25],[60,679,21,10]]),
- flame:cells('fx',strip(8,6,216,30,32,32)),
- blaze:cells('fx2',strip(4,151,734,31,31,32),{clear:'#000000'}),
- ember:cells('fx',[[92,304,12,17],[87,332,24,22],[87,362,21,23],[91,396,14,19]]),
- boom:cells('fx',strip(5,7,503,32,31,32)),
- bolt:cells('fx',strip(5,321,617,31,32,32)),
- spark:cells('fx',[[596,446,17,15],[591,466,26,19],[592,496,27,14],[596,524,19,13]]),
- jet:cells('fx',[[6,99,14,32],[7,138,13,30],[6,174,15,31]]),
- bubble:cells('fx',[[63,7,24,24]]),
- pop:cells('fx',[[60,36,30,30],[65,72,22,21]]),
- splash:cells('fx',[[24,67,32,13],[27,85,26,14],[29,106,22,6],[25,121,31,3]]),
- rock:cells('fx',[[799,101,25,25],[800,134,22,24],[800,173,20,16],[805,205,14,15]]),
- leaf:cells('fx2',[[3,383,8,11],[3,399,11,8],[3,416,13,7],[4,430,12,10],[9,443,7,13]],{clear:'#c0f0f0'}),
- whip:cells('fx',[[326,488,13,19],[327,520,31,18],[327,552,43,18],[327,571,60,30]]),
- ring:cells('fx',strip(4,877,99,30,30,31)),
- heart:cells('fx',[[431,530,13,11],[429,561,17,14],[427,592,21,17]]),
- star:cells('fx',[[588,406,8,8],[587,389,10,10],[587,373,10,10]]),
- shine:cells('fx',[[279,269,9,11],[276,298,14,16],[268,325,30,30],[268,357,30,28],[268,390,29,24],[275,424,20,19]]),
- note:cells('fx',[[241,686,14,14],[241,702,14,14],[241,717,14,15]]),
- finger:cells('fx',[[636,449,25,22],[633,474,20,30],[633,504,20,29]]),
- cloud:cells('fx2',strip(4,407,627,31,31,32),{clear:'#000000'}),
- tornado:cells('fx',[[341,4,32,64]],{clearAt:[0,0]}),
- shield:cells('fx',[[566,589,30,30]]),
- toxic:cells('fx',[[381,473,16,14],[381,489,16,15]]),
- jawT:cells('fx',[[385,90,62,17]]),jawB:cells('fx',[[385,109,62,17]]),
- ice:cells('fx',[[227,7,59,86]])
-};
-// Pour chaque attaque : mouvement, images, images à l'arrivée
-// Par défaut, selon le type : [physique, spéciale]. Quelques attaques ont leur propre effet
-const FXT={normal:['hit impact','shot star impact'],braise:['swirl blaze','shot ember boom'],maree:['hit impact splash','shot bubble pop'],seve:['hit whip','shot leaf slash'],foudre:['around spark','around spark'],glace:['around shine','shot shine shine'],combat:['hit impact','hit impact'],poison:['shot toxic pop','stream toxic pop'],sol:['shot rock impact','shot rock impact'],vent:['hit slash','whirl tornado'],psy:['swirl ring','swirl ring'],insecte:['hit slash','swirl leaf'],roche:['fall rock impact','fall rock impact'],spectre:['fog cloud','shot toxic boom'],dragon:['shot blaze boom','shot blaze boom'],tenebres:['bite','fog cloud'],acier:['hit slash','shot star shine'],brume:['shot heart star','magic star shine']};
-const FXM=Object.fromEntries(Object.entries({'hit slash':'scratch slash fury-swipes cut karate-chop guillotine aerial-ace crabhammer vice-grip clamp sky-attack drill-peck','bite':'bite hyper-fang super-fang leech-life','hit whip':'vine-whip wrap bind constrict slam body-slam','shot leaf slash':'razor-leaf','swirl leaf':'absorb mega-drain petal-dance leech-seed','stream star boom':'solar-beam hyper-beam laser','pillars flame':'flamethrower fire-blast','swirl blaze':'fire-spin','stream jet splash':'hydro-pump','stream splash splash':'surf waterfall','bolt bolt':'thunder thunderbolt','fog shine':'blizzard','fall rock boom':'earthquake self-destruct explosion rock-slide','fall rock impact':'dig','whirl tornado':'gust fly whirlwind','shot star impact':'swift tri-attack spike-cannon barrage pay-day','around ring':'supersonic sonic-boom','around note':'growl screech roar','rise note':'sing','fog leaf':'sleep-powder spore stun-spore','fog cloud':'smokescreen haze mist poison-gas smog sand-attack night-shade','swirl ring':'hypnosis confuse-ray disable psychic psybeam','around spark':'thunder-wave','shot toxic pop':'toxic poison-powder','shot ember pop':'will-o-wisp','around shine':'flash glare leer','shot heart star':'lovely-kiss','aura shield':'light-screen reflect substitute','rise star':'recover rest','magic finger shine':'metronome mirror-move transform conversion'}).flatMap(([k,l])=>l.split(' ').map(m=>[m,k.split(' ')])));
-const fxOf=k=>{const m=MOVES[k];if(!m)return['hit','impact'];return FXM[k]||(m.c==='x'?m.dn?['around','star']:['aura',/def|spd/.test(m.up)?'shield':'ring']:FXT[m.t][m.c==='s'?1:0].split(' '))};
 // Résumé d'une attaque, pour les fiches et l'apprentissage
 const CAT={p:'Physique',s:'Spéciale',x:'Statut'},STAGE={atk:'Attaque',def:'Défense',spa:'Att. Spé.',spd:'Déf. Spé.',spe:'Vitesse',acc:'Précision',eva:'Esquive'},cran=s=>[s.slice(0,3),+s.slice(3)];
 const INFLICT={slp:'Endort la cible',psn:'Empoisonne la cible',tox:'Empoisonne de plus en plus fort',par:'Paralyse la cible',brn:'Brûle la cible',cnf:'Rend la cible confuse'},MAYBE={fl:'d’apeurer',brn:'de brûler',frz:'de geler',par:'de paralyser',psn:'d’empoisonner',cnf:'de rendre confus',tri:'de brûler, geler ou paralyser'};
@@ -117,37 +81,6 @@ const moveFx=k=>{const m=MOVES[k],l=[];if(m.up)l.push(m.up.split(' ').map(s=>{co
  if(m.se){const[c,w]=m.se;l.push(MAYBE[w]?`${c} % ${MAYBE[w]}`:`${c===100?'':c+' % : '}${STAGE[w.slice(0,3)]} adverse −1`)}return l};
 const moveInfo=k=>{const m=MOVES[k];return[CAT[m.c],m.kg?'puissance 20 à 120, selon le poids adverse':m.p&&`puissance ${m.p}`,m.a?`précision ${m.a}`:m.c==='x'?0:'ne rate jamais',...moveFx(k)].filter(Boolean).join(' · ')};
 const moveRow=(k,pp,max=MOVES[k].u)=>`<b>${MOVES[k].n}</b><small>${typeTag(MOVES[k].t)} ${pp===undefined?max:pp+'/'+max} PP</small><small>${moveInfo(k)}</small>`;
-// Joue l'effet : a = lanceur, b = cible. Renvoie false si la planche n'est pas prête
-async function playFx(kind,k,k2,a,b){const F=FRAMES[k]||FRAMES.jawT,G=FRAMES[k2];if(!B||!spr(F[0]))return false;
- const now=performance.now(),L=[];let end=0;
- const add=(f,t,d,s0,x0,y0,o={})=>{L.push({f,t:now+t*pace(),d:d*pace(),s0,x0,y0,s1:o.s1||s0,x1:o.x1??x0,y1:o.y1??y0,...o});end=Math.max(end,t+d)};
- const R=v=>(Math.random()-.5)*v,burstAt=(t,s)=>{if(G)add(G,t,320,s,0,0)};
- if(kind==='hit')add(F,0,380,b,0,0);
- if(kind==='shot'){for(let i=0;i<4;i++)add(F,i*90,380,a,20,-6,{s1:b,x1:R(34),y1:R(30),loop:90});burstAt(380,b);burstAt(560,b)}
- if(kind==='stream'){for(let i=0;i<14;i++)add(F,i*40,300,a,20,-10,{s1:b,x1:R(10),y1:R(12),loop:60,rot:1});burstAt(320,b);burstAt(620,b)}
- if(kind==='fall'){for(let i=0;i<7;i++){const x=R(80);add([F[i%F.length]],i*90,360,b,x,-110,{x1:x,y1:20,spin:1})}burstAt(380,b);burstAt(640,b)}
- if(kind==='bolt')for(let i=0;i<3;i++)add([F[i%2?1:2]],i*150,110,b,R(20),0,{column:1});
- if(kind==='around')for(let i=0;i<9;i++)add(F,i*60,240,b,R(70),R(70));
- if(kind==='rise')for(let i=0;i<9;i++){const x=R(80);add([F[i%F.length]],i*70,520,a,x,30,{x1:x+R(20),y1:-50})}
- if(kind==='aura'){add(F,0,700,a,0,0,{z:3,loop:80,fade:1})}
- if(kind==='pillars')for(let i=0;i<5;i++)add(F,i*90,560,b,-48+i*24,26,{loop:70});
- if(kind==='swirl')for(let i=0;i<8;i++)add(F,i*60,620,b,0,0,{loop:70,orbit:i*.785});
- if(kind==='fog')for(let i=0;i<7;i++)add(F,i*90,520,b,R(80),R(60));
- if(kind==='whirl')add(F,0,820,b,-30,0,{x1:30,z:2,wobble:1});
- if(kind==='magic'){add(F,0,640,a,0,-20,{loop:160});burstAt(700,b);end+=250}
- if(kind==='bite')for(const[q,s]of[['jawT',-1],['jawB',1]])add(FRAMES[q],0,380,b,0,s*46,{y1:s*13,z:2});
- if(kind==='bite')add(FRAMES.impact,340,240,b,0,0);
- B.anims.push(...L);await sleep(end+40);return true}
-function drawFx(x,pos,now){B.anims=B.anims.filter(p=>now<p.t+p.d);for(const p of B.anims){if(now<p.t)continue;const u=(now-p.t)/p.d,[ax,ay]=pos(p.s0),[bx,by]=pos(p.s1);
-  const im=spr(p.f[p.loop?Math.floor((now-p.t)/p.loop)%p.f.length:Math.min(p.f.length-1,Math.floor(u*p.f.length))]);if(!im)continue;
-  const z=p.z||2,w=im.width*z,h=im.height*z;let X=ax+p.x0+(bx+p.x1-ax-p.x0)*u,Y=ay+p.y0+(by+p.y1-ay-p.y0)*u;
-  if(p.orbit!==undefined){const g=p.orbit+u*5;X=bx+Math.cos(g)*52;Y=by+Math.sin(g)*24+10}
-  if(p.wobble)X+=Math.sin(u*20)*8;
-  if(p.column){for(let y=by+56-h;y>-h;y-=h)x.drawImage(im,X-w/2|0,y|0,w,h);continue}
-  x.save();if(p.fade)x.globalAlpha=.85*Math.sin(Math.PI*u);x.translate(X|0,Y|0);
-  if(p.spin)x.rotate(Math.floor(u*8)*Math.PI/4);if(p.rot)x.rotate(Math.atan2(by-ay,bx-ax)+Math.PI/2);
-  x.drawImage(im,-w/2|0,-h/2|0,w,h);x.restore()}}
-
 /* ---------- Décors de combat : 10 vues de 240 x 112 ---------- */
 const sceneFor=lieu=>ZONE.kind==='gym'?5+(Number(ZONE.id.slice(5))-1)%5:ZONE.kind==='hall'||ZONE.id==='etage'?0:ZONE.kind==='cave'?3:lieu==='peche'?4:lieu==='eau'?2:1;
 /* Sols de combat, planche « sols » : cases de 128 x 64 */
