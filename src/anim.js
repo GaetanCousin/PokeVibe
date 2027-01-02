@@ -28,6 +28,13 @@ async function windup(a,contact){const d=-away(a);if(still())return;
  if(contact){await tween(120,u=>{a.x=-12*d*easeOut(u);a.sx=1+.07*u;a.sy=1-.07*u});await tween(110,u=>{a.x=d*(-12+92*easeIn(u));a.y=-d*40*easeIn(u)-12*Math.sin(u*3.14);a.sx=1.07-.13*u;a.sy=.93+.13*u})}
  else{await tween(130,u=>{a.sy=1-.1*u;a.sx=1+.08*u});await tween(110,u=>{a.sy=.9+.18*u;a.sx=1.08-.14*u;a.y=-9*u})}}
 const settle=a=>{const x=a.x,y=a.y,sx=a.sx,sy=a.sy;return tween(180,u=>{const k=1-easeOut(u);a.x=x*k;a.y=y*k;a.sx=1+(sx-1)*k;a.sy=1+(sy-1)*k})};
+// Statistique qui change : des chevrons de sa couleur défilent dans la créature, vers le haut si elle monte, vers le bas si elle baisse. Attend d'abord la fin de l'attaque en cours
+const STATC={atk:'#ff3b30',def:'#3d8bff',spa:'#b84dff',spd:'#22c55e',spe:'#ffc400',acc:'#ff8a1f',eva:'#19d3e6'};
+async function statShow(s,k,d){if(window.FAST||!B)return;const now=performance.now(),rest=Math.max(0,...(B.shows||[]).map(q=>q.t0+q.d-now));if(rest)await new Promise(r=>setTimeout(r,Math.min(rest,2600)));if(!B)return;const n=Math.abs(d),t=(n>1?1150:950)*pace(),q=s.chev={c:STATC[k]||STATC.atk,d:Math.sign(d),n,t:performance.now(),ms:t};sfx('statut',{rate:d>0?1.35:.7});await new Promise(r=>setTimeout(r,t));if(s.chev===q)s.chev=null}
+// Les chevrons, découpés à la forme de l'image
+let CHEV=null;function chevrons(im,q){const W=im.naturalWidth??im.width,H=im.naturalHeight??im.height,u=Math.min(1,(performance.now()-q.t)/q.ms);if(CHEV?.width!==W||CHEV.height!==H)CHEV=layer(W,H,()=>{});const g=CHEV.getContext('2d'),z=H/64,gap=19*z,e=7*z,rise=13*z,m=W/2,r=W*.44,off=still()?0:u*gap*(q.n>1?4.4:3)%gap;g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,W,H);
+ const v=(y,h,c)=>{g.fillStyle=c;for(let i=0;i<r;i+=z){const o=Math.round(i/r*rise/z)*z*q.d;g.fillRect(Math.round(m-i-z),Math.round(y+o),Math.ceil(z),h);g.fillRect(Math.round(m+i),Math.round(y+o),Math.ceil(z),h)}};
+ for(let y=-gap*2;y<H+gap*2;y+=gap){const Y=y-off*q.d;v(Y,e,q.c);v(q.d>0?Y:Y+e-2*z,2*z,'#ffffff')}g.globalCompositeOperation='destination-in';g.drawImage(im,0,0,W,H);return[CHEV,.78*Math.min(1,u*6,(1-u)*5)]}
 // Impact : arrêt bref, secousse, recul et dégâts affichés. part = part des PV enlevée
 async function impact(b,dm,{e=1,crit,t,last}){const part=Math.min(1,dm/maxHp(b.c)),d=away(b),heavy=last||crit||e>1||part>.4,w=still()?0:Math.min(26,8+part*30+(crit?6:0));
  pop(b,String(dm),e>1?'#ffdc6a':e<1?'#cfd3dc':'#ffffff',crit||e>1);b.white=still()?.4:1;quake(Math.min(9,1.5+part*9+(crit?2:0)+(e>1?1.5:0)),heavy?380:230);if(heavy)burst(b,t);if(!sfx(e>1?'fort':e<1?'faible':'normal')){beep(e>1?140:200,.12,'square');if(heavy)beep(80,.22,'sawtooth')}if(b===B.me)lowHp();
@@ -50,6 +57,7 @@ function drawSide(x,s,im,a,b,z,bob){const p=s.pose||NEUTRAL,w=z*s.s*s.sx*p.sx,h=
  if(p.aura?.[1]>0){const[c,f]=p.aura,v=veil(im,c),t=performance.now();put(v,f*.28,0,0,.3+.05*Math.sin(t/60));put(v,f*.5,Math.sin(t/35)*2,0,.15+.03*Math.sin(t/43))}
  for(const g of p.gh||[]){const o=x.globalAlpha;put(im,g.o,g.x,g.y);x.globalAlpha=o}
  put(im,1);if(p.tint?.[1]>0)put(veil(im,p.tint[0]),p.tint[1]);if(p.sheen>0&&p.sheen<1){const W=im.naturalWidth??im.width,H=im.naturalHeight??im.height;if(SHEEN?.width!==W||SHEEN.height!==H)SHEEN=layer(W,H,()=>{});const g=SHEEN.getContext('2d'),m=(p.sheen*2-.5)*(W+H*.6);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(im,0,0,W,H);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.beginPath();for(const[i,l]of[[0,W*.17],[W*.25,W*.06]]){g.moveTo(m+i,0);g.lineTo(m+i+l,0);g.lineTo(m+i+l-H*.6,H);g.lineTo(m+i-H*.6,H);g.closePath()}g.fill();put(SHEEN,.9)}
+ if(s.chev){const[i,o]=chevrons(im,s.chev);put(veil(im,s.chev.c),o*.3);put(i,o)}
  if(s.white>0)put(veil(im,'#fffdf2'),s.white);if(s.dark>0)put(veil(im,'#241f3a'),s.dark);x.restore()}
 function drawToss(x,at,W){const q=B.toss;if(!q)return;const ball=spr(BALL[q.k]),[a,b]=at(q.s),m=q.s===B.me,from=m?-20:W+20,X=from+(a-from)*q.u,Y=b-40+(1-q.u)*(m?10:-20)-Math.sin(q.u*3.14)*(m?90:60);x.save();x.translate(X|0,Y|0);x.rotate((m?1:-1)*q.u*14);
  if(ball)x.drawImage(ball,-ball.width|0,-ball.height|0,ball.width*2,ball.height*2);else{x.fillStyle='#241f3a';x.beginPath();x.arc(0,0,10,0,7);x.fill();x.fillStyle='#fff6d8';x.beginPath();x.arc(0,0,7,0,7);x.fill();x.fillStyle='#ee6b62';x.beginPath();x.arc(0,0,7,3.14,6.28);x.fill()}x.restore()}

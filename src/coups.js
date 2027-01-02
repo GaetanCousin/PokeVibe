@@ -39,7 +39,7 @@ async function infect(b,st,m,sure){const n=nameOf(b),k=st==='tox'?'psn':st;if(b.
  b.c.st=k;b.tox=st==='tox'?1:0;if(k==='slp')b.c.sn=drowsy();cards();son('statut',240,.2);await say(st==='tox'?`${n} est gravement empoisonné !`:`${n} ${STATUS[k].got}`)}
 // Change un cran de statistique. foe : la baisse vient de l'adversaire
 async function shift(s,k,d,foe,quiet){const n=nameOf(s),v=s.g[k];if(foe&&d<0&&(s.mist>0||s.sub))return quiet?0:say(`${n} est protégé.`);const w=Math.max(-6,Math.min(6,v+d));if(w===v)return quiet?0:say(`${STAGE_THE[k]} de ${n} ne peut plus ${d>0?'monter':'baisser'}.`);
- s.g[k]=w;sparks(s,{atk:'#ee6b62',spa:'#ee6b62',spe:'#ffdc6a'}[k]||'#5cb0c8',d>0?1:-1);await say(`${STAGE_THE[k]} de ${n} ${d>0?'monte':'baisse'}${Math.abs(d)>1?' beaucoup':''} !`,850)}
+ s.g[k]=w;await statShow(s,k,d);await say(`${STAGE_THE[k]} de ${n} ${d>0?'monte':'baisse'}${Math.abs(d)>1?' beaucoup':''} !`,850)}
 const EFFECT={
  async heal(a){const m=maxHp(a.c);if(a.c.hp>=m)return fail();a.c.hp=Math.min(m,a.c.hp+Math.ceil(m/2));cards();sparks(a,'#7ed29a');await say(`${nameOf(a)} reprend des forces.`)},
  async rest(a){if(a.c.hp>=maxHp(a.c))return fail();a.c.hp=maxHp(a.c);a.c.st='slp';a.c.sn=2;cards();sparks(a,'#7ed29a');await say(`${nameOf(a)} s’endort et récupère tous ses PV.`)},
