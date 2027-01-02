@@ -6,14 +6,17 @@ if('serviceWorker'in navigator&&(location.protocol==='https:'||['localhost','127
  navigator.serviceWorker.addEventListener('message',e=>{if('ready'in(e.data||{})){pwa.ready=e.data.ready;refreshInstall()}});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(async r=>{await document.fonts?.ready;setTimeout(()=>r.active?.postMessage({files:needed()}),1200)}).catch(()=>{}))}
 /* Mises à jour. Une appli gardée en arrière-plan ne se recharge pas d'elle-même : on compare la version en ligne à celle qui tourne, au lancement, à chaque retour dans le jeu et toutes les 5 minutes.
-   À l'écran titre, le jeu se recharge seul (une fois par version) ; en pleine partie, un bouton le propose */
+   À l'écran titre, le jeu se recharge seul (une fois par version) ; s'il reste ancien malgré tout, un bouton y apparaît. En pleine partie, un bouton le propose.
+   ?maj=… : une adresse jamais vue, pour qu'aucun relais ne rende l'ancienne page */
 const verIn=t=>/src\/main\.js\?v=(\w+)/.exec(t)?.[1],VERNOW=verIn(document.documentElement.innerHTML);let verAt=0;
+const pageAt=k=>{const u=new URL(location);k?u.searchParams.set('maj',k):u.searchParams.delete('maj');return u.href},renew=()=>location.replace(pageAt(Date.now()));if(location.search.includes('maj='))history.replaceState(null,'',pageAt());
 async function checkUpdate(){if(document.hidden||window.FAST||!VERNOW||performance.now()-verAt<15e3&&verAt)return;verAt=performance.now();
- try{const r=await fetch('./?maj',{cache:'no-store'});if(!r.ok)return;const copy=r.clone(),v=verIn(await r.text());if(!v||v===VERNOW)return;
+ try{const r=await fetch('./?maj='+Date.now(),{cache:'no-store'});if(!r.ok)return;const copy=r.clone(),v=verIn(await r.text());if(!v||v===VERNOW)return;
   if('caches'in window)await(await caches.open('estran')).put(new URL('./',location).href,copy);
   let tried;try{tried=sessionStorage.getItem('maj')===v;sessionStorage.setItem('maj',v)}catch{tried=true}
-  if(mode==='title'&&!tried&&$('ioshelp').hidden&&$('sheet').hidden)return location.reload();$('maj').hidden=false}catch{}}
-$('maj').onclick=()=>{saveNow();location.reload()};
+  if(mode==='title'&&!tried&&$('ioshelp').hidden&&$('sheet').hidden)return renew();$('maj').hidden=$('majt').hidden=false}catch{}}
+$('maj').onclick=()=>{saveNow();renew()};
+$('majt').onclick=async()=>{const b=$('majt'),t=b.innerHTML;b.disabled=true;b.textContent='Mise à jour…';try{if((await fetch('./?maj='+Date.now(),{cache:'no-store'})).ok)return renew()}catch{}b.textContent='Pas de connexion, réessaie';b.disabled=false;setTimeout(()=>b.innerHTML=t,2500)};
 addEventListener('load',()=>setTimeout(checkUpdate,600));addEventListener('pageshow',e=>{if(e.persisted)void checkUpdate()});document.addEventListener('visibilitychange',()=>void checkUpdate());setInterval(checkUpdate,3e5);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwa.prompt=e;refreshInstall()});
 addEventListener('appinstalled',()=>{pwa.prompt=null;pwa.app=true;refreshInstall()});

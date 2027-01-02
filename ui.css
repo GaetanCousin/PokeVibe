@@ -402,3 +402,6 @@ body:not(.fight) #turbo{top:calc(var(--st) + 10px);right:calc(var(--sr) + 66px);
 .port.fight #cine.level tbody{grid-template-rows:repeat(3,39px)}.port.fight #cine.level tr{align-content:center;row-gap:1px}.port.fight #cine.level tr>*{line-height:1}
 .port.fight #cine.level p{display:block;margin:5px 12px 0;text-align:center;font-size:11.5px;line-height:1.2}.port.fight #cine.level p span{display:none}.port.fight #cine.level footer{margin:3px 0 0}
 @media(max-height:800px){.port.fight #cine.level .head{height:44px}.port.fight #cine.level tbody{grid-template-rows:repeat(3,36px);gap:3px 8px}.port.fight #cine.level table{margin-top:4px}.port.fight #cine.level p{margin-top:3px;font-size:11px}.port.fight #cine.level footer{margin-top:1px}}
+/* Écran d'accueil : bouton de mise à jour, seulement si la version qui tourne est ancienne */
+#title #majt{background:var(--chrome);color:var(--card);border-color:var(--gold)}#majt b{color:var(--gold)}#majt[hidden]{display:none!important}
+.port #title #majt{margin-bottom:14px}
