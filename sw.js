@@ -7,7 +7,7 @@ const own=u=>u.origin===location.origin&&u.pathname.startsWith(new URL('./',loca
 const keep=async(req,res)=>{if(res&&(res.ok||res.type==='opaque'))await (await caches.open(CACHE)).put(req,res.clone());return res};
 async function newest(req,key){const c=await caches.open(CACHE),old=await c.match(key,{ignoreVary:true});const net=fetch(req,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(key,r.clone());return r});
  if(!old)return net;return Promise.race([net.catch(()=>old),new Promise(r=>setTimeout(()=>r(old),SLOW))]).then(r=>r.ok?r:old)}
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||!own(u)&&!font(u))return;
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.searchParams.has('maj')||!own(u)&&!font(u))return;
  if(r.mode==='navigate')return e.respondWith(newest(new Request(r.url,{credentials:'same-origin'}),new URL('./',location).href));
  if(font(u)||u.searchParams.has('v'))return e.respondWith(caches.match(r,{ignoreVary:true}).then(m=>m||fetch(r).then(s=>keep(r,s))));
  e.respondWith(newest(r,r.url))});

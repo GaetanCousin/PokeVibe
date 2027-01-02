@@ -5,6 +5,16 @@ const needed=()=>[...new Set(['./','manifest.webmanifest','icons/app-192.png?v=2
 if('serviceWorker'in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname))){
  navigator.serviceWorker.addEventListener('message',e=>{if('ready'in(e.data||{})){pwa.ready=e.data.ready;refreshInstall()}});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(async r=>{await document.fonts?.ready;setTimeout(()=>r.active?.postMessage({files:needed()}),1200)}).catch(()=>{}))}
+/* Mises à jour. Une appli gardée en arrière-plan ne se recharge pas d'elle-même : on compare la version en ligne à celle qui tourne, au lancement, à chaque retour dans le jeu et toutes les 5 minutes.
+   À l'écran titre, le jeu se recharge seul (une fois par version) ; en pleine partie, un bouton le propose */
+const verIn=t=>/src\/main\.js\?v=(\w+)/.exec(t)?.[1],VERNOW=verIn(document.documentElement.innerHTML);let verAt=0;
+async function checkUpdate(){if(document.hidden||window.FAST||!VERNOW||performance.now()-verAt<15e3&&verAt)return;verAt=performance.now();
+ try{const r=await fetch('./?maj',{cache:'no-store'});if(!r.ok)return;const copy=r.clone(),v=verIn(await r.text());if(!v||v===VERNOW)return;
+  if('caches'in window)await(await caches.open('estran')).put(new URL('./',location).href,copy);
+  let tried;try{tried=sessionStorage.getItem('maj')===v;sessionStorage.setItem('maj',v)}catch{tried=true}
+  if(mode==='title'&&!tried&&$('ioshelp').hidden&&$('sheet').hidden)return location.reload();$('maj').hidden=false}catch{}}
+$('maj').onclick=()=>{saveNow();location.reload()};
+addEventListener('load',()=>setTimeout(checkUpdate,600));addEventListener('pageshow',e=>{if(e.persisted)void checkUpdate()});document.addEventListener('visibilitychange',()=>void checkUpdate());setInterval(checkUpdate,3e5);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwa.prompt=e;refreshInstall()});
 addEventListener('appinstalled',()=>{pwa.prompt=null;pwa.app=true;refreshInstall()});
 const refreshInstall=()=>{$('install').hidden=pwa.app||!(pwa.prompt||isApple);if(!$('sheet').hidden&&$('body').querySelector('#pwabox'))$('pwabox').innerHTML=installBox()};
