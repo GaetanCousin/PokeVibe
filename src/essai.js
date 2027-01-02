@@ -2,8 +2,8 @@
 {const NOTES='essai-attaques-2',FIGHTER={normal:128,braise:6,maree:9,seve:3,foudre:26,glace:131,combat:68,poison:34,sol:112,vent:18,psy:65,insecte:123,roche:76,spectre:94,dragon:149,tenebres:20},
  LIST=Object.keys(MOVES).sort((a,b)=>Object.keys(TYPES).indexOf(MOVES[a].t)-Object.keys(TYPES).indexOf(MOVES[b].t)||(SHOWS[a].ms-SHOWS[b].ms));
  // Attaques reprises après le premier avis : à revoir en premier dans la liste
- const REDONE='stomp rage growl leer harden double-team substitute razor-wind mega-kick smokescreen super-fang glare horn-drill self-destruct explosion flamethrower hydro-pump surf vine-whip mega-drain fly bite thunderbolt night-shade'.split(' ');
- let at=0,me=true,auto=false,run=0,marks={},open=false;try{marks=JSON.parse(localStorage.getItem(NOTES))||{};at=Math.max(0,LIST.indexOf(marks.at))}catch{}
+ const REDONE='leer glare mega-kick double-kick rolling-kick jump-kick high-jump-kick horn-drill guillotine smokescreen clamp surf seismic-toss pound double-slap comet-punch mega-punch dizzy-punch fire-punch ice-punch thunder-punch karate-chop brick-break'.split(' ');
+ let at=0,me=true,auto=false,run=0,marks={},open=false;try{marks=JSON.parse(localStorage.getItem(NOTES))||{};if(marks.v!==3){for(const k of REDONE)delete marks[k];marks.v=3}at=Math.max(0,LIST.indexOf(marks.at))}catch{}
  const keep=()=>{marks.at=LIST[at];try{localStorage.setItem(NOTES,JSON.stringify(marks))}catch{}},of=s=>LIST.filter(k=>marks[k]?.s===s),wait=ms=>new Promise(r=>setTimeout(r,ms));
  save=()=>true;S=fresh();Object.assign(S,{music:false,vmus:0,snd:true,vsnd:100,sky:false,turbo:false,quick:false});loadZone(S.z);document.title='PokeVibe · Test des attaques';$('title').hidden=true;mode='battle';
  document.body.classList.add('fight','essai');
