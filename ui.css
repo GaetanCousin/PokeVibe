@@ -396,3 +396,9 @@ body:not(.fight) #turbo{top:calc(var(--st) + 10px);right:calc(var(--sr) + 66px);
 #maj{position:fixed;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top) + 124px);z-index:6;width:max-content;min-height:44px;padding:8px 18px;border:2px solid var(--gold);border-radius:22px;background:var(--chrome);color:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3);font:400 15px/1.2 var(--ui)}#maj b{color:var(--gold)}#maj[hidden],.fight #maj,.enter #maj{display:none}.land #maj{top:calc(env(safe-area-inset-top) + 70px)}
 /* Parc Safari : mêmes places, boutons actifs ou estompés */
 .port.fight.safari #panel,.port.fight.safari #panel.ghost:not(.root){height:calc(var(--cmd) + var(--sb))!important;min-height:0!important;padding:10px 12px calc(var(--sb) + 10px)!important;gap:9px!important;border-top:0;grid-template-rows:none!important;grid-auto-rows:calc((var(--cmd) - 29px)/2)!important}
+/* Montée de niveau : gain du niveau en bleu, EV gagnés en vert, et la légende en petit dessous */
+#cine.level td[data-i]+.up{color:#1F66A8}#cine.level td:nth-child(6),#cine.level p b{color:#1E7A45}
+.port.fight #cine.level article{padding-bottom:max(5px,calc(var(--sb) - 22px))}
+.port.fight #cine.level tbody{grid-template-rows:repeat(3,39px)}.port.fight #cine.level tr{align-content:center;row-gap:1px}.port.fight #cine.level tr>*{line-height:1}
+.port.fight #cine.level p{display:block;margin:5px 12px 0;text-align:center;font-size:11.5px;line-height:1.2}.port.fight #cine.level p span{display:none}.port.fight #cine.level footer{margin:3px 0 0}
+@media(max-height:800px){.port.fight #cine.level .head{height:44px}.port.fight #cine.level tbody{grid-template-rows:repeat(3,36px);gap:3px 8px}.port.fight #cine.level table{margin-top:4px}.port.fight #cine.level p{margin-top:3px;font-size:11px}.port.fight #cine.level footer{margin-top:1px}}
