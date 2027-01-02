@@ -394,3 +394,5 @@ body:not(.fight) #turbo{top:calc(var(--st) + 10px);right:calc(var(--sr) + 66px);
 
 /* Mise à jour disponible, en pleine partie */
 #maj{position:fixed;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top) + 124px);z-index:6;width:max-content;min-height:44px;padding:8px 18px;border:2px solid var(--gold);border-radius:22px;background:var(--chrome);color:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.3);font:400 15px/1.2 var(--ui)}#maj b{color:var(--gold)}#maj[hidden],.fight #maj,.enter #maj{display:none}.land #maj{top:calc(env(safe-area-inset-top) + 70px)}
+/* Parc Safari : mêmes places, boutons actifs ou estompés */
+.port.fight.safari #panel,.port.fight.safari #panel.ghost:not(.root){height:calc(var(--cmd) + var(--sb))!important;min-height:0!important;padding:10px 12px calc(var(--sb) + 10px)!important;gap:9px!important;border-top:0;grid-template-rows:none!important;grid-auto-rows:calc((var(--cmd) - 29px)/2)!important}

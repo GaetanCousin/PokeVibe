@@ -472,4 +472,4 @@ function start(d){titleView();if(valid(d?.S)){S=upgrade(d.S);HAS=true;place();ti
 window.claude?.hot?.snapshot?.(()=>({S,on:mode!=='title'}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 // Page de test des attaques : adresse du jeu + ?attaques
-if(/[?&]attaques/.test(location.search)){const s=document.createElement('script');s.src='src/essai.js?v=20270102r';document.body.append(s)}
+if(/[?&]attaques/.test(location.search)){const s=document.createElement('script');s.src='src/essai.js?v=20270102s';document.body.append(s)}

@@ -13,14 +13,14 @@ async function safariStep(){if(!inPark()){if(S.saf)return await safariOut(['Tu q
  S.saf??={b:SAFARI.balls,n:SAFARI.steps};if(--S.saf.n>0)return false;son('badge',880,.25);await safariOut(['Ding-dong ! « La visite est terminée. »']);return true}
 // Humeur : au-dessus de 0, il mange ; en dessous, il est énervé
 const fleeOdds=(id,mood)=>Math.min(.75,(.07+dex(id).s[3]/420)*(mood>0?.25:mood<0?1.25:1)),safariRate=(c,mood)=>{const r=Object.values(WILD.parc).flat().find(w=>w[0]===c.id)?.[3];return Math.min(.85,({common:.38,uncommon:.3,rare:.2,veryRare:.13}[r]||.25)*(mood>0?.8:mood<0?2.4:1))};
-async function safariFight(c,opt){mode='battle';held=null;const n=dex(c.id).n;B={foe:side(c),me:side(S.team[0]),rest:[],fx:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:1,sky:{w:skyNow(),night:isNight()}};$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
+async function safariFight(c,opt){mode='battle';held=null;const n=dex(c.id).n;B={foe:side(c),me:side(S.team[0]),rest:[],fx:[],pops:[],duo:null,shake:null,toss:null,scene:sceneFor(opt.lieu),floor:floorFor(opt.lieu),lan:null,wipe:1,opt,total:1,sky:{w:skyNow(),night:isNight()}};B.root=()=>[{h:`${uiIcon('team')}<span>Safari Ball<small>×${S.saf.b}</small></span>`,v:'ball',cls:'a1',off:S.saf.b<=0||opt.locked},{h:'Appât',v:'bait',cls:'a2'},{h:'Caillou',v:'rock',cls:'a3'},{h:`${uiIcon('run')}Fuite`,v:'run',cls:'a4'}];$('foe').who=$('me').who=null;B.foe.o=B.me.o=0;
  await openScene(entryOf(c,opt));
  document.body.classList.add('fight','safari');revealScene();B.duo={f:null,m:true,fx:0,mx:0,k:0};size();cards();skyChip();const come=slideIn(B.foe);await say(`Un ${n}${c.shiny?' chromatique':''} ${opt.arrive||ARRIVE[opt.lieu]||ARRIVE.herbe} !`);await come;
  if(c.shiny){await shinyShow(B.foe);await say(`★ Ses couleurs sont exceptionnelles : ${n} est chromatique !`,1900)}
  if(opt.first)await say('Première rencontre de la zone : c’est ta seule chance de capture !',1500);else if(opt.locked)await say('Zone verrouillée : capture impossible ici.',1100);
  let end=null,mood=0;const wave=async()=>{for(let k=1;k<5;k++){B.duo.k=k;await sleep(55)}B.duo.k=0};
  while(!end){$('bturn').textContent=B.turn=(B.turn||0)+1;await say(mood>0?`${n} mange tranquillement.`:mood<0?`${n} est énervé !`:`${n} t’observe avec méfiance.`,0);
-  const act=await choose([{h:`${uiIcon('team')}<span>Safari Ball<small>×${S.saf.b}</small></span>`,v:'ball',cls:'a1',off:S.saf.b<=0||opt.locked},{h:'Appât',v:'bait',cls:'a2'},{h:'Caillou',v:'rock',cls:'a3'},{h:`${uiIcon('run')}Fuite`,v:'run',cls:'a4'}]);
+  const act=await choose(B.root());
   if(act==='run'){sfx('fuite');await say('Tu t’éloignes sans bruit.');end='run';break}
   if(act==='ball'){S.saf.b--;wave();if(await lantern('lanterne',{n:'Safari Ball',rate:safariRate(c,mood)})){S.saf.got=(S.saf.got||0)+1;end='catch';break}if(S.saf.b<=0){await say('Tu n’as plus de Safari Balls.');end='run';break}}
   else{const good=act==='bait';await say(good?'Tu lances un appât.':'Tu lances un caillou.',350);await wave();if(good){son('soin',700,.1);await playShow('fx-heal',B.foe)}else{son('touche',220,.12,'square');await playShow('fx-hit',B.foe)}
