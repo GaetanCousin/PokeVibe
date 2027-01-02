@@ -43,7 +43,7 @@ Puis ouvrir http://localhost:8000
 - `src/poses.js` : dresseurs en pied au début et à la fin des combats
 - `src/betes.js` : créatures visibles sur la carte
 - `src/pc.js` : PC, pour gérer les créatures hors de l’équipe
-- `src/attaques.js` : sons des attaques, composés par code
+- `src/attaques.js` : sons des attaques, sons du jeu empilés et matière du type, calés sur le geste
 - `tokens.css`, `ui.css` : couleurs et mise en page mobile (classes `port`, `land`, `rot` sur la page)
 - `src/orient.js` : rotation automatique ou forcée
 - `src/icones.js`, `src/sac.js` : icônes de l’interface, onglets du sac

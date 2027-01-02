@@ -59,7 +59,7 @@ const MOVES={
  'wrap':{n:"Ligotage",t:'normal',c:'p',p:15,a:90,u:20,trap:1},
  'acid':{n:"Acide",t:'poison',c:'s',p:40,a:100,u:30,se:[10, "spd1"]},
  'screech':{n:"Grincement",t:'normal',c:'x',p:0,a:85,u:40,dn:"def2"},
- 'glare':{n:"Regard Médusant",t:'normal',c:'x',p:0,a:100,u:30,st:"par"},
+ 'glare':{n:"Intimidation",t:'normal',c:'x',p:0,a:100,u:30,st:"par"},
  'thunder-shock':{n:"Éclair",t:'foudre',c:'s',p:40,a:100,u:30,se:[10, "par"]},
  'thunder-wave':{n:"Cage Éclair",t:'foudre',c:'x',p:0,a:90,u:20,st:"par"},
  'thunder':{n:"Fatal-Foudre",t:'foudre',c:'s',p:110,a:70,u:10,se:[30, "par"]},

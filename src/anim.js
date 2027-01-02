@@ -25,7 +25,7 @@ async function tossIn(s){s.o=0;B.toss={s,u:0,k:0};son('lance',300,.1);await twee
 async function recall(s){son('rappel',500,.1);await tween(240,u=>{s.white=Math.min(1,u*2);s.s=1-easeIn(u)*.95;s.y=-30*u});Object.assign(s,NEUTRAL,{o:0})}
 // Élan : au contact, elle recule puis fond sur la cible ; à distance, elle se ramasse puis se détend
 async function windup(a,contact){const d=-away(a);if(still())return;
- if(contact){await tween(120,u=>{a.x=-12*d*easeOut(u);a.sx=1+.07*u;a.sy=1-.07*u});await tween(110,u=>{a.x=d*(-12+58*easeIn(u));a.y=-10*Math.sin(u*3.14);a.sx=1.07-.13*u;a.sy=.93+.13*u})}
+ if(contact){await tween(120,u=>{a.x=-12*d*easeOut(u);a.sx=1+.07*u;a.sy=1-.07*u});await tween(110,u=>{a.x=d*(-12+92*easeIn(u));a.y=-d*40*easeIn(u)-12*Math.sin(u*3.14);a.sx=1.07-.13*u;a.sy=.93+.13*u})}
  else{await tween(130,u=>{a.sy=1-.1*u;a.sx=1+.08*u});await tween(110,u=>{a.sy=.9+.18*u;a.sx=1.08-.14*u;a.y=-9*u})}}
 const settle=a=>{const x=a.x,y=a.y,sx=a.sx,sy=a.sy;return tween(180,u=>{const k=1-easeOut(u);a.x=x*k;a.y=y*k;a.sx=1+(sx-1)*k;a.sy=1+(sy-1)*k})};
 // Impact : arrêt bref, secousse, recul et dégâts affichés. part = part des PV enlevée
@@ -35,7 +35,7 @@ async function impact(b,dm,{e=1,crit,t,last}){const part=Math.min(1,dm/maxHp(b.c
 // Esquive
 const dodge=b=>still()?Promise.resolve():tween(320,u=>b.x=away(b)*34*Math.sin(u*3.14));
 // K.O. : un sursaut, puis elle s'enfonce derrière le sol dans un nuage de poussière
-async function faint(s){const sung=cry(s.c.id,{who:s===B.me?'me':'foe',rate:.82});if(!sfx('ko',{wait:.35})&&!sung)[330,262,196,131].forEach((f,i)=>setTimeout(()=>B&&beep(f,.14),i*110*pace()));if(still()){await tween(350,u=>s.o=1-u)}
+async function faint(s){s.up=0;const sung=cry(s.c.id,{who:s===B.me?'me':'foe',rate:.82});if(!sfx('ko',{wait:.35})&&!sung)[330,262,196,131].forEach((f,i)=>setTimeout(()=>B&&beep(f,.14),i*110*pace()));if(still()){await tween(350,u=>s.o=1-u)}
  else{await tween(260,u=>{s.x=5*Math.sin(u*25)*(1-u);s.white=.7*(1-u)});dust(s,16);await tween(430,u=>{s.sink=easeIn(u);s.sx=1+.12*u;s.sy=1-.18*u});quake(2.5,160);dust(s,10)}
  Object.assign(s,NEUTRAL,{o:0})}
 function shine(s,c='#ffdc6a'){sparks(s,c,1,20);if(!still())tween(420,u=>s.white=.75*Math.sin(u*3.14))}
@@ -43,8 +43,14 @@ function shine(s,c='#ffdc6a'){sparks(s,c,1,20);if(!still())tween(420,u=>s.white=
 /* Dessin : appelé par drawBattle */
 function shakeXY(){const q=B.shake,u=q?(performance.now()-q.t)/q.d:1;if(u>=1)return[0,0];const k=q.p*(1-u);return[Math.sin(u*47)*k|0,Math.cos(u*39)*k*.6|0]}
 // (a, b) : pieds de la créature, z : taille à l'écran
-function drawSide(x,s,im,a,b,z,bob){const p=s.pose||NEUTRAL,w=z*s.s*s.sx*p.sx,h=z*s.s*s.sy*p.sy,X=a+s.x+p.x-w/2|0,Y=b+s.y+p.y-h+bob+s.sink*h|0,put=(i,o)=>{if(i&&o>0){x.globalAlpha=s.o*Math.min(1,o);x.drawImage(i,X,Y,w,h)}};x.save();if(s.sink){x.beginPath();x.rect(a-z,0,z*2,b+4);x.clip()}
- put(im,1);if(s.white>0)put(veil(im,'#fffdf2'),s.white);if(s.dark>0)put(veil(im,'#241f3a'),s.dark);x.restore()}
+/* pose (attaques, gestes.js) ajoute un décalage et un étirement, et au besoin : o opacité, tint [couleur, force], sheen avancée d'un reflet de 0 à 1,
+   aura [couleur, force] halo à la forme de la créature, gh [{x,y,o}] doubles transparents */
+let SHEEN=null;
+function drawSide(x,s,im,a,b,z,bob){const p=s.pose||NEUTRAL,w=z*s.s*s.sx*p.sx,h=z*s.s*s.sy*p.sy,X=a+s.x+p.x-w/2|0,Y=b+s.y+p.y-h+bob+s.sink*h|0,put=(i,o,dx=0,dy=0,g=0)=>{if(i&&o>0){x.globalAlpha=s.o*(p.o??1)*Math.min(1,o);x.drawImage(i,X+dx-w*g/2,Y+dy-h*g*.7,w*(1+g),h*(1+g))}};x.save();if(s.sink){x.beginPath();x.rect(a-z,0,z*2,b+4);x.clip()}
+ if(p.aura?.[1]>0){const[c,f]=p.aura,v=veil(im,c),t=performance.now();put(v,f*.28,0,0,.3+.05*Math.sin(t/60));put(v,f*.5,Math.sin(t/35)*2,0,.15+.03*Math.sin(t/43))}
+ for(const g of p.gh||[]){const o=x.globalAlpha;put(im,g.o,g.x,g.y);x.globalAlpha=o}
+ put(im,1);if(p.tint?.[1]>0)put(veil(im,p.tint[0]),p.tint[1]);if(p.sheen>0&&p.sheen<1){const W=im.naturalWidth??im.width,H=im.naturalHeight??im.height;if(SHEEN?.width!==W||SHEEN.height!==H)SHEEN=layer(W,H,()=>{});const g=SHEEN.getContext('2d'),m=(p.sheen*2-.5)*(W+H*.6);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(im,0,0,W,H);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.beginPath();for(const[i,l]of[[0,W*.17],[W*.25,W*.06]]){g.moveTo(m+i,0);g.lineTo(m+i+l,0);g.lineTo(m+i+l-H*.6,H);g.lineTo(m+i-H*.6,H);g.closePath()}g.fill();put(SHEEN,.9)}
+ if(s.white>0)put(veil(im,'#fffdf2'),s.white);if(s.dark>0)put(veil(im,'#241f3a'),s.dark);x.restore()}
 function drawToss(x,at,W){const q=B.toss;if(!q)return;const ball=spr(BALL[q.k]),[a,b]=at(q.s),m=q.s===B.me,from=m?-20:W+20,X=from+(a-from)*q.u,Y=b-40+(1-q.u)*(m?10:-20)-Math.sin(q.u*3.14)*(m?90:60);x.save();x.translate(X|0,Y|0);x.rotate((m?1:-1)*q.u*14);
  if(ball)x.drawImage(ball,-ball.width|0,-ball.height|0,ball.width*2,ball.height*2);else{x.fillStyle='#241f3a';x.beginPath();x.arc(0,0,10,0,7);x.fill();x.fillStyle='#fff6d8';x.beginPath();x.arc(0,0,7,0,7);x.fill();x.fillStyle='#ee6b62';x.beginPath();x.arc(0,0,7,3.14,6.28);x.fill()}x.restore()}
 function drawPops(x,at){const now=performance.now();B.pops=B.pops.filter(p=>now<p.t+p.d);x.textAlign='center';x.lineJoin='round';for(const p of B.pops){const u=(now-p.t)/p.d,[a,b]=at(p.s),z=(p.big?30:22)*(u<.14?.6+u*4:1.16-Math.min(.16,(u-.14))),y=b-78-Math.sin(Math.min(1,u*1.6)*1.57)*26;x.globalAlpha=u>.7?(1-u)/.3:1;x.font=`700 ${z|0}px "Pixelify Sans",system-ui`;x.lineWidth=6;x.strokeStyle='#241f3a';x.strokeText(p.txt,a+p.dx|0,y|0);x.fillStyle=p.c;x.fillText(p.txt,a+p.dx|0,y|0)}x.globalAlpha=1;x.textAlign='start'}

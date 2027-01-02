@@ -67,17 +67,17 @@ const onSelf=m=>!!m.up||['heal','rest','focus','ls','rf','haze','mist','splash',
 /* ---------- Une attaque, de l'annonce aux effets ---------- */
 async function strike(a,b,m){const n=nameOf(a),k=moveKey(m);
  if(a.tired){a.tired=0;return say(`${n} doit reprendre des forces.`)}
- if(!await ready(a)){a.charge=a.ramp=a.bide=null;a.semi=false;a.o=1;return}
+ if(!await ready(a)){a.charge=a.ramp=a.bide=null;a.semi=false;a.up=0;return}
  if(k&&a.dis?.k===k)return say(`${m.n} est bloquée !`);
  if(!m.rage)a.rage=0;
  // Patience : encaisse deux tours, puis rend le double
  if(m.f==='bide'&&k==='bide'){if(!a.bide){a.bide={n:2,d:0};a.last=k;return say(`${n} : ${m.n} ! Il se prépare à encaisser.`)}
   if(--a.bide.n>0)return say(`${n} patiente…`);const d=a.bide.d*2;a.bide=null;await say(`${n} libère toute son énergie !`);return d?perform(a,b,{...m,f:undefined,fix:d}):fail()}
- if(m.ch&&a.charge!==k){a.charge=a.last=k;void playShow('ch-'+k,a,a);await say(`${n} ${m.ch}…`);if(m.semi){a.semi=true;a.o=.3}if(m.chdef)await shift(a,'def',1);return}
- a.charge=null;a.semi=false;a.o=1;if(k)a.last=k;if(m.ramp&&!a.ramp)a.ramp={k,n:2+(luck()*2|0)};
- await say(`${n} : ${m.n} !`,520);await perform(a,b,m);
+ if(m.ch&&a.charge!==k){a.charge=a.last=k;if(m.semi)a.up=k==='fly'?1:2;showSound('ch-'+k,a);void playShow('ch-'+k,a,a);await say(`${n} ${m.ch}…`);if(m.semi)a.semi=true;if(m.chdef)await shift(a,'def',1);return}
+ a.charge=null;a.semi=false;if(k)a.last=k;if(m.ramp&&!a.ramp)a.ramp={k,n:2+(luck()*2|0)};
+ await say(`${n} : ${m.n} !`,520);await perform(a,b,m);a.up=0;
  if(a.ramp&&--a.ramp.n<=0){a.ramp=null;if(a.c.hp>0&&!a.cf){a.cf=2+(luck()*3|0);await say(`${n} est épuisé et devient confus.`)}}}
-async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),show=(x=b)=>playShow(SHOWS[k]?k:'tackle',a,x),heard=()=>showSound(k||'tackle');
+async function perform(a,b,m){const n=nameOf(a),k=moveKey(m),show=(x=b)=>playShow(SHOWS[k]?k:'tackle',a,x),heard=()=>showSound(k||'tackle',a);
  if(m.f==='metro'||m.f==='mirror'){const q=m.f==='metro'?pick(Object.keys(MOVES).filter(q=>!['metro','mirror','counter','mimic','bide'].includes(MOVES[q].f))):b.last;if(!q||['mirror','metro'].includes(MOVES[q].f))return fail();await show(a);await say(`${n} lance ${MOVES[q].n} !`,700);return perform(a,b,MOVES[q])}
  const self=onSelf(m),crash=async()=>{if(!m.crash)return;const d=maxHp(a.c)>>1;a.c.hp=Math.max(0,a.c.hp-d);cards();await say(`${n} s’écrase au sol !`)},boom=()=>{if(m.boom){a.c.hp=0;cards()}};
  const acc=m.fix==='ohko'?(a.c.l<b.c.l?0:30+a.c.l-b.c.l):m.a?m.a*step3(Math.max(-6,Math.min(6,a.g.acc-b.g.eva)))*(B.sky?.w==='brume'?FOGGY:1):1e3;

@@ -103,7 +103,10 @@ let plateTop=0;const spots=(W,H)=>{const wide=W>H,split=wide&&W/H<1.7;if(wide){c
 function drawBattle(x,W,H,t){if(B.hold)t=B.hold;const{wide,hz,fx,fy,mx,my}=spots(W,H),Z=B.zoom;x.save();if(Z&&Z.k>1){const[a,b]=Z.s===B.me?[mx,my-50]:[fx,fy-40];x.translate(a,b);x.scale(Z.k,Z.k);x.translate(-a,-b)}const[qx,qy]=shakeXY(),bg=arena(W,H,hz,B.floor);x.drawImage(bg,0,0);if(qx||qy)x.drawImage(bg,qx,qy);arenaLife(x,bg,t);
  const disc=(a,b,r)=>{x.fillStyle='#577f58';x.beginPath();x.ellipse(a,b,r,r*.24,0,0,7);x.fill();x.fillStyle='#a1ca86';x.beginPath();x.ellipse(a,b-3,r-3,r*.22,0,0,7);x.fill()};
  if(!putFloor(x,B.floor,H,[fx+qx,fy+qy],[mx+qx,my+qy])){disc(fx,fy,60);disc(mx,my,74)}drawTint(x,W,H,.75);drawShowSky(x,W,H,performance.now());
- const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;const im=creature(s.tf?.id||s.c.id,bk,s.c.shiny);z=spread(im,z,H);const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,im,a,b,z,bob);if(s.c.st==='frz'&&s.o===1){x.globalAlpha=.6;x.drawImage(iceBlock(),a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}x.globalAlpha=1;
+ const sp=(s,bk,a,b,z)=>{if(s.o<=0)return;
+  // Parti dans le ciel (1) : il ne reste que son ombre. Sous terre (2) : un monticule
+  if(s.up){if(s.up===1){const r=z*.27*(1+.08*Math.sin(t/260));x.fillStyle='rgba(20,18,40,.42)';x.beginPath();x.ellipse(a,b-4,r,r*.26,0,0,7);x.fill()}else for(let i=-4;i<5;i++){const h=(5-Math.abs(i))*z*.03+Math.sin(t/90+i)*1.5;x.fillStyle=i%2?'#8a5f33':'#6e4a26';x.fillRect(a+i*z*.06-z*.03|0,b-h|0,z*.07|0,h+3|0)}if(!s.pose)return}
+  const im=creature(s.tf?.id||s.c.id,bk,s.c.shiny);z=spread(im,z,H);const q=z*s.s,bob=Math.sin(t/420+(bk?1:0))*1.5|0;drawSide(x,s,im,a,b,z,bob);if(s.c.st==='frz'&&s.o===1){x.globalAlpha=.6;x.drawImage(iceBlock(),a-q*.4|0,b-q*.95|0,q*.8|0,q|0)}x.globalAlpha=1;
   if(s.c.st==='slp'&&s.o===1){x.fillStyle='#fff';x.strokeStyle='#33304a';x.lineWidth=3;for(let i=0;i<3;i++){const u=(t/1600+i/3)%1;x.font=`700 ${10+u*12|0}px system-ui`;x.globalAlpha=1-u;x.strokeText('Z',a+q*.25+u*20,b-q*.7-u*26);x.fillText('Z',a+q*.25+u*20,b-q*.7-u*26)}x.globalAlpha=1}};
  x.save();x.translate(qx,qy);sp(B.foe,false,fx,fy+4,H>=300?128:64);sp(B.me,true,mx,my+6,wide?96:128);drawDuo(x,[fx,fy+4],[mx,my+6],H>=300?128:64,wide?96:128,H);
  const mid=s=>s===B.me?[mx,my-54]:[fx,fy-46];drawShows(x,W,H,mid,performance.now());
