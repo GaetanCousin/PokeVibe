@@ -328,3 +328,59 @@ u.st.bye{animation:gbye .5s .25s ease-in both}
 body:not(.fight) #msg{box-sizing:border-box;min-height:120px;line-height:1.4}body:not(.fight) #msg.more{height:120px;overflow:hidden}.land:not(.fight) #msg{min-height:96px}.land:not(.fight) #msg.more{height:96px}
 .pile{display:grid!important}.pile span{grid-area:1/1;visibility:hidden}.pile span[aria-hidden=false]{visibility:visible}
 .port #hud:not(.fold) #hudg{min-height:50px}#storem{box-sizing:border-box;min-height:66px}#proft{min-height:5.6em}
+
+/* ---------- Combat en portrait : retouches de janvier ---------- */
+/* Retour : un bandeau discret à la place exacte de la question, tout en largeur donc facile à viser. Il reste en haut quand la liste défile */
+.port #panel:not(.root):has(.back){padding:0 12px calc(var(--sb) + 10px)!important;gap:8px;border-top:0;height:var(--dh);min-height:0;max-height:none;grid-template-rows:var(--ask)!important;grid-auto-rows:47px!important;overflow-y:auto}
+.port #panel:not(.root) .back{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;height:var(--ask);min-height:var(--ask);margin:0 -12px;padding:0 20px;border:solid var(--chrome);border-width:3px 0;border-radius:0;box-shadow:none;background:var(--bg)!important;color:var(--chrome)!important;font:700 15px/1 var(--ui)}
+.port #panel .back::before{content:"";width:9px;height:9px;border:solid var(--chrome);border-width:0 0 3px 3px;rotate:45deg;margin-left:3px}
+.port #panel .back::after{margin-left:auto;color:var(--ink);font-weight:700;content:"Choisis"}.port #panel:has(.move) .back::after{content:"Quelle attaque ?"}.port #panel:has(.obj) .back::after{content:"Quel objet ?"}.port #panel:has(.pic) .back::after{content:"Quel Pokémon ?"}
+.port #panel:not(.root) .back:active{translate:none;background:#EFE6D2!important}.port #panel .back:focus-visible{outline:3px solid var(--gold);outline-offset:-5px}
+/* La zone de choix prend un peu plus de hauteur sur les grands écrans : trois lignes par attaque, sans rien couper */
+.port.fight main{--cmd:clamp(134px,16.7vh,142px);--dh:calc(var(--ask) + var(--cmd) + var(--sb))}.port #panel.root{height:calc(var(--cmd) + var(--sb))}.port #panel:not(.root):not(:has(.back)){min-height:calc(var(--cmd) + var(--sb))}
+.port #panel:not(.root):has(.back){grid-auto-rows:calc((var(--cmd) - 24px)/2)!important}
+.port #panel .move{height:auto;min-height:0;padding:0 9px}.port #panel .move b{line-height:19px}.port #panel .move small{line-height:16px!important}
+.port #panel .mv.obj{min-height:0;padding:0 8px}.port #panel .mv.obj small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:1px;font-size:12.5px;line-height:14px}.port #panel .mv.obj>span{flex:1;min-width:0}
+/* Sac en combat : même hauteur que le menu, la scène et la fiche ne bougent pas */
+.port.fight #panel:has(.obj){height:var(--dh);max-height:none}.port.fight main:has(#panel .obj) #me{visibility:visible}
+.port.fight #panel:has(.pic){height:calc(304px + var(--sb));grid-auto-rows:minmax(0,1fr)!important}
+/* Une question, deux réponses : la réponse sans risque (a2) est mise en avant */
+.port #panel:not(.root):is(:has(>.a3:first-child),:has(>.a4:first-child)):not(:has(.a1)){grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)!important;gap:10px}
+.port #panel:not(.root):is(:has(>.a3:first-child),:has(>.a4:first-child)):not(:has(.a1)) .a2{background:var(--chrome);color:var(--card);--e:var(--gold)}
+
+/* Montée de niveau : bandeau vert et titre doré */
+#cine.level article{padding:0;background:var(--bg);color:var(--ink);border:3px solid var(--chrome);border-radius:12px;box-shadow:0 0 0 2px var(--gold),0 10px 30px rgba(22,71,65,.45)}
+#cine.level .ttl{width:max-content;margin:-17px auto 0;padding:6px 16px;background:var(--deep);color:var(--gold);border:2px solid var(--gold);border-radius:8px;font:700 15px/1.1 var(--ui);text-transform:uppercase;position:relative}
+#cine.level .head{display:flow-root;background:var(--chrome);color:var(--card);border-bottom:3px solid var(--gold);border-radius:8px 8px 0 0}#cine.level h3{margin:0;padding:6px 16px 9px;font-size:18px}#cine.level h3 img{width:40px;height:40px;object-fit:contain}#cine.level h3 b{font-size:16px}#cine.level h3 b em{font-style:normal;color:var(--gold)}
+#cine.level table{width:calc(100% - 32px);margin:8px 16px 0}#cine.level tr+tr>*{border-bottom:1px solid var(--line)}#cine.level td:is(:nth-child(4),:nth-child(5)){font-weight:400;color:var(--soft)}#cine.level .top td{opacity:1;color:var(--soft)}#cine.level .iv.max{color:#8A5A00!important;font-weight:800!important}
+#cine.level p{margin:10px 16px 0;opacity:1;color:var(--soft);font-size:12.5px}#cine.level footer{margin:10px 0 12px;opacity:1;color:var(--chrome);font-weight:700;font-size:13.5px}
+
+/* Variante : combat sur fond vert (classe « vert » sur la page) */
+.vert.port.fight #deck,.vert.port.fight #panel{background:var(--chrome)}
+.vert.port #panel :is(.a1,.a2,.a3,.a4){background:var(--deep);color:var(--card);--e:var(--mint);box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.vert.port #panel.root .a1,.vert.port #panel:not(.root):not(:has(.a1)) .a2{background:var(--gold)!important;color:var(--ink)!important;--e:var(--card)!important}
+.vert.port #panel :is(.move,.obj,.pic){box-shadow:0 4px 0 rgba(0,0,0,.28);--e:var(--deep)}.vert.port #panel .vide{border-color:var(--mint)}
+@media(max-height:800px){.port #panel .move b{line-height:17px}.port #panel .move small{line-height:15px!important}}
+@media(max-width:350px){.port #panel .pic .ty{font-size:9.5px;padding:0 3px}.port #panel .mv.obj{padding:0 5px}.port #panel .mv.obj b{font-size:14px}}
+/* Objet en combat : la quantité reste toujours lisible, seul le nom se raccourcit */
+#panel .nq{display:flex;gap:4px;white-space:nowrap}#panel .nq span{min-width:0;overflow:hidden;text-overflow:ellipsis}#panel .nq i{flex:none;font-style:normal}.port #panel .nq{font-size:14.5px}.port #panel .mv.obj img.it{width:30px!important;height:30px!important}
+/* Montée de niveau en paysage : plus basse, tout tient */
+.land #cine.level article{width:min(390px,93%)}.land #cine.level .ttl{margin-top:-12px;padding:4px 14px;font-size:13px}.land #cine.level h3{padding:2px 16px 4px;font-size:16px}.land #cine.level h3 img{width:30px;height:30px}.land #cine.level table{margin-top:4px;font-size:14.5px}.land #cine.level th{padding:2px 0}.land #cine.level p{margin-top:6px;font-size:12px;line-height:1.25}.land #cine.level footer{margin:5px 0 7px}
+
+/* Montée de niveau en portrait : les statistiques se posent dans le cadre du bas, la scène reste visible */
+.port.fight #cine.level{--h:calc(222px + var(--sb));place-items:end stretch;background:linear-gradient(transparent 45%,rgba(22,71,65,.3))}
+.port.fight #cine.level article{width:100%;min-height:var(--h);padding-bottom:var(--sb);border-width:3px 0 0;border-radius:0;box-shadow:0 -2px 0 var(--gold);animation-name:cup2}@keyframes cup2{from{transform:translateY(100%)}}
+.port.fight #cine.level .head{border-radius:0}.port.fight #cine.level h3{padding:1px 18px 4px;font-size:17px}.port.fight #cine.level h3 img{width:32px;height:32px}
+.port.fight #cine.level table{display:block;width:auto;margin:7px 12px 0}.port.fight #cine.level tbody{display:grid;grid-template-rows:repeat(3,38px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px 8px}.port.fight #cine.level .top{display:none}
+.port.fight #cine.level tr{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;column-gap:5px;padding:0 10px;background:var(--card);border:2px solid var(--line);border-radius:7px}.port.fight #cine.level tr>*{border:0;padding:0;width:auto;line-height:1.1}
+.port.fight #cine.level th{grid-area:1/1/2/4;font-size:14px}.port.fight #cine.level td[data-i]{grid-area:1/4;font-size:17px}.port.fight #cine.level td[data-i]+.up{grid-area:2/4;font-size:13px}
+.port.fight #cine.level td:is(:nth-child(4),:nth-child(5)){grid-row:2;font-size:12px;text-align:left}.port.fight #cine.level td:nth-child(4){grid-column:1}.port.fight #cine.level td:nth-child(5){grid-column:2}.port.fight #cine.level td:nth-child(6){grid-area:2/3;font-size:12px;text-align:left}.port.fight #cine.level td:nth-child(4)::before{content:"IV "}.port.fight #cine.level td:nth-child(5)::before{content:"EV "}
+.port.fight #cine.level p{display:none}.port.fight #cine.level footer{margin:6px 0 7px;font-size:13px}
+/* Même hauteur que le cadre : le titre passe au-dessus du nom, la fiche du Pokémon reste entière */
+.port.fight #cine.level{--h:calc(var(--ask) + var(--cmd) + var(--sb) + 4px)}
+.port.fight #cine.level .head{position:relative;height:48px;border-bottom-width:2px}.port.fight #cine.level .ttl{position:absolute;left:58px;top:7px;margin:0;padding:0;border:0;background:none;font-size:12px;letter-spacing:.03em}
+.port.fight #cine.level h3{height:100%;padding:0 18px 0 14px;gap:8px;line-height:1;align-items:flex-end}.port.fight #cine.level h3 img{width:36px;height:36px;align-self:center;margin:0}.port.fight #cine.level h3{padding-bottom:6px}.port.fight #cine.level h3 b{align-self:center;font-size:17px;margin-top:5px}
+.port.fight #cine.level table{margin-top:6px}.port.fight #cine.level tbody{grid-template-rows:repeat(3,35px);gap:4px 8px}.port.fight #cine.level footer{margin:4px 0 3px;font-size:12.5px;line-height:1.2}
+/* Pendant un message : dernier menu utilisé, estompé, exactement à sa place */
+#panel.ghost>*,#panel.ghost .quick>*{opacity:.42!important;filter:saturate(.35)}#panel.ghost .quick{opacity:1!important}#panel.ghost{overflow:hidden!important}
+.port.fight #panel.ghost:not(.root){height:calc(var(--cmd) + var(--sb))!important;min-height:0!important;padding:8px 12px calc(var(--sb) + 10px)!important;gap:8px;border-top:0;grid-template-rows:none!important;grid-auto-rows:calc((var(--cmd) - 24px)/2)!important}
