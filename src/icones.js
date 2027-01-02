@@ -62,7 +62,7 @@ const sacURL=k=>{const p=SACPIC[k];return SHEET.icosac&&p?cutPic(p[0]*48+(48-p[1
 const sacImg=k=>GEAR[k]&&k!=='sac'?gearImg(k):sacURL(k)?`<img class="it" alt="" src="${sacURL(k)}">`:'';
 // Onglets, boutons de combat et bouton Sac : posés dès que la planche est chargée, sinon les icônes simples restent
 let sacDone=false;function sacIcons(){if(sacDone||!SHEET.icosac)return;sacDone=true;for(const[t,u]of[['team',sacURL('balle')],['bag',gearURL('sac')],['dex',sacURL('dex')],['badges',badgeURL(2)]]){const i=document.querySelector(`nav [data-t=${t}] img`);i.src=u;i.classList.add('icc')}
- const b=$('bagb').querySelector('img');b.src=gearURL('sac');b.classList.add('icc')}
+ const b=$('bagb').querySelector('img');b.src=gearURL('sac');b.classList.add('icc');$('hudo').src=sacURL('balle')}
 
 // Icônes des objets rares, sur la planche « items » : numéro dans la rangée des objets clés (cases de 24 px, une tous les 25 px)
 const KEYPIC={radar:4,canne1:23,canne2:24,canne3:25,bon:12,velo:13,dome:6,nautile:5,ambre:7,passe:10,scope:16,flute:20,cleasc:15,cles:22,cartem:19,jetons:17},keyPics={};
